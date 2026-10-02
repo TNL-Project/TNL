@@ -694,7 +694,8 @@ fetchAndSwapSorter( TNL::Containers::ArrayView< ValueType, TNL::Devices::GPU, In
    };
    auto Swap = [ = ] __cuda_callable__( Index i, Index j ) mutable
    {
-      TNL::swap( view[ i ], view[ j ] );
+      using std::swap;
+      swap( view[ i ], view[ j ] );
    };
    Sorting::detail::bitonicSort( Index{ 0 }, view.getSize(), Cmp, Swap );
 }
@@ -708,7 +709,8 @@ fetchAndSwap_sortMiddle( TNL::Containers::ArrayView< int, TNL::Devices::GPU > vi
    };
    auto Swap = [ = ] __cuda_callable__( int i, int j ) mutable
    {
-      TNL::swap( view[ i ], view[ j ] );
+      using std::swap;
+      swap( view[ i ], view[ j ] );
    };
    Sorting::detail::bitonicSort( from, to, Cmp, Swap );
 }
@@ -725,8 +727,9 @@ fetchAndSwap_trackPayload(
    };
    auto Swap = [ = ] __cuda_callable__( Index i, Index j ) mutable
    {
-      TNL::swap( keys[ i ], keys[ j ] );
-      TNL::swap( payload[ i ], payload[ j ] );
+      using std::swap;
+      swap( keys[ i ], keys[ j ] );
+      swap( payload[ i ], payload[ j ] );
    };
    Sorting::detail::bitonicSort( Index{ 0 }, keys.getSize(), Cmp, Swap );
 }

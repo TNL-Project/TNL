@@ -26,8 +26,10 @@ struct StaticArraySort
    static constexpr void
    exec( Value* data )
    {
-      if( data[ i ] > data[ i + 1 ] )
+      if( data[ i ] > data[ i + 1 ] ) {
+         using std::swap;
          swap( data[ i ], data[ i + 1 ] );
+      }
       StaticArraySort< k, i + 1, Value >::exec( data );
    }
 };

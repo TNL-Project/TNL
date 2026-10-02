@@ -56,8 +56,9 @@ __device__
 inline void
 Comparator( Type& valA, Type& valB, uint dir )
 {
+   using std::swap;
    if( ( valA > valB ) == dir )
-      TNL::swap( valA, valB );
+      swap( valA, valB );
 }
 
 static __device__

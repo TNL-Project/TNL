@@ -88,6 +88,7 @@ GEM< Matrix >::solve( MatrixType& A, ConstVectorViewType b, VectorViewType x )
             n,
             [ = ] __cuda_callable__( const IndexType i ) mutable
             {
+               using std::swap;
                swap( matrix_view( k, i ), matrix_view( pivot_position, i ) );
                if( i == k ) {
                   swap( x_view[ k ], x_view[ pivot_position ] );

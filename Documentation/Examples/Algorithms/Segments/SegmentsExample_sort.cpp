@@ -49,7 +49,8 @@ sortExample()
    };
    auto swap = [ = ] __cuda_callable__( Index globalIdx1, Index globalIdx2 ) mutable
    {
-      TNL::swap( data_view[ globalIdx1 ], data_view[ globalIdx2 ] );
+      using std::swap;
+      swap( data_view[ globalIdx1 ], data_view[ globalIdx2 ] );
    };
 
    // Sort all segments

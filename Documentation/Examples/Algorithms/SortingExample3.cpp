@@ -51,8 +51,9 @@ sort( ArrayT& array )
          return array_view[ i ] < array_view[ j ];
       },
       [ = ] __cuda_callable__( int i, int j ) mutable {  // lambda function for swapping of elements
-         TNL::swap( array_view[ i ], array_view[ j ] );
-         TNL::swap( index_view[ i ], index_view[ j ] );
+         using std::swap;
+         swap( array_view[ i ], array_view[ j ] );
+         swap( index_view[ i ], index_view[ j ] );
       } );
    std::cout << "Sorted array:      " << array << '\n';
    std::cout << "Index:             " << index << '\n';

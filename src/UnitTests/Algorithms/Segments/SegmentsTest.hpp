@@ -505,7 +505,8 @@ test_sortSegments()
    };
    auto swap_lambda = [ = ] __cuda_callable__( const IndexType globalIdx1, const IndexType globalIdx2 ) mutable
    {
-      TNL::swap( v_view[ globalIdx1 ], v_view[ globalIdx2 ] );
+      using std::swap;
+      swap( v_view[ globalIdx1 ], v_view[ globalIdx2 ] );
    };
    TNL::Algorithms::Segments::sortAllSegments( segments, fetch, descending_compare, swap_lambda );
 
@@ -596,7 +597,8 @@ test_sortSegmentsWithSegmentIndexes()
    };
    auto swap_lambda = [ = ] __cuda_callable__( const IndexType globalIdx1, const IndexType globalIdx2 ) mutable
    {
-      TNL::swap( v_view[ globalIdx1 ], v_view[ globalIdx2 ] );
+      using std::swap;
+      swap( v_view[ globalIdx1 ], v_view[ globalIdx2 ] );
    };
    TNL::Algorithms::Segments::sortSegments( segments, segmentIndexes, fetch, descending_compare, swap_lambda );
 
@@ -696,7 +698,8 @@ test_sortSegmentsIf()
    };
    auto swap_lambda = [ = ] __cuda_callable__( const IndexType globalIdx1, const IndexType globalIdx2 ) mutable
    {
-      TNL::swap( v_view[ globalIdx1 ], v_view[ globalIdx2 ] );
+      using std::swap;
+      swap( v_view[ globalIdx1 ], v_view[ globalIdx2 ] );
    };
    TNL::Algorithms::Segments::sortAllSegmentsIf( segments, condition, fetch, descending_compare, swap_lambda );
 

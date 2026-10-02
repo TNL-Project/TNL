@@ -101,8 +101,10 @@ public:
 
          sendSizes[ i ] = sendSize;
 
-         if( this->periodicBoundariesCopyDirection == OverlapToBoundary && neighbors[ i ] == -1 )
+         if( this->periodicBoundariesCopyDirection == OverlapToBoundary && neighbors[ i ] == -1 ) {
+            using std::swap;
             swap( sendBegin[ i ], receiveBegin[ i ] );
+         }
       }
    }
 

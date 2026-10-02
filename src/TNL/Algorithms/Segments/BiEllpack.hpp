@@ -298,7 +298,8 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::initSegments
                   permIndex2 = k;
             }
             if( segmentsSizes[ permIndex1 ] < segmentsSizes[ permIndex2 ] ) {
-               TNL::swap( this->segmentsPermutation[ permIndex1 ], this->segmentsPermutation[ permIndex2 ] );
+               using std::swap;
+               swap( this->segmentsPermutation[ permIndex1 ], this->segmentsPermutation[ permIndex2 ] );
                sorted = false;
             }
          }
@@ -310,7 +311,8 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::initSegments
                   permIndex2 = k;
             }
             if( segmentsSizes[ permIndex2 ] < segmentsSizes[ permIndex1 ] ) {
-               TNL::swap( this->segmentsPermutation[ permIndex1 ], this->segmentsPermutation[ permIndex2 ] );
+               using std::swap;
+               swap( this->segmentsPermutation[ permIndex1 ], this->segmentsPermutation[ permIndex2 ] );
                sorted = false;
             }
          }

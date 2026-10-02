@@ -437,11 +437,14 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
             if( encoding == MatrixElementsEncoding::SymmetricUpper ) {
                if( rowIdx > columnIdx )
                   throw std::logic_error( "Only upper part of the symmetric matrix is expected." );
+               using std::swap;
                swap( rowIdx, columnIdx );
             }
             if( encoding == MatrixElementsEncoding::SymmetricMixed ) {
-               if( rowIdx < columnIdx )
+               if( rowIdx < columnIdx ) {
+                  using std::swap;
                   swap( rowIdx, columnIdx );
+               }
             }
             capacities[ rowIdx ]++;
          }
@@ -483,8 +486,10 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
             if( Base::isSymmetric()
                 && ( encoding == MatrixElementsEncoding::SymmetricUpper || encoding == MatrixElementsEncoding::SymmetricMixed ) )
             {
-               if( rowIdx < columnIdx )
+               if( rowIdx < columnIdx ) {
+                  using std::swap;
                   swap( rowIdx, columnIdx );
+               }
             }
             this->setElement( rowIdx, columnIdx, value );
             if(

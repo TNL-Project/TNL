@@ -8,25 +8,32 @@
 #include <TNL/Algorithms/Sorting/detail/closestPow2.h>
 #include <TNL/Containers/ArrayView.h>
 
+#if defined( __CUDACC__ ) && ! defined( __HIP__ )
+   #include <cuda/std/utility>
+#endif
+
 namespace TNL::Algorithms::Sorting::detail {
 
 /**
- * \brief Swaps two values in host and device code.
+ * \brief This function swaps two values, working for any value type in both host and device code.
  *
- * `std::swap` is not used because NVCC treats it as host-only
- * for value types without `constexpr` special member functions.
- *
- * \param a The first value.
- * \param b The second value.
+ * std::swap is not used because NVCC treats it as host-only for element types without
+ * constexpr special member functions. In CUDA builds, cuda::std::swap from CCCL is
+ * used instead. HIP does not provide an equivalent cuda/std implementation, so a
+ * manual swap is used there (and on all other platforms).
  */
 template< typename Value >
 __cuda_callable__
 constexpr void
 swapValues( Value& a, Value& b ) noexcept
 {
+#if defined( __CUDACC__ ) && ! defined( __HIP__ )
+   cuda::std::swap( a, b );
+#else
    Value tmp = a;
    a = b;
    b = tmp;
+#endif
 }
 
 #if defined( __CUDACC__ ) || defined( __HIP__ )

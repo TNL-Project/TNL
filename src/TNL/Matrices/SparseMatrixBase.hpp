@@ -176,6 +176,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    TNL_ASSERT_LT( column, this->getColumns(), "Sparse matrix column index is larger than number of matrix columns." );
 
    if( Base::isSymmetric() && row < column ) {
+      using std::swap;
       swap( row, column );
       TNL_ASSERT_LT( row, this->getRows(), "Column index is out of the symmetric part of the matrix after transposition." );
       TNL_ASSERT_LT( column, this->getColumns(), "Row index is out of the symmetric part of the matrix after transposition." );
@@ -245,6 +246,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    TNL_ASSERT_LT( column, this->getColumns(), "Sparse matrix column index is larger than number of matrix columns." );
 
    if( Base::isSymmetric() && row < column ) {
+      using std::swap;
       swap( row, column );
       if( row >= this->getRows() || column >= this->getColumns() )
          return 0;
@@ -1061,6 +1063,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    TNL_ASSERT_LT( column, this->getColumns(), "Sparse matrix column index is larger than number of matrix columns." );
 
    if( Base::isSymmetric() && row < column ) {
+      using std::swap;
       swap( row, column );
       if( row >= this->getRows() || column >= this->getColumns() )
          return paddingIndex< IndexType >;

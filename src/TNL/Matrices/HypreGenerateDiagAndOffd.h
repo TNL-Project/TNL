@@ -130,7 +130,8 @@ GenerateDiagAndOffd( hypre_CSRMatrix* A, hypre_ParCSRMatrix* matrix, HYPRE_BigIn
             return offd_j[ perm_view[ a ] ] < offd_j[ perm_view[ b ] ];
          },
          [ = ] __cuda_callable__( HYPRE_Int a, HYPRE_Int b ) mutable {  // swapper lambda function
-            TNL::swap( perm_view[ a ], perm_view[ b ] );
+            using std::swap;
+            swap( perm_view[ a ], perm_view[ b ] );
          } );
 
       // count offd columns

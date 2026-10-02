@@ -89,8 +89,9 @@ struct BitonicSort
     * \code{.cpp}
     * auto compare = [ = ] __cuda_callable__( int i, int j ) { return keys[ i ] < keys[ j ]; };
     * auto swap = [ = ] __cuda_callable__( int i, int j ) mutable {
-    *    TNL::swap( keys[ i ], keys[ j ] );
-    *    TNL::swap( payload[ i ], payload[ j ] );
+    *    using std::swap;
+    *    swap( keys[ i ], keys[ j ] );
+    *    swap( payload[ i ], payload[ j ] );
     * };
     * BitonicSort::inplaceSort< Devices::GPU >( 0, keys.getSize(), compare, swap );
     * \endcode

@@ -390,6 +390,19 @@ convertToString( const bool& value )
    return "false";
 }
 
+/**
+ * \brief This function swaps two strings.
+ *
+ * It delegates to the internal representation swap of the base `std::string`,
+ * hence it is constant-time like \ref std::swap for `std::basic_string`.
+ * It can be found by argument-dependent lookup in ADL-driven swap calls.
+ */
+constexpr void
+swap( String& a, String& b ) noexcept( noexcept( a.swap( b ) ) )
+{
+   a.swap( b );
+}
+
 }  // namespace TNL
 
 #include <TNL/String.hpp>

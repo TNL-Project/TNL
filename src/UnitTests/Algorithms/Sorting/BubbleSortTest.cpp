@@ -22,7 +22,8 @@ fetchAndSwapSorter( TNL::Containers::ArrayView< TYPE, TNL::Devices::Host > view 
    };
    auto Swap = [ = ]( int i, int j ) mutable
    {
-      TNL::swap( view[ i ], view[ j ] );
+      using std::swap;
+      swap( view[ i ], view[ j ] );
    };
    BubbleSort::inplaceSort< TNL::Devices::Host >( 0, view.getSize(), Cmp, Swap );
 }
@@ -71,7 +72,8 @@ fetchAndSwap_sortMiddle( TNL::Containers::ArrayView< int, TNL::Devices::Host > v
    };
    auto Swap = [ = ]( int i, int j ) mutable
    {
-      TNL::swap( view[ i ], view[ j ] );
+      using std::swap;
+      swap( view[ i ], view[ j ] );
    };
    BubbleSort::inplaceSort< TNL::Devices::Host >( from, to, Cmp, Swap );
 }

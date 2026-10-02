@@ -508,25 +508,6 @@ ceil( const T& value ) -> decltype( std::ceil( value ) )
 using std::conj;
 
 /**
- * \brief This function swaps values of two parameters.
- *
- * It assigns the value of `a` to the parameter `b` and vice versa.
- */
-template<
-   typename Type,
-   // enable_if is necessary to avoid ambiguity with std::swap in argument-dependent lookup
-   // (e.g. when the STL internally swaps pointers to TNL types such as TNL::String*)
-   std::enable_if_t< std::is_arithmetic_v< Type >, bool > = true >
-__cuda_callable__
-constexpr void
-swap( Type& a, Type& b ) noexcept
-{
-   Type tmp( a );
-   a = b;
-   b = tmp;
-}
-
-/**
  * \brief This function represents the signum function.
  *
  * It extracts the sign of `value`. In other words, the signum function projects
