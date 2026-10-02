@@ -527,7 +527,6 @@ debian:
                 - gcc:15
                 - gcc:16
                 # https://hub.docker.com/r/silkeh/clang
-                - silkeh/clang:15
                 - silkeh/clang:16
                 - silkeh/clang:17
                 - silkeh/clang:18

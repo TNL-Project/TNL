@@ -210,9 +210,9 @@ computing platform, and (optionally) some libraries.
   https://gitlab.com/tnl-project/tnl/-/issues/115).
 
 - __Supported compilers:__
-  You need a compiler which supports the [C++17](
-  https://en.wikipedia.org/wiki/C%2B%2B17) standard, for example [GCC](
-  https://gcc.gnu.org/) 8.0 or later or [Clang](http://clang.llvm.org/) 7 or
+  You need a compiler which supports the [C++20](
+  https://en.wikipedia.org/wiki/C%2B%2B20) standard, for example [GCC](
+  https://gcc.gnu.org/) 12 or later or [Clang](http://clang.llvm.org/) 16 or
   later.
 
   The [Microsoft Visual C++ (MSVC)](https://en.wikipedia.org/wiki/MSVC) compiler
@@ -331,7 +331,7 @@ Note that if you use TNL in a CMake project as suggested above, all necessary
 flags are imported from the TNL project and you do not need to specify them
 manually.
 
-- Enable the C++17 standard: `-std=c++17`
+- Enable the C++20 standard: `-std=c++20`
 - Configure the include path: `-I /path/to/include`
     - If you installed TNL with the install script, the include path is
       `<prefix>/include`, where `<prefix>` is the installation path (it is

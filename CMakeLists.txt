@@ -54,7 +54,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # set C++ standard
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -78,7 +78,7 @@ target_include_directories(
     INTERFACE $<BUILD_INTERFACE:${TNL_INCLUDE_DIRS}> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 # add compiler features to the interface
-target_compile_features(TNL INTERFACE cxx_std_17)
+target_compile_features(TNL INTERFACE cxx_std_20)
 
 # set C++ compiler flags
 include(cmake/cxx_flags.cmake)
@@ -147,7 +147,7 @@ if(TNL_USE_CUDA)
         set(TNL_BUILD_CUDA TRUE)
 
         # set C++ standard
-        set(CMAKE_CUDA_STANDARD 17)
+        set(CMAKE_CUDA_STANDARD 20)
         set(CMAKE_CUDA_STANDARD_REQUIRED ON)
         set(CMAKE_CUDA_EXTENSIONS OFF)
 
@@ -192,7 +192,7 @@ if(TNL_USE_HIP)
         set(TNL_BUILD_HIP TRUE)
 
         # set C++ standard
-        set(CMAKE_HIP_STANDARD 17)
+        set(CMAKE_HIP_STANDARD 20)
         set(CMAKE_HIP_STANDARD_REQUIRED ON)
         set(CMAKE_HIP_EXTENSIONS OFF)
 

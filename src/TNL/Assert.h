@@ -33,13 +33,13 @@ struct AssertionError : public std::runtime_error
 
 // check the minimum version of the C++ standard required by TNL, otherwise
 // provide a useful error message for each supported compiler/platform
-#if __cplusplus < 201703L
+#if __cplusplus < 202002L
    #if defined( __clang__ ) || defined( __GNUC__ ) || defined( __GNUG__ )
-      #error "TNL requires the C++17 standard or later. Did you forget to specify the -std=c++17 compiler option?"
+      #error "TNL requires the C++20 standard or later. Did you forget to specify the -std=c++20 compiler option?"
    #elif defined( _MSC_VER )
-      #error "TNL requires the C++17 standard or later. Did you forget to specify the /std:c++17 compiler option?"
+      #error "TNL requires the C++20 standard or later. Did you forget to specify the /std:c++20 compiler option?"
    #else
-      #error "TNL requires the C++17 standard or later. Make sure it is enabled in your compiler options."
+      #error "TNL requires the C++20 standard or later. Make sure it is enabled in your compiler options."
    #endif
 #endif
 

@@ -2,11 +2,11 @@
 
 ## Project overview
 
-TNL (Template Numerical Library) is a C++17 library for developing efficient numerical solvers with native support for modern parallel architectures. It provides a unified interface for multi-core CPUs (OpenMP), NVIDIA GPUs (CUDA), and AMD GPUs (HIP), along with MPI support for distributed systems.
+TNL (Template Numerical Library) is a C++20 library for developing efficient numerical solvers with native support for modern parallel architectures. It provides a unified interface for multi-core CPUs (OpenMP), NVIDIA GPUs (CUDA), and AMD GPUs (HIP), along with MPI support for distributed systems.
 
 **Key characteristics:**
 
-- **Language**: C++17 with CUDA/HIP extensions
+- **Language**: C++20 with CUDA/HIP extensions
 - **Build system**: CMake 3.30+ with Ninja generator
 - **Target platforms**:
   - Linux (Arch Linux in CI), with support for GCC, Clang, NVHPC, and CUDA/HIP toolchains
@@ -30,7 +30,7 @@ TNL (Template Numerical Library) is a C++17 library for developing efficient num
 ### Prerequisites
 
 - CMake 3.30+
-- C++17 compiler (GCC, Clang, or NVHPC)
+- C++20 compiler (GCC, Clang, or NVHPC)
 - CUDA toolkit (optional)
 - ROCm/HIP (optional)
 - OpenMP (optional)

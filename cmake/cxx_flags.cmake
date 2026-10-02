@@ -69,6 +69,18 @@ target_compile_options(
 if(TNL_USE_CI_FLAGS AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "NVHPC")
     # enforce (more or less) warning-free builds
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror -Wno-error=deprecated -Wno-error=deprecated-declarations")
+    if(
+        CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang"
+        OR CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM"
+        OR CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 21
+    )
+        # GoogleTest triggers -Wcharacter-conversion for u8 literals, which are char8_t in C++20.
+        # The warning comes from GoogleTest's own sources, which quote-include headers and hence
+        # are not covered by -isystem (as with user code including GoogleTest headers).
+        # Clang before 21 does not know the warning, and -Werror turns the unknown-warning-option
+        # diagnostic into an error.
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-error=character-conversion")
+    endif()
 endif()
 
 if(DEFINED ENV{GITLAB_CI} AND CMAKE_CXX_COMPILER_ID STREQUAL "NVHPC")
