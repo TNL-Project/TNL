@@ -15,6 +15,7 @@ and a benchmark of the three-way `pivotPartition` operation (see
 
 - **BitonicSort** – TNL bitonic sort implementation
 - **Quicksort** – TNL quicksort implementation
+- **RadixSort** – native TNL LSD radix sort implementation
 - **CUBMergeSort** – `cub::DeviceMergeSort::SortKeys`
 - **CUBRadixSort** – `cub::DeviceRadixSort::SortKeys`
 - **MancaQuicksort** – Quicksort by Manca et al.
