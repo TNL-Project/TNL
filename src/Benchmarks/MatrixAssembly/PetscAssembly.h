@@ -19,7 +19,6 @@
    #include <TNL/Devices/Host.h>
    #include <TNL/TypeInfo.h>
 
-   #include "LaplaceProblem.h"
    #include "Utils.h"
 
 namespace TNL::Benchmarks::MatrixAssembly {
@@ -38,31 +37,33 @@ checkPetsc( PetscErrorCode error, const char* call )
    #define TNL_PETSC_CALL( call ) checkPetsc( call, #call )
 
 //! \brief Reads the matrix row by row and compares it with the exact matrix.
-template< typename Real, typename Index >
-void
-verifyPetscMatrix( Benchmark& benchmark, const LaplaceProblem< Real, Index >& problem, Mat matrix )
+template< typename Problem >
+std::string
+comparePetscMatrix( const Problem& problem, Mat matrix )
 {
    std::vector< PetscInt > rowPointers( 1, 0 );
    std::vector< PetscInt > columnIndexes;
-   std::vector< PetscScalar > data;
+   std::vector< PetscScalar > values;
    for( PetscInt row = 0; row < problem.getRows(); row++ ) {
       PetscInt size = 0;
       const PetscInt* columns = nullptr;
       const PetscScalar* rowValues = nullptr;
       TNL_PETSC_CALL( MatGetRow( matrix, row, &size, &columns, &rowValues ) );
       columnIndexes.insert( columnIndexes.end(), columns, columns + size );
-      data.insert( data.end(), rowValues, rowValues + size );
+      values.insert( values.end(), rowValues, rowValues + size );
       TNL_PETSC_CALL( MatRestoreRow( matrix, row, &size, &columns, &rowValues ) );
       rowPointers.push_back( columnIndexes.size() );
    }
-   reportVerification( benchmark, "PETSc", problem.compare( rowPointers, columnIndexes, data ) );
+   return problem.compareCSR( problem.getRows(), values.size(), rowPointers.data(), columnIndexes.data(), values.data() );
 }
 
 //! \brief Assembles a MATSEQAIJ matrix on the host with the COO interface.
-template< typename Real, typename Index >
+template< typename Problem >
 Mat
-assemblePetscHostMatrix( const LaplaceProblem< Real, Index >& problem )
+assemblePetscHostMatrix( const Problem& problem )
 {
+   using Index = typename Problem::IndexType;
+
    const Index rows = problem.getRows();
    const Index nonzeros = problem.getNonzeroElementsCount();
    Mat matrix = nullptr;
@@ -88,24 +89,20 @@ assemblePetscHostMatrix( const LaplaceProblem< Real, Index >& problem )
  * GPU lazily, so the copy is forced by getting the array of values on the device.
  * See \ref timeHostAssemblyAndTransfer for the measured operations.
  */
-template< typename Real, typename Device, typename Index >
+template< typename Real, typename Device, typename Index, typename Problem >
 void
-benchmarkPetscHostToGPU( Benchmark& benchmark, const LaplaceProblem< Real, Index >& problem, bool verify )
+benchmarkPetscHostToGPU( Benchmark& benchmark, const Problem& problem, bool verify )
 {
    #if ( defined( __CUDACC__ ) && defined( PETSC_HAVE_CUDA ) ) || ( defined( __HIP__ ) && defined( PETSC_HAVE_HIP ) )
    benchmark.setMetadataElement( { "format", "CSR" } );
 
    Mat hostMatrix = nullptr;
    Mat matrix = nullptr;
-   auto resetDevice = [ & ]()
+   auto destroy = [ & ]()
    {
       if( matrix != nullptr )
          TNL_PETSC_CALL( MatDestroy( &matrix ) );
       matrix = nullptr;
-   };
-   auto resetAll = [ & ]()
-   {
-      resetDevice();
       if( hostMatrix != nullptr )
          TNL_PETSC_CALL( MatDestroy( &hostMatrix ) );
       hostMatrix = nullptr;
@@ -127,12 +124,13 @@ benchmarkPetscHostToGPU( Benchmark& benchmark, const LaplaceProblem< Real, Index
       TNL_PETSC_CALL( MatSeqAIJHIPSPARSERestoreArrayRead( matrix, &deviceValues ) );
       #endif
    };
-   const bool transferred =
-      timeHostAssemblyAndTransfer< Device >( benchmark, "PETSc", resetAll, resetDevice, hostAssemble, transfer );
-
-   if( verify && transferred && matrix != nullptr )
-      verifyPetscMatrix( benchmark, problem, matrix );
-   resetAll();
+   auto compare = [ & ]()
+   {
+      return comparePetscMatrix( problem, matrix );
+   };
+   if( timeHostAssemblyAndTransfer< Device >( benchmark, "PETSc", destroy, hostAssemble, transfer ) && verify )
+      verifyMatrix( benchmark, "PETSc", "host assembly + transfer", compare );
+   destroy();
    #endif
 }
 
@@ -142,23 +140,20 @@ benchmarkPetscHostToGPU( Benchmark& benchmark, const LaplaceProblem< Real, Index
  * The matrix is assembled with the COO interface which is the most efficient way of
  * matrix assembly in PETSc, especially on GPUs:
  *
- * - `allocation`: creating the matrix, generating the COO row and column indexes on the
- *   host and `MatSetPreallocationCOO`, allocating the array of values on the device,
- * - `filling`: generating the values on the device and `MatSetValuesCOO` (which also
- *   assembles the matrix); for the SELL formats, the values are generated on the host because
- *   PETSc has no native COO assembly for SELL and its generic implementation reads them on the host,
- * - `assembly`: allocation + filling.
+ * - `assembly`: allocation (creating the matrix, generating the COO row and column indexes on the
+ *   host and `MatSetPreallocationCOO`, allocating the array of values on the device) and filling
+ *   (generating the values on the device and `MatSetValuesCOO`, which also assembles the matrix),
+ * - `refill`: generating new values on the device and `MatSetValuesCOO`, the result of
+ *   `MatSetPreallocationCOO` is reused.
+ *
+ * For the SELL formats, the values are generated on the host because PETSc has no native COO assembly for
+ * SELL and its generic implementation reads them on the host.
  *
  * The benchmark runs only for the precision PETSc was built with (\e PetscScalar).
  */
-template< typename Real, typename Device, typename Index >
+template< typename Real, typename Device, typename Index, typename Problem >
 void
-benchmarkPetscType(
-   Benchmark& benchmark,
-   const LaplaceProblem< Real, Index >& problem,
-   const std::string& format,
-   MatType matrixType,
-   bool verify )
+benchmarkPetscType( Benchmark& benchmark, const Problem& problem, const std::string& format, MatType matrixType, bool verify )
 {
    benchmark.setMetadataElement( { "format", format } );
 
@@ -206,10 +201,12 @@ benchmarkPetscType(
       TNL_PETSC_CALL( MatSetPreallocationCOO( matrix, nonzeros, cooRows.getData(), cooColumns.getData() ) );
       if( isSell )
          hostValues.setSize( nonzeros );
-      else
+      else {
+         offsets.setSize( rows + 1 );
          values.setSize( nonzeros );
+      }
    };
-   auto fill = [ & ]()
+   auto refill = [ & ]()
    {
       if( isSell ) {
          // the generic COO implementation used for SELL reads the values on the host
@@ -217,33 +214,38 @@ benchmarkPetscType(
          TNL_PETSC_CALL( MatSetValuesCOO( matrix, hostValues.getData(), INSERT_VALUES ) );
       }
       else {
-         problem.computeRowOffsets( offsets );
          problem.writeCOO( offsets, (PetscInt*) nullptr, (PetscInt*) nullptr, values.getData() );
          TNL_PETSC_CALL( MatSetValuesCOO( matrix, values.getData(), INSERT_VALUES ) );
       }
    };
-   auto assemble = [ & ]()
+   auto fill = [ & ]()
    {
-      allocate();
-      fill();
+      // the host offsets used for SELL are computed during the allocation
+      if( ! isSell )
+         problem.computeRowOffsets( offsets );
+      refill();
+   };
+   auto compare = [ & ]()
+   {
+      return comparePetscMatrix( problem, matrix );
    };
 
-   timeOperation< Device >( benchmark, "allocation", "PETSc", destroy, allocate );
-   timeOperation< Device >( benchmark, "filling", "PETSc", noReset, fill );
-   const bool assembled = timeOperation< Device >( benchmark, "assembly", "PETSc", destroy, assemble );
-
-   if( verify && assembled && matrix != nullptr )
-      verifyPetscMatrix( benchmark, problem, matrix );
+   if( timeAssembly< Device >( benchmark, "PETSc", destroy, allocate, fill ) ) {
+      if( verify )
+         verifyMatrix( benchmark, "PETSc", "assembly", compare );
+      if( timeRefill< Device >( benchmark, "PETSc", refill ) && verify ) {
+         // overwrite the values, otherwise a refill which does nothing would not be detected
+         TNL_PETSC_CALL( MatZeroEntries( matrix ) );
+         refill();
+         verifyMatrix( benchmark, "PETSc", "refill", compare );
+      }
+   }
    destroy();
 }
 
-template< typename Real, typename Device, typename Index >
+template< typename Real, typename Device, typename Index, typename Problem >
 void
-benchmarkPetsc(
-   Benchmark& benchmark,
-   const LaplaceProblem< Real, Index >& problem,
-   const std::set< std::string >& formats,
-   bool verify )
+benchmarkPetsc( Benchmark& benchmark, const Problem& problem, const std::set< std::string >& formats, bool verify )
 {
    if constexpr( std::is_same_v< Real, PetscScalar > && std::is_same_v< Index, PetscInt > ) {
       if constexpr( std::is_same_v< Device, Devices::Host > ) {
@@ -263,6 +265,8 @@ benchmarkPetsc(
             benchmarkPetscType< Real, Device, Index >( benchmark, problem, "CSR", MATSEQAIJHIPSPARSE, verify );
          if( formats.count( "SlicedEllpack" ) > 0 )
             benchmarkPetscType< Real, Device, Index >( benchmark, problem, "SlicedEllpack", MATSEQSELLHIP, verify );
+   #else
+         benchmark.addErrorMessage( "PETSc skipped: it was not built with the support of the GPU" );
    #endif
          if( formats.count( "CSR" ) > 0 )
             benchmarkPetscHostToGPU< Real, Device, Index >( benchmark, problem, verify );

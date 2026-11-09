@@ -87,6 +87,9 @@ endfunction()
 if(TNL_BUILD_CUDA)
     find_package(CUDAToolkit REQUIRED)
 endif()
+if(TNL_BUILD_HIP)
+    find_package(hipsparse REQUIRED)
+endif()
 
 # OPTIONAL_HOST skips building host-only targets in CUDA-enabled CI jobs
 tnl_add_backend_executables(
@@ -105,11 +108,24 @@ foreach(target backend IN ZIP_LISTS targets backends)
     endif()
     if(backend STREQUAL "CUDA")
         target_link_libraries(${target} PUBLIC CUDA::cusparse)
-        # TNL does not enable OpenMP for code compiled by nvcc, but the host assembly followed by
-        # the transfer to the GPU must run in parallel to be comparable with the host executable
-        if(TNL_BUILD_OPENMP)
-            target_compile_definitions(${target} PUBLIC HAVE_OPENMP)
-            target_compile_options(${target} PUBLIC $<$<COMPILE_LANGUAGE:CUDA>:-Xcompiler=${OpenMP_CXX_FLAGS}>)
+    elseif(backend STREQUAL "HIP")
+        target_link_libraries(${target} PUBLIC roc::hipsparse)
+    endif()
+    # TNL does not enable OpenMP for code compiled by the CUDA and HIP compilers, but the host assembly
+    # followed by the transfer to the GPU must run in parallel to be comparable with the host executable
+    if(NOT backend STREQUAL "HOST" AND TNL_BUILD_OPENMP)
+        target_compile_definitions(${target} PUBLIC HAVE_OPENMP)
+        target_compile_options(
+            ${target}
+            PUBLIC
+                $<$<COMPILE_LANG_AND_ID:CUDA,NVIDIA>:-Xcompiler=${OpenMP_CXX_FLAGS}>
+                $<$<COMPILE_LANG_AND_ID:CUDA,Clang>:${OpenMP_CXX_FLAGS}>
+                $<$<COMPILE_LANGUAGE:HIP>:-fopenmp>
+        )
+        if(backend STREQUAL "HIP")
+            # the HIP compiler is always Clang, so it must be linked with its own OpenMP runtime
+            target_link_options(${target} PUBLIC -fopenmp)
+        else()
             target_link_libraries(${target} PUBLIC OpenMP::OpenMP_CXX)
         endif()
     endif()
