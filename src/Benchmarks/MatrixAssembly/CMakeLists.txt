@@ -75,6 +75,16 @@ function(tnl_matrix_assembly_setup target is_gpu)
                 ${target}
                 PUBLIC CUDA::cusparse CUDA::curand CUDA::cublas CUDA::cublasLt CUDA::cusolver CUDA::cudart
             )
+        elseif(is_gpu AND TNL_BUILD_HIP)
+            # a static HIP build of Hypre needs the ROCm libraries it was configured with
+            foreach(_lib rocsparse rocrand rocblas rocsolver)
+                string(TOUPPER ${_lib} _LIB)
+                file(STRINGS ${_hypre_include}/HYPRE_config.h _using REGEX "^#define HYPRE_USING_${_LIB}")
+                if(_using)
+                    find_package(${_lib} REQUIRED)
+                    target_link_libraries(${target} PUBLIC roc::${_lib})
+                endif()
+            endforeach()
         endif()
     endif()
 
