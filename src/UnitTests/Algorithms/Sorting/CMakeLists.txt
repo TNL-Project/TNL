@@ -1,4 +1,5 @@
 tnl_add_test_executables(BubbleSortTest SOURCES BubbleSortTest.cpp BACKENDS HOST)
+tnl_add_test_executables(RadixSortHostTest SOURCES RadixSortHostTest.h BACKENDS HOST)
 
 tnl_add_test_executables(HostSorterTest SOURCES HostSorterTest.h BACKENDS HOST)
 
