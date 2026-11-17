@@ -9,7 +9,7 @@
 #endif
 
 #include "gtest/gtest.h"
-#include "../../DeviceMemory.h"
+#include "../../Environment.h"
 #include <type_traits>
 
 using namespace TNL;
@@ -123,7 +123,8 @@ test_isSorted_powersOfTwoSizes()
    constexpr int max_exp = std::is_same_v< DeviceType, Devices::GPU > ? sizeof( IndexType ) * 4 : sizeof( int ) * 4;
    // sizes above this threshold are always allocated in page-locked host memory
    constexpr std::size_t pinnedMemoryThreshold = 1UL << 30;
-   for( int exp = max_exp; exp >= 0; exp -= 4 ) {
+   auto testSize = [ & ]( int exp )
+   {
       const IndexType size = ( static_cast< IndexType >( 1 ) << exp ) + 1;
       const bool bigAllocation = static_cast< std::size_t >( size ) * sizeof( ValueType ) >= pinnedMemoryThreshold;
       if constexpr( std::is_same_v< DeviceType, Devices::GPU > ) {
@@ -149,12 +150,14 @@ test_isSorted_powersOfTwoSizes()
                GTEST_SKIP() << "not enough page-locked host memory for size 2^" << exp << " + 1";
             }
             checkIsSorted( array, exp, size );
-            continue;
+            return;
          }
       }
       ArrayType array( size );
       checkIsSorted( array, exp, size );
-   }
+   };
+   for( int exp = max_exp; exp >= 0; exp -= 4 )
+      testSize( exp );
 }
 
 // TYPED_TEST blocks that call wrapper functions
