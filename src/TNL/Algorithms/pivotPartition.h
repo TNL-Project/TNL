@@ -79,8 +79,15 @@ struct PivotPartitionResult
  * The operation completes synchronously - when the function returns, `data`
  * contains the partitioned data.
  *
- * Complexity: `O( N )` time and `O( 1 )` auxiliary storage, where `N` is the
- * size of `data`.
+ * Complexity: `O( N )` time, where `N` is the size of `data`. The auxiliary
+ * storage depends on the device: the host implementation partitions in
+ * place with `O( 1 )` auxiliary storage, while the GPU implementation
+ * partitions into a scratch array of `N` elements and copies the result
+ * back to `data`, i.e. it needs `O( N + B )` auxiliary storage in total,
+ * where `B = ceil( N / T )` is the number of GPU blocks and `T` is the
+ * size of the tile processed by one block. With the default launch
+ * configuration, `T` is 1024 elements (256 threads per block, 4 elements
+ * per thread).
  *
  * \tparam Array is a type of container to be partitioned. It can be, for
  *         example, \ref TNL::Containers::Array, \ref TNL::Containers::ArrayView,
@@ -94,19 +101,37 @@ struct PivotPartitionResult
  *              elements.
  * \param compare is an instance of the functor for comparison of two
  *                elements.
+ * \param launch_config kernel launch parameters. On the GPU, the operation
+ *                      runs on the given stream and the input is processed
+ *                      in tiles of `blockSize.x * 4` elements (4 elements
+ *                      per thread), so the block size influences the
+ *                      performance. A default-initialized block size is
+ *                      replaced by 256 threads per block, the grid size and
+ *                      the dynamic shared memory size are computed by the
+ *                      implementation. On the Sequential and Host devices
+ *                      there is no asynchronous execution, so the launch
+ *                      configuration is ignored.
  *
  * \return Boundaries of the less and greater buckets, see
  *         \ref PivotPartitionResult.
  */
 template< typename Array, typename Compare = std::less<>, typename = std::enable_if_t< IsArrayType< Array >::value > >
 [[nodiscard]] PivotPartitionResult< typename Array::IndexType >
-pivotPartition( Array& data, const typename Array::ValueType& pivot, const Compare& compare = Compare{} )
+pivotPartition(
+   Array& data,
+   const typename Array::ValueType& pivot,
+   const Compare& compare = Compare{},
+   typename Array::DeviceType::LaunchConfiguration launch_config = {} )
 {
    static_assert( ! std::is_const_v< Array >, "pivotPartition: the array to be partitioned in place must be non-const" );
    static_assert(
       ! std::is_const_v< typename Array::ValueType >,
       "pivotPartition: the array to be partitioned in place must have non-const elements" );
-   auto [ lessEnd, greaterBegin ] = detail::pivotPartition( data, pivot, compare );
+   static_assert(
+      ! std::is_same_v< Compare, typename Array::DeviceType::LaunchConfiguration >,
+      "pivotPartition: the launch configuration must be passed after the comparator, e.g. "
+      "pivotPartition( data, pivot, compare, launchConfig )" );
+   auto [ lessEnd, greaterBegin ] = detail::pivotPartition( data, pivot, compare, launch_config );
    return { lessEnd, greaterBegin };
 }
 
@@ -155,8 +180,15 @@ pivotPartition( Array& data, const typename Array::ValueType& pivot, const Compa
  * The operation completes synchronously - when the function returns,
  * `output` contains the partitioned data.
  *
- * Complexity: `O( N )` time, two passes over the input and `O( 1 )`
- * auxiliary storage, where `N` is the size of `input`.
+ * Complexity: `O( N )` time, where `N` is the size of `input`. The host
+ * implementation makes two passes over the input and needs `O( 1 )`
+ * auxiliary storage. The GPU implementation processes the input in two
+ * kernel passes with a device-wide scan of the per-block counts, i.e.
+ * `O( N + B )` work and `O( B )` auxiliary storage (excluding the supplied
+ * output), where `B = ceil( N / T )` is the number of GPU blocks and `T`
+ * is the size of the tile processed by one block. With the default launch
+ * configuration, `T` is 1024 elements (256 threads per block, 4 elements
+ * per thread).
  *
  * \tparam InputArray is a type of container with the input elements. It can
  *         be, for example, \ref TNL::Containers::Array,
@@ -175,6 +207,16 @@ pivotPartition( Array& data, const typename Array::ValueType& pivot, const Compa
  *              elements.
  * \param compare is an instance of the functor for comparison of two
  *                elements.
+ * \param launch_config kernel launch parameters. On the GPU, the operation
+ *                      runs on the given stream and the input is processed
+ *                      in tiles of `blockSize.x * 4` elements (4 elements
+ *                      per thread), so the block size influences the
+ *                      performance. A default-initialized block size is
+ *                      replaced by 256 threads per block, the grid size and
+ *                      the dynamic shared memory size are computed by the
+ *                      implementation. On the Sequential and Host devices
+ *                      there is no asynchronous execution, so the launch
+ *                      configuration is ignored.
  *
  * \return Boundaries of the less and greater buckets, see
  *         \ref PivotPartitionResult.
@@ -189,7 +231,8 @@ pivotPartition(
    const InputArray& input,
    OutputArray& output,
    const typename InputArray::ValueType& pivot,
-   const Compare& compare = Compare{} )
+   const Compare& compare = Compare{},
+   typename OutputArray::DeviceType::LaunchConfiguration launch_config = {} )
 {
    static_assert(
       std::is_same_v< typename InputArray::DeviceType, typename OutputArray::DeviceType >,
@@ -205,11 +248,15 @@ pivotPartition(
    static_assert(
       ! std::is_const_v< typename OutputArray::ValueType >, "pivotPartition: the output must have non-const elements" );
    static_assert( ! std::is_const_v< OutputArray >, "pivotPartition: the output must be non-const" );
+   static_assert(
+      ! std::is_same_v< Compare, typename OutputArray::DeviceType::LaunchConfiguration >,
+      "pivotPartition: the launch configuration must be passed after the comparator, e.g. "
+      "pivotPartition( input, output, pivot, compare, launchConfig )" );
 
    if( input.getSize() != output.getSize() )
       throw std::invalid_argument( "pivotPartition: input and output must have the same size" );
 
-   auto [ lessEnd, greaterBegin ] = detail::pivotPartition( input, output, pivot, compare );
+   auto [ lessEnd, greaterBegin ] = detail::pivotPartition( input, output, pivot, compare, launch_config );
    return { lessEnd, greaterBegin };
 }
 
