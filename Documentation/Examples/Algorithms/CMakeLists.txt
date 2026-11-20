@@ -6,6 +6,7 @@ set(COMMON_EXAMPLES
     SortingExample
     SortingExample2
     SortingExample3
+    pivotPartitionExample
     SequentialForExample
     parallelForScalarExample
     parallelForMultiIndexExample
