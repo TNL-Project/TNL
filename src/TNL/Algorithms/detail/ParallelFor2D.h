@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include <limits>
+#include <type_traits>
+
 #include <TNL/Backend.h>
 #include <TNL/Devices/Sequential.h>
 #include <TNL/Devices/Host.h>
@@ -70,24 +73,45 @@ void
 ParallelFor2DKernel( MultiIndex begin, MultiIndex end, Function f, FunctionArgs... args )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   // shift begin to the thread's initial position
-   begin.x() += blockIdx.x * blockDim.x + threadIdx.x;
-   begin.y() += blockIdx.y * blockDim.y + threadIdx.y;
+   using Index = typename MultiIndex::ValueType;
+   using Offset = std::common_type_t< std::make_unsigned_t< Index >, unsigned int >;
 
-   // initialize iteration index
-   MultiIndex i = begin;
+   // Use unsigned offset arithmetic to avoid signed overflow and
+   // implementation-defined conversions of large block and grid dimensions.
+   // The extent is exact modulo 2^N because end > begin. For offset < size,
+   // base + offset represents a value in [begin, end), so casting it back to
+   // Index yields that value on the supported two's-complement targets.
+   const Offset baseX = static_cast< Offset >( begin.x() );
+   const Offset baseY = static_cast< Offset >( begin.y() );
+   const Offset sizeX = static_cast< Offset >( end.x() ) - baseX;
+   const Offset sizeY = static_cast< Offset >( end.y() ) - baseY;
+   const Offset startX = static_cast< Offset >( blockIdx.x ) * blockDim.x + threadIdx.x;
+   const Offset startY = static_cast< Offset >( blockIdx.y ) * blockDim.y + threadIdx.y;
+   const Offset strideX = static_cast< Offset >( blockDim.x ) * gridDim.x;
+   const Offset strideY = static_cast< Offset >( blockDim.y ) * gridDim.y;
 
-   while( i.y() < end.y() ) {
-      while( i.x() < end.x() ) {
+   MultiIndex i;
+   Offset offsetY = startY;
+   while( offsetY < sizeY ) {
+      i.y() = static_cast< Index >( baseY + offsetY );
+      Offset offsetX = startX;
+      while( offsetX < sizeX ) {
+         i.x() = static_cast< Index >( baseX + offsetX );
          f( i, args... );
-         if( gridStride )
-            i.x() += blockDim.x * gridDim.x;
-         else
+         if constexpr( gridStride ) {
+            // break instead of adding the stride, which could wrap around in Offset
+            if( strideX >= sizeX - offsetX )
+               break;
+            offsetX += strideX;
+         }
+         else {
             break;
+         }
       }
-      if( gridStride ) {
-         i.x() = begin.x();
-         i.y() += blockDim.y * gridDim.y;
+      if constexpr( gridStride ) {
+         if( strideY >= sizeY - offsetY )
+            break;
+         offsetY += strideY;
       }
       else {
          break;
@@ -115,11 +139,11 @@ struct ParallelFor2D< Devices::Cuda >
 
       // check default-initialized blockSize, otherwise use the user-specified value
       if( launch_config.blockSize.x == 1 && launch_config.blockSize.y == 1 ) {
-         if( sizeX >= sizeY * sizeY ) {
+         if( sizeX / sizeY >= sizeY ) {
             launch_config.blockSize.x = TNL::min( 256, sizeX );
             launch_config.blockSize.y = 1;
          }
-         else if( sizeY >= sizeX * sizeX ) {
+         else if( sizeY / sizeX >= sizeX ) {
             launch_config.blockSize.x = 1;
             launch_config.blockSize.y = TNL::min( 256, sizeY );
          }
@@ -143,14 +167,28 @@ struct ParallelFor2D< Devices::Cuda >
       launch_config.gridSize.x = TNL::min(
          Backend::getMaxGridXSize( threadsPerXSlice ), Backend::getNumberOfBlocks( sizeX, launch_config.blockSize.x ) );
 
+      // The grid-stride step is computed in the unsigned index type, so the
+      // block-grid product must fit in that type: otherwise the start offsets
+      // and the stride wrap around and the loop may not terminate.
+      using Offset = std::common_type_t< std::make_unsigned_t< typename MultiIndex::ValueType >, unsigned int >;
+      const auto maxGridXStride =
+         static_cast< std::size_t >( std::numeric_limits< Offset >::max() ) / launch_config.blockSize.x;
+      launch_config.gridSize.x =
+         static_cast< unsigned int >( TNL::min( static_cast< std::size_t >( launch_config.gridSize.x ), maxGridXStride ) );
+
       const auto totalThreads = static_cast< std::size_t >( launch_config.blockSize.x ) * launch_config.blockSize.y
                               * static_cast< std::size_t >( launch_config.gridSize.x ) * launch_config.gridSize.y;
       const bool needsGridStride = totalThreads > Backend::getMaxThreadsPerGrid();
 
-      // Use MultiIndex rather than dim3 to avoid potential unsigned int overflow
+      // Use MultiIndex rather than dim3 to avoid potential unsigned int overflow.
+      // The grid count is computed from the block counts: the product of the
+      // block size and the grid size would be evaluated in 32 bits and could
+      // wrap around (or be zero) for grids with more than 2^32 threads.
       MultiIndex gridCount;
-      gridCount.x() = Backend::getNumberOfGrids( sizeX, launch_config.blockSize.x * launch_config.gridSize.x );
-      gridCount.y() = Backend::getNumberOfGrids( sizeY, launch_config.blockSize.y * launch_config.gridSize.y );
+      const auto blocksX = Backend::getNumberOfBlocks( sizeX, launch_config.blockSize.x );
+      gridCount.x() = Backend::getNumberOfGrids( blocksX, launch_config.gridSize.x );
+      const auto blocksY = Backend::getNumberOfBlocks( sizeY, launch_config.blockSize.y );
+      gridCount.y() = Backend::getNumberOfGrids( blocksY, launch_config.gridSize.y );
 
       if( ! needsGridStride && gridCount.x() == 1 && gridCount.y() == 1 ) {
          constexpr auto kernel = ParallelFor2DKernel< false, MultiIndex, Function, FunctionArgs... >;
