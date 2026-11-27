@@ -79,6 +79,16 @@ run_benchmark_host( Benchmark& benchmark, const char* distribution, const std::v
 
    BenchmarkResult result;
    benchmark.time< Devices::Host >( reset, "STL sort", sort, result );
+
+   auto sortQuicksort = [ &arr ]()
+   {
+      Quicksort::sort( arr );
+   };
+
+   benchmark.time< Devices::Host >( reset, "quicksort", sortQuicksort, result );
+
+   if( ! Algorithms::isAscending( arr ) )
+      throw std::runtime_error( "quicksort result is not sorted" );
 }
 
 #if defined( __CUDACC__ ) || defined( __HIP__ )
