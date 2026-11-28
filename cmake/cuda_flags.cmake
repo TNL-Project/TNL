@@ -63,6 +63,12 @@ if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA")
         )
     endif()
 
+    # nvcc does not use CMAKE_CXX_FLAGS, so the GCC-specific warning suppressions
+    # from cxx_flags.cmake must be passed to the CUDA host compiler explicitly
+    if(CMAKE_CUDA_HOST_COMPILER_ID STREQUAL "GNU")
+        set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} -Xcompiler -Wno-maybe-uninitialized")
+    endif()
+
     if(DEFINED ENV{GITLAB_CI} AND CMAKE_CUDA_HOST_COMPILER_ID STREQUAL "NVHPC")
         # need to disable some optimizations to lower memory usage in CI
         set(CMAKE_CUDA_FLAGS_RELEASE "-O2 -DNDEBUG")

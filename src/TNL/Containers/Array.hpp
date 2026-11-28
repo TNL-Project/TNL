@@ -107,7 +107,7 @@ Array< Value, Device, Index, Allocator >::Array( const std::initializer_list< In
    // Here we assume that the underlying array for std::initializer_list is
    // const T[N] as noted here:
    // https://en.cppreference.com/w/cpp/utility/initializer_list
-   Algorithms::copy< Device, Devices::Host >( this->getData(), &( *list.begin() ), list.size() );
+   Algorithms::copy< Device, Devices::Host >( this->getData(), &( *list.begin() ), this->getSize() );
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
@@ -125,7 +125,10 @@ Array< Value, Device, Index, Allocator >::Array( const std::vector< InValue >& v
 : allocator( allocator )
 {
    this->setSize( vector.size() );
-   Algorithms::copy< Device, Devices::Host >( this->getData(), vector.data(), vector.size() );
+   // copy the number of elements the array can hold, so that the count and the
+   // array size use the same index type (a size_t count against a signed index type
+   // triggers a -Warray-bounds false positive in GCC 16)
+   Algorithms::copy< Device, Devices::Host >( this->getData(), vector.data(), this->getSize() );
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
