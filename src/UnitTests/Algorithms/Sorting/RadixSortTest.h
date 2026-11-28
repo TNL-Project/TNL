@@ -261,7 +261,7 @@ TYPED_TEST( RadixSortTest, workspace_neverShrinks )
    const int grownAuxSize = workspace.aux.getSize();
    EXPECT_GE( grownAuxSize, bigSize );
    EXPECT_EQ( workspace.digitBase.getSize(), passes * 256 );
-   EXPECT_EQ( workspace.passFlags.getSize(), 2 * passes + 1 );
+   EXPECT_EQ( workspace.passFlags.getSize(), 2 * passes + 1 + ( TNL_RADIX_SORT_FUSED_HISTOGRAMS ? 1 : 0 ) );
 
    // a smaller sort keeps the grown buffers
    vec = makeRandomVector< TypeParam >( 100, 518 );
