@@ -216,7 +216,7 @@ quick( Type* indata, Type* buffer, Partition< Type >* partition, Block< Type >* 
       // if d<pivot then ll++ else ll
       lo = ( d < pivot ) * ( lo + 1 ) + ( d >= pivot ) * lo;
       // if d>pivot then lr++ else lr
-      hi = ( d <= pivot ) * ( hi ) + ( d > pivot ) * ( hi + 1 );
+      hi = ( d <= pivot ) * hi + ( d > pivot ) * ( hi + 1 );
 
       lmin = d;
       rmax = d;
@@ -228,7 +228,7 @@ quick( Type* indata, Type* buffer, Partition< Type >* partition, Block< Type >* 
 
       //count items smaller or bigger than the pivot
       lo = ( d < pivot ) * ( lo + 1 ) + ( d >= pivot ) * lo;
-      hi = ( d <= pivot ) * ( hi ) + ( d > pivot ) * ( hi + 1 );
+      hi = ( d <= pivot ) * hi + ( d > pivot ) * ( hi + 1 );
 
       //compute max and min of tile items
       lmin = min( lmin, d );

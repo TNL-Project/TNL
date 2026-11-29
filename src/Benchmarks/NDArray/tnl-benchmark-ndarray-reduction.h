@@ -80,10 +80,12 @@ benchmark_ndarray_reduction2D( Benchmark& benchmark, index_type size, index_type
    benchmark.setDatasetSize( datasetSize );
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "axis", convertToString( axis ) },
-           { "permutation", print_sequence( Permutation{} ) },
-           { "size", convertToString( size ) },
-           { "n", convertToString( n ) } } ) );
+         {
+            { "axis", convertToString( axis ) },
+            { "permutation", print_sequence( Permutation{} ) },
+            { "size", convertToString( size ) },
+            { "n", convertToString( n ) },
+         } ) );
    benchmark.time< Device >( reset, "TNL", compute );
 }
 
@@ -108,11 +110,13 @@ benchmark_ndarray_reduction3D( Benchmark& benchmark, index_type size, index_type
    benchmark.setDatasetSize( datasetSize );
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "axis", convertToString( axis ) },
-           { "permutation", print_sequence( Permutation{} ) },
-           { "size", convertToString( size ) },
-           { "m", convertToString( m ) },
-           { "n", convertToString( n ) } } ) );
+         {
+            { "axis", convertToString( axis ) },
+            { "permutation", print_sequence( Permutation{} ) },
+            { "size", convertToString( size ) },
+            { "m", convertToString( m ) },
+            { "n", convertToString( n ) },
+         } ) );
    benchmark.time< Device >( reset, "TNL", compute );
 }
 
@@ -142,12 +146,14 @@ benchmark_ndarray_reduction4D( Benchmark& benchmark, index_type size, index_type
    benchmark.setDatasetSize( datasetSize );
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "axis", convertToString( axis ) },
-           { "permutation", print_sequence( Permutation{} ) },
-           { "size", convertToString( size ) },
-           { "m", convertToString( m ) },
-           { "n", convertToString( n ) },
-           { "o", convertToString( o ) } } ) );
+         {
+            { "axis", convertToString( axis ) },
+            { "permutation", print_sequence( Permutation{} ) },
+            { "size", convertToString( size ) },
+            { "m", convertToString( m ) },
+            { "n", convertToString( n ) },
+            { "o", convertToString( o ) },
+         } ) );
    benchmark.time< Device >( reset, "TNL", compute );
 }
 
@@ -177,13 +183,15 @@ benchmark_ndarray_reduction5D( Benchmark& benchmark, index_type size, index_type
    benchmark.setDatasetSize( datasetSize );
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "axis", convertToString( axis ) },
-           { "permutation", print_sequence( Permutation{} ) },
-           { "size", convertToString( size ) },
-           { "m", convertToString( m ) },
-           { "n", convertToString( n ) },
-           { "o", convertToString( o ) },
-           { "p", convertToString( p ) } } ) );
+         {
+            { "axis", convertToString( axis ) },
+            { "permutation", print_sequence( Permutation{} ) },
+            { "size", convertToString( size ) },
+            { "m", convertToString( m ) },
+            { "n", convertToString( n ) },
+            { "o", convertToString( o ) },
+            { "p", convertToString( p ) },
+         } ) );
    benchmark.time< Device >( reset, "TNL", compute );
 }
 
@@ -221,14 +229,16 @@ benchmark_ndarray_reduction6D(
    benchmark.setDatasetSize( datasetSize );
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "axis", convertToString( axis ) },
-           { "permutation", print_sequence( Permutation{} ) },
-           { "size", convertToString( size ) },
-           { "m", convertToString( m ) },
-           { "n", convertToString( n ) },
-           { "o", convertToString( o ) },
-           { "p", convertToString( p ) },
-           { "q", convertToString( q ) } } ) );
+         {
+            { "axis", convertToString( axis ) },
+            { "permutation", print_sequence( Permutation{} ) },
+            { "size", convertToString( size ) },
+            { "m", convertToString( m ) },
+            { "n", convertToString( n ) },
+            { "o", convertToString( o ) },
+            { "p", convertToString( p ) },
+            { "q", convertToString( q ) },
+         } ) );
    benchmark.time< Device >( reset, "TNL", compute );
 }
 

@@ -2,8 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include <sstream>
-
 #include <TNL/Meshes/Mesh.h>
 #include <TNL/Meshes/MeshEntity.h>
 #include <TNL/Meshes/DefaultConfig.h>
@@ -76,12 +74,16 @@ TEST( MeshGeometryTest, Polygon2DAreaTest )
 {
    using PolygonTestMesh = Mesh< TestPolygon2DMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestPolygon2DMeshConfig, Devices::Host, Topologies::Polygon >;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    // Set up a non-convex 2D polygon.
 
-   PointType point0( 3.0, 4.0 ), point1( 5.0, 11.0 ), point2( 12.0, 8.0 ), point3( 9.0, 5.0 ), point4( 5.0, 6.0 );
+   PointType point0( 3.0, 4.0 );
+   PointType point1( 5.0, 11.0 );
+   PointType point2( 12.0, 8.0 );
+   PointType point3( 9.0, 5.0 );
+   PointType point4( 5.0, 6.0 );
 
    PolygonTestMesh mesh;
    MeshBuilder< PolygonTestMesh > meshBuilder;
@@ -111,8 +113,8 @@ TEST( MeshGeometryTest, Polygon3DAreaTest )
 {
    using PolygonTestMesh = Mesh< TestPolygon3DMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestPolygon3DMeshConfig, Devices::Host, Topologies::Polygon >;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    // Set up a non-convex 3D polygon, that is not aligned to any of the axis.
 
@@ -124,8 +126,11 @@ TEST( MeshGeometryTest, Polygon3DAreaTest )
              point4(  5.0,  6.0, 1.0 );*/
 
    // Above points rotated:
-   PointType point0( 1.25245, 4.16176, 2.66667 ), point1( 0.08280, 10.41230, 6.21105 ), point2( 7.16272, 11.94879, 3.86289 ),
-      point3( 5.86983, 8.12036, 2.56999 ), point4( 2.11438, 6.71405, 3.52860 );
+   PointType point0( 1.25245, 4.16176, 2.66667 );
+   PointType point1( 0.08280, 10.41230, 6.21105 );
+   PointType point2( 7.16272, 11.94879, 3.86289 );
+   PointType point3( 5.86983, 8.12036, 2.56999 );
+   PointType point4( 2.11438, 6.71405, 3.52860 );
 
    PolygonTestMesh mesh;
    MeshBuilder< PolygonTestMesh > meshBuilder;
@@ -154,11 +159,15 @@ TEST( MeshGeometryTest, WedgeAreaTest )
 {
    using WedgeTestMesh = Mesh< TestWedgeMeshConfig >;
    using WedgeMeshEntityType = MeshEntity< TestWedgeMeshConfig, Devices::Host, Topologies::Wedge >;
-   using VertexMeshEntityType = typename WedgeMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = WedgeMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
-   PointType point0( 10.0, 10.0, 10.0 ), point1( 14.0, 10.0, 10.0 ), point2( 12.0, 10.0, 16.0 ), point3( 10.0, 19.0, 10.0 ),
-      point4( 14.0, 19.0, 10.0 ), point5( 12.0, 19.0, 16.0 );
+   PointType point0( 10.0, 10.0, 10.0 );
+   PointType point1( 14.0, 10.0, 10.0 );
+   PointType point2( 12.0, 10.0, 16.0 );
+   PointType point3( 10.0, 19.0, 10.0 );
+   PointType point4( 14.0, 19.0, 10.0 );
+   PointType point5( 12.0, 19.0, 16.0 );
 
    WedgeTestMesh mesh;
    MeshBuilder< WedgeTestMesh > meshBuilder;
@@ -188,13 +197,16 @@ TEST( MeshGeometryTest, PyramidAreaTest )
 {
    using PyramidTestMesh = Mesh< TestPyramidMeshConfig >;
    using PyramidMeshEntityType = MeshEntity< TestPyramidMeshConfig, Devices::Host, Topologies::Pyramid >;
-   using VertexMeshEntityType = typename PyramidMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PyramidMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    // Set up a pyramid of height 10 with a square base of size 10.
 
-   PointType point0( 10.0, 10.0, 10.0 ), point1( 20.0, 10.0, 10.0 ), point2( 20.0, 20.0, 10.0 ), point3( 10.0, 20.0, 10.0 ),
-      point4( 15.0, 15.0, 20.0 );
+   PointType point0( 10.0, 10.0, 10.0 );
+   PointType point1( 20.0, 10.0, 10.0 );
+   PointType point2( 20.0, 20.0, 10.0 );
+   PointType point3( 10.0, 20.0, 10.0 );
+   PointType point4( 15.0, 15.0, 20.0 );
 
    PyramidTestMesh mesh;
    MeshBuilder< PyramidTestMesh > meshBuilder;
@@ -222,14 +234,20 @@ TEST( MeshGeometryTest, PolyhedronAreaTest )
 {
    using PolyhedronTestMesh = Mesh< TestPolyhedronMeshConfig >;
    using PolyhedronMeshEntityType = MeshEntity< TestPolyhedronMeshConfig, Devices::Host, Topologies::Polyhedron >;
-   using VertexMeshEntityType = typename PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    // Set up a cube of size 10 with a pyramid of height 10 sitting on top.
 
-   PointType point0( 10.0, 10.0, 10.0 ), point1( 20.0, 10.0, 10.0 ), point2( 10.0, 20.0, 10.0 ), point3( 20.0, 20.0, 10.0 ),
-      point4( 10.0, 10.0, 20.0 ), point5( 20.0, 10.0, 20.0 ), point6( 10.0, 20.0, 20.0 ), point7( 20.0, 20.0, 20.0 ),
-      point8( 15.0, 15.0, 30.0 );
+   PointType point0( 10.0, 10.0, 10.0 );
+   PointType point1( 20.0, 10.0, 10.0 );
+   PointType point2( 10.0, 20.0, 10.0 );
+   PointType point3( 20.0, 20.0, 10.0 );
+   PointType point4( 10.0, 10.0, 20.0 );
+   PointType point5( 20.0, 10.0, 20.0 );
+   PointType point6( 10.0, 20.0, 20.0 );
+   PointType point7( 20.0, 20.0, 20.0 );
+   PointType point8( 15.0, 15.0, 30.0 );
 
    PolyhedronTestMesh mesh;
    MeshBuilder< PolyhedronTestMesh > meshBuilder;
@@ -310,8 +328,8 @@ TEST( MeshGeometryTest, Polygon3DIsPlanarTest )
 {
    using PolygonTestMesh = Mesh< TestPolygon3DMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestPolygon3DMeshConfig, Devices::Host, Topologies::Polygon >;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    const PointType offset( 0.100, 0.125, 0.150 );
 
@@ -325,12 +343,18 @@ TEST( MeshGeometryTest, Polygon3DIsPlanarTest )
              point4(  5.0,  6.0, 1.0 );*/
 
    // Above points rotated:
-   PointType point0( 1.25245, 4.16176, 2.66667 ), point1( 0.08280, 10.41230, 6.21105 ), point2( 7.16272, 11.94879, 3.86289 ),
-      point3( 5.86983, 8.12036, 2.56999 ), point4( 2.11438, 6.71405, 3.52860 );
+   PointType point0( 1.25245, 4.16176, 2.66667 );
+   PointType point1( 0.08280, 10.41230, 6.21105 );
+   PointType point2( 7.16272, 11.94879, 3.86289 );
+   PointType point3( 5.86983, 8.12036, 2.56999 );
+   PointType point4( 2.11438, 6.71405, 3.52860 );
 
    // Previous 5 points deviated by offset:
-   PointType point0_( point0 + offset ), point1_( point1 + offset ), point2_( point2 + offset ), point3_( point3 + offset ),
-      point4_( point4 + offset );
+   PointType point0_( point0 + offset );
+   PointType point1_( point1 + offset );
+   PointType point2_( point2 + offset );
+   PointType point3_( point3 + offset );
+   PointType point4_( point4 + offset );
 
    PolygonTestMesh mesh;
    MeshBuilder< PolygonTestMesh > meshBuilder;
@@ -406,8 +430,8 @@ TEST( MeshGeometryTest, PolygonDecompositionTest )
 {
    using PolygonTestMesh = Mesh< TestPolygon2DMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestPolygon2DMeshConfig, Devices::Host, Topologies::Polygon >;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    PolygonTestMesh mesh;
    MeshBuilder< PolygonTestMesh > meshBuilder;
@@ -514,17 +538,31 @@ TEST( MeshGeometryTest, PolyhedronDecompositionTest )
 {
    using PolyhedronTestMesh = Mesh< TestPolyhedronMeshConfig >;
    using PolyhedronMeshEntityType = MeshEntity< TestPolyhedronMeshConfig, Devices::Host, Topologies::Polyhedron >;
-   using VertexMeshEntityType = typename PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
-   PointType point0( -1.25000, 1.16650, 1.20300 ), point1( -1.20683, 1.16951, 1.20537 ), point2( -1.16843, 1.19337, 1.17878 ),
-      point3( -1.21025, 1.21901, 1.15383 ), point4( -1.25000, 1.21280, 1.15670 ), point5( -1.20816, 1.25000, 1.16756 ),
-      point6( -1.25000, 1.25000, 1.18056 ), point7( -1.14802, 1.21553, 1.21165 ), point8( -1.16186, 1.25000, 1.21385 ),
-      point9( -1.20307, 1.17486, 1.25000 ), point10( -1.25000, 1.18056, 1.25000 ), point11( -1.15677, 1.22115, 1.25000 ),
-      point12( -1.18056, 1.25000, 1.25000 ), point13( -1.25000, 1.25000, 1.25000 ), point14( -1.09277, 1.20806, 1.19263 ),
-      point15( -1.07219, 1.22167, 1.17994 ), point16( -1.07215, 1.25000, 1.18679 ), point17( -1.05697, 1.21124, 1.19697 ),
-      point18( -1.04607, 1.21508, 1.22076 ), point19( -1.02140, 1.25000, 1.22293 ), point20( -1.06418, 1.22115, 1.25000 ),
-      point21( -1.04167, 1.25000, 1.25000 );
+   PointType point0( -1.25000, 1.16650, 1.20300 );
+   PointType point1( -1.20683, 1.16951, 1.20537 );
+   PointType point2( -1.16843, 1.19337, 1.17878 );
+   PointType point3( -1.21025, 1.21901, 1.15383 );
+   PointType point4( -1.25000, 1.21280, 1.15670 );
+   PointType point5( -1.20816, 1.25000, 1.16756 );
+   PointType point6( -1.25000, 1.25000, 1.18056 );
+   PointType point7( -1.14802, 1.21553, 1.21165 );
+   PointType point8( -1.16186, 1.25000, 1.21385 );
+   PointType point9( -1.20307, 1.17486, 1.25000 );
+   PointType point10( -1.25000, 1.18056, 1.25000 );
+   PointType point11( -1.15677, 1.22115, 1.25000 );
+   PointType point12( -1.18056, 1.25000, 1.25000 );
+   PointType point13( -1.25000, 1.25000, 1.25000 );
+   PointType point14( -1.09277, 1.20806, 1.19263 );
+   PointType point15( -1.07219, 1.22167, 1.17994 );
+   PointType point16( -1.07215, 1.25000, 1.18679 );
+   PointType point17( -1.05697, 1.21124, 1.19697 );
+   PointType point18( -1.04607, 1.21508, 1.22076 );
+   PointType point19( -1.02140, 1.25000, 1.22293 );
+   PointType point20( -1.06418, 1.22115, 1.25000 );
+   PointType point21( -1.04167, 1.25000, 1.25000 );
 
    PolyhedronTestMesh mesh;
    MeshBuilder< PolyhedronTestMesh > meshBuilder;
@@ -760,15 +798,19 @@ TEST( MeshGeometryTest, Polygon3DGetPlanarMeshTest )
 {
    using PolygonTestMesh = Mesh< TestPolygon3DMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestPolygon3DMeshConfig, Devices::Host, Topologies::Polygon >;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
    const PointType offset( 0.100, 0.125, 0.150 );
 
    // Set up 1 planar and 1 non-planar polygons (quads)
 
-   PointType point0( 0.0, 0.0, 0.0 ), point1( 1.0, 0.0, 0.0 ), point2( 1.0, 1.0, 0.0 ), point3( 0.0, 1.0, 0.0 ),
-      point4( 2.0, 0.0, 0.0 ), point5( 2.0, 1.0, 0.0 );
+   PointType point0( 0.0, 0.0, 0.0 );
+   PointType point1( 1.0, 0.0, 0.0 );
+   PointType point2( 1.0, 1.0, 0.0 );
+   PointType point3( 0.0, 1.0, 0.0 );
+   PointType point4( 2.0, 0.0, 0.0 );
+   PointType point5( 2.0, 1.0, 0.0 );
 
    // 5th point deviated by offset:
    point5 += offset;
@@ -827,17 +869,31 @@ TEST( MeshGeometryTest, PolyhedronGetPlanarMeshTest )
 {
    using PolyhedronTestMesh = Mesh< TestPolyhedronMeshConfig >;
    using PolyhedronMeshEntityType = MeshEntity< TestPolyhedronMeshConfig, Devices::Host, Topologies::Polyhedron >;
-   using VertexMeshEntityType = typename PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
-   using PointType = typename VertexMeshEntityType::PointType;
+   using VertexMeshEntityType = PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PointType = VertexMeshEntityType::PointType;
 
-   PointType point0( -1.25000, 1.16650, 1.20300 ), point1( -1.20683, 1.16951, 1.20537 ), point2( -1.16843, 1.19337, 1.17878 ),
-      point3( -1.21025, 1.21901, 1.15383 ), point4( -1.25000, 1.21280, 1.15670 ), point5( -1.20816, 1.25000, 1.16756 ),
-      point6( -1.25000, 1.25000, 1.18056 ), point7( -1.14802, 1.21553, 1.21165 ), point8( -1.16186, 1.25000, 1.21385 ),
-      point9( -1.20307, 1.17486, 1.25000 ), point10( -1.25000, 1.18056, 1.25000 ), point11( -1.15677, 1.22115, 1.25000 ),
-      point12( -1.18056, 1.25000, 1.25000 ), point13( -1.25000, 1.25000, 1.25000 ), point14( -1.09277, 1.20806, 1.19263 ),
-      point15( -1.07219, 1.22167, 1.17994 ), point16( -1.07215, 1.25000, 1.18679 ), point17( -1.05697, 1.21124, 1.19697 ),
-      point18( -1.04607, 1.21508, 1.22076 ), point19( -1.02140, 1.25000, 1.22293 ), point20( -1.06418, 1.22115, 1.25000 ),
-      point21( -1.04167, 1.25000, 1.25000 );
+   PointType point0( -1.25000, 1.16650, 1.20300 );
+   PointType point1( -1.20683, 1.16951, 1.20537 );
+   PointType point2( -1.16843, 1.19337, 1.17878 );
+   PointType point3( -1.21025, 1.21901, 1.15383 );
+   PointType point4( -1.25000, 1.21280, 1.15670 );
+   PointType point5( -1.20816, 1.25000, 1.16756 );
+   PointType point6( -1.25000, 1.25000, 1.18056 );
+   PointType point7( -1.14802, 1.21553, 1.21165 );
+   PointType point8( -1.16186, 1.25000, 1.21385 );
+   PointType point9( -1.20307, 1.17486, 1.25000 );
+   PointType point10( -1.25000, 1.18056, 1.25000 );
+   PointType point11( -1.15677, 1.22115, 1.25000 );
+   PointType point12( -1.18056, 1.25000, 1.25000 );
+   PointType point13( -1.25000, 1.25000, 1.25000 );
+   PointType point14( -1.09277, 1.20806, 1.19263 );
+   PointType point15( -1.07219, 1.22167, 1.17994 );
+   PointType point16( -1.07215, 1.25000, 1.18679 );
+   PointType point17( -1.05697, 1.21124, 1.19697 );
+   PointType point18( -1.04607, 1.21508, 1.22076 );
+   PointType point19( -1.02140, 1.25000, 1.22293 );
+   PointType point20( -1.06418, 1.22115, 1.25000 );
+   PointType point21( -1.04167, 1.25000, 1.25000 );
 
    PolyhedronTestMesh mesh;
    MeshBuilder< PolyhedronTestMesh > meshBuilder;
@@ -1052,7 +1108,7 @@ TEST( MeshGeometryTest, PolyhedronGetPlanarMeshTest )
 TEST( MeshGeometryTest, TriangleGetRefinedMeshTest )
 {
    using TriangleTestMesh = Mesh< TestTriangleMeshConfig >;
-   using PointType = typename TriangleTestMesh::PointType;
+   using PointType = TriangleTestMesh::PointType;
 
    /****
     * We set-up the following situation
@@ -1073,7 +1129,10 @@ TEST( MeshGeometryTest, TriangleGetRefinedMeshTest )
             point0   edge2        point1
     */
 
-   PointType point0( 0.0, 0.0 ), point1( 1.0, 0.0 ), point2( 0.0, 1.0 ), point3( 1.0, 1.0 );
+   PointType point0( 0.0, 0.0 );
+   PointType point1( 1.0, 0.0 );
+   PointType point2( 0.0, 1.0 );
+   PointType point3( 1.0, 1.0 );
 
    MeshBuilder< TriangleTestMesh > meshBuilder;
    meshBuilder.setEntitiesCount( 4, 2 );
@@ -1102,10 +1161,14 @@ TEST( MeshGeometryTest, TriangleGetRefinedMeshTest )
 TEST( MeshGeometryTest, QuadrangleGetRefinedMeshTest )
 {
    using QuadrangleTestMesh = Mesh< TestQuadrangleMeshConfig >;
-   using PointType = typename QuadrangleTestMesh::PointType;
+   using PointType = QuadrangleTestMesh::PointType;
 
-   PointType point0( 0.0, 0.0 ), point1( 1.0, 0.0 ), point2( 0.0, 1.0 ), point3( 1.0, 1.0 ), point4( 0.0, 2.0 ),
-      point5( 1.0, 2.0 );
+   PointType point0( 0.0, 0.0 );
+   PointType point1( 1.0, 0.0 );
+   PointType point2( 0.0, 1.0 );
+   PointType point3( 1.0, 1.0 );
+   PointType point4( 0.0, 2.0 );
+   PointType point5( 1.0, 2.0 );
 
    MeshBuilder< QuadrangleTestMesh > meshBuilder;
    meshBuilder.setEntitiesCount( 6, 2 );
@@ -1138,10 +1201,13 @@ TEST( MeshGeometryTest, QuadrangleGetRefinedMeshTest )
 TEST( MeshGeometryTest, TetrahedronGetRefinedMeshTest )
 {
    using TetrahedronTestMesh = Mesh< TestTetrahedronMeshConfig >;
-   using PointType = typename TetrahedronTestMesh::PointType;
+   using PointType = TetrahedronTestMesh::PointType;
 
-   PointType point0( 0.0, 0.0, 0.0 ), point1( 1.0, 0.0, 0.0 ), point2( 0.0, 1.0, 0.0 ), point3( 0.0, 0.0, 1.0 ),
-      point4( 1.0, 1.0, 1.0 );
+   PointType point0( 0.0, 0.0, 0.0 );
+   PointType point1( 1.0, 0.0, 0.0 );
+   PointType point2( 0.0, 1.0, 0.0 );
+   PointType point3( 0.0, 0.0, 1.0 );
+   PointType point4( 1.0, 1.0, 1.0 );
 
    MeshBuilder< TetrahedronTestMesh > meshBuilder;
    meshBuilder.setEntitiesCount( 5, 2 );
@@ -1174,11 +1240,20 @@ TEST( MeshGeometryTest, TetrahedronGetRefinedMeshTest )
 TEST( MeshGeometryTest, HexahedronGetRefinedMeshTest )
 {
    using HexahedronTestMesh = Mesh< TestHexahedronMeshConfig >;
-   using PointType = typename HexahedronTestMesh::PointType;
+   using PointType = HexahedronTestMesh::PointType;
 
-   PointType point0( 0.0, 0.0, 0.0 ), point1( 1.0, 0.0, 0.0 ), point2( 1.0, 1.0, 0.0 ), point3( 0.0, 1.0, 0.0 ),
-      point4( 0.0, 0.0, 1.0 ), point5( 1.0, 0.0, 1.0 ), point6( 1.0, 1.0, 1.0 ), point7( 0.0, 1.0, 1.0 ),
-      point8( 0.0, 0.0, 2.0 ), point9( 1.0, 0.0, 2.0 ), point10( 1.0, 1.0, 2.0 ), point11( 0.0, 1.0, 2.0 );
+   PointType point0( 0.0, 0.0, 0.0 );
+   PointType point1( 1.0, 0.0, 0.0 );
+   PointType point2( 1.0, 1.0, 0.0 );
+   PointType point3( 0.0, 1.0, 0.0 );
+   PointType point4( 0.0, 0.0, 1.0 );
+   PointType point5( 1.0, 0.0, 1.0 );
+   PointType point6( 1.0, 1.0, 1.0 );
+   PointType point7( 0.0, 1.0, 1.0 );
+   PointType point8( 0.0, 0.0, 2.0 );
+   PointType point9( 1.0, 0.0, 2.0 );
+   PointType point10( 1.0, 1.0, 2.0 );
+   PointType point11( 0.0, 1.0, 2.0 );
 
    MeshBuilder< HexahedronTestMesh > meshBuilder;
    meshBuilder.setEntitiesCount( 12, 2 );

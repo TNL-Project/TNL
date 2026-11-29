@@ -123,7 +123,7 @@ getDiagonal_SparseMatrix_test()
          { 0, 0, 1.0 },
                        { 1, 1, 2.0 },
                                       { 2, 2, 3.0 },
-         { 3, 0, 1.0 },                              { 3, 3, 4.0 } } );
+         { 3, 0, 1.0 },                              { 3, 3, 4.0 }, } );
       // clang-format on
 
       auto diagonal = TNL::Matrices::getDiagonal( matrix );
@@ -138,11 +138,11 @@ getDiagonal_SparseMatrix_test()
    {
       // clang-format off
       MatrixType matrix( 5, 3, {
-         { 0, 0, 1.0 },                { 0, 2, 3.0 }, 
+         { 0, 0, 1.0 },                { 0, 2, 3.0 },
                         { 1, 1, 2.0 },
          { 2, 0, 2.0 },                { 2, 2, 3.0 },
-         { 3, 0, 1.0 },                { 3, 2, 4.0 }, 
-                        { 4, 1, 1.0 }, { 4, 2, 4.0 } 
+         { 3, 0, 1.0 },                { 3, 2, 4.0 },
+                        { 4, 1, 1.0 }, { 4, 2, 4.0 },
       } );
       // clang-format on
 
@@ -159,7 +159,7 @@ getDiagonal_SparseMatrix_test()
       MatrixType matrix( 3, 5, {
          { 0, 0, 1.0 },               { 0, 2, 3.0 },                { 0, 4, 5.0 },
                         { 1, 1, 2.0 },               { 1, 3, 4.0 },
-         { 2, 0, 2.0 },               { 2, 2, 3.0 },                { 2, 4, 6.0 }
+         { 2, 0, 2.0 },               { 2, 2, 3.0 },                { 2, 4, 6.0 },
       } );
       // clang-format on
 
@@ -177,7 +177,7 @@ getDiagonal_SparseMatrix_test()
          { 0, 0, 1.0 },
          { 0, 1, 5.0 },
                                { 2, 2, 3.0 },
-                                              { 3, 3, 4.0 } } );
+                                              { 3, 3, 4.0 }, } );
       // clang-format on
 
       auto diagonal = TNL::Matrices::getDiagonal( matrix );

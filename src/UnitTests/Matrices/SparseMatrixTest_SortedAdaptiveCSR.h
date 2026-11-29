@@ -5,5 +5,5 @@ const char* saveAndLoadFileName = "test_SparseMatrixTest_SortedAdaptiveCSR_segme
 
 using MatrixTypes = MatrixTypesTemplate< TNL::Algorithms::Segments::SortedAdaptiveCSR >;
 
-#include "SparseMatrixTest.h"
+#include "SparseMatrixTest.h"  // IWYU pragma: keep
 #include "../main.h"

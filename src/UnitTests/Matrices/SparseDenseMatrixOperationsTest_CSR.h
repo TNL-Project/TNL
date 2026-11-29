@@ -60,5 +60,5 @@ TNL::Matrices::SparseMatrix< TNL::Arithmetics::Complex< float >,
 #endif
    >;
 
-#include "SparseDenseMatrixOperationsTest.h"
+#include "SparseDenseMatrixOperationsTest.h"  // IWYU pragma: keep
 #include "../main.h"

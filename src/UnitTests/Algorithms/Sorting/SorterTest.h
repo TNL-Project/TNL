@@ -482,7 +482,7 @@ TYPED_TEST( SorterTest, valueType_uint8 )
 TYPED_TEST( SorterTest, valueType_float32 )
 {
    std::mt19937 rng( 8451 );
-   std::uniform_real_distribution< float > dist( -1000.0f, 1000.0f );
+   std::uniform_real_distribution< float > dist( -1000.0F, 1000.0F );
    int size = 1 << 16;
    std::vector< float > vec( size );
    std::generate(
@@ -718,7 +718,7 @@ fetchAndSwap_trackPayload(
    TNL::Containers::ArrayView< int, TNL::Devices::GPU > keys,
    TNL::Containers::ArrayView< int, TNL::Devices::GPU > payload )
 {
-   using Index = typename decltype( keys )::IndexType;
+   using Index = decltype( keys )::IndexType;
    auto Cmp = [ = ] __cuda_callable__( Index i, Index j )
    {
       return keys[ i ] < keys[ j ];

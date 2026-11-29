@@ -6,7 +6,7 @@
 #include <TNL/Backend/Macros.h>
 
 #include "DenseMatrixBenchmarkHelpers.h"
-#include "Wrappers/blasWrappers.h"
+#include "Wrappers/blasWrappers.h"  // IWYU pragma: keep
 
 #if defined( __CUDACC__ )
    #include "Wrappers/cublasWrappers.h"

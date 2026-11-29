@@ -76,10 +76,12 @@ struct ODESolversBenchmark
       for( int eoc_steps = 0; eoc_steps < eoc_steps_count; eoc_steps++ ) {
          benchmark.setMetadataColumns(
             TNL::Benchmarks::Benchmark::MetadataColumns(
-               { { "precision", TNL::getType< RealType >() },
-                 { "index type", TNL::getType< IndexType >() },
-                 { "solver", std::string( solverName ) },
-                 { "DOFs", convertToString( dofs ) } } ) );
+               {
+                  { "precision", TNL::getType< RealType >() },
+                  { "index type", TNL::getType< IndexType >() },
+                  { "solver", std::string( solverName ) },
+                  { "DOFs", convertToString( dofs ) },
+               } ) );
          solver.setStopTime( 1.0 );
          u = 0;
          std::size_t iterations = 1.0 / tau + 1;

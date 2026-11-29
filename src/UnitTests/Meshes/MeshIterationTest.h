@@ -99,10 +99,10 @@ testIteration(
 TEST( MeshTest, RegularMeshOfQuadranglesTest )
 {
    using QuadrangleMeshEntityType = MeshEntity< TestQuadrangleMeshConfig, Devices::Host, Topologies::Quadrangle >;
-   using EdgeMeshEntityType = typename QuadrangleMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using EdgeMeshEntityType = QuadrangleMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
    const IndexType xSize = 3;
@@ -232,11 +232,11 @@ TEST( MeshTest, RegularMeshOfQuadranglesTest )
 TEST( MeshTest, RegularMeshOfHexahedronsTest )
 {
    using HexahedronMeshEntityType = MeshEntity< TestHexahedronMeshConfig, Devices::Host, Topologies::Hexahedron >;
-   using QuadrangleMeshEntityType = typename HexahedronMeshEntityType::SubentityTraits< 2 >::SubentityType;
-   using EdgeMeshEntityType = typename HexahedronMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename HexahedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using QuadrangleMeshEntityType = HexahedronMeshEntityType::SubentityTraits< 2 >::SubentityType;
+   using EdgeMeshEntityType = HexahedronMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = HexahedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 3, RealType > >, "unexpected PointType" );
 
    const IndexType xSize = 3;

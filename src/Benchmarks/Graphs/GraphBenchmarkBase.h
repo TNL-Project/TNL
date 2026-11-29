@@ -18,8 +18,6 @@
 #include <TNL/Algorithms/Segments/TraversingLaunchConfigurations.h>
 #include <TNL/Matrices/SparseMatrix.h>
 #include <TNL/Matrices/MatrixOperations.h>
-#include <type_traits>
-#include <utility>
 #include <vector>
 
 //#define WITH_ROW_MAJOR_SLICED_ELLPACK

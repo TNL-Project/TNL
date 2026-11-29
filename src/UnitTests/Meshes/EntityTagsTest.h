@@ -42,9 +42,9 @@ public:
 TEST( MeshTest, RegularMeshOfQuadranglesTest )
 {
    using QuadrangleMeshEntityType = MeshEntity< TestQuadrangleMeshConfig, Devices::Host, Topologies::Quadrangle >;
-   using VertexMeshEntityType = typename QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using VertexMeshEntityType = QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
    const IndexType xSize( 3 );

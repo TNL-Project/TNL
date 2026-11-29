@@ -12,7 +12,7 @@
  * the device on which the Thrust algorithms called with thrust::host run.
  */
 
-#include <type_traits>
+#include <type_traits>  // IWYU pragma: keep
 
 #include <TNL/Devices/Host.h>
 #include <TNL/Devices/Sequential.h>

@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <queue>
-
 #include <TNL/Devices/Sequential.h>
 #include <TNL/Backend/Macros.h>
 #include <TNL/Functional.h>

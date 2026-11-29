@@ -34,7 +34,7 @@ timeTraverse( TNL::Benchmarks::Benchmark& benchmark, const Grid& grid )
       { "dimensions", TNL::convertToString( grid.getDimensions() ) },
       { "entity dimension", TNL::convertToString( EntityDimension ) },
       { "entities count", TNL::convertToString( grid.getEntitiesCount( EntityDimension ) ) },
-      { "operation", operation }
+      { "operation", operation },
    };
 
    TNL::Benchmarks::Benchmark::MetadataColumns forAllColumns( columns );

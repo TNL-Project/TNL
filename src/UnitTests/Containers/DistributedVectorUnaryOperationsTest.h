@@ -1,3 +1,3 @@
 #define DISTRIBUTED_VECTOR
-#include "VectorUnaryOperationsTest.h"
+#include "VectorUnaryOperationsTest.h"  // IWYU pragma: keep
 #include "../main_mpi.h"
