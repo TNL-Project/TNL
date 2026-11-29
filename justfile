@@ -158,7 +158,8 @@ check-python:
     #just _ensure-command mypy
     #mypy
 
-# Lints all library headers and other sources with clangd-tidy (via compile_commands.json)
+# Lints all headers and sources under src (and the Documentation examples) with
+# clangd-tidy (via compile_commands.json)
 check-clangd-tidy:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -179,7 +180,7 @@ check-clangd-tidy:
     # the example code lives in *.h files while the *.cpp and *.cu files are
     # one-line include wrappers, so clangd infers the compile command from a
     # sibling file (and .clangd switches them to CUDA mode)
-    mapfile -t headers < <(python3 -c "import json, os, glob; files = {e['file'] for e in json.load(open('$build_root/compile_commands.json'))}; doc = {os.path.realpath(f) for f in glob.glob('$root/Documentation/**/*.h', recursive=True)}; print(*sorted({os.path.realpath(f) for f in files if '/src/TNL/' in f} | doc), sep='\n')")
+    mapfile -t headers < <(python3 -c "import json, os, glob; files = {e['file'] for e in json.load(open('$build_root/compile_commands.json'))}; doc = {os.path.realpath(f) for f in glob.glob('$root/Documentation/**/*.h', recursive=True)}; print(*sorted({os.path.realpath(f) for f in files if f.startswith(os.path.join('$root', 'src/')) and f.endswith(('.h', '.hpp'))} | doc), sep='\n')")
     mapfile -t sources < <(python3 -c "import json, os, glob; files = {e['file'] for e in json.load(open('$build_root/compile_commands.json'))}; doc = {os.path.realpath(f) for f in glob.glob('$root/Documentation/**/*.h', recursive=True)}; print(*sorted({os.path.realpath(f) for f in files if f.endswith(('.cu', '.cpp')) and f.startswith('$root') and not f.startswith('$build_root')} - doc), sep='\n')")
     # clangd-tidy runs a single clangd server for all given files and keeps the preamble of every
     # opened document in memory, so one invocation over the whole list grows to tens of GiB and gets

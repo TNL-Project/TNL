@@ -81,12 +81,12 @@ Documentation:
   CommentFormat: Doxygen
 
 ---
-# Library headers are parsed by clangd in CUDA mode so that the device code guarded
+# Headers under src/ are parsed by clangd in CUDA mode so that the device code guarded
 # by "#if defined( __CUDACC__ ) || defined( __HIP__ )" is also checked (the -xcu flag
 # is needed because clangd implies the CUDA language from the file extension only
 # for .cu files).
 If:
-  PathMatch: src/TNL/.*
+  PathMatch: src/.*\.(h|hpp)$
   # Headers that end with '#include "X.hpp"' which pulls new CCCL headers after the
   # preamble are parsed in host mode instead, see the block below.
   PathExclude:
