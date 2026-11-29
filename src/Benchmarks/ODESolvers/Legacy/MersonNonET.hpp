@@ -274,7 +274,7 @@ MersonNonET< Vector, SolverMonitor >::computeKFunctions(
       const IndexType threadsPerGrid = Backend::getMaxGridXSize() * cudaBlockSize.x;
 
       rhsFunction( time, tau, u_view, k1_view );
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
 
       for( IndexType gridIdx = 0; gridIdx < cudaGrids; gridIdx++ ) {
          const IndexType gridOffset = gridIdx * threadsPerGrid;
@@ -288,9 +288,9 @@ MersonNonET< Vector, SolverMonitor >::computeKFunctions(
             &_k1[ gridOffset ],
             &_kAux[ gridOffset ] );
       }
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
       rhsFunction( time + tau_3, tau, kAux_view, k2_view );
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
 
       for( IndexType gridIdx = 0; gridIdx < cudaGrids; gridIdx++ ) {
          const IndexType gridOffset = gridIdx * threadsPerGrid;
@@ -305,9 +305,9 @@ MersonNonET< Vector, SolverMonitor >::computeKFunctions(
             &_k2[ gridOffset ],
             &_kAux[ gridOffset ] );
       }
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
       rhsFunction( time + tau_3, tau, kAux_view, k3_view );
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
 
       for( IndexType gridIdx = 0; gridIdx < cudaGrids; gridIdx++ ) {
          const IndexType gridOffset = gridIdx * threadsPerGrid;
@@ -322,9 +322,9 @@ MersonNonET< Vector, SolverMonitor >::computeKFunctions(
             &_k3[ gridOffset ],
             &_kAux[ gridOffset ] );
       }
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
       rhsFunction( time + 0.5 * tau, tau, kAux_view, k4_view );
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
 
       for( IndexType gridIdx = 0; gridIdx < cudaGrids; gridIdx++ ) {
          const IndexType gridOffset = gridIdx * threadsPerGrid;
@@ -340,9 +340,9 @@ MersonNonET< Vector, SolverMonitor >::computeKFunctions(
             &_k4[ gridOffset ],
             &_kAux[ gridOffset ] );
       }
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
       rhsFunction( time + tau, tau, kAux_view, k5_view );
-      Backend::streamSynchronize( 0 );
+      Backend::streamSynchronize( 0 );  // NOLINT(modernize-use-nullptr)
    }
 }
 
