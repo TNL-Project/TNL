@@ -72,8 +72,9 @@ createCompleteDirectedGraph( GraphType& graph )
             graph.setEdgeWeight( i, j, weight );
             weight += 1.0;
          }
-         else
+         else {
             graph.setEdgeWeight( i, j, 0.0 );  // zero weights are omitted in these tests
+         }
       }
    }
 }
