@@ -98,8 +98,8 @@ test_forElements_Range()
 
    TNL::Matrices::forElements(
       matrix,
-      (Index) 1,
-      (Index) 4,
+      static_cast< Index >( 1 ),
+      static_cast< Index >( 4 ),
       [ = ] __cuda_callable__( Index rowIdx, Index localIdx, Index columnIdx, const Real& value ) mutable
       {
          // A wrong column index spoils the stored value, which is checked on the host.
@@ -117,8 +117,8 @@ test_forElements_Range()
 
    TNL::Matrices::forElements(
       constMatrix,
-      (Index) 1,
-      (Index) 4,
+      static_cast< Index >( 1 ),
+      static_cast< Index >( 4 ),
       [ = ] __cuda_callable__( Index rowIdx, Index localIdx, Index columnIdx, const Real& value ) mutable
       {
          // A wrong column index spoils the stored value, which is checked on the host.
@@ -187,7 +187,7 @@ test_forRows()
    using Index = typename TestType::IndexType;
    using Device = typename TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
-   using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( (Index) 5 ) );
+   using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( static_cast< Index >( 5 ) ) );
    using RowView = typename MatrixType::RowView;
    using ConstRowView = typename MatrixType::ConstRowView;
 
@@ -213,7 +213,7 @@ test_forRows()
       rowSumsView[ row.getRowIndex() ] = sum;
    };
 
-   TNL::Matrices::forRows( matrix, (Index) 1, (Index) 4, f );
+   TNL::Matrices::forRows( matrix, static_cast< Index >( 1 ), static_cast< Index >( 4 ), f );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -224,7 +224,7 @@ test_forRows()
    const auto constMatrix = matrix;
    rowSums = 0;
 
-   TNL::Matrices::forRows( constMatrix, (Index) 1, (Index) 4, const_f );
+   TNL::Matrices::forRows( constMatrix, static_cast< Index >( 1 ), static_cast< Index >( 4 ), const_f );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -241,7 +241,7 @@ test_forAllRows()
    using Index = typename TestType::IndexType;
    using Device = typename TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
-   using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( (Index) 5 ) );
+   using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( static_cast< Index >( 5 ) ) );
    using RowView = typename MatrixType::RowView;
    using ConstRowView = typename MatrixType::ConstRowView;
 
@@ -298,7 +298,7 @@ test_variantsWithRowIndexesAndConditions()
    using Device = typename TestType::DeviceType;
    using RealVector = TNL::Containers::Vector< Real, Device, Index >;
    using IndexVector = TNL::Containers::Vector< Index, Device, Index >;
-   using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( (Index) 6 ) );
+   using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( static_cast< Index >( 6 ) ) );
    using RowView = typename MatrixType::RowView;
 
    const Index size = 6;
@@ -345,7 +345,7 @@ test_variantsWithRowIndexesAndConditions()
    };
 
    reset();
-   TNL::Matrices::forElements( matrix, (Index) 1, (Index) 4, recordElement );
+   TNL::Matrices::forElements( matrix, static_cast< Index >( 1 ), static_cast< Index >( 4 ), recordElement );
    check( { 1, 2, 3 } );
 
    reset();
@@ -357,11 +357,11 @@ test_variantsWithRowIndexesAndConditions()
    check( { 5, 0, 3, 2 } );
 
    reset();
-   TNL::Matrices::forElements( constMatrix, rowIndexes, (Index) 1, (Index) 3, recordElement );
+   TNL::Matrices::forElements( constMatrix, rowIndexes, static_cast< Index >( 1 ), static_cast< Index >( 3 ), recordElement );
    check( { 0, 3 } );
 
    reset();
-   TNL::Matrices::forElementsIf( matrix, (Index) 1, (Index) 5, evenRows, recordElement );
+   TNL::Matrices::forElementsIf( matrix, static_cast< Index >( 1 ), static_cast< Index >( 5 ), evenRows, recordElement );
    check( { 2, 4 } );
 
    reset();
@@ -369,11 +369,13 @@ test_variantsWithRowIndexesAndConditions()
    check( { 0, 2, 4 } );
 
    reset();
-   TNL::Matrices::forElementsIf( matrix, rowIndexes, (Index) 0, (Index) 4, evenRows, recordElement );
+   TNL::Matrices::forElementsIf(
+      matrix, rowIndexes, static_cast< Index >( 0 ), static_cast< Index >( 4 ), evenRows, recordElement );
    check( { 0, 2 } );
 
    reset();
-   TNL::Matrices::forElementsIf( constMatrix, rowIndexes, (Index) 2, (Index) 4, evenRows, recordElement );
+   TNL::Matrices::forElementsIf(
+      constMatrix, rowIndexes, static_cast< Index >( 2 ), static_cast< Index >( 4 ), evenRows, recordElement );
    check( { 2 } );
 
    reset();
@@ -381,11 +383,11 @@ test_variantsWithRowIndexesAndConditions()
    check( { 5, 0, 3, 2 } );
 
    reset();
-   TNL::Matrices::forRows( constMatrix, rowIndexes, (Index) 1, (Index) 3, recordRow );
+   TNL::Matrices::forRows( constMatrix, rowIndexes, static_cast< Index >( 1 ), static_cast< Index >( 3 ), recordRow );
    check( { 0, 3 } );
 
    reset();
-   TNL::Matrices::forRowsIf( matrix, (Index) 1, (Index) 5, evenRows, recordRow );
+   TNL::Matrices::forRowsIf( matrix, static_cast< Index >( 1 ), static_cast< Index >( 5 ), evenRows, recordRow );
    check( { 2, 4 } );
 
    reset();
@@ -393,11 +395,12 @@ test_variantsWithRowIndexesAndConditions()
    check( { 0, 2, 4 } );
 
    reset();
-   TNL::Matrices::forRowsIf( matrix, rowIndexes, (Index) 0, (Index) 4, evenRows, recordRow );
+   TNL::Matrices::forRowsIf( matrix, rowIndexes, static_cast< Index >( 0 ), static_cast< Index >( 4 ), evenRows, recordRow );
    check( { 0, 2 } );
 
    reset();
-   TNL::Matrices::forRowsIf( constMatrix, rowIndexes, (Index) 2, (Index) 4, evenRows, recordRow );
+   TNL::Matrices::forRowsIf(
+      constMatrix, rowIndexes, static_cast< Index >( 2 ), static_cast< Index >( 4 ), evenRows, recordRow );
    check( { 2 } );
 }
 

@@ -51,7 +51,7 @@ setupTestMatrix( MatrixType& matrix )
       for( IndexType localIdx = 0; localIdx < 5; localIdx++ ) {
          const IndexType column = row + ( localIdx - 2 );
          if( column >= 0 && column < cols )
-            matrix.setElement( row, column, (RealType) ( row * 10 + localIdx ) );
+            matrix.setElement( row, column, static_cast< RealType >( row * 10 + localIdx ) );
       }
    }
 }

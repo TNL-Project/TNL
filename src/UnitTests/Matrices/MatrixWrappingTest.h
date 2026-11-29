@@ -98,7 +98,7 @@ TYPED_TEST( MatrixTest, WrapMatrix )
    auto wrappedCSRMatrix = TNL::Matrices::wrapCSRMatrix< DeviceType >(
       rows, columns, csrMatrixRowPointers, csrMatrixValues, csrMatrixColumnIndexes );
    auto wrappedEllpackMatrix = TNL::Matrices::wrapEllpackMatrix< DeviceType, TNL::Algorithms::Segments::RowMajorOrder >(
-      rows, columns, (IndexType) 2, ellpackMatrixValues, ellpackMatrixColumnIndexes );
+      rows, columns, static_cast< IndexType >( 2 ), ellpackMatrixValues, ellpackMatrixColumnIndexes );
 
    EXPECT_EQ( denseMatrix, wrappedDenseMatrix );
    EXPECT_EQ( csrMatrix, wrappedCSRMatrix );

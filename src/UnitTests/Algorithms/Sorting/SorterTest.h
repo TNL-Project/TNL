@@ -600,7 +600,7 @@ struct TestStruct64B
 std::ostream&
 operator<<( std::ostream& out, const TestStruct64B& data )
 {
-   return out << (unsigned) data.m_data[ 0 ];
+   return out << static_cast< unsigned >( data.m_data[ 0 ] );
 }
 
 TYPED_TEST( SorterTest, struct_64b )
@@ -1048,7 +1048,7 @@ TEST( BitonicSortBlock, globalMemory )
          config.blockSize.x = blockSize;
          config.gridSize.x = blockSortGridSize;
          constexpr auto kernel = blockSortInplaceKernel< std::int64_t, long >;
-         TNL::Backend::launchKernelSync( kernel, config, arr.getView(), long( tileSize ) );
+         TNL::Backend::launchKernelSync( kernel, config, arr.getView(), static_cast< long >( tileSize ) );
 
          TNL::Containers::Array< std::int64_t, TNL::Devices::GPU, long > expected(
             sortTilesOnHost( vec, tileSize, std::greater<>{} ) );

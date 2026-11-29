@@ -235,7 +235,7 @@ TYPED_TEST( ReduceShortTest, sum )
       a.setSize( size );
       a.setValue( 1 );
 
-      auto res = reduce< typename ArrayType::DeviceType >( (Index) 0, size, a.getConstView(), TNL::Plus() );
+      auto res = reduce< typename ArrayType::DeviceType >( static_cast< Index >( 0 ), size, a.getConstView(), TNL::Plus() );
       EXPECT_EQ( res, size );
    }
 }
@@ -250,7 +250,8 @@ TYPED_TEST( ReduceShortTest, maxWithArg )
       a.setSize( size );
       iota( a, 1 );
 
-      auto res = reduceWithArgument< typename ArrayType::DeviceType >( (Index) 0, size, a.getConstView(), TNL::MaxWithArg{} );
+      auto res = reduceWithArgument< typename ArrayType::DeviceType >(
+         static_cast< Index >( 0 ), size, a.getConstView(), TNL::MaxWithArg{} );
       EXPECT_EQ( res.first, size );
       EXPECT_EQ( res.second, size - 1 );
    }
@@ -266,7 +267,8 @@ TYPED_TEST( ReduceShortTest, minWithArg )
       a.setSize( size );
       iota( a, 1 );
 
-      auto res = reduceWithArgument< typename ArrayType::DeviceType >( (Index) 0, size, a.getConstView(), TNL::MinWithArg{} );
+      auto res = reduceWithArgument< typename ArrayType::DeviceType >(
+         static_cast< Index >( 0 ), size, a.getConstView(), TNL::MinWithArg{} );
       EXPECT_EQ( res.first, 1 );
       EXPECT_EQ( res.second, 0 );
    }
@@ -369,7 +371,8 @@ testAnyWithArgShort()
    {
       return i == 17;
    };
-   auto res = reduceWithArgument< Device >( (Index) 10, (Index) 100, first_true, TNL::AnyWithArg{} );
+   auto res =
+      reduceWithArgument< Device >( static_cast< Index >( 10 ), static_cast< Index >( 100 ), first_true, TNL::AnyWithArg{} );
    EXPECT_TRUE( res.first );
    EXPECT_EQ( res.second, (Index) 17 );
 
@@ -377,7 +380,7 @@ testAnyWithArgShort()
    {
       return false;
    };
-   res = reduceWithArgument< Device >( (Index) 10, (Index) 100, all_false, TNL::AnyWithArg{} );
+   res = reduceWithArgument< Device >( static_cast< Index >( 10 ), static_cast< Index >( 100 ), all_false, TNL::AnyWithArg{} );
    EXPECT_FALSE( res.first );
    EXPECT_EQ( res.second, (Index) 10 );
 }

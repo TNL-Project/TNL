@@ -51,8 +51,8 @@ TEST( MeshTest, RegularMeshOfQuadranglesTest )
    const IndexType ySize( 4 );
    const RealType width( 1.0 );
    const RealType height( 1.0 );
-   const RealType hx( width / (RealType) xSize );
-   const RealType hy( height / (RealType) ySize );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
    const IndexType numberOfCells = xSize * ySize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 );
 

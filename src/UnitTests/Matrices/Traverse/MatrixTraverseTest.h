@@ -117,7 +117,8 @@ test_forAllElements()
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, const RealType& value ) mutable
       {
          if( columnIdx != paddingIndex && value != 0 )
-            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+               counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
    EXPECT_EQ( counter.getElement( 0 ), 5 );
 }
@@ -175,7 +176,8 @@ test_forElements_WithIndexArray()
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, const RealType& value ) mutable
       {
          if( columnIdx != paddingIndex && value != 0 )
-            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+               counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 2 );
@@ -224,7 +226,8 @@ test_forElements_WithFullIndexArray()
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, const RealType& value ) mutable
       {
          if( columnIdx != paddingIndex && value != 0 )
-            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+               counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 1 );
@@ -286,7 +289,8 @@ test_forElementsIf()
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, const RealType& value ) mutable
       {
          if( columnIdx != paddingIndex && value != 0 )
-            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+               counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
    EXPECT_EQ( counter.getElement( 0 ), 2 );  // rows 2, 3
 }
@@ -343,7 +347,8 @@ test_forAllElementsIf()
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, const RealType& value ) mutable
       {
          if( columnIdx != paddingIndex && value != 0 )
-            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+            TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+               counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 3 );  // rows 0, 2, 3
@@ -478,7 +483,8 @@ test_forRows_WithIndexArray()
       2,
       [ = ] __cuda_callable__( const ConstRowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+            counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 2 );
@@ -511,7 +517,8 @@ test_forRows_WithFullIndexArray()
       rowIndexes.getView(),
       [ = ] __cuda_callable__( RowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+            counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 2 );
@@ -523,7 +530,8 @@ test_forRows_WithFullIndexArray()
       rowIndexes.getView(),
       [ = ] __cuda_callable__( const ConstRowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+            counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 2 );
@@ -590,7 +598,8 @@ test_forRowsIf()
       },
       [ = ] __cuda_callable__( const ConstRowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+            counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 2 );
@@ -627,7 +636,8 @@ test_forAllRowsIf()
       },
       [ = ] __cuda_callable__( RowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+            counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 2 );
@@ -643,7 +653,8 @@ test_forAllRowsIf()
       },
       [ = ] __cuda_callable__( const ConstRowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< typename MatrixType::DeviceType >::add(
+            counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 3 );

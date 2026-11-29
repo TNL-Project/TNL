@@ -256,7 +256,7 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
          for( Index i = 0; i < localVerticesCount; i++ )
             mesh.vtkPointGhostTypes()[ i ] = 0;
          for( Index i = localVerticesCount; i < verticesCount; i++ ) {
-            mesh.vtkPointGhostTypes()[ i ] = (std::uint8_t) VTK::PointGhostTypes::DUPLICATEPOINT;
+            mesh.vtkPointGhostTypes()[ i ] = static_cast< std::uint8_t >( VTK::PointGhostTypes::DUPLICATEPOINT );
             mesh.getLocalMesh().template addEntityTag< 0 >( i, EntityTags::GhostEntity );
          }
 
@@ -265,7 +265,7 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
          for( Index i = 0; i < localCellsCount; i++ )
             mesh.vtkCellGhostTypes()[ i ] = 0;
          for( Index i = localCellsCount; i < cellsCount; i++ ) {
-            mesh.vtkCellGhostTypes()[ i ] = (std::uint8_t) VTK::CellGhostTypes::DUPLICATECELL;
+            mesh.vtkCellGhostTypes()[ i ] = static_cast< std::uint8_t >( VTK::CellGhostTypes::DUPLICATECELL );
             mesh.getLocalMesh().template addEntityTag< 2 >( i, EntityTags::GhostEntity );
          }
 

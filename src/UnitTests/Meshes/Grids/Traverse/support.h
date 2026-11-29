@@ -107,7 +107,7 @@ public:
       const Point& spaceSteps = grid.getSpaceSteps();
 
       for( Index i = 0; i < this->current.getSize(); i++ )
-         center[ i ] = origin[ i ] + ( this->current[ i ] + (Real) ( 0.5 * ! normals[ i ] ) ) * spaceSteps[ i ];
+         center[ i ] = origin[ i ] + ( this->current[ i ] + static_cast< Real >( 0.5 * ! normals[ i ] ) ) * spaceSteps[ i ];
 
       return center;
    }

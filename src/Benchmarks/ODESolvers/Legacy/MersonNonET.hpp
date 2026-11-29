@@ -594,7 +594,7 @@ updateUMersonNonET(
 {
 #ifdef __CUDACC__
    extern __shared__ void* d_u[];
-   RealType* du = (RealType*) d_u;
+   RealType* du = reinterpret_cast< RealType* >( d_u );
    const Index blockOffset = blockIdx.x * blockDim.x;
    const Index i = blockOffset + threadIdx.x;
    if( i < size )

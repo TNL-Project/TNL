@@ -202,7 +202,7 @@ updateUEulerNonET( const IndexType size, const RealType tau, const RealType* k1,
 {
 #ifdef __CUDACC__
    extern __shared__ void* d_u[];
-   RealType* du = (RealType*) d_u;
+   RealType* du = reinterpret_cast< RealType* >( d_u );
    const IndexType blockOffset = blockIdx.x * blockDim.x;
    const IndexType i = blockOffset + threadIdx.x;
    if( i < size )
