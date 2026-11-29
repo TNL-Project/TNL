@@ -83,7 +83,7 @@ test_reduceRows()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceRows( matrix, (IndexType) 1, (IndexType) 4, fetch, TNL::Plus{}, keep, (RealType) 0 );
+   TNL::Matrices::reduceRows( matrix, (IndexType) 1, (IndexType) 4, fetch, TNL::Plus(), keep, (RealType) 0 );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -93,7 +93,7 @@ test_reduceRows()
    const auto constMatrix( matrix );
    rowSums = 0;
 
-   TNL::Matrices::reduceRows( constMatrix, (IndexType) 1, (IndexType) 4, fetch, TNL::Plus{}, keep, (RealType) 0 );
+   TNL::Matrices::reduceRows( constMatrix, (IndexType) 1, (IndexType) 4, fetch, TNL::Plus(), keep, (RealType) 0 );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -128,7 +128,7 @@ test_reduceAllRows_explicit_identity()
 
    // Pass the identity explicitly to exercise the overload with the identity parameter,
    // even though TNL::Plus could deduce it (see test_reduceAllRows_deduced_identity).
-   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, keep, (RealType) 0 );
+   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), keep, (RealType) 0 );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 3 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -139,7 +139,7 @@ test_reduceAllRows_explicit_identity()
    const auto constMatrix( matrix );
    rowSums = 0;
 
-   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus{}, keep, (RealType) 0 );
+   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus(), keep, (RealType) 0 );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 3 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -223,7 +223,7 @@ test_reduceRowsIf()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus{}, store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus(), store, (RealType) 0 );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 3 );  // 1+2
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped
@@ -233,7 +233,7 @@ test_reduceRowsIf()
 
    const auto constMatrix( matrix );
    rowSums = 0;
-   TNL::Matrices::reduceRowsIf( constMatrix, (IndexType) 1, (IndexType) 5, condition, fetch, TNL::Plus{}, store, (RealType) 0 );
+   TNL::Matrices::reduceRowsIf( constMatrix, (IndexType) 1, (IndexType) 5, condition, fetch, TNL::Plus(), store, (RealType) 0 );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped by range
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped by condition
@@ -508,7 +508,7 @@ test_reduceRows_rectangularTailRow()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRows( view, fetch, TNL::Plus{}, keep, (RealType) 0 );
+   TNL::Matrices::reduceAllRows( view, fetch, TNL::Plus(), keep, (RealType) 0 );
 
    EXPECT_EQ( columnIndexSums.getElement( 0 ), 1 );  // columns 0 + 1
    EXPECT_EQ( columnIndexSums.getElement( 1 ), 3 );  // columns 0 + 1 + 2
@@ -670,15 +670,15 @@ test_reduceRows_Shapes()
          evenRows[ i ] = i % 2 == 0;
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, store );
+      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), store );
       checkSums( allRows );
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceAllRows( constView, fetch, TNL::Plus{}, store );
+      TNL::Matrices::reduceAllRows( constView, fetch, TNL::Plus(), store );
       checkSums( allRows );
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceRows( matrix, rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes );
+      TNL::Matrices::reduceRows( matrix, rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes );
       checkSums( allRows );
 
       sums.setValue( -1 );
@@ -689,7 +689,7 @@ test_reduceRows_Shapes()
             return rowIdx % 2 == 0;
          },
          fetch,
-         TNL::Plus{},
+         TNL::Plus(),
          storeWithRowIndexes );
       checkSums( evenRows );
 

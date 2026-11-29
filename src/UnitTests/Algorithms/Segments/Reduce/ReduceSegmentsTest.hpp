@@ -296,7 +296,7 @@ test_reduceSegments_StoreOncePerSegment()
          {
             return v_view[ globalIdx ];
          },
-         TNL::Plus{},
+         TNL::Plus(),
          store,
          launch_config );
       check( true );
@@ -307,7 +307,7 @@ test_reduceSegments_StoreOncePerSegment()
          {
             return v_view[ globalIdx ];
          },
-         TNL::Plus{},
+         TNL::Plus(),
          store,
          launch_config );
       check( true );
@@ -848,7 +848,7 @@ test_reduceSegmentsWithSegmentIndexes_IdentityOfOtherType()
       {
          result_view[ segmentIdx ] = res;
       };
-      TNL::Algorithms::Segments::reduceSegments( segments, segmentIndexes, fetch, TNL::Plus{}, keep, 0, launch_config );
+      TNL::Algorithms::Segments::reduceSegments( segments, segmentIndexes, fetch, TNL::Plus(), keep, 0, launch_config );
 
       hostResult = result;
       for( IndexType i = 0; i < segmentsCount; i += 2 ) {
@@ -1129,7 +1129,7 @@ test_reduce_SumOfMaximums()
       };
 
       // Perform complete reduction
-      const ValueType result = reduceAll( segments, segmentFetch, TNL::Max{}, finalFetch, TNL::Plus{}, launch_config );
+      const ValueType result = reduceAll( segments, segmentFetch, TNL::Max{}, finalFetch, TNL::Plus(), launch_config );
 
       TNL::Containers::Vector< ValueType, DeviceType, IndexType > resultVector( segmentsCount );
       resultVector.forAllElements(
@@ -1141,7 +1141,7 @@ test_reduce_SumOfMaximums()
 
       EXPECT_NEAR( result, expectedResult, 1e-10 );
 
-      const ValueType result2 = reduce( segments, 10, 100, segmentFetch, TNL::Max{}, finalFetch, TNL::Plus{}, launch_config );
+      const ValueType result2 = reduce( segments, 10, 100, segmentFetch, TNL::Max{}, finalFetch, TNL::Plus(), launch_config );
       auto expectedResult2 = TNL::sum( resultVector.getView( 10, 100 ) );
       EXPECT_NEAR( result2, expectedResult2, 1e-10 );
    }
@@ -1198,7 +1198,7 @@ test_reduce_ProductOfSums()
       };
 
       // Perform complete reduction
-      const ValueType result = reduceAll( segments, segmentFetch, TNL::Plus{}, finalFetch, TNL::Multiplies{}, launch_config );
+      const ValueType result = reduceAll( segments, segmentFetch, TNL::Plus(), finalFetch, TNL::Multiplies(), launch_config );
 
       TNL::Containers::Vector< ValueType, DeviceType, IndexType > resultVector( segmentsCount );
       resultVector.forAllElements(
@@ -1214,7 +1214,7 @@ test_reduce_ProductOfSums()
       EXPECT_NEAR( result, expectedResult, 1e-10 );
 
       const ValueType result2 =
-         reduce( segments, 2, 8, segmentFetch, TNL::Plus{}, finalFetch, TNL::Multiplies{}, launch_config );
+         reduce( segments, 2, 8, segmentFetch, TNL::Plus(), finalFetch, TNL::Multiplies(), launch_config );
       ValueType expectedResult2 = TNL::product( resultVector.getView( 2, 8 ) );
       EXPECT_NEAR( result2, expectedResult2, 1e-10 );
    }

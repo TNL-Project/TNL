@@ -49,7 +49,7 @@ benchmark_ndarray_reduction1D( Benchmark& benchmark, index_type size )
 
    auto compute = [ & ]()
    {
-      [[maybe_unused]] auto res = nd_reduce( input, TNL::Plus{}, 0 );
+      [[maybe_unused]] auto res = nd_reduce( input, TNL::Plus(), 0 );
    };
 
    const std::size_t datasetSize = size * sizeof( index_type );
@@ -72,7 +72,7 @@ benchmark_ndarray_reduction2D( Benchmark& benchmark, index_type size, index_type
 
    auto compute = [ & ]()
    {
-      nd_reduce< axis >( input, TNL::Plus{}, 0, result );
+      nd_reduce< axis >( input, TNL::Plus(), 0, result );
    };
 
    const std::size_t datasetSize = ( size * n + n ) * sizeof( index_type );
@@ -102,7 +102,7 @@ benchmark_ndarray_reduction3D( Benchmark& benchmark, index_type size, index_type
 
    auto compute = [ & ]()
    {
-      nd_reduce< axis >( input, TNL::Plus{}, 0, result );
+      nd_reduce< axis >( input, TNL::Plus(), 0, result );
    };
 
    const std::size_t datasetSize = ( m * n * size + m * n ) * sizeof( index_type );
@@ -136,7 +136,7 @@ benchmark_ndarray_reduction4D( Benchmark& benchmark, index_type size, index_type
 
    auto compute = [ & ]()
    {
-      nd_reduce< axis >( input_view, TNL::Plus{}, 0, result );
+      nd_reduce< axis >( input_view, TNL::Plus(), 0, result );
 
       result_host = result;
    };
@@ -173,7 +173,7 @@ benchmark_ndarray_reduction5D( Benchmark& benchmark, index_type size, index_type
 
    auto compute = [ & ]()
    {
-      nd_reduce< axis >( input_view, TNL::Plus{}, 0, result );
+      nd_reduce< axis >( input_view, TNL::Plus(), 0, result );
 
       result_host = result;
    };
@@ -219,7 +219,7 @@ benchmark_ndarray_reduction6D(
 
    auto compute = [ & ]()
    {
-      nd_reduce< axis >( input_view, TNL::Plus{}, 0, result );
+      nd_reduce< axis >( input_view, TNL::Plus(), 0, result );
 
       result_host = result;
    };

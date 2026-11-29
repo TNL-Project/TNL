@@ -80,7 +80,7 @@ test_reduceRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -105,7 +105,7 @@ test_reduceRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -144,7 +144,7 @@ test_reduceRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -168,7 +168,7 @@ test_reduceRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -204,7 +204,7 @@ test_reduceAllRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -227,7 +227,7 @@ test_reduceAllRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -264,7 +264,7 @@ test_reduceAllRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -286,7 +286,7 @@ test_reduceAllRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -543,11 +543,11 @@ test_reduceRows_Shapes()
       };
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, store );
+      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), store );
       checkSums();
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceRows( constView, rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes );
+      TNL::Matrices::reduceRows( constView, rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes );
       checkSums();
 
       maxColumns.setValue( -2 );
