@@ -17,7 +17,9 @@
 #include <TNL/Algorithms/Segments/BiEllpack.h>
 #include <TNL/Algorithms/Segments/SortedSegments.h>
 #include <TNL/Algorithms/Segments/TraversingLaunchConfigurations.h>
+#include <TNL/Containers/Array.h>
 #include <TNL/Devices/Cuda.h>
+#include <TNL/Devices/GPU.h>
 #include <TNL/Devices/Hip.h>
 #include <TNL/Devices/Host.h>
 #include <TNL/Matrices/SparseMatrix.h>
@@ -194,6 +196,12 @@ public:
 #ifdef WITH_SORTED_SEGMENTS
       config.addEntry< bool >( "with-sorted-segments", "Run benchmark with sorted segments.", true );
 #endif
+      config.addEntry< bool >(
+         "keep-gpu-allocation",
+         "Keep a small GPU allocation alive during the whole benchmark. Without it, the time of the small allocations made "
+         "in every iteration (scan buffers in TNL, temporary buffers in Gunrock) depends on whether some other small "
+         "allocation happens to exist, since the CUDA driver releases and re-maps its small-allocation block otherwise.",
+         true );
       config.addDelimiter( "Device settings:" );
       config.addEntry< TNL::String >( "device", "Device the computation will run on.", "all" );
       config.addEntryEnum< TNL::String >( "host" );
@@ -279,6 +287,16 @@ public:
 
       std::cout << "Graphs benchmark with " << TNL::getType< Real >() << " precision, " << TNL::getType< Index >()
                 << " index and device: " << device << '\n';
+
+#if defined( __CUDACC__ ) || defined( __HIP__ )
+      // The BFS of TNL and of Gunrock allocate and free small device buffers in every iteration. When no other small
+      // allocation exists, cudaFree releases the driver's block for small allocations and the next cudaMalloc maps it
+      // again, which made Gunrock's BFS about 6x slower on roadNet-CA. Any real application keeps some small allocations,
+      // so a persistent one gives all solvers the same, representative allocator state.
+      TNL::Containers::Array< char, TNL::Devices::GPU > persistentAllocation;
+      if( parameters.getParameter< bool >( "keep-gpu-allocation" ) )
+         persistentAllocation.setSize( 1 );
+#endif
 
       HostDigraph digraph;
       HostGraph graph;
