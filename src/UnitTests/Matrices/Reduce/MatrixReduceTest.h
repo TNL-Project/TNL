@@ -381,7 +381,7 @@ test_reduceRowsWithArgument()
 
       maxValues = 0;
       maxColumns = -1;
-      TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, reduce, store, (RealType) 0, launch_config );
+      TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 5 );
       EXPECT_EQ( maxColumns.getElement( 0 ), 4 );
@@ -398,7 +398,7 @@ test_reduceRowsWithArgument()
       maxColumns = -1;
       const auto constMatrix( matrix );
       TNL::Matrices::reduceRowsWithArgument(
-         constMatrix.getConstView(), 2, 4, fetch, reduce, store, (RealType) 0, launch_config );
+         constMatrix.getConstView(), 2, 4, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -415,7 +415,13 @@ test_reduceRowsWithArgument()
       maxValues = 0;
       maxColumns = -1;
       TNL::Matrices::reduceRowsWithArgument(
-         constMatrix.getConstView(), rowIndexes, fetch, reduce, storeWithRowIndexes, (RealType) 0, launch_config );
+         constMatrix.getConstView(),
+         rowIndexes,
+         fetch,
+         reduce,
+         storeWithRowIndexes,
+         static_cast< RealType >( 0 ),
+         launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -549,7 +555,8 @@ test_reduceRowsWithArgumentIf()
 
       maxValues = 0;
       maxColumns = -1;
-      TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, reduce, store, (RealType) 0, launch_config );
+      TNL::Matrices::reduceAllRowsWithArgumentIf(
+         matrix, condition, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -566,7 +573,7 @@ test_reduceRowsWithArgumentIf()
       maxValues = 0;
       maxColumns = -1;
       TNL::Matrices::reduceRowsWithArgumentIf(
-         constMatrix.getConstView(), 1, 4, condition, fetch, reduce, store, (RealType) 0, launch_config );
+         constMatrix.getConstView(), 1, 4, condition, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -590,7 +597,16 @@ test_reduceRowsWithArgumentIf()
       maxValues = 0;
       maxColumns = -1;
       TNL::Matrices::reduceRowsWithArgumentIf(
-         matrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, reduce, store, (RealType) 0, launch_config );
+         matrix,
+         rowIndexes,
+         0,
+         rowIndexes.getSize(),
+         conditionArray,
+         fetch,
+         reduce,
+         store,
+         static_cast< RealType >( 0 ),
+         launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // not in array
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -615,7 +631,7 @@ test_reduceRowsWithArgumentIf()
          fetch,
          reduce,
          store,
-         (RealType) 0,
+         static_cast< RealType >( 0 ),
          launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // not in array

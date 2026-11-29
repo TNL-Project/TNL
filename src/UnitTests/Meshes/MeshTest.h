@@ -629,8 +629,8 @@ TEST( MeshTest, RegularMeshOfTrianglesTest )
    const IndexType ySize( 5 );
    const RealType width( 1.0 );
    const RealType height( 1.0 );
-   const RealType hx( width / (RealType) xSize );
-   const RealType hy( height / (RealType) ySize );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
    const IndexType numberOfCells = 2 * xSize * ySize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 );
 
@@ -726,8 +726,8 @@ TEST( MeshTest, RegularMeshOfQuadranglesTest )
    const IndexType ySize( 4 );
    const RealType width( 1.0 );
    const RealType height( 1.0 );
-   const RealType hx( width / (RealType) xSize );
-   const RealType hy( height / (RealType) ySize );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
    const IndexType numberOfCells = xSize * ySize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 );
 
@@ -857,9 +857,9 @@ TEST( MeshTest, RegularMeshOfHexahedronsTest )
    const RealType width( 1.0 );
    const RealType height( 1.0 );
    const RealType depth( 1.0 );
-   const RealType hx( width / (RealType) xSize );
-   const RealType hy( height / (RealType) ySize );
-   const RealType hz( depth / (RealType) zSize );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
+   const RealType hz( depth / static_cast< RealType >( zSize ) );
    const IndexType numberOfCells = xSize * ySize * zSize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 ) * ( zSize + 1 );
 

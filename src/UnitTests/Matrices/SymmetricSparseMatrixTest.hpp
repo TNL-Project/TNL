@@ -979,7 +979,7 @@ test_reduceRows()
    auto fetch = [ = ] __cuda_callable__( IndexType row, IndexType column, const RealType& value ) mutable -> IndexType
    {
       if( value != RealType{ 0 } && row != column )
-         TNL::Algorithms::AtomicOperations< DeviceType >::add( rowLengths_view[ column ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< DeviceType >::add( rowLengths_view[ column ], static_cast< IndexType >( 1 ) );
       return value != RealType{ 0 };
    };
    auto keep = [ = ] __cuda_callable__( const IndexType rowIdx, const IndexType value ) mutable

@@ -37,25 +37,25 @@ setupTestMatrix( MatrixType& matrix )
    auto view = matrix.getView();
 
    // Row 0 has only diagonal (column 0) and superdiagonal (column 1) elements.
-   view.setElement( (IndexType) 0, (IndexType) 0, (RealType) 1.0 );
-   view.setElement( (IndexType) 0, (IndexType) 1, (RealType) 2.0 );
+   view.setElement( static_cast< IndexType >( 0 ), static_cast< IndexType >( 0 ), static_cast< RealType >( 1.0 ) );
+   view.setElement( static_cast< IndexType >( 0 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 2.0 ) );
 
    // Rows 1-3 have all three bands.
-   view.setElement( (IndexType) 1, (IndexType) 0, (RealType) 3.0 );
-   view.setElement( (IndexType) 1, (IndexType) 1, (RealType) 4.0 );
-   view.setElement( (IndexType) 1, (IndexType) 2, (RealType) 5.0 );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 0 ), static_cast< RealType >( 3.0 ) );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 4.0 ) );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 5.0 ) );
 
-   view.setElement( (IndexType) 2, (IndexType) 1, (RealType) 6.0 );
-   view.setElement( (IndexType) 2, (IndexType) 2, (RealType) 7.0 );
-   view.setElement( (IndexType) 2, (IndexType) 3, (RealType) 8.0 );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 6.0 ) );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 7.0 ) );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 8.0 ) );
 
-   view.setElement( (IndexType) 3, (IndexType) 2, (RealType) 9.0 );
-   view.setElement( (IndexType) 3, (IndexType) 3, (RealType) 10.0 );
-   view.setElement( (IndexType) 3, (IndexType) 4, (RealType) 11.0 );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 9.0 ) );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 10.0 ) );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 4 ), static_cast< RealType >( 11.0 ) );
 
    // Row 4 has only subdiagonal (column 3) and diagonal (column 4) elements.
-   view.setElement( (IndexType) 4, (IndexType) 3, (RealType) 12.0 );
-   view.setElement( (IndexType) 4, (IndexType) 4, (RealType) 13.0 );
+   view.setElement( static_cast< IndexType >( 4 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 12.0 ) );
+   view.setElement( static_cast< IndexType >( 4 ), static_cast< IndexType >( 4 ), static_cast< RealType >( 13.0 ) );
 }
 
 template< typename MatrixType >
@@ -77,8 +77,8 @@ test_forElements_Range()
    // Process rows 1 to 4 (i.e., rows 1, 2, 3).
    TNL::Matrices::forElements(
       view,
-      (IndexType) 1,
-      (IndexType) 4,
+      static_cast< IndexType >( 1 ),
+      static_cast< IndexType >( 4 ),
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, RealType& value ) mutable
       {
          // For TridiagonalMatrix, columnIdx is the actual column index, not just localIdx. A wrong column
@@ -98,8 +98,8 @@ test_forElements_Range()
 
    TNL::Matrices::forElements(
       constView,
-      (IndexType) 1,
-      (IndexType) 4,
+      static_cast< IndexType >( 1 ),
+      static_cast< IndexType >( 4 ),
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, const RealType& value ) mutable
       {
          TNL::Algorithms::AtomicOperations< DeviceType >::add( rowSumsView[ rowIdx ], value );
@@ -172,8 +172,8 @@ test_forElements_WithIndexArray()
    TNL::Matrices::forElements(
       view,
       rowIndexes.getView(),
-      (IndexType) 0,
-      (IndexType) 2,
+      static_cast< IndexType >( 0 ),
+      static_cast< IndexType >( 2 ),
       [ = ] __cuda_callable__( IndexType rowIdx, IndexType localIdx, IndexType columnIdx, RealType& value ) mutable
       {
          TNL::Algorithms::AtomicOperations< DeviceType >::add( rowSumsView[ rowIdx ], value );
@@ -222,8 +222,8 @@ test_forElementsIf()
    // Process even rows.
    TNL::Matrices::forElementsIf(
       view,
-      (IndexType) 0,
-      (IndexType) 5,
+      static_cast< IndexType >( 0 ),
+      static_cast< IndexType >( 5 ),
       [ = ] __cuda_callable__( IndexType rowIdx ) -> bool
       {
          return rowIdx % 2 == 0;
@@ -244,8 +244,8 @@ test_forElementsIf()
 
    TNL::Matrices::forElementsIf(
       constView,
-      (IndexType) 0,
-      (IndexType) 5,
+      static_cast< IndexType >( 0 ),
+      static_cast< IndexType >( 5 ),
       [ = ] __cuda_callable__( IndexType rowIdx ) -> bool
       {
          return rowIdx < 2;
@@ -350,7 +350,7 @@ test_forRows()
       rowSumsView[ row.getRowIndex() ] = sum;
    };
 
-   TNL::Matrices::forRows( view, (IndexType) 1, (IndexType) 4, f );
+   TNL::Matrices::forRows( view, static_cast< IndexType >( 1 ), static_cast< IndexType >( 4 ), f );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -361,7 +361,7 @@ test_forRows()
    const auto constView = view;
    rowSums = 0;
 
-   TNL::Matrices::forRows( constView, (IndexType) 1, (IndexType) 4, const_f );
+   TNL::Matrices::forRows( constView, static_cast< IndexType >( 1 ), static_cast< IndexType >( 4 ), const_f );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -412,8 +412,8 @@ test_forRows_WithIndexArray()
    TNL::Matrices::forRows(
       view,
       rowIndexes.getView(),
-      (IndexType) 0,
-      (IndexType) 3,
+      static_cast< IndexType >( 0 ),
+      static_cast< IndexType >( 3 ),
       [ = ] __cuda_callable__( RowView& row ) mutable
       {
          RealType sum = 0;
@@ -469,8 +469,8 @@ test_forRowsIf()
 
    TNL::Matrices::forRowsIf(
       view,
-      (IndexType) 0,
-      (IndexType) 5,
+      static_cast< IndexType >( 0 ),
+      static_cast< IndexType >( 5 ),
       [ = ] __cuda_callable__( IndexType rowIdx ) -> bool
       {
          return rowIdx % 2 == 1;
@@ -494,8 +494,8 @@ test_forRowsIf()
 
    TNL::Matrices::forRowsIf(
       constView,
-      (IndexType) 0,
-      (IndexType) 5,
+      static_cast< IndexType >( 0 ),
+      static_cast< IndexType >( 5 ),
       [ = ] __cuda_callable__( IndexType rowIdx ) -> bool
       {
          return rowIdx < 2;
@@ -540,7 +540,7 @@ test_forAllRowsIf()
       },
       [ = ] __cuda_callable__( RowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< DeviceType >::add( counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 3 );
@@ -556,7 +556,7 @@ test_forAllRowsIf()
       },
       [ = ] __cuda_callable__( const ConstRowView& row ) mutable
       {
-         TNL::Algorithms::AtomicOperations< DeviceType >::add( counterView[ 0 ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< DeviceType >::add( counterView[ 0 ], static_cast< IndexType >( 1 ) );
       } );
 
    EXPECT_EQ( counter.getElement( 0 ), 4 );
@@ -651,7 +651,7 @@ test_forElements_Shapes()
       checkVisitedElements( visitedColumns, visitedValues, rows, columns, allRows );
 
       reset();
-      TNL::Matrices::forElements( matrix, (IndexType) 1, rows, record );
+      TNL::Matrices::forElements( matrix, static_cast< IndexType >( 1 ), rows, record );
       checkVisitedElements( visitedColumns, visitedValues, rows, columns, allButFirstRow );
 
       reset();
@@ -660,7 +660,7 @@ test_forElements_Shapes()
 
       // The array is reversed, so skipping its first item skips the last row
       reset();
-      TNL::Matrices::forElements( constView, rowIndexes, (IndexType) 1, rows, record );
+      TNL::Matrices::forElements( constView, rowIndexes, static_cast< IndexType >( 1 ), rows, record );
       checkVisitedElements( visitedColumns, visitedValues, rows, columns, allButLastRow );
 
       reset();
@@ -668,7 +668,7 @@ test_forElements_Shapes()
       checkVisitedElements( visitedColumns, visitedValues, rows, columns, selectedEvenRows );
 
       reset();
-      TNL::Matrices::forElementsIf( constView, rowIndexes, (IndexType) 0, rows, evenRows, record );
+      TNL::Matrices::forElementsIf( constView, rowIndexes, static_cast< IndexType >( 0 ), rows, evenRows, record );
       checkVisitedElements( visitedColumns, visitedValues, rows, columns, selectedEvenRows );
    }
 }

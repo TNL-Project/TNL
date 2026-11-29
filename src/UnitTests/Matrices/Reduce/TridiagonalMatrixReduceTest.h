@@ -37,23 +37,23 @@ setupTestMatrix( MatrixType& matrix )
 
    auto view = matrix.getView();
 
-   view.setElement( (IndexType) 0, (IndexType) 0, (RealType) 1.0 );
-   view.setElement( (IndexType) 0, (IndexType) 1, (RealType) 2.0 );
+   view.setElement( static_cast< IndexType >( 0 ), static_cast< IndexType >( 0 ), static_cast< RealType >( 1.0 ) );
+   view.setElement( static_cast< IndexType >( 0 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 2.0 ) );
 
-   view.setElement( (IndexType) 1, (IndexType) 0, (RealType) 3.0 );
-   view.setElement( (IndexType) 1, (IndexType) 1, (RealType) 4.0 );
-   view.setElement( (IndexType) 1, (IndexType) 2, (RealType) 5.0 );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 0 ), static_cast< RealType >( 3.0 ) );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 4.0 ) );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 5.0 ) );
 
-   view.setElement( (IndexType) 2, (IndexType) 1, (RealType) 6.0 );
-   view.setElement( (IndexType) 2, (IndexType) 2, (RealType) 7.0 );
-   view.setElement( (IndexType) 2, (IndexType) 3, (RealType) 8.0 );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 6.0 ) );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 7.0 ) );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 8.0 ) );
 
-   view.setElement( (IndexType) 3, (IndexType) 2, (RealType) 9.0 );
-   view.setElement( (IndexType) 3, (IndexType) 3, (RealType) 10.0 );
-   view.setElement( (IndexType) 3, (IndexType) 4, (RealType) 11.0 );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 9.0 ) );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 10.0 ) );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 4 ), static_cast< RealType >( 11.0 ) );
 
-   view.setElement( (IndexType) 4, (IndexType) 3, (RealType) 12.0 );
-   view.setElement( (IndexType) 4, (IndexType) 4, (RealType) 13.0 );
+   view.setElement( static_cast< IndexType >( 4 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 12.0 ) );
+   view.setElement( static_cast< IndexType >( 4 ), static_cast< IndexType >( 4 ), static_cast< RealType >( 13.0 ) );
 }
 
 template< typename MatrixType >
@@ -83,7 +83,14 @@ test_reduceRows()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceRows( matrix, (IndexType) 1, (IndexType) 4, fetch, TNL::Plus(), keep, (RealType) 0 );
+   TNL::Matrices::reduceRows(
+      matrix,
+      static_cast< IndexType >( 1 ),
+      static_cast< IndexType >( 4 ),
+      fetch,
+      TNL::Plus(),
+      keep,
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -93,7 +100,14 @@ test_reduceRows()
    const auto constMatrix( matrix );
    rowSums = 0;
 
-   TNL::Matrices::reduceRows( constMatrix, (IndexType) 1, (IndexType) 4, fetch, TNL::Plus(), keep, (RealType) 0 );
+   TNL::Matrices::reduceRows(
+      constMatrix,
+      static_cast< IndexType >( 1 ),
+      static_cast< IndexType >( 4 ),
+      fetch,
+      TNL::Plus(),
+      keep,
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -128,7 +142,7 @@ test_reduceAllRows_explicit_identity()
 
    // Pass the identity explicitly to exercise the overload with the identity parameter,
    // even though TNL::Plus could deduce it (see test_reduceAllRows_deduced_identity).
-   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), keep, (RealType) 0 );
+   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), keep, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 3 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -139,7 +153,7 @@ test_reduceAllRows_explicit_identity()
    const auto constMatrix( matrix );
    rowSums = 0;
 
-   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus(), keep, (RealType) 0 );
+   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus(), keep, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 3 );
    EXPECT_EQ( rowSums.getElement( 1 ), 12 );
@@ -223,7 +237,7 @@ test_reduceRowsIf()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus(), store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus(), store, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 3 );  // 1+2
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped
@@ -233,7 +247,15 @@ test_reduceRowsIf()
 
    const auto constMatrix( matrix );
    rowSums = 0;
-   TNL::Matrices::reduceRowsIf( constMatrix, (IndexType) 1, (IndexType) 5, condition, fetch, TNL::Plus(), store, (RealType) 0 );
+   TNL::Matrices::reduceRowsIf(
+      constMatrix,
+      static_cast< IndexType >( 1 ),
+      static_cast< IndexType >( 5 ),
+      condition,
+      fetch,
+      TNL::Plus(),
+      store,
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped by range
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped by condition
@@ -272,7 +294,7 @@ test_reduceRowsWithArgument_range()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, TNL::MaxWithArg{}, store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, TNL::MaxWithArg{}, store, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 2 );
    EXPECT_EQ( maxColumns.getElement( 0 ), 1 );
@@ -289,7 +311,13 @@ test_reduceRowsWithArgument_range()
    maxValues = 0;
    maxColumns = -1;
    TNL::Matrices::reduceRowsWithArgument(
-      constMatrix, (IndexType) 1, (IndexType) 4, fetch, TNL::MaxWithArg{}, store, (RealType) 0 );
+      constMatrix,
+      static_cast< IndexType >( 1 ),
+      static_cast< IndexType >( 4 ),
+      fetch,
+      TNL::MaxWithArg{},
+      store,
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
    EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -340,7 +368,7 @@ test_reduceRowsWithArgument_array()
 
    IndexVectorType rowIndexes{ 1, 2, 4 };
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceRowsWithArgument( matrix, rowIndexes, fetch, TNL::MaxWithArg{}, store, (RealType) 0 );
+   TNL::Matrices::reduceRowsWithArgument( matrix, rowIndexes, fetch, TNL::MaxWithArg{}, store, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
    EXPECT_EQ( maxValues.getElement( 1 ), 5 );
@@ -354,7 +382,8 @@ test_reduceRowsWithArgument_array()
    const auto constMatrix( matrix );
    maxValues = 0;
    maxColumns = -1;
-   TNL::Matrices::reduceRowsWithArgument( constMatrix, rowIndexes, fetch, TNL::MaxWithArg{}, store, (RealType) 0 );
+   TNL::Matrices::reduceRowsWithArgument(
+      constMatrix, rowIndexes, fetch, TNL::MaxWithArg{}, store, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
    EXPECT_EQ( maxValues.getElement( 1 ), 5 );
@@ -407,7 +436,8 @@ test_reduceRowsWithArgumentIf()
 
    // Range variant
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, TNL::MaxWithArg{}, store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsWithArgumentIf(
+      matrix, condition, fetch, TNL::MaxWithArg{}, store, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
    EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -432,13 +462,13 @@ test_reduceRowsWithArgumentIf()
    TNL::Matrices::reduceRowsWithArgumentIf(
       constMatrix,
       rowIndexes,
-      (IndexType) 0,
+      static_cast< IndexType >( 0 ),
       rowIndexes.getSize(),
       conditionArray,
       fetch,
       TNL::MaxWithArg{},
       store,
-      (RealType) 0 );
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped by condition (rowIdx=0)
    EXPECT_EQ( maxValues.getElement( 1 ), 0 );  // not in array
@@ -462,22 +492,22 @@ setupRectangularTestMatrix( MatrixType& matrix )
 
    auto view = matrix.getView();
 
-   view.setElement( (IndexType) 0, (IndexType) 0, (RealType) 1.0 );
-   view.setElement( (IndexType) 0, (IndexType) 1, (RealType) 2.0 );
+   view.setElement( static_cast< IndexType >( 0 ), static_cast< IndexType >( 0 ), static_cast< RealType >( 1.0 ) );
+   view.setElement( static_cast< IndexType >( 0 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 2.0 ) );
 
-   view.setElement( (IndexType) 1, (IndexType) 0, (RealType) 3.0 );
-   view.setElement( (IndexType) 1, (IndexType) 1, (RealType) 4.0 );
-   view.setElement( (IndexType) 1, (IndexType) 2, (RealType) 5.0 );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 0 ), static_cast< RealType >( 3.0 ) );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 4.0 ) );
+   view.setElement( static_cast< IndexType >( 1 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 5.0 ) );
 
-   view.setElement( (IndexType) 2, (IndexType) 1, (RealType) 6.0 );
-   view.setElement( (IndexType) 2, (IndexType) 2, (RealType) 7.0 );
-   view.setElement( (IndexType) 2, (IndexType) 3, (RealType) 8.0 );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 1 ), static_cast< RealType >( 6.0 ) );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 7.0 ) );
+   view.setElement( static_cast< IndexType >( 2 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 8.0 ) );
 
-   view.setElement( (IndexType) 3, (IndexType) 2, (RealType) 9.0 );
-   view.setElement( (IndexType) 3, (IndexType) 3, (RealType) 10.0 );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 2 ), static_cast< RealType >( 9.0 ) );
+   view.setElement( static_cast< IndexType >( 3 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 10.0 ) );
 
    // Row 4: rowIdx (4) >= columns (4), so only the sub-diagonal element (column 3) exists.
-   view.setElement( (IndexType) 4, (IndexType) 3, (RealType) 11.0 );
+   view.setElement( static_cast< IndexType >( 4 ), static_cast< IndexType >( 3 ), static_cast< RealType >( 11.0 ) );
 }
 
 template< typename MatrixType >
@@ -497,7 +527,7 @@ test_reduceRows_rectangularTailRow()
    // to fetch for the sub-diagonal element, the row sum below will not match.
    auto fetch = [] __cuda_callable__( IndexType row, IndexType columnIdx, const RealType& ) -> RealType
    {
-      return (RealType) columnIdx;
+      return static_cast< RealType >( columnIdx );
    };
 
    VectorType columnIndexSums( 5, 0 );
@@ -508,7 +538,7 @@ test_reduceRows_rectangularTailRow()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRows( view, fetch, TNL::Plus(), keep, (RealType) 0 );
+   TNL::Matrices::reduceAllRows( view, fetch, TNL::Plus(), keep, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( columnIndexSums.getElement( 0 ), 1 );  // columns 0 + 1
    EXPECT_EQ( columnIndexSums.getElement( 1 ), 3 );  // columns 0 + 1 + 2
@@ -536,7 +566,7 @@ test_reduceRows_rectangularTailRow()
          maxColumnsView[ rowIdx ] = columnIdx;
    };
 
-   TNL::Matrices::reduceAllRowsWithArgument( view, valueFetch, TNL::MaxWithArg{}, store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsWithArgument( view, valueFetch, TNL::MaxWithArg{}, store, static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 4 ), 11 );
    EXPECT_EQ( maxColumns.getElement( 4 ), 3 );  // must be the sub-diagonal column, not rowIdx (4)
