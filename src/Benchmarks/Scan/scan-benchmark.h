@@ -154,9 +154,9 @@ protected:
          auto compute = [ this ]()
          {
             if constexpr( Type == ScanType::Inclusive )
-               Algorithms::inplaceInclusiveScan( a, 0, size, TNL::Plus{}, Value( 0 ) );
+               Algorithms::inplaceInclusiveScan( a, 0, size, TNL::Plus(), Value( 0 ) );
             else
-               Algorithms::inplaceExclusiveScan( a, 0, size, TNL::Plus{}, Value( 0 ) );
+               Algorithms::inplaceExclusiveScan( a, 0, size, TNL::Plus(), Value( 0 ) );
          };
          time( reset, "TNL", "default", compute, a );
       }
@@ -184,9 +184,9 @@ protected:
          auto compute = [ this ]()
          {
             if constexpr( Type == ScanType::Inclusive )
-               Algorithms::inclusiveScan( a, b, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+               Algorithms::inclusiveScan( a, b, 0, size, 0, TNL::Plus(), Value( 0 ) );
             else
-               Algorithms::exclusiveScan( a, b, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+               Algorithms::exclusiveScan( a, b, 0, size, 0, TNL::Plus(), Value( 0 ) );
          };
          time( reset, "TNL", "default", compute, b );
       }
@@ -208,9 +208,9 @@ protected:
          auto compute = [ this ]()
          {
             if constexpr( Type == ScanType::Inclusive )
-               Algorithms::inclusiveScan( a + b, c, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+               Algorithms::inclusiveScan( a + b, c, 0, size, 0, TNL::Plus(), Value( 0 ) );
             else
-               Algorithms::exclusiveScan( a + b, c, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+               Algorithms::exclusiveScan( a + b, c, 0, size, 0, TNL::Plus(), Value( 0 ) );
          };
          time( reset, "TNL", "default", compute, c );
       }
@@ -229,9 +229,9 @@ protected:
          auto compute = [ this ]()
          {
             if constexpr( Type == ScanType::Inclusive )
-               Algorithms::inclusiveScan( a + b + c, d, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+               Algorithms::inclusiveScan( a + b + c, d, 0, size, 0, TNL::Plus(), Value( 0 ) );
             else
-               Algorithms::exclusiveScan( a + b + c, d, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+               Algorithms::exclusiveScan( a + b + c, d, 0, size, 0, TNL::Plus(), Value( 0 ) );
          };
          time( reset, "TNL", "default", compute, d );
       }
@@ -501,7 +501,7 @@ protected:
             strategy >;
          auto compute = [ this ]()
          {
-            Launcher::performLookback( a, a, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+            Launcher::performLookback( a, a, 0, size, 0, TNL::Plus(), Value( 0 ) );
          };
          time( reset, performer, std::to_string( kernelValuesPerThread ), compute, a, std::to_string( blockSize ) );
       }
@@ -513,9 +513,9 @@ protected:
    void
    twoPhaseScan()
    {
-      const auto blockShifts = Launcher::performFirstPhase( a, a, 0, size, 0, TNL::Plus{}, Value( 0 ) );
+      const auto blockShifts = Launcher::performFirstPhase( a, a, 0, size, 0, TNL::Plus(), Value( 0 ) );
       if( blockShifts.getSize() > 2 )
-         Launcher::performSecondPhase( a, a, blockShifts, 0, size, 0, TNL::Plus{}, Value( 0 ), Value( 0 ) );
+         Launcher::performSecondPhase( a, a, blockShifts, 0, size, 0, TNL::Plus(), Value( 0 ), Value( 0 ) );
    }
 #endif
 

@@ -65,7 +65,7 @@ test_AdaptiveCSR_blocks()
    {
       result_view[ i ] = a;
    };
-   TNL::Algorithms::Segments::reduceAllSegments( assignedSegments, fetch, TNL::Plus{}, keep, static_cast< Index >( 0 ) );
+   TNL::Algorithms::Segments::reduceAllSegments( assignedSegments, fetch, TNL::Plus(), keep, static_cast< Index >( 0 ) );
    EXPECT_EQ( result, sizes );
 #endif
 }

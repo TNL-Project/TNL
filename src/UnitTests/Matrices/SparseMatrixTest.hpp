@@ -1566,7 +1566,7 @@ test_reduceRows()
    m.reduceAllRows( fetch, std::plus<>{}, keep, 0 );
    EXPECT_EQ( rowCapacities, rowLengths );
    rowLengths = 0;
-   m.reduceAllRows( fetch, TNL::Plus{}, keep );
+   m.reduceAllRows( fetch, TNL::Plus(), keep );
    EXPECT_EQ( rowCapacities, rowLengths );
    rowLengths = 0;
    m.getCompressedRowLengths( rowLengths );
@@ -1590,7 +1590,7 @@ test_reduceRows()
    m.reduceAllRows( max_fetch, std::plus<>{}, max_keep, 0 );
    Real maxNorm = TNL::max( rowSums );
    EXPECT_EQ( maxNorm, 260 );  // 29+30+31+32+33+34+35+36
-   m.reduceAllRows( max_fetch, TNL::Plus{}, max_keep );
+   m.reduceAllRows( max_fetch, TNL::Plus(), max_keep );
    maxNorm = TNL::max( rowSums );
    EXPECT_EQ( maxNorm, 260 );  // 29+30+31+32+33+34+35+36
 }

@@ -123,7 +123,7 @@ struct SegmentsBenchmark
                {
                   return segmentsSizes_view[ segmentIndexes_view[ idx ] ];
                },
-               TNL::Plus{} )
+               TNL::Plus() )
             * sizeof( Index ) );
          for( const auto& [ launchConfig, tag ] : TNL::Algorithms::Segments::traversingLaunchConfigurations( segments ) ) {
             benchmark.setMetadataElement( { "threads mapping", tag } );
@@ -155,7 +155,7 @@ struct SegmentsBenchmark
                {
                   return ( idx % stride == 0 ) ? segmentsSizes_view[ idx ] : 0;
                },
-               TNL::Plus{} )
+               TNL::Plus() )
             * sizeof( Index ) );
 
          for( const auto& [ launchConfig, tag ] : TNL::Algorithms::Segments::traversingLaunchConfigurations( segments ) ) {
@@ -233,7 +233,7 @@ struct SegmentsBenchmark
                {
                   return dataView[ globalIdx ];
                },
-               TNL::Plus{},
+               TNL::Plus(),
                [ = ] __cuda_callable__( const IndexType segmentIdx, const IndexType result ) mutable
                {
                   resultView[ segmentIdx ] = result;
@@ -266,7 +266,7 @@ struct SegmentsBenchmark
                {
                   return segmentsSizes_view[ segmentIndexes_view[ idx ] ];
                },
-               TNL::Plus{} )
+               TNL::Plus() )
             * sizeof( Index ) );
          for( const auto& [ launchConfig, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( segments ) ) {
             benchmark.setMetadataElement( { "threads mapping", tag } );
@@ -281,7 +281,7 @@ struct SegmentsBenchmark
                   {
                      return dataView[ globalIdx ];
                   },
-                  TNL::Plus{},
+                  TNL::Plus(),
                   [ = ] __cuda_callable__(
                      const IndexType segmentIdx_idx, const IndexType segmentIdx, const IndexType result ) mutable
                   {
@@ -315,7 +315,7 @@ struct SegmentsBenchmark
                {
                   return ( idx % stride == 0 ) ? segmentsSizes_view[ idx ] : 0;
                },
-               TNL::Plus{} )
+               TNL::Plus() )
             * sizeof( Index ) );
          for( const auto& [ launchConfig, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( segments ) ) {
             benchmark.setMetadataElement( { "threads mapping", tag } );
@@ -333,7 +333,7 @@ struct SegmentsBenchmark
                   {
                      return dataView[ globalIdx ];
                   },
-                  TNL::Plus{},
+                  TNL::Plus(),
                   [ = ] __cuda_callable__(
                      const IndexType segmentIdx_idx, const IndexType segmentIdx, const IndexType result ) mutable
                   {
