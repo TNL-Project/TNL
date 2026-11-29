@@ -333,8 +333,9 @@ part2( const element* data, element* data2, Params< element >* params, Hist* his
             else
                data2[ x ] = d;
          }
-         else if( d > pivot )
+         else if( d > pivot ) {
             data2[ y++ ] = d;
+         }
       }
    }
 
@@ -352,8 +353,9 @@ part2( const element* data, element* data2, Params< element >* params, Hist* his
          else
             data2[ x ] = d;
       }
-      else if( d > pivot )
+      else if( d > pivot ) {
          data2[ y++ ] = d;
+      }
    }
 }
 
@@ -608,8 +610,9 @@ lqsort( element* adata, element* adata2, LQSortParams* bs, unsigned int phase )
                   else
                      data2[ x ] = d;
                }
-               else if( d > pivot )
+               else if( d > pivot ) {
                   data2[ y++ ] = d;
+               }
             }
          }
 
@@ -624,8 +627,9 @@ lqsort( element* adata, element* adata2, LQSortParams* bs, unsigned int phase )
                else
                   data2[ x ] = d;
             }
-            else if( d > pivot )
+            else if( d > pivot ) {
                data2[ y++ ] = d;
+            }
          }
 
          __syncthreads();

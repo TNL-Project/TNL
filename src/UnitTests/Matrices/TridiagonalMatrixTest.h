@@ -573,8 +573,9 @@ test_SetElement()
          if( abs( i - j ) > 1 ) {
             EXPECT_THROW( m.setElement( i, j, value++ ), std::logic_error );
          }
-         else
+         else {
             m.setElement( i, j, value++ );
+         }
       }
 
    EXPECT_EQ( m.getElement( 0, 0 ), 1 );

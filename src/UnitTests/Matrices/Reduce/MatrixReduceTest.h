@@ -786,10 +786,12 @@ test_reduceRowsWithRowIndexes()
       for( IndexType rowIdx = 0; rowIdx < rows; rowIdx++ ) {
          const bool processed = expectedPositions[ rowIdx ] >= 0;
          EXPECT_EQ( hostPositions[ rowIdx ], expectedPositions[ rowIdx ] ) << "row " << rowIdx;
-         if( ! processed )
+         if( ! processed ) {
             EXPECT_EQ( hostValues[ rowIdx ], -1 ) << "row " << rowIdx;
-         else if( ! withArgument )
+         }
+         else if( ! withArgument ) {
             EXPECT_EQ( hostValues[ rowIdx ], rowSums[ rowIdx ] ) << "row " << rowIdx;
+         }
          else if( rowIdx == 3 && ! TNL::Matrices::is_dense_matrix_v< MatrixType > ) {
             // Row 3 has no nonzero elements and sparse matrices report it as empty (even with padding elements)
             EXPECT_EQ( hostValues[ rowIdx ], lowest ) << "row " << rowIdx;

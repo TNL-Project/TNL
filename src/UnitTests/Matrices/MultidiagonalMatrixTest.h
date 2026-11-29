@@ -627,8 +627,9 @@ test_SetElement()
    RealType value = 1;
    for( IndexType i = 0; i < rows; i++ )
       for( IndexType j = 0; j < cols; j++ )
-         if( TNL::Algorithms::contains( diagonals, j - i ) )
+         if( TNL::Algorithms::contains( diagonals, j - i ) ) {
             m.setElement( i, j, value++ );
+         }
          else {
             EXPECT_THROW( m.setElement( i, j, value++ ), std::logic_error );
          }
@@ -745,8 +746,9 @@ test_AddElement()
    RealType multiplicator = 2;
    for( IndexType i = 0; i < rows; i++ )
       for( IndexType j = 0; j < cols; j++ )
-         if( TNL::Algorithms::contains( diagonals, j - i ) )
+         if( TNL::Algorithms::contains( diagonals, j - i ) ) {
             m.addElement( i, j, value++, multiplicator );
+         }
          else {
             EXPECT_THROW( m.addElement( i, j, value++, multiplicator ), std::logic_error );
          }

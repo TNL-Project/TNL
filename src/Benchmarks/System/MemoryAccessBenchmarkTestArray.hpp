@@ -181,10 +181,12 @@ MemoryAccessBenchmarkTestArray< Size >::setupRandomTest( int tlbTestBlockSize )
 
    TNL::Containers::Array< ElementType* > blockLink( numThreads, nullptr );
 
-   if( tlbTestBlockSize == 0 )
+   if( tlbTestBlockSize == 0 ) {
       this->setupRandomTestBlock( this->numberOfElements, blockLink );
-   else if( tlbTestBlockSize == -1 )
+   }
+   else if( tlbTestBlockSize == -1 ) {
       this->setupRandomTLBWorstTest();
+   }
    else {
       const std::uintptr_t elementsPerBlock = tlbTestBlockSize * 4096 / sizeof( ElementType );
       for( std::uintptr_t i = 0; i < this->numberOfElements; i += elementsPerBlock )
