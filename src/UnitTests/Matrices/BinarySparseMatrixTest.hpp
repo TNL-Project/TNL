@@ -3,8 +3,6 @@
 #include <TNL/Math.h>
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Matrices/SparseMatrix.h>
-#include <iostream>
-#include <sstream>
 
 #include <gtest/gtest.h>
 

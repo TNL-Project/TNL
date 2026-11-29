@@ -9,7 +9,7 @@
 #include <TNL/Algorithms/distributedScan.h>
 
 #define DISTRIBUTED_VECTOR
-#include "../Containers/VectorHelperFunctions.h"
+#include "../Containers/VectorHelperFunctions.h"  // IWYU pragma: keep
 
 using namespace TNL;
 using namespace TNL::Containers;

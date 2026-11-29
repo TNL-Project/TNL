@@ -163,7 +163,7 @@ TEST( VectorSpecialCasesTest, sumOfBoolVector )
    using DeviceType = TNL::Devices::Host;
 #endif
    using VectorType = Containers::Vector< bool, DeviceType >;
-   using ViewType = typename VectorType::ViewType;
+   using ViewType = VectorType::ViewType;
    const double epsilon = 64 * std::numeric_limits< double >::epsilon();
    constexpr int size = 4999;
 
@@ -223,7 +223,7 @@ TEST( VectorSpecialCasesTest, reductionOfEmptyVector )
    using DeviceType = TNL::Devices::Host;
 #endif
    using VectorType = Containers::Vector< int, DeviceType >;
-   using ViewType = typename VectorType::ViewType;
+   using ViewType = VectorType::ViewType;
    constexpr int size = 0;
 
    VectorType v( size );

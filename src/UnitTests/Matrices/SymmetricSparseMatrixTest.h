@@ -1,5 +1,4 @@
 #include <gtest/gtest.h>
-#include <iostream>
 #include <TNL/Matrices/SparseMatrix.h>
 #include "SymmetricSparseMatrixTest.hpp"
 

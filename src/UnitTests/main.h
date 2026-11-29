@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "GtestPrintToOverrides.h"
+#include "GtestPrintToOverrides.h"  // IWYU pragma: keep
 
 int
 main( int argc, char* argv[] )

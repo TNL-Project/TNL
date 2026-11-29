@@ -3,7 +3,6 @@
 #include <TNL/Functional.h>
 
 #include "SegmentsTest.hpp"
-#include <iostream>
 
 #include <gtest/gtest.h>
 

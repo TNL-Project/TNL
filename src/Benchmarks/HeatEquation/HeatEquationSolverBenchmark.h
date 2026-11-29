@@ -136,10 +136,12 @@ struct HeatEquationSolverBenchmark
          for( Index ySize = minYDimension; ySize <= maxYDimension; ySize *= ySizeStepFactor ) {
             benchmark.setMetadataColumns(
                TNL::Benchmarks::Benchmark::MetadataColumns(
-                  { { "precision", precision },
-                    { "x size", TNL::convertToString( xSize ) },
-                    { "y size", TNL::convertToString( ySize ) },
-                    { "implementation", implementation } } ) );
+                  {
+                     { "precision", precision },
+                     { "x size", TNL::convertToString( xSize ) },
+                     { "y size", TNL::convertToString( ySize ) },
+                     { "implementation", implementation },
+                  } ) );
 
             benchmark.setDatasetSize( xSize * ySize * sizeof( Real ) );
             this->init( xSize, ySize );

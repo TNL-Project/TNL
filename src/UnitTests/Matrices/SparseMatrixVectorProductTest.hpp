@@ -1,9 +1,5 @@
 #pragma once
 
-#include <functional>
-#include <iostream>
-#include <sstream>
-
 #include <TNL/Algorithms/Segments/ReductionLaunchConfigurations.h>
 #include <TNL/Containers/Vector.h>
 #include <TNL/Containers/VectorView.h>
@@ -99,7 +95,7 @@ test_VectorProduct_smallMatrix1()
    { {0,0,1},
               {1,1,2},          {1,3,3},
               {2,1,4},
-                       {3,2,5} } );
+                       {3,2,5}, } );
    // clang-format on
 
    for( const auto& [ launch_config, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( m_1.getSegments() ) ) {
@@ -162,7 +158,7 @@ test_VectorProduct_smallMatrix2()
    { {0,0,1}, {0,1,2}, {0,2,3},
               {1,3,4},
      {2,0,5}, {2,1,6}, {2,2,7},
-              {3,1,8} } );
+              {3,1,8}, } );
    // clang-format on
 
    for( const auto& [ launch_config, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( m_2.getSegments() ) ) {
@@ -227,7 +223,7 @@ test_VectorProduct_smallMatrix3()
    { {0,0,1}, {0,1,2},  {0,2,3},
               {1,1,4},  {1,2,5},  {1,3,6},
      {2,0,7}, {2,1,8},  {2,2,9},
-              {3,1,10}, {3,2,11}, {3,3,12} } );
+              {3,1,10}, {3,2,11}, {3,3,12}, } );
    // clang-format on
 
    for( const auto& [ launch_config, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( m_3.getSegments() ) ) {
@@ -301,7 +297,7 @@ test_VectorProduct_mediumSizeMatrix1()
                          {4,2,18}, {4,3,19}, {4,4,20}, {4,5,21},
                                    {5,3,22}, {5,4,23}, {5,5,24}, {5,6,25},
      {6,0,26}, {6,1,27}, {6,2,28}, {6,3,29}, {6,4,30},
-     {7,0,31}, {7,1,32}, {7,2,33}, {7,3,34}, {7,4 ,35} } );
+     {7,0,31}, {7,1,32}, {7,2,33}, {7,3,34}, {7,4 ,35}, } );
    // clang-format on
 
    for( const auto& [ launch_config, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( m_4.getSegments() ) ) {
@@ -376,7 +372,7 @@ test_VectorProduct_mediumSizeMatrix2()
                {4,1,15},                                                   {4,7, 1},
                {5,1,16}, {5,2,17}, {5,3,18}, {5,4,19}, {5,5,20}, {5,6,21}, {5,7, 1},
      {6,0,22}, {6,1,23}, {6,2,24}, {6,3,25}, {6,4,26}, {6,5,27}, {6,6,28}, {6,7, 1},
-     {7,0,29}, {7,1,30}, {7,2,31}, {7,3,32}, {7,4,33}, {7,5,34}, {7,6,35}, {7,7,36} } );
+     {7,0,29}, {7,1,30}, {7,2,31}, {7,3,32}, {7,4,33}, {7,5,34}, {7,6,35}, {7,7,36}, } );
    // clang-format on
 
    for( const auto& [ launch_config, tag ] : TNL::Algorithms::Segments::reductionLaunchConfigurations( m_5.getSegments() ) ) {

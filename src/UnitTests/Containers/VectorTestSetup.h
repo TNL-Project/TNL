@@ -1,11 +1,9 @@
 #pragma once
 
-#include <limits>
-
 #include <TNL/Arithmetics/experimental/Quad.h>
 #include <TNL/Containers/Vector.h>
 #include <TNL/Containers/VectorView.h>
-#include "VectorHelperFunctions.h"
+#include "VectorHelperFunctions.h"  // IWYU pragma: keep
 
 #include "gtest/gtest.h"
 

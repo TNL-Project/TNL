@@ -9,7 +9,6 @@
 #include <TNL/Algorithms/Segments/TraversingLaunchConfigurations.h>
 #include <TNL/Math.h>
 
-#include <iostream>
 #include <gtest/gtest.h>
 
 template< typename Segments >

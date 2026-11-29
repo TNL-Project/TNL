@@ -182,7 +182,8 @@ TYPED_TEST( DistributedNDArray_semi1D_test, comparisonOperators )
    using DistributedNDArrayType = typename TestFixture::DistributedNDArrayType;
 
    DistributedNDArrayType& u = this->distributedNDArray;
-   DistributedNDArrayType v, w;
+   DistributedNDArrayType v;
+   DistributedNDArrayType w;
    v.setLike( u );
    w.setLike( u );
 

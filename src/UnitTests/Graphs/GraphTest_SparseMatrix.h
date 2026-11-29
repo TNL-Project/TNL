@@ -5,8 +5,6 @@
 #include <TNL/Matrices/SparseMatrix.h>
 #include <TNL/Containers/Vector.h>
 
-#include <iostream>
-
 #include <gtest/gtest.h>
 
 // test fixture for typed tests
@@ -892,16 +890,18 @@ TYPED_TEST( GraphBasicTest, LargerGraph )
 
    GraphType graph(
       10,
-      { { 0, 1, 1.0 },
-        { 1, 2, 1.0 },
-        { 2, 3, 1.0 },
-        { 3, 4, 1.0 },
-        { 4, 5, 1.0 },
-        { 5, 6, 1.0 },
-        { 6, 7, 1.0 },
-        { 7, 8, 1.0 },
-        { 8, 9, 1.0 },
-        { 0, 9, 1.0 } } );
+      {
+         { 0, 1, 1.0 },
+         { 1, 2, 1.0 },
+         { 2, 3, 1.0 },
+         { 3, 4, 1.0 },
+         { 4, 5, 1.0 },
+         { 5, 6, 1.0 },
+         { 6, 7, 1.0 },
+         { 7, 8, 1.0 },
+         { 8, 9, 1.0 },
+         { 0, 9, 1.0 },
+      } );
 
    EXPECT_EQ( graph.getVertexCount(), 10 );
    EXPECT_EQ( graph.getEdgeCount(), 10 );
@@ -938,16 +938,18 @@ TYPED_TEST( GraphBasicTest, LargerGraph )
             SparseMatrix< ValueType, DeviceType, IndexType, TNL::Matrices::SymmetricMatrix, TNL::Algorithms::Segments::CSR > >;
       SymmetricGraphType symmetricGraph(
          10,
-         { { 0, 1, 1.0 },
-           { 1, 2, 1.0 },
-           { 2, 3, 1.0 },
-           { 3, 4, 1.0 },
-           { 4, 5, 1.0 },
-           { 5, 6, 1.0 },
-           { 6, 7, 1.0 },
-           { 7, 8, 1.0 },
-           { 8, 9, 1.0 },
-           { 0, 9, 1.0 } } );
+         {
+            { 0, 1, 1.0 },
+            { 1, 2, 1.0 },
+            { 2, 3, 1.0 },
+            { 3, 4, 1.0 },
+            { 4, 5, 1.0 },
+            { 5, 6, 1.0 },
+            { 6, 7, 1.0 },
+            { 7, 8, 1.0 },
+            { 8, 9, 1.0 },
+            { 0, 9, 1.0 },
+         } );
 
       EXPECT_EQ( symmetricGraph.getVertexCount(), 10 );
       EXPECT_EQ( symmetricGraph.getEdgeCount(), 10 );

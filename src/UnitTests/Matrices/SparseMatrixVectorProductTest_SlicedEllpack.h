@@ -33,5 +33,5 @@ using MatrixTypes = ::testing::Types<
 #endif
    >;
 
-#include "SparseMatrixVectorProductTest.h"
+#include "SparseMatrixVectorProductTest.h"  // IWYU pragma: keep
 #include "../main.h"

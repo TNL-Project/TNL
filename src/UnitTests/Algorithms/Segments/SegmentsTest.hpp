@@ -8,7 +8,6 @@
 #include <TNL/Algorithms/Segments/scan.h>
 #include <TNL/Math.h>
 
-#include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <gtest/gtest.h>

@@ -1,4 +1,3 @@
-#include <iostream>
 #include <functional>
 #include <initializer_list>
 #include <stdexcept>
@@ -237,7 +236,7 @@ test_ConstructorWithInitializerListSparse()
    Matrix m_lower( 3, 3,
       { { 0, 0, 1 },
         { 1, 0, 2 }, { 1, 1, 3 },
-        { 2, 0, 4 }, { 2, 1, 5 }, { 2, 2, 6 } },
+        { 2, 0, 4 }, { 2, 1, 5 }, { 2, 2, 6 }, },
       TNL::Matrices::MatrixElementsEncoding::SymmetricLower );
    // clang-format on
 
@@ -301,7 +300,8 @@ test_SetElementsFromVector()
    // the initializer list keeps the last value; the list type is explicit, since a braced list of integers would select
    // the overload with the matrix rows
    const std::initializer_list< std::tuple< IndexType, IndexType, RealType > > list{
-      { IndexType( 1 ), IndexType( 0 ), RealType( 2 ) }, { IndexType( 1 ), IndexType( 0 ), RealType( 5 ) }
+      { IndexType( 1 ), IndexType( 0 ), RealType( 2 ) },
+      { IndexType( 1 ), IndexType( 0 ), RealType( 5 ) },
    };
    m.setElements( list );
    EXPECT_EQ( m.getRows(), 3 );
@@ -332,7 +332,7 @@ test_ConstructorWithStdMap()
       { { 0, 0 }, 1 }, { { 0, 2 }, 2 },
       { { 1, 1 }, 3 }, { { 1, 3 }, 4 },
       { { 2, 0 }, 5 }, { { 2, 2 }, 6 },
-      { { 3, 1 }, 7 }, { { 3, 3 }, 8 }
+      { { 3, 1 }, 7 }, { { 3, 3 }, 8 },
    };
    // clang-format on
 
@@ -362,7 +362,7 @@ test_ConstructorWithStdMap()
    std::map< std::pair< IndexType, IndexType >, RealType > symmetric_data{
       { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 0, 2 }, 4 },
                        { { 1, 1 }, 3 }, { { 1, 2 }, 5 },
-                                        { { 2, 2 }, 6 }
+                                        { { 2, 2 }, 6 },
    };
    // clang-format on
 
@@ -769,8 +769,10 @@ test_AddRow()
    auto matrix_view = m.getView();
    auto f = [ = ] __cuda_callable__( IndexType rowIdx ) mutable
    {
-      RealType values[ 6 ][ 5 ]{ { 11, 11, 11, 11, 0 }, { 22, 22, 22, 22, 0 }, { 33, 33, 33, 33, 0 },
-                                 { 44, 44, 44, 44, 0 }, { 55, 55, 55, 55, 0 }, { 66, 66, 66, 66, 0 } };
+      RealType values[ 6 ][ 5 ]{
+         { 11, 11, 11, 11, 0 }, { 22, 22, 22, 22, 0 }, { 33, 33, 33, 33, 0 },
+         { 44, 44, 44, 44, 0 }, { 55, 55, 55, 55, 0 }, { 66, 66, 66, 66, 0 },
+      };
       auto row = matrix_view.getRow( rowIdx );
       for( IndexType i = 0; i < 5; i++ ) {
          RealType& val = row.getValue( i );
@@ -1021,14 +1023,16 @@ test_reduceRows()
    const IndexType cols = 8;
 
    Matrix m(
-      { { 1, 2, 3, 0, 4, 5, 0, 1 },
-        { 0, 6, 0, 7, 0, 0, 0, 1 },
-        { 0, 8, 9, 0, 10, 0, 0, 1 },
-        { 0, 11, 12, 13, 14, 0, 0, 1 },
-        { 0, 15, 0, 0, 0, 0, 0, 1 },
-        { 0, 16, 17, 18, 19, 20, 21, 1 },
-        { 22, 23, 24, 25, 26, 27, 28, 1 },
-        { 29, 30, 31, 32, 33, 34, 35, 36 } } );
+      {
+         { 1, 2, 3, 0, 4, 5, 0, 1 },
+         { 0, 6, 0, 7, 0, 0, 0, 1 },
+         { 0, 8, 9, 0, 10, 0, 0, 1 },
+         { 0, 11, 12, 13, 14, 0, 0, 1 },
+         { 0, 15, 0, 0, 0, 0, 0, 1 },
+         { 0, 16, 17, 18, 19, 20, 21, 1 },
+         { 22, 23, 24, 25, 26, 27, 28, 1 },
+         { 29, 30, 31, 32, 33, 34, 35, 36 },
+      } );
    typename Matrix::RowCapacitiesType rowCapacities{ 6, 3, 4, 5, 2, 7, 8, 8 };
 
    IndexType value = 1;
@@ -1296,11 +1300,11 @@ test_AddMatrix()
    Matrix m3( { {  1,  0, 0,  0 },
                 {  2,  3, 0,  0 },
                 {  4,  5, 6,  0 },
-                {  7,  8, 9, 10 } });
+                {  7,  8, 9, 10 }, });
    Matrix m4( { {  0,  0, 0,  0 },
                 {  2,  0, 0,  0 },
                 {  3,  5, 0,  0 },
-                {  4,  6, 7,  0 } });
+                {  4,  6, 7,  0 }, });
    // clang-format on
 
    m3.addMatrix( m4, 1, 1, TNL::Matrices::TransposeState::Transpose );
@@ -1334,11 +1338,11 @@ test_AddMatrix()
    Matrix m5( { { 1, 0, 0,  0 },
                 { 2, 3, 0,  0 },
                 { 4, 5, 6,  0 },
-                { 7, 8, 9, 10 } } );
+                { 7, 8, 9, 10 }, } );
    OtherMatrix m6( { { 0, 0, 0, 0 },
                      { 2, 0, 0, 0 },
                      { 3, 5, 0, 0 },
-                     { 4, 6, 7, 0 } } );
+                     { 4, 6, 7, 0 }, } );
    // clang-format on
 
    m5.addMatrix( m6, 1, 1 );
@@ -1572,7 +1576,7 @@ test_bind()
    Matrix mat{
       // clang-format off
          {  1.0, 2.0},
-         {  3.0, 4.0}  // clang-format on
+         {  3.0, 4.0},  // clang-format on
    };
    typename Matrix::ViewType view1 = mat.getView();
    typename Matrix::ViewType view2;

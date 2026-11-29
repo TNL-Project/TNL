@@ -14,7 +14,7 @@
 
 namespace TNL::Benchmarks::DenseMatrices {
 
-using TransposeState = TNL::Matrices::TransposeState;
+using TNL::Matrices::TransposeState;
 
 template< typename Real, typename Index >
 void
@@ -26,11 +26,13 @@ setMetadata(
 {
    benchmark.setMetadataColumns(
       TNL::Benchmarks::Benchmark::MetadataColumns(
-         { { "index type", TNL::getType< Index >() },
-           { "real type", TNL::getType< Real >() },
-           { "algorithm", algorithm },
-           { "matrix1 size", matrix1Size },
-           { "matrix2 size", matrix2Size } } ) );
+         {
+            { "index type", TNL::getType< Index >() },
+            { "real type", TNL::getType< Real >() },
+            { "algorithm", algorithm },
+            { "matrix1 size", matrix1Size },
+            { "matrix2 size", matrix2Size },
+         } ) );
 }
 
 template< typename Real, typename Index >
@@ -39,10 +41,12 @@ setMetadata( TNL::Benchmarks::Benchmark& benchmark, const std::string& algorithm
 {
    benchmark.setMetadataColumns(
       TNL::Benchmarks::Benchmark::MetadataColumns(
-         { { "index type", TNL::getType< Index >() },
-           { "real type", TNL::getType< Real >() },
-           { "algorithm", algorithm },
-           { "matrix size", matrixSize } } ) );
+         {
+            { "index type", TNL::getType< Index >() },
+            { "real type", TNL::getType< Real >() },
+            { "algorithm", algorithm },
+            { "matrix size", matrixSize },
+         } ) );
 }
 
 template< typename Real, typename Index >

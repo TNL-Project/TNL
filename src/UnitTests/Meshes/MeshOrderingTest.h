@@ -306,7 +306,7 @@ TEST( MeshOrderingTest, OrderingOnHost )
    MeshHost mesh;
    buildTriangleMesh( mesh );
 
-   using PermutationArray = typename MeshHost::GlobalIndexArray;
+   using PermutationArray = MeshHost::GlobalIndexArray;
    PermutationArray vertexIdentity;
    PermutationArray edgeIdentity;
    PermutationArray cellIdentity;
@@ -348,9 +348,16 @@ TEST( MeshOrderingTest, OrderingOnCuda )
    buildTriangleMesh( meshHost );
    mesh = meshHost;
 
-   using PermutationCuda = typename MeshCuda::GlobalIndexArray;
-   PermutationCuda vertexIdentity, edgeIdentity, cellIdentity, vertexPermutation, edgePermutation, cellPermutation,
-      vertexInversePermutation, edgeInversePermutation, cellInversePermutation;
+   using PermutationCuda = MeshCuda::GlobalIndexArray;
+   PermutationCuda vertexIdentity;
+   PermutationCuda edgeIdentity;
+   PermutationCuda cellIdentity;
+   PermutationCuda vertexPermutation;
+   PermutationCuda edgePermutation;
+   PermutationCuda cellPermutation;
+   PermutationCuda vertexInversePermutation;
+   PermutationCuda edgeInversePermutation;
+   PermutationCuda cellInversePermutation;
    setPermutation( vertexIdentity, _vertexIdentity );
    setPermutation( edgeIdentity, _edgeIdentity );
    setPermutation( cellIdentity, _cellIdentity );
@@ -368,9 +375,16 @@ TEST( MeshOrderingTest, OrderingOnCuda )
    // test is on host
    {
       // local scope so we can use the same names
-      using PermutationArray = typename MeshHost::GlobalIndexArray;
-      PermutationArray vertexIdentity, edgeIdentity, cellIdentity, vertexPermutation, edgePermutation, cellPermutation,
-         vertexInversePermutation, edgeInversePermutation, cellInversePermutation;
+      using PermutationArray = MeshHost::GlobalIndexArray;
+      PermutationArray vertexIdentity;
+      PermutationArray edgeIdentity;
+      PermutationArray cellIdentity;
+      PermutationArray vertexPermutation;
+      PermutationArray edgePermutation;
+      PermutationArray cellPermutation;
+      PermutationArray vertexInversePermutation;
+      PermutationArray edgeInversePermutation;
+      PermutationArray cellInversePermutation;
       setPermutation( vertexIdentity, _vertexIdentity );
       setPermutation( edgeIdentity, _edgeIdentity );
       setPermutation( cellIdentity, _cellIdentity );

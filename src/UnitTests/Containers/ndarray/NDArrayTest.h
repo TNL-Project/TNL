@@ -24,7 +24,12 @@ expect_identity( const ArrayView& a )
 
 TEST( NDArrayTest, setLike )
 {
-   int I = 2, J = 2, K = 2, L = 2, M = 2, N = 2;
+   int I = 2;
+   int J = 2;
+   int K = 2;
+   int L = 2;
+   int M = 2;
+   int N = 2;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0, 0 >, index_sequence< 5, 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M, N );
 
@@ -46,7 +51,12 @@ TEST( NDArrayTest, setLike )
 
 TEST( NDArrayTest, reset )
 {
-   int I = 2, J = 2, K = 2, L = 2, M = 2, N = 2;
+   int I = 2;
+   int J = 2;
+   int K = 2;
+   int L = 2;
+   int M = 2;
+   int N = 2;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0, 0 >, index_sequence< 5, 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M, N );
    EXPECT_EQ( a.template getSize< 0 >(), I );
@@ -82,7 +92,8 @@ TEST( NDArrayTest, Static_1D )
 
 TEST( NDArrayTest, Static_2D_Identity )
 {
-   constexpr int I = 3, J = 5;
+   constexpr int I = 3;
+   constexpr int J = 5;
    NDArray< int, SizesHolder< int, I, J > > a;
    a.setSizes( 0, 0 );
 
@@ -96,7 +107,8 @@ TEST( NDArrayTest, Static_2D_Identity )
 
 TEST( NDArrayTest, Static_2D_Permuted )
 {
-   constexpr int I = 3, J = 5;
+   constexpr int I = 3;
+   constexpr int J = 5;
    NDArray< int, SizesHolder< int, I, J >, index_sequence< 1, 0 > > a;
    a.setSizes( 0, 0 );
 
@@ -110,7 +122,12 @@ TEST( NDArrayTest, Static_2D_Permuted )
 
 TEST( NDArrayTest, Dynamic_6D )
 {
-   int I = 2, J = 2, K = 2, L = 2, M = 2, N = 2;
+   int I = 2;
+   int J = 2;
+   int K = 2;
+   int L = 2;
+   int M = 2;
+   int N = 2;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0, 0 >, index_sequence< 5, 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M, N );
 
@@ -131,7 +148,8 @@ TEST( NDArrayTest, Dynamic_6D )
 
 TEST( NDArrayTest, CopySemantics )
 {
-   constexpr int I = 3, J = 4;
+   constexpr int I = 3;
+   constexpr int J = 4;
    NDArray< int, SizesHolder< int, 0, 0 > > a;
    a.setSizes( I, J );
 
@@ -215,7 +233,8 @@ TEST( NDArrayTest, CopySemantics )
 #if defined( __CUDACC__ ) || defined( __HIP__ )
 TEST( NDArrayTest, CopySemanticsCrossDevice )
 {
-   constexpr int I = 3, J = 4;
+   constexpr int I = 3;
+   constexpr int J = 4;
    NDArray< int, SizesHolder< int, 0, 0 > > a;
    NDArray< int, SizesHolder< int, 0, 0 >, std::index_sequence< 0, 1 >, TNL::Devices::Cuda > da;
    a.setSizes( I, J );
@@ -334,7 +353,8 @@ TEST( NDArrayTest, forAll_dynamic_1D )
 
 TEST( NDArrayTest, forAll_dynamic_2D )
 {
-   int I = 2, J = 3;
+   int I = 2;
+   int J = 3;
    NDArray< int, SizesHolder< int, 0, 0 >, index_sequence< 1, 0 > > a;
    a.setSizes( I, J );
    a.setValue( 0 );
@@ -353,7 +373,9 @@ TEST( NDArrayTest, forAll_dynamic_2D )
 
 TEST( NDArrayTest, forAll_dynamic_3D )
 {
-   int I = 2, J = 3, K = 4;
+   int I = 2;
+   int J = 3;
+   int K = 4;
    NDArray< int, SizesHolder< int, 0, 0, 0 >, index_sequence< 2, 0, 1 > > a;
    a.setSizes( I, J, K );
    a.setValue( 0 );
@@ -373,7 +395,10 @@ TEST( NDArrayTest, forAll_dynamic_3D )
 
 TEST( NDArrayTest, forAll_dynamic_4D )
 {
-   int I = 2, J = 3, K = 4, L = 5;
+   int I = 2;
+   int J = 3;
+   int K = 4;
+   int L = 5;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0 >, index_sequence< 3, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L );
    a.setValue( 0 );
@@ -394,7 +419,11 @@ TEST( NDArrayTest, forAll_dynamic_4D )
 
 TEST( NDArrayTest, forAll_dynamic_5D )
 {
-   int I = 2, J = 3, K = 4, L = 5, M = 6;
+   int I = 2;
+   int J = 3;
+   int K = 4;
+   int L = 5;
+   int M = 6;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0 >, index_sequence< 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M );
    a.setValue( 0 );
@@ -416,7 +445,12 @@ TEST( NDArrayTest, forAll_dynamic_5D )
 
 TEST( NDArrayTest, forAll_dynamic_6D )
 {
-   int I = 2, J = 3, K = 4, L = 5, M = 6, N = 7;
+   int I = 2;
+   int J = 3;
+   int K = 4;
+   int L = 5;
+   int M = 6;
+   int N = 7;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0, 0 >, index_sequence< 5, 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M, N );
    a.setValue( 0 );
@@ -457,7 +491,8 @@ TEST( NDArrayTest, forAll_static_1D )
 
 TEST( NDArrayTest, forAll_static_2D )
 {
-   constexpr int I = 3, J = 4;
+   constexpr int I = 3;
+   constexpr int J = 4;
    StaticNDArray< int, SizesHolder< int, I, J > > a;
    //    a.setSizes( 0, 0 );
    a.setValue( 0 );
@@ -476,7 +511,9 @@ TEST( NDArrayTest, forAll_static_2D )
 
 TEST( NDArrayTest, forAll_static_3D )
 {
-   constexpr int I = 3, J = 4, K = 5;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
    StaticNDArray< int, SizesHolder< int, I, J, K > > a;
    //    a.setSizes( 0, 0, 0 );
    a.setValue( 0 );
@@ -496,7 +533,10 @@ TEST( NDArrayTest, forAll_static_3D )
 
 TEST( NDArrayTest, forAll_static_4D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
    StaticNDArray< int, SizesHolder< int, I, J, K, L > > a;
    //    a.setSizes( 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -517,7 +557,11 @@ TEST( NDArrayTest, forAll_static_4D )
 
 TEST( NDArrayTest, forAll_static_5D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6, M = 7;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
+   constexpr int M = 7;
    StaticNDArray< int, SizesHolder< int, I, J, K, L, M > > a;
    //    a.setSizes( 0, 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -539,7 +583,12 @@ TEST( NDArrayTest, forAll_static_5D )
 
 TEST( NDArrayTest, forAll_static_6D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6, M = 7, N = 8;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
+   constexpr int M = 7;
+   constexpr int N = 8;
    StaticNDArray< int, SizesHolder< int, I, J, K, L, M, N > > a;
    //    a.setSizes( 0, 0, 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -584,7 +633,8 @@ TEST( NDArrayTest, forInterior_dynamic_1D )
 
 TEST( NDArrayTest, forInterior_dynamic_2D )
 {
-   int I = 3, J = 4;
+   int I = 3;
+   int J = 4;
    NDArray< int, SizesHolder< int, 0, 0 >, index_sequence< 1, 0 > > a;
    a.setSizes( I, J );
    a.setValue( 0 );
@@ -607,7 +657,9 @@ TEST( NDArrayTest, forInterior_dynamic_2D )
 
 TEST( NDArrayTest, forInterior_dynamic_3D )
 {
-   int I = 3, J = 4, K = 5;
+   int I = 3;
+   int J = 4;
+   int K = 5;
    NDArray< int, SizesHolder< int, 0, 0, 0 >, index_sequence< 2, 0, 1 > > a;
    a.setSizes( I, J, K );
    a.setValue( 0 );
@@ -631,7 +683,10 @@ TEST( NDArrayTest, forInterior_dynamic_3D )
 
 TEST( NDArrayTest, forInterior_dynamic_4D )
 {
-   int I = 3, J = 4, K = 5, L = 6;
+   int I = 3;
+   int J = 4;
+   int K = 5;
+   int L = 6;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0 >, index_sequence< 3, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L );
    a.setValue( 0 );
@@ -656,7 +711,11 @@ TEST( NDArrayTest, forInterior_dynamic_4D )
 
 TEST( NDArrayTest, forInterior_dynamic_5D )
 {
-   int I = 3, J = 4, K = 5, L = 6, M = 7;
+   int I = 3;
+   int J = 4;
+   int K = 5;
+   int L = 6;
+   int M = 7;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0 >, index_sequence< 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M );
    a.setValue( 0 );
@@ -685,7 +744,12 @@ TEST( NDArrayTest, forInterior_dynamic_5D )
 
 TEST( NDArrayTest, forInterior_dynamic_6D )
 {
-   int I = 3, J = 4, K = 5, L = 6, M = 7, N = 8;
+   int I = 3;
+   int J = 4;
+   int K = 5;
+   int L = 6;
+   int M = 7;
+   int N = 8;
    NDArray< int, SizesHolder< int, 0, 0, 0, 0, 0, 0 >, index_sequence< 5, 3, 4, 2, 0, 1 > > a;
    a.setSizes( I, J, K, L, M, N );
    a.setValue( 0 );
@@ -737,7 +801,8 @@ TEST( NDArrayTest, forInterior_static_1D )
 
 TEST( NDArrayTest, forInterior_static_2D )
 {
-   constexpr int I = 3, J = 4;
+   constexpr int I = 3;
+   constexpr int J = 4;
    StaticNDArray< int, SizesHolder< int, I, J > > a;
    //    a.setSizes( 0, 0 );
    a.setValue( 0 );
@@ -760,7 +825,9 @@ TEST( NDArrayTest, forInterior_static_2D )
 
 TEST( NDArrayTest, forInterior_static_3D )
 {
-   constexpr int I = 3, J = 4, K = 5;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
    StaticNDArray< int, SizesHolder< int, I, J, K > > a;
    //    a.setSizes( 0, 0, 0 );
    a.setValue( 0 );
@@ -784,7 +851,10 @@ TEST( NDArrayTest, forInterior_static_3D )
 
 TEST( NDArrayTest, forInterior_static_4D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
    StaticNDArray< int, SizesHolder< int, I, J, K, L > > a;
    //    a.setSizes( 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -809,7 +879,11 @@ TEST( NDArrayTest, forInterior_static_4D )
 
 TEST( NDArrayTest, forInterior_static_5D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6, M = 7;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
+   constexpr int M = 7;
    StaticNDArray< int, SizesHolder< int, I, J, K, L, M > > a;
    //    a.setSizes( 0, 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -838,7 +912,12 @@ TEST( NDArrayTest, forInterior_static_5D )
 
 TEST( NDArrayTest, forInterior_static_6D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6, M = 7, N = 8;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
+   constexpr int M = 7;
+   constexpr int N = 8;
    StaticNDArray< int, SizesHolder< int, I, J, K, L, M, N > > a;
    //    a.setSizes( 0, 0, 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -890,7 +969,8 @@ TEST( NDArrayTest, forBoundary_dynamic_1D )
 
 TEST( NDArrayTest, forBoundary_dynamic_2D )
 {
-   int I = 3, J = 4;
+   int I = 3;
+   int J = 4;
    NDArray< int, SizesHolder< int, 0, 0 >, index_sequence< 1, 0 > > a;
    a.setSizes( I, J );
    a.setValue( 0 );
@@ -913,7 +993,9 @@ TEST( NDArrayTest, forBoundary_dynamic_2D )
 
 TEST( NDArrayTest, forBoundary_dynamic_3D )
 {
-   int I = 3, J = 4, K = 5;
+   int I = 3;
+   int J = 4;
+   int K = 5;
    NDArray< int, SizesHolder< int, 0, 0, 0 >, index_sequence< 2, 0, 1 > > a;
    a.setSizes( I, J, K );
    a.setValue( 0 );
@@ -1065,7 +1147,8 @@ TEST( NDArrayTest, forBoundary_static_1D )
 
 TEST( NDArrayTest, forBoundary_static_2D )
 {
-   constexpr int I = 3, J = 4;
+   constexpr int I = 3;
+   constexpr int J = 4;
    StaticNDArray< int, SizesHolder< int, I, J > > a;
    //    a.setSizes( 0, 0 );
    a.setValue( 0 );
@@ -1088,7 +1171,9 @@ TEST( NDArrayTest, forBoundary_static_2D )
 
 TEST( NDArrayTest, forBoundary_static_3D )
 {
-   constexpr int I = 3, J = 4, K = 5;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
    StaticNDArray< int, SizesHolder< int, I, J, K > > a;
    //    a.setSizes( 0, 0, 0 );
    a.setValue( 0 );
@@ -1112,7 +1197,10 @@ TEST( NDArrayTest, forBoundary_static_3D )
 
 TEST( NDArrayTest, forBoundary_static_4D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
    StaticNDArray< int, SizesHolder< int, I, J, K, L > > a;
    //    a.setSizes( 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -1137,7 +1225,11 @@ TEST( NDArrayTest, forBoundary_static_4D )
 
 TEST( NDArrayTest, forBoundary_static_5D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6, M = 7;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
+   constexpr int M = 7;
    StaticNDArray< int, SizesHolder< int, I, J, K, L, M > > a;
    //    a.setSizes( 0, 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -1166,7 +1258,12 @@ TEST( NDArrayTest, forBoundary_static_5D )
 
 TEST( NDArrayTest, forBoundary_static_6D )
 {
-   constexpr int I = 3, J = 4, K = 5, L = 6, M = 7, N = 8;
+   constexpr int I = 3;
+   constexpr int J = 4;
+   constexpr int K = 5;
+   constexpr int L = 6;
+   constexpr int M = 7;
+   constexpr int N = 8;
    StaticNDArray< int, SizesHolder< int, I, J, K, L, M, N > > a;
    //    a.setSizes( 0, 0, 0, 0, 0, 0 );
    a.setValue( 0 );
@@ -1196,11 +1293,13 @@ TEST( NDArrayTest, forBoundary_static_6D )
 
 TEST( NDArrayTest, isContguousBlock )
 {
-   int I = 3, J = 3, K = 3;
+   int I = 3;
+   int J = 3;
+   int K = 3;
    NDArray< int, SizesHolder< int, 0, 0, 0 >, index_sequence< 0, 1, 2 > > a;
    a.setSizes( I, J, K );
    a.setValue( 0 );
-   using SizesHolder = typename decltype( a )::SizesHolderType;
+   using SizesHolder = decltype( a )::SizesHolderType;
 
    // 1D blocks
    EXPECT_TRUE( a.isContiguousBlock( SizesHolder( 1, 1, 1 ), SizesHolder( 2, 2, 3 ) ) );
@@ -1237,7 +1336,9 @@ TEST( NDArrayTest, isContguousBlock )
 
 TEST( NDArrayTest, isContguousBlock_overlaps )
 {
-   int I = 3, J = 3, K = 3;
+   int I = 3;
+   int J = 3;
+   int K = 3;
    NDArray<
       int,
       SizesHolder< int, 0, 0, 0 >,
@@ -1248,7 +1349,7 @@ TEST( NDArrayTest, isContguousBlock_overlaps )
       a;
    a.setSizes( I, J, K );
    a.setValue( 0 );
-   using SizesHolder = typename decltype( a )::SizesHolderType;
+   using SizesHolder = decltype( a )::SizesHolderType;
 
    // 1D blocks
    EXPECT_TRUE( a.isContiguousBlock( SizesHolder( 1, 1, 1 ), SizesHolder( 2, 2, 3 ) ) );

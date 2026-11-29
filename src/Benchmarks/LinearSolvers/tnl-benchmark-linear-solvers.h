@@ -38,8 +38,8 @@
 #include <TNL/Benchmarks/Benchmark.h>
 #include "ordering.h"
 #include "benchmarks.h"
-#include "StrumpackWrapper.h"
-#include "TachoWrapper.h"
+#include "StrumpackWrapper.h"  // IWYU pragma: keep
+#include "TachoWrapper.h"      // IWYU pragma: keep
 
 template< typename _Device, typename _Index, typename _IndexAllocator >
 //using SegmentsType = TNL::Algorithms::Segments::SlicedEllpack< _Device, _Index, _IndexAllocator >;

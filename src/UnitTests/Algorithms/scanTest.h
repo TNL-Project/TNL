@@ -1102,7 +1102,8 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_nonblocking )
    const int smallSize = 256;
    ArrayType small;
    small.setSize( smallSize );
-   HostArrayType small_host( smallSize ), small_expected( smallSize );
+   HostArrayType small_host( smallSize );
+   HostArrayType small_expected( smallSize );
    for( int i = 0; i < smallSize; i++ ) {
       small_host[ i ] = i;
       small_expected[ i ] = ( i * ( i - 1 ) ) / 2;
@@ -1155,7 +1156,8 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_nonblocking )
    const int smallSize = 256;
    ArrayType small;
    small.setSize( smallSize );
-   HostArrayType small_host( smallSize ), small_expected( smallSize );
+   HostArrayType small_host( smallSize );
+   HostArrayType small_expected( smallSize );
    for( int i = 0; i < smallSize; i++ ) {
       small_host[ i ] = i;
       small_expected[ i ] = ( i * ( i + 1 ) ) / 2;
@@ -1244,7 +1246,8 @@ TYPED_TEST( ScanTest, inplaceScan_multiple_streams )
 
       Backend::stream_t stream1 = Backend::streamCreateWithPriority( 0, 0 );
       Backend::stream_t stream2 = Backend::streamCreateWithPriority( 0, 0 );
-      typename DeviceType::LaunchConfiguration launch_config1, launch_config2;
+      typename DeviceType::LaunchConfiguration launch_config1;
+      typename DeviceType::LaunchConfiguration launch_config2;
       launch_config1.stream = stream1;
       launch_config1.blockHostUntilFinished = false;
       launch_config2.stream = stream2;

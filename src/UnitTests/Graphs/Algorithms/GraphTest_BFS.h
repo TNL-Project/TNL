@@ -3,8 +3,6 @@
 #include <TNL/Graphs/Graph.h>
 #include <TNL/Containers/StaticVector.h>
 
-#include <iostream>
-
 #include <gtest/gtest.h>
 
 // test fixture for typed tests
@@ -144,7 +142,7 @@ TYPED_TEST( GraphTest, test_BFS_largest )
       { 4, 3, 2, 3, 2, 1, 2, 1, 0, 3, 2, 1, 4, 3, 2 }, { 3, 4, 5, 2, 3, 4, 1, 2, 3, 0, 1, 2, 1, 2, 3 },
       { 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0, 1, 2, 1, 2 }, { 5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0, 3, 2, 1 },
       { 4, 5, 6, 3, 4, 5, 2, 3, 4, 1, 2, 3, 0, 1, 2 }, { 5, 4, 5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0, 1 },
-      { 6, 5, 4, 5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0 }
+      { 6, 5, 4, 5, 4, 3, 4, 3, 2, 3, 2, 1, 2, 1, 0 },
    };
 
    for( int start_node = 0; start_node < graph.getVertexCount(); start_node++ ) {

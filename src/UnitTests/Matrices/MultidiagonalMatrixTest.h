@@ -1,6 +1,4 @@
 #include <iostream>
-#include <sstream>
-#include <type_traits>
 
 #include <TNL/Devices/Host.h>
 #include <TNL/Matrices/MultidiagonalMatrix.h>
@@ -144,22 +142,24 @@ test_SetElements()
    const int matrixSize( gridSize * gridSize );
    Matrix matrix( matrixSize, matrixSize, { -gridSize, -1, 0, 1, gridSize } );
    matrix.setElements(
-      { { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { -1.0, -1.0, 4.0, -1.0, -1.0 },
-        { -1.0, -1.0, 4.0, -1.0, -1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { -1.0, -1.0, 4.0, -1.0, -1.0 },
-        { -1.0, -1.0, 4.0, -1.0, -1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 },
-        { 0.0, 0.0, 1.0 } } );
+      {
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { -1.0, -1.0, 4.0, -1.0, -1.0 },
+         { -1.0, -1.0, 4.0, -1.0, -1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { -1.0, -1.0, 4.0, -1.0, -1.0 },
+         { -1.0, -1.0, 4.0, -1.0, -1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+         { 0.0, 0.0, 1.0 },
+      } );
 
    for( int i = 0; i < gridSize; i++ )
       for( int j = 0; j < gridSize; j++ ) {
@@ -943,8 +943,9 @@ test_AddRow()
    auto matrix_view = m.getView();
    auto f = [ = ] __cuda_callable__( IndexType rowIdx ) mutable
    {
-      RealType values[ 6 ][ 4 ]{ { 0, 11, 0, 0 },  { 0, 22, 0, 0 },  { 33, 33, 0, 0 },
-                                 { 44, 44, 0, 0 }, { 55, 55, 0, 0 }, { 66, 0, 0, 0 } };
+      RealType values[ 6 ][ 4 ]{
+         { 0, 11, 0, 0 }, { 0, 22, 0, 0 }, { 33, 33, 0, 0 }, { 44, 44, 0, 0 }, { 55, 55, 0, 0 }, { 66, 0, 0, 0 },
+      };
       auto row = matrix_view.getRow( rowIdx );
       for( IndexType i = 0; i < 4; i++ ) {
          RealType& val = row.getValue( i );
@@ -1379,7 +1380,8 @@ test_AssignmentOperator()
 
    using MultidiagonalHost = TNL::Matrices::MultidiagonalMatrix< RealType, TNL::Devices::Host, IndexType, organization >;
 
-   const IndexType rows( 10 ), columns( 10 );
+   const IndexType rows( 10 );
+   const IndexType columns( 10 );
    DiagonalOffsetsType diagonalsOffsets( { -4, -2, 0, 2, 3, 5 } );
    MultidiagonalHost hostMatrix( rows, columns, diagonalsOffsets );
    for( IndexType i = 0; i < rows; i++ )

@@ -6,4 +6,4 @@
 template< typename DofVector >
 using ODETestSolver = TNL::Solvers::ODE::ODESolver< TNL::Solvers::ODE::Methods::Euler<>, DofVector >;
 
-#include "ODESolverTest.h"
+#include "ODESolverTest.h"  // IWYU pragma: keep

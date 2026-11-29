@@ -1,9 +1,5 @@
 #pragma once
 
-#include <functional>
-#include <iostream>
-#include <sstream>
-
 #include <TNL/Matrices/SparseMatrix.h>
 #include <TNL/Containers/StaticVector.h>
 #include <TNL/Containers/Vector.h>
@@ -25,7 +21,7 @@ copyDenseToDenseMatrix_test()
    DenseMatrixType source{
      { 1, 2, 3 },
      { 4, 5, 6 },
-     { 7, 8, 9 } };
+     { 7, 8, 9 }, };
    // clang-format on
 
    // Create destination matrix
@@ -49,7 +45,7 @@ copyDenseToDenseMatrix_test()
    // clang-format off
    DenseMatrixType source2{
       { 10.0, 20.0, 30.0, 40.0 },
-      { 50.0, 60.0, 70.0, 80.0 } };
+      { 50.0, 60.0, 70.0, 80.0 }, };
    // clang-format on
 
    DenseMatrixType destination2( 2, 4 );
@@ -82,7 +78,7 @@ copySparseToDenseMatrix_test()
   Matrix source( 3, 3,
   { { 0, 0, 1 }, { 0, 1, 2 },
                  { 1, 1, 5 }, { 1, 2, 6 },
-    { 2, 0, 7 },                           { 2, 2, 9 } } );
+    { 2, 0, 7 },                           { 2, 2, 9 }, } );
    // clang-format on
 
    // Create dense destination matrix
@@ -108,7 +104,7 @@ copySparseToDenseMatrix_test()
   // \  0 50  0 70 /
   Matrix source2( 2, 4,
   { { 0, 0, 10 },               { 0, 2, 20 },
-                  { 1, 1, 50 },               { 1, 3, 70 } } );
+                  { 1, 1, 50 },               { 1, 3, 70 }, } );
    // clang-format on
 
    DenseMatrixType destination2( 2, 4 );
@@ -148,7 +144,7 @@ copyDenseToSparseMatrix_test()
   DenseMatrixType source{
     { 1, 2, 0 },
     { 0, 5, 6 },
-    { 7, 0, 9 } };
+    { 7, 0, 9 }, };
    // clang-format on
 
    // Create sparse destination matrix
@@ -172,7 +168,7 @@ copyDenseToSparseMatrix_test()
    // clang-format off
   DenseMatrixType source2{
     { 10,  0, 20,  0 },
-    {  0, 50,  0, 70 } };
+    {  0, 50,  0, 70 }, };
    // clang-format on
 
    Matrix destination2( 2, 4 );

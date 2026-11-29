@@ -117,12 +117,14 @@ run_benchmarks_DM( Benchmark& benchmark, const std::string& matrixName, const in
    if constexpr( ! std::is_same_v< Device, Devices::GPU > ) {
       benchmark.setMetadataColumns(
          Benchmark::MetadataColumns(
-            { { "operation", "QR" },
-              { "precision", getType< PrecisionType >() },
-              { "matrix name", matrixName },
-              { "matrix type", "DM_CMO" },
-              { "size", std::to_string( size ) },
-              { "factorization", "HH" } } ) );
+            {
+               { "operation", "QR" },
+               { "precision", getType< PrecisionType >() },
+               { "matrix name", matrixName },
+               { "matrix type", "DM_CMO" },
+               { "size", std::to_string( size ) },
+               { "factorization", "HH" },
+            } ) );
       benchmark_qr< Device, MatrixTypeCMO >(
          benchmark, matrixCMO, Matrices::Factorization::QR::FactorizationMethod::Householder );
 

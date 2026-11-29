@@ -6,10 +6,8 @@
 #include <TNL/Backend/Macros.h>
 
 #include "DenseMatrixBenchmarkHelpers.h"
-#include "DenseMatricesResult.h"
+#include "DenseMatricesResult.h"  // IWYU pragma: keep
 #include "LegacyKernelsLauncher.h"
-
-#include <vector>
 
 #if defined( __CUDACC__ )
    #include "Wrappers/magmaWrappers.h"

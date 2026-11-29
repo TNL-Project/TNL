@@ -4,8 +4,6 @@
 #include <TNL/Containers/Vector.h>
 #include <TNL/Containers/VectorView.h>
 #include <TNL/Math.h>
-#include <iostream>
-#include <sstream>
 
 #include "SparseMatrixTest.hpp"
 

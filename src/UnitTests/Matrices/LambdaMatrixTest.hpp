@@ -1,5 +1,3 @@
-#include <iostream>
-#include <sstream>
 
 #include <gtest/gtest.h>
 #include <TNL/Matrices/DenseMatrix.h>
@@ -318,7 +316,8 @@ test_VectorProduct()
       decltype( TNL::Matrices::LambdaMatrixFactory< RealType, DeviceType, IndexType >::create( matrixElements, rowLengths ) );
 
    MatrixType A( size, size, matrixElements, rowLengths );
-   TNL::Containers::Vector< RealType, DeviceType, IndexType > x( size, 1.0 ), b( size, 5.0 );
+   TNL::Containers::Vector< RealType, DeviceType, IndexType > x( size, 1.0 );
+   TNL::Containers::Vector< RealType, DeviceType, IndexType > b( size, 5.0 );
    A.vectorProduct( x, b );
    EXPECT_EQ( b.getElement( 0 ), 1.0 );
    EXPECT_EQ( b.getElement( 1 ), 0.0 );
