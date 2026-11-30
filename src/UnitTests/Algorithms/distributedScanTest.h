@@ -88,7 +88,7 @@ protected:
 
       // reset the numbers of grids checked in checkResult
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-      if( std::is_same< DeviceType, Devices::Cuda >::value ) {
+      if( std::is_same_v< DeviceType, Devices::Cuda > ) {
          GPUScanKernelLauncher< ScanType::Inclusive, ScanPhaseType::WriteInFirstPhase, ValueType >::gridsCount() = -1;
          GPUScanKernelLauncher< ScanType::Exclusive, ScanPhaseType::WriteInFirstPhase, ValueType >::gridsCount() = -1;
          GPUScanKernelLauncher< ScanType::Inclusive, ScanPhaseType::WriteInSecondPhase, ValueType >::gridsCount() = -1;

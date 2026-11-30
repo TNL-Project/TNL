@@ -173,7 +173,7 @@ TYPED_TEST( DistributedMatrixTest, setGetElement )
 {
    // NOTE: the test is very slow for CUDA, but there is no reason it should fail
    // while it works for Host, so we just skip it.
-   if( std::is_same< typename TestFixture::DeviceType, Devices::Cuda >::value )
+   if( std::is_same_v< typename TestFixture::DeviceType, Devices::Cuda > )
       return;
 
    this->matrix.setRowCapacities( this->rowCapacities );
