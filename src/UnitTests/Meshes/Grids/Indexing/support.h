@@ -1,5 +1,10 @@
 #pragma once
 
+#include <TNL/Meshes/GridEntity.h>
+#include <TNL/String.h>
+
+#include <gtest/gtest.h>
+
 template< typename Grid, int EntityDimension >
 void
 testGetEntityFromIndex(

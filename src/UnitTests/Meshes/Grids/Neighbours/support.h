@@ -1,5 +1,8 @@
 #pragma once
 
+#include <TNL/Algorithms/staticFor.h>
+#include <TNL/Meshes/GridDetails/NormalsGetter.h>
+
 #include "../EntityDataStore.h"
 #include "../CoordinateIterator.h"
 #include <gtest/gtest.h>

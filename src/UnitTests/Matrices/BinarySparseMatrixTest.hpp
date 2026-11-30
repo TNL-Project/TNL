@@ -2,6 +2,7 @@
 #include <TNL/Containers/VectorView.h>
 #include <TNL/Math.h>
 #include <TNL/Algorithms/parallelFor.h>
+#include <TNL/Matrices/SparseMatrix.h>
 #include <iostream>
 #include <sstream>
 
