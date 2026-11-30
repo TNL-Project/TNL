@@ -4,6 +4,20 @@
 #pragma once
 
 // Type lists of sparse matrices for the variants of segments defined in SegmentsTestVariants.h.
+//
+// The tests are instantiated in the same way as the tests of segments (see SegmentsTestVariants.h):
+// tnl_add_segments_tests generates one header for each segments type, which instantiates
+// the test suite for a list of sparse matrices. The list combines the variants of the segments type
+// with TestDevice and the element types (MatrixElementTypes):
+// - SparseMatrixTestTypes: only the default segments, with all element types
+// - SparseMatrixVariantsTestTypes: all combinations of the variants and element types
+// - SparseMatrixVariantsCoveringTestTypes: a covering set of the variants and element types
+//
+// How to add tests of sparse matrices with a new segments type Foo:
+// 1. Define FooVariants in SegmentsTestVariants.h.
+// 2. Add Foo to SPARSE_MATRIX_TESTED_SEGMENTS_TYPES in CMakeLists.txt in this directory, or only to
+//    SEGMENTS_TYPES of SparseMatrixTest for sorted segments.
+// 3. If Foo supports binary matrices, add it also to SEGMENTS_TYPES of BinarySparseMatrixTest.
 
 #include <algorithm>
 #include <cstddef>

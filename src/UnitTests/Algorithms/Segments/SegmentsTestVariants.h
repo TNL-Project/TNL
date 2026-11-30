@@ -9,6 +9,20 @@
 // the signature of the Segments template parameter of SparseMatrix. The type lists for
 // the tests of segments are generated with SegmentsTestTypes, the type lists for the
 // tests of sparse matrices with SparseMatrixTestTypes (see Matrices/SparseMatrixTestTypes.h).
+//
+// How the tests are instantiated:
+// 1. The CMake function tnl_add_segments_tests (see cmake/testing.cmake) generates one header
+//    for each segments type, where the placeholder <SEGMENTS_TYPE> is replaced by the name of the type.
+// 2. The header turns the variants of the type (e.g. EllpackVariants) into a list of types with
+//    SegmentsTestTypes, i.e. combines the segment templates with TestDevice and the index types.
+// 3. The header instantiates the type-parameterized test suite (e.g. SegmentsTestSuite.hpp) for this list.
+//
+// How to add tests of a new segments type Foo:
+// 1. Include the header of Foo and define the alias FooVariants below (use SortedSegmentsVariants for
+//    sorted segments). The name must be <SEGMENTS_TYPE>Variants, CMake does not check it and
+//    a mismatch shows up only as a compilation error.
+// 2. Add Foo to TESTED_SEGMENTS_TYPES in CMakeLists.txt in this directory.
+// 3. To test also sparse matrices with Foo, see Matrices/SparseMatrixTestTypes.h.
 
 #include <algorithm>
 #include <cstddef>
