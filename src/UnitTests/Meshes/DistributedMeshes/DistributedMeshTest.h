@@ -49,10 +49,10 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
 
    GridDistributor() = delete;
 
-   GridDistributor( CoordinatesType rank_sizes, MPI_Comm communicator )
+   GridDistributor( const CoordinatesType& rank_sizes, MPI_Comm communicator )
    : rank( TNL::MPI::GetRank( communicator ) ),
      nproc( TNL::MPI::GetSize( communicator ) ),
-     rank_sizes( std::move( rank_sizes ) ),
+     rank_sizes( rank_sizes ),
      communicator( communicator )
    {}
 

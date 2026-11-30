@@ -14,7 +14,7 @@ using namespace TNL;
 inline Backend::LaunchConfiguration
 makeConfiguration( dim3 gridSize, dim3 blockSize )
 {
-   return Backend::LaunchConfiguration( gridSize, blockSize );
+   return { gridSize, blockSize };
 }
 
 TEST( LaunchConfigurationTest, validConfiguration )

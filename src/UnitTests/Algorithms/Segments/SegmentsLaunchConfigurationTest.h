@@ -131,7 +131,7 @@ TEST( SegmentsLaunchConfigurationTest, uniformLaunchConfigurationBySegmentSize )
 {
    using SegmentsType = CSR< Device, int >;
    // 100 segments with 5 elements each
-   const SegmentsType segments = makeSegments< SegmentsType >();
+   const auto segments = makeSegments< SegmentsType >();
 
    LaunchConfiguration launchConfig = uniformLaunchConfigurationBySegmentSize( segments, 1, 32 );
    EXPECT_EQ( launchConfig.getThreadsToSegmentsMapping(), ThreadsToSegmentsMapping::Uniform );

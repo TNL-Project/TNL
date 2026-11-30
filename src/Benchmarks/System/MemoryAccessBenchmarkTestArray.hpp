@@ -168,7 +168,7 @@ MemoryAccessBenchmarkTestArray< Size >::setupRandomTestBlock( std::uintptr_t blo
          this->array[ newElement[ tid ] ][ 0 ] = newElement[ tid ];
          this->array[ newElement[ tid ] ][ ( Size - 1 ) / 2 ] = newElement[ tid ];
       }
-      blockLink[ tid ] = &( this->array[ newElement[ tid ] ] );
+      blockLink[ tid ] = &this->array[ newElement[ tid ] ];
    }
 }
 
