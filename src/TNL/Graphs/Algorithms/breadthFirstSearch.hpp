@@ -64,10 +64,13 @@ breadthFirstSearchParallel(
 
    // marks: current frontier bitmap (input for top-down bitmap / bottom-up, output for compact)
    // nextMarks: next frontier bitmap (output for top-down bitmap / bottom-up)
-   Containers::Vector< IndexType, DeviceType, IndexType > marks( n );
-   Containers::Vector< IndexType, DeviceType, IndexType > marksScan( n, 0 );
+   // The pure top-down expand-contract mode works with the sparse frontier only and needs no bitmaps.
+   const bool useMarks = topDownMode != BFSTopDownMode::ExpandContract || bitmapThreshold > 0.0 || bottomUpThreshold > 0.0;
+   const IndexType marksSize = useMarks ? n : 0;
+   Containers::Vector< IndexType, DeviceType, IndexType > marks( marksSize );
+   Containers::Vector< IndexType, DeviceType, IndexType > marksScan( marksSize, 0 );
    Containers::Vector< IndexType, DeviceType, IndexType > frontier( n, 0 );
-   Containers::Vector< IndexType, DeviceType, IndexType > nextMarks( n, 0 );
+   Containers::Vector< IndexType, DeviceType, IndexType > nextMarks( marksSize, 0 );
    // buffers of the top-down expand-contract mode
    detail::ExpandContractBuffers< DeviceType, IndexType > expandContractBuffers;
    if( topDownMode == BFSTopDownMode::ExpandContract )
@@ -76,8 +79,10 @@ breadthFirstSearchParallel(
    IndexType frontierSize( 1 );
 
    // Initialize marks as frontier bitmap for potential top-down bitmap on i=0
-   marks = 0;
-   marks.setElement( start, 1 );
+   if( useMarks ) {
+      marks = 0;
+      marks.setElement( start, 1 );
+   }
 
    auto predecessorsView = predecessors.getView();
    const auto graphView = graph.getConstView();

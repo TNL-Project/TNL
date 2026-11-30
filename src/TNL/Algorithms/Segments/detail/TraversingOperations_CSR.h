@@ -212,7 +212,8 @@ struct TraversingOperations< CSRView< Device, Index > > : public TraversingOpera
                      function );
                }
             }
-            Backend::streamSynchronize( launchConfig.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launchConfig.stream );
          }
       }
       else {
@@ -348,7 +349,8 @@ struct TraversingOperations< CSRView< Device, Index > > : public TraversingOpera
                      function );
                }
             }
-            Backend::streamSynchronize( launchConfig.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launchConfig.stream );
          }
       }
       else {
@@ -486,7 +488,8 @@ struct TraversingOperations< CSRView< Device, Index > > : public TraversingOpera
                      function );
                }
             }
-            Backend::streamSynchronize( launch_config.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launch_config.stream );
          }
       }
       else {

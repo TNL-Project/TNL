@@ -73,6 +73,12 @@ TYPED_TEST_P( TraverseSegmentsTest, forSegmentsSequential )
       test_forSegmentsSequential< typename TestFixture::SegmentsType > );
 }
 
+TYPED_TEST_P( TraverseSegmentsTest, forElements_NonBlocking )
+{
+   runWithMultipleGrids< typename TestFixture::SegmentsType::DeviceType >(
+      test_forElements_NonBlocking< typename TestFixture::SegmentsType > );
+}
+
 // Register all test cases
 REGISTER_TYPED_TEST_SUITE_P(
    TraverseSegmentsTest,
@@ -86,4 +92,5 @@ REGISTER_TYPED_TEST_SUITE_P(
    forSegments,
    forSegmentsWithIndexes,
    forSegmentsIf,
-   forSegmentsSequential );
+   forSegmentsSequential,
+   forElements_NonBlocking );

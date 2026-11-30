@@ -127,6 +127,22 @@ growBuffer( Buffer& buffer, Index size, Index maxSize )
       buffer.setSize( std::max( size, std::min( 2 * buffer.getSize(), maxSize ) ) );
 }
 
+/**
+ * \brief Returns the default launch configuration of \e DeviceType which does not block the host on GPU.
+ *
+ * The kernels of one BFS iteration run in the same stream and the iteration reads its results with
+ * blocking copies, so waiting for each kernel would only add the launch latency to every iteration.
+ */
+template< typename DeviceType >
+typename DeviceType::LaunchConfiguration
+asyncLaunchConfiguration()
+{
+   typename DeviceType::LaunchConfiguration config;
+   if constexpr( std::is_same_v< DeviceType, Devices::GPU > )
+      config.blockHostUntilFinished = false;
+   return config;
+}
+
 //! \brief Predicate of the valid slots of the edge frontier.
 template< typename IndexType >
 struct IsValidSlot
@@ -297,6 +313,7 @@ expandContractFrontier(
    TNL::Algorithms::parallelFor< DeviceType >(
       0,
       frontierSize,
+      asyncLaunchConfiguration< DeviceType >(),
       [ = ] __cuda_callable__( IndexType k ) mutable
       {
          const IndexType capacity = adjacencyMatrixView.getRowCapacity( frontierView[ k ] );
@@ -312,6 +329,7 @@ expandContractFrontier(
    TNL::Algorithms::parallelFor< DeviceType >(
       0,
       frontierSize,
+      asyncLaunchConfiguration< DeviceType >(),
       [ = ] __cuda_callable__( IndexType k ) mutable
       {
          offsetsView[ frontierView[ k ] ] = ( k == 0 ) ? 0 : scanView[ k - 1 ];
@@ -323,6 +341,10 @@ expandContractFrontier(
    if constexpr( IsSubGraph< Graph >::value )
       edgeFrontierView = -1;
 
+   // The contract step runs in the default stream, so a traversal in the same stream need not block the host.
+   auto traversalLaunchConfig = launchConfig;
+   if( launchConfig.stream == Backend::stream_t{} )
+      traversalLaunchConfig.blockHostUntilFinished = false;
    forEdges(
       graph,
       frontier,
@@ -336,7 +358,7 @@ expandContractFrontier(
          else
             edgeFrontierView[ slot ] = visit( sourceIdx, targetIdx ) ? targetIdx : -1;
       },
-      launchConfig );
+      traversalLaunchConfig );
 
    // Contract: remove the invalid slots from the edge frontier.
    return selectValidSlots( buffers, edgeFrontierSize, maxEdgeFrontierSize, frontier );
