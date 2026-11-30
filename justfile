@@ -197,14 +197,24 @@ check-clangd-tidy:
         local -a files=( "$@" )
         local -a batch
         local i
+        local batch_count=$(( ( ${#files[@]} + batch_size - 1 ) / batch_size ))
+        local batch_index=0
         for(( i = 0; i < ${#files[@]}; i += batch_size )); do
             batch=( "${files[@]:i:batch_size}" )
+            batch_index=$(( batch_index + 1 ))
+            printf "clangd-tidy linting %s[%d..%d] (%d/%d)\n" "$label" "$i" "$(( i + ${#batch[@]} - 1 ))" "$batch_index" "$batch_count"
             # --fail-on-severity hint, not warn: clangd publishes clang-tidy modernize-* diagnostics as LSP Hints,
             # because it tags them Deprecated and downgrades deprecated warnings to Remarks
             # (llvm-project bb1b0e61cda6 and a59b24be47ed; intentional, see https://github.com/clangd/clangd/issues/1937),
             # so the "warn" threshold silently exempts every such finding, e.g. modernize-avoid-c-style-cast.
             # clangd-tidy forwards clangd's severities verbatim and defaults to "hint" itself.
-            if ! clangd-tidy -p "$BUILD_DIR" -j "$jobs" --fail-on-severity hint {{ color_always }} "${batch[@]}"; then
+            # clangd-tidy prints a single empty line per invocation even when there are no
+            # diagnostics, so capture the output and print it only if the batch failed
+            local output
+            if ! output=$( clangd-tidy -p "$BUILD_DIR" -j "$jobs" --fail-on-severity hint {{ color_always }} "${batch[@]}" ); then
+                if [[ -n "$output" ]]; then
+                    printf "%s\n" "$output"
+                fi
                 printf "clangd-tidy failed for %s[%d..%d]\n" "$label" "$i" "$(( i + ${#batch[@]} - 1 ))" >&2
                 status=1
             fi
@@ -235,7 +245,7 @@ _ensure-command +command:
 _ensure-cmake-configured:
     test -f "$BUILD_DIR"/CMakeCache.txt || just configure
 
-# Ensures that the compile_commands.json file exists
+# Ensures that the compile_commands.json file is up to date
 _ensure-compile-commands-json:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -243,9 +253,14 @@ _ensure-compile-commands-json:
     just _ensure-command cmake
     just _ensure-cmake-configured
 
-    if [[ ! -f "$BUILD_DIR"/compile_commands.json ]]; then
-        cmake -B "$BUILD_DIR" -S . -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-    fi
+    # Reconfigure unconditionally: the file(GLOB_RECURSE ... CONFIGURE_DEPENDS) in
+    # src/CMakeLists.txt re-checks the glob only when the build system runs, so a
+    # header added after the initial configure would not get a compile command and
+    # would silently escape the lint. The output is printed only if it fails.
+    output=$( cmake -B "$BUILD_DIR" -S . -DCMAKE_EXPORT_COMPILE_COMMANDS=ON 2>&1 ) || {
+        printf "%s\n" "$output" >&2
+        exit 1
+    }
 
 # Gets the current version of the project from the CMakeLists.txt file
 get-current-version:
