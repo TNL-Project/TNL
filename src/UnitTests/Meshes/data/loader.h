@@ -4,6 +4,12 @@
 #include <string>
 #include <filesystem>
 
+// TNL_MESH_TESTS_DATA_DIR is defined by CMake for the test targets. Provide a
+// fallback so the header can be parsed on its own (e.g. by clang-tidy).
+#if defined( __INCLUDE_LEVEL__ ) && __INCLUDE_LEVEL__ == 0
+   #define TNL_MESH_TESTS_DATA_DIR ""
+#endif
+
 #ifndef TNL_MESH_TESTS_DATA_DIR
    #error "The TNL_MESH_TESTS_DATA_DIR macro is not defined."
 #endif
