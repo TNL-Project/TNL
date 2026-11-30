@@ -4,6 +4,18 @@
 
 #include <gtest/gtest.h>
 
+// The root header of the test defines MatrixTypes before including this file.
+// When the header is parsed on its own (e.g. by clang-tidy), fall back to a
+// representative instantiation.
+#if defined( __INCLUDE_LEVEL__ ) && __INCLUDE_LEVEL__ == 0
+   #include <TNL/Algorithms/Segments/CSR.h>
+   #include <TNL/Matrices/SparseMatrix.h>
+
+using MatrixTypes = ::testing::Types<
+   TNL::Matrices::
+      SparseMatrix< double, TNL::Devices::Host, int, TNL::Matrices::GeneralMatrix, TNL::Algorithms::Segments::CSR > >;
+#endif
+
 // test fixture for typed tests
 template< typename Matrix >
 class SparseMatrixOperationsTest : public ::testing::Test

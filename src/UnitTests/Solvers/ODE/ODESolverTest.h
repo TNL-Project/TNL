@@ -8,6 +8,17 @@
 using namespace TNL;
 using namespace TNL::Containers;
 
+// The root header of the test (ODESolverTest_Euler.h, ODESolverTest_Merson.h)
+// defines ODETestSolver before including this file. When the header is parsed on
+// its own (e.g. by clang-tidy), fall back to a default solver.
+#if defined( __INCLUDE_LEVEL__ ) && __INCLUDE_LEVEL__ == 0
+   #include <TNL/Solvers/ODE/Methods/Euler.h>
+   #include <TNL/Solvers/ODE/ODESolver.h>
+
+template< typename DofVector >
+using ODETestSolver = TNL::Solvers::ODE::ODESolver< TNL::Solvers::ODE::Methods::Euler<>, DofVector >;
+#endif
+
 // test fixture for typed tests
 template< typename DofContainer >
 class ODESolverTest : public ::testing::Test

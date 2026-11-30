@@ -11,6 +11,18 @@
 
 #include <gtest/gtest.h>
 
+// The root header of the test defines MatrixTypes and saveAndLoadFileName
+// before including this file. When the header is parsed on its own (e.g. by
+// clang-tidy), fall back to a representative instantiation.
+#if defined( __INCLUDE_LEVEL__ ) && __INCLUDE_LEVEL__ == 0
+   #include <TNL/Algorithms/Segments/CSR.h>
+
+   #include "SparseMatrixTest_types.h"
+
+const char* saveAndLoadFileName = "test_SparseMatrixTest";
+using MatrixTypes = MatrixTypesTemplate< TNL::Algorithms::Segments::CSR >;
+#endif
+
 // test fixture for typed tests
 template< typename Matrix >
 class MatrixTest : public ::testing::Test
