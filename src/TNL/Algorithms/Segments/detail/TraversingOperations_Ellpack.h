@@ -167,7 +167,8 @@ struct TraversingOperations< EllpackView< Device, Index, Organization, Alignment
                      "Ellpack" );
                }
             }
-            Backend::streamSynchronize( launchConfig.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launchConfig.stream );
          }
       }
       else {
@@ -286,7 +287,8 @@ struct TraversingOperations< EllpackView< Device, Index, Organization, Alignment
                      "Ellpack" );
                }
             }
-            Backend::streamSynchronize( launchConfig.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launchConfig.stream );
          }
       }
       else {
@@ -416,7 +418,8 @@ struct TraversingOperations< EllpackView< Device, Index, Organization, Alignment
                      "Ellpack" );
                }
             }
-            Backend::streamSynchronize( launch_config.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launch_config.stream );
          }
       }
       else {

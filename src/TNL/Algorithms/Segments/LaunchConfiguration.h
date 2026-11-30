@@ -59,6 +59,9 @@ enum class ThreadsToSegmentsMapping : std::uint8_t
  * i.e. the best native strategy of the segments format.
  * A segments format which does not support the requested mapping
  * or threads per segment count throws `std::invalid_argument`.
+ * The traversal of the CSR, Ellpack and SlicedEllpack segments on GPU
+ * waits for the kernels to finish only if `blockHostUntilFinished` is set,
+ * which is the default.
  */
 struct LaunchConfiguration : public Backend::LaunchConfiguration
 {

@@ -198,7 +198,8 @@ struct TraversingOperations< SlicedEllpackView< Device, Index, Organization, Sli
                      "Sliced Ellpack" );
                }
             }
-            Backend::streamSynchronize( launchConfig.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launchConfig.stream );
          }
       }
       else {
@@ -321,7 +322,8 @@ struct TraversingOperations< SlicedEllpackView< Device, Index, Organization, Sli
                      "Sliced Ellpack" );
                }
             }
-            Backend::streamSynchronize( launchConfig.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launchConfig.stream );
          }
       }
       else {
@@ -450,7 +452,8 @@ struct TraversingOperations< SlicedEllpackView< Device, Index, Organization, Sli
                      "Sliced Ellpack" );
                }
             }
-            Backend::streamSynchronize( launch_config.stream );
+            if( launchConfig.blockHostUntilFinished )
+               Backend::streamSynchronize( launch_config.stream );
          }
       }
       else {

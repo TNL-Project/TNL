@@ -803,3 +803,102 @@ test_forSegmentsSequential()
          EXPECT_EQ( host_v[ hostSegments.getGlobalIndex( segmentIdx, localIdx ) ], segmentIdx + localIdx );
    }
 }
+
+template< typename Segments >
+void
+test_forElements_NonBlocking()
+{
+   using DeviceType = typename Segments::DeviceType;
+   using IndexType = typename Segments::IndexType;
+   using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
+   using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
+
+   const IndexType segmentsCount = 260;
+   const IndexType maxSegmentSize = 50;
+
+   VectorType segmentsSizes( segmentsCount );
+   segmentsSizes.forAllElements(
+      [ = ] __cuda_callable__( IndexType idx, IndexType& value )
+      {
+         value = idx % maxSegmentSize;
+      } );
+
+   Segments segments( segmentsSizes );
+   typename HostSegmentsGetter< Segments >::type hostSegments;
+   hostSegments = segments;
+   const TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType > hostSegmentsSizes( segmentsSizes );
+
+   VectorType segmentIndexes( segmentsCount / 2 );
+   segmentIndexes.forAllElements(
+      [ = ] __cuda_callable__( IndexType idx, IndexType& value )
+      {
+         value = 2 * idx;
+      } );
+
+   // The traversal does not wait for the kernels, their results are complete after the synchronization of the stream.
+   auto synchronize = []( const auto& config )
+   {
+      if constexpr( std::is_same_v< DeviceType, TNL::Devices::GPU > )
+         TNL::Backend::streamSynchronize( config.stream );
+   };
+   auto check = [ & ]( const HostVectorType& host_v, bool evenSegmentsOnly )
+   {
+      for( IndexType segmentIdx = 0; segmentIdx < segmentsCount; segmentIdx++ ) {
+         const IndexType expected = ( ! evenSegmentsOnly || segmentIdx % 2 == 0 ) ? segmentIdx : -1;
+         for( IndexType localIdx = 0; localIdx < hostSegmentsSizes[ segmentIdx ]; localIdx++ )
+            EXPECT_EQ( host_v[ hostSegments.getGlobalIndex( segmentIdx, localIdx ) ], expected ) << "Segment index = " << segmentIdx
+               << " localIdx = " << localIdx;
+      }
+   };
+
+   for( const auto& [ launch_config, tag ] : TNL::Algorithms::Segments::traversingLaunchConfigurations< Segments >( segments ) )
+   {
+      SCOPED_TRACE( tag );
+      auto config = launch_config;
+      config.blockHostUntilFinished = false;
+
+      VectorType v( segments.getStorageSize(), -1 );
+      auto v_view = v.getView();
+      HostVectorType host_v;
+
+      TNL::Algorithms::Segments::forAllElements(
+         segments,
+         [ = ] __cuda_callable__( const IndexType segmentIdx, const IndexType localIdx, const IndexType globalIdx ) mutable
+         {
+            v_view[ globalIdx ] = segmentIdx;
+         },
+         config );
+      synchronize( config );
+      host_v = v;
+      check( host_v, false );
+
+      v = -1;
+      TNL::Algorithms::Segments::forElements(
+         segments,
+         segmentIndexes.getConstView(),
+         [ = ] __cuda_callable__( const IndexType segmentIdx, const IndexType localIdx, const IndexType globalIdx ) mutable
+         {
+            v_view[ globalIdx ] = segmentIdx;
+         },
+         config );
+      synchronize( config );
+      host_v = v;
+      check( host_v, true );
+
+      v = -1;
+      TNL::Algorithms::Segments::forAllElementsIf(
+         segments,
+         [ = ] __cuda_callable__( const IndexType segmentIdx ) -> bool
+         {
+            return segmentIdx % 2 == 0;
+         },
+         [ = ] __cuda_callable__( const IndexType segmentIdx, const IndexType localIdx, const IndexType globalIdx ) mutable
+         {
+            v_view[ globalIdx ] = segmentIdx;
+         },
+         config );
+      synchronize( config );
+      host_v = v;
+      check( host_v, true );
+   }
+}
