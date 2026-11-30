@@ -27,7 +27,6 @@ protected:
 // types for which SegmentedScanTest is instantiated
 // TODO: Quad must be fixed
 using ArrayTypes = ::testing::Types<
-#ifndef __CUDACC__
    Array< int, Devices::Sequential, short >,
    Array< long, Devices::Sequential, short >,
    Array< float, Devices::Sequential, short >,
@@ -63,9 +62,8 @@ using ArrayTypes = ::testing::Types<
    Array< long, Devices::Host, long >,
    Array< float, Devices::Host, long >,
    Array< double, Devices::Host, long >
-//Array< Quad< float >,  Devices::Host, long >,
-//Array< Quad< double >, Devices::Host, long >
-#endif
+   //Array< Quad< float >,  Devices::Host, long >,
+   //Array< Quad< double >, Devices::Host, long >
    // TODO: segmented scan for CUDA is not implemented yet
    //#ifdef __CUDACC__
    //   Array< int,            Devices::Cuda, short >,
