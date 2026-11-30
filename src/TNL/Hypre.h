@@ -46,7 +46,9 @@ namespace TNL {
  * \brief A simple RAII wrapper for Hypre's initialization and finalization.
  *
  * When the object is constructed, it calls `HYPRE_Init()` and sets some
- * GPU-relevant options. The `HYPRE_Finalize()` function is called
+ * GPU-relevant options. If Hypre is built with GPU support, Hypre is also bound
+ * to the GPU which is active in the calling thread, so the GPU must be selected
+ * before the object is created. The `HYPRE_Finalize()` function is called
  * automatically from the object's destructor.
  *
  * \ingroup Hypre
@@ -57,6 +59,12 @@ struct Hypre
    Hypre()
    {
       HYPRE_Init();
+
+   // Since Hypre 2.31, HYPRE_Init() does not initialize the GPU. Hypre would allocate its Umpire pool on the GPU 0
+   // even if another one is active.
+   #if defined( HYPRE_USING_GPU ) && HYPRE_RELEASE_NUMBER >= 23100
+      HYPRE_DeviceInitialize();
+   #endif
 
       setDefaultOptions();
    }
