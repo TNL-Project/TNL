@@ -3,6 +3,7 @@
 #include <TNL/Math.h>
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Algorithms/AtomicOperations.h>
+#include <TNL/Matrices/MatrixBase.h>
 #include <iostream>
 #include <sstream>
 
