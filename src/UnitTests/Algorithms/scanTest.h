@@ -18,12 +18,6 @@ using namespace TNL::Arithmetics::experimental;
 using namespace TNL::Algorithms;
 using namespace TNL::Algorithms::detail;
 
-// this is a workaround for an nvcc 11.7 bug: it drops the scope of enum class members in template function calls
-#ifdef __CUDACC__
-static constexpr auto Inclusive = TNL::Algorithms::detail::ScanType::Inclusive;
-static constexpr auto Exclusive = TNL::Algorithms::detail::ScanType::Exclusive;
-#endif
-
 // test fixture for typed tests
 template< typename Array >
 class ScanTest : public ::testing::Test
