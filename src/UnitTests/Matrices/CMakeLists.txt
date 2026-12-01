@@ -35,6 +35,7 @@ set(TESTS
     BinarySparseMatrixCopyTest
     SymmetricSparseMatrixTest_CSR
     LambdaMatrixTest
+    MatrixComparisonTest
     MatrixOperationsTest
     MatrixWriterTest
     MatrixWrappingTest
