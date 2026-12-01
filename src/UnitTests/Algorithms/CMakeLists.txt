@@ -11,7 +11,7 @@ set(COMMON_TESTS
 )
 
 # tests built for all backends
-set(BACKEND_TESTS reduceTest scanTest)
+set(BACKEND_TESTS reduceTest scanTest parallelForTest)
 
 # tests with different sources for each backend: the CUDA and HIP variants
 # differ in the device types and in the workarounds for the GPU compilers
@@ -19,7 +19,6 @@ set(SEPARATE_TESTS
     copyTest
     equalTest
     fillTest
-    parallelForTest
     staticForTest
     unrolledForTest
 )
