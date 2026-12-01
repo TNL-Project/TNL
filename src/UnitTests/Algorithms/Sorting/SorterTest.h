@@ -5,6 +5,7 @@
 #include <numeric>
 #include <random>
 #include <cstdlib>
+#include <cstdint>
 
 #include <TNL/Backend/DeviceInfo.h>
 #include <TNL/Containers/Array.h>
@@ -223,7 +224,33 @@ INSTANTIATE_TEST_SUITE_P(
       4097,
       10000,
       100000,
-      1000000 ) );
+      1000000,
+      // Above 2048 * 8 * 150 = 2 457 600, so that the shared-memory merge
+      // kernels that handle several pairs per thread are covered together with
+      // a partial last tile on GPUs with up to 150 multiprocessors (B300 has
+      // 148); below that threshold the small tile keeps one pair per thread.
+      3000001,
+      16777215 ) );
+
+TEST( BitonicSortNonPowerOfTwo, doubleValues )
+{
+   const int size = 3000001;
+
+   std::mt19937 rng( 1234 );
+   std::vector< double > vec( size );
+   std::generate(
+      vec.begin(),
+      vec.end(),
+      [ & ]()
+      {
+         return static_cast< double >( rng() );
+      } );
+
+   TNL::Containers::Array< double, TNL::Devices::GPU > arr( vec );
+   auto view = arr.getView();
+   BitonicSort::sort( view );
+   EXPECT_TRUE( Algorithms::isAscending( view ) ) << "failed for size " << size;
+}
 
 // =============================================================================
 // Permutation tests
@@ -645,11 +672,10 @@ TYPED_TEST( SorterTest, large_index_size2To32 )
 // =============================================================================
 
 namespace {
-template< typename ValueType >
+template< typename ValueType, typename Index >
 void
-fetchAndSwapSorter( TNL::Containers::ArrayView< ValueType, TNL::Devices::GPU > view )
+fetchAndSwapSorter( TNL::Containers::ArrayView< ValueType, TNL::Devices::GPU, Index > view )
 {
-   using Index = typename decltype( view )::IndexType;
    auto Cmp = [ = ] __cuda_callable__( Index i, Index j )
    {
       return view[ i ] < view[ j ];
@@ -673,6 +699,24 @@ fetchAndSwap_sortMiddle( TNL::Containers::ArrayView< int, TNL::Devices::GPU > vi
       TNL::swap( view[ i ], view[ j ] );
    };
    Sorting::detail::bitonicSort( from, to, Cmp, Swap );
+}
+
+void
+fetchAndSwap_trackPayload(
+   TNL::Containers::ArrayView< int, TNL::Devices::GPU > keys,
+   TNL::Containers::ArrayView< int, TNL::Devices::GPU > payload )
+{
+   using Index = typename decltype( keys )::IndexType;
+   auto Cmp = [ = ] __cuda_callable__( Index i, Index j )
+   {
+      return keys[ i ] < keys[ j ];
+   };
+   auto Swap = [ = ] __cuda_callable__( Index i, Index j ) mutable
+   {
+      TNL::swap( keys[ i ], keys[ j ] );
+      TNL::swap( payload[ i ], payload[ j ] );
+   };
+   Sorting::detail::bitonicSort( Index{ 0 }, keys.getSize(), Cmp, Swap );
 }
 
 }  // namespace
@@ -739,6 +783,286 @@ TEST( BitonicSortFetchAndSwap, largeArray )
    auto view = arr.getView();
    fetchAndSwapSorter( view );
    EXPECT_TRUE( Algorithms::isAscending( view ) );
+}
+
+TEST( BitonicSortFetchAndSwap, trackPermutation )
+{
+   const int size = 64;
+   std::mt19937 rng( 12345 );
+
+   // unique keys make the tracked position of every key unambiguous
+   std::vector< int > keys( size );
+   std::iota( keys.begin(), keys.end(), 0 );
+   std::shuffle( keys.begin(), keys.end(), rng );
+   std::vector< int > payload( size );
+   std::iota( payload.begin(), payload.end(), 0 );
+
+   TNL::Containers::Array< int, TNL::Devices::GPU > keysArr( keys );
+   TNL::Containers::Array< int, TNL::Devices::GPU > payloadArr( payload );
+
+   auto keysView = keysArr.getView();
+   auto payloadView = payloadArr.getView();
+   fetchAndSwap_trackPayload( keysView, payloadView );
+
+   EXPECT_TRUE( Algorithms::isAscending( keysView ) );
+
+   // the payload has to stay a permutation and to keep the original position of each key
+   std::vector< bool > seen( size, false );
+   for( int i = 0; i < size; i++ ) {
+      const int originalIndex = payloadView.getElement( i );
+      ASSERT_GE( originalIndex, 0 );
+      ASSERT_LT( originalIndex, size );
+      EXPECT_FALSE( seen[ originalIndex ] );
+      seen[ originalIndex ] = true;
+      EXPECT_EQ( keys[ originalIndex ], keysView.getElement( i ) );
+   }
+   EXPECT_EQ( std::count( seen.begin(), seen.end(), true ), size );
+}
+
+// The padded sequence length has to fit the type used for indexing inside the kernels,
+// which is widened to at least 32 bits even when the range is given by a narrow signed type
+TEST( BitonicSortFetchAndSwap, narrowSignedIndex )
+{
+   using Index = std::int16_t;
+   // 2^14 + 1 elements need a padded length of 2^15, which does not fit in int16_t
+   // but does fit in the 32-bit index type used by the kernels
+   const Index size = ( 1 << 14 ) + 1;
+
+   std::mt19937 rng( 12345 );
+   std::vector< int > vec( size );
+   for( auto& x : vec )
+      x = rng() % 1000;
+
+   TNL::Containers::Array< int, TNL::Devices::GPU, Index > arr( vec );
+   fetchAndSwapSorter( arr.getView() );
+   EXPECT_TRUE( Algorithms::isAscending( arr.getView() ) );
+}
+
+// Value types large enough to reduce the block size or to force the global memory fallback
+template< int Padding >
+struct LargeValue
+{
+   std::uint8_t m_data[ Padding ]{};
+   __cuda_callable__
+   LargeValue()
+   {
+      m_data[ 0 ] = 0;
+   }
+   __cuda_callable__
+   LargeValue( int val )
+   {
+      m_data[ 0 ] = static_cast< std::uint8_t >( val );
+   }
+   __cuda_callable__
+   bool
+   operator<( const LargeValue& other ) const
+   {
+      return m_data[ 0 ] < other.m_data[ 0 ];
+   }
+   // Assigning the whole padding inside the sorting kernels exceeds the
+   // launch resource limit for the 576 B case, so only the key is copied.
+   __cuda_callable__
+   LargeValue&
+   operator=( const LargeValue& other )
+   {
+      m_data[ 0 ] = other.m_data[ 0 ];
+      return *this;
+   }
+};
+
+template< int Padding >
+std::ostream&
+operator<<( std::ostream& out, const LargeValue< Padding >& data )
+{
+   return out << static_cast< unsigned >( data.m_data[ 0 ] );
+}
+
+template< int Padding >
+void
+sortLargeValues( int size, std::mt19937& rng )
+{
+   std::vector< LargeValue< Padding > > vec( size );
+   for( auto& x : vec )
+      x = LargeValue< Padding >( rng() % 256 );
+
+   TNL::Containers::Array< LargeValue< Padding >, TNL::Devices::GPU > arr( vec );
+   auto view = arr.getView();
+   BitonicSort::sort( view );
+   EXPECT_TRUE( Algorithms::isAscending( view ) ) << "failed for " << sizeof( LargeValue< Padding > ) << " B values";
+}
+
+TEST( BitonicSortLargeValue, value128B )
+{
+   std::mt19937 rng( 1 );
+   sortLargeValues< 128 >( 4096, rng );
+}
+
+TEST( BitonicSortLargeValue, value256B )
+{
+   std::mt19937 rng( 2 );
+   sortLargeValues< 256 >( 4096, rng );
+}
+
+TEST( BitonicSortLargeValue, value576B )
+{
+   std::mt19937 rng( 3 );
+   sortLargeValues< 576 >( 4096, rng );
+}
+
+// =============================================================================
+// Block bitonic sort tests
+// =============================================================================
+
+namespace {
+
+// Number of blocks for the block sort tests. It is smaller than the number of
+// tiles, so each block sorts several tiles and reuses its shared memory.
+constexpr int blockSortGridSize = 2;
+
+// Each block sorts tiles of `src` and writes them to the same tiles of `dst`.
+template< typename Value, typename Index >
+__global__
+void
+blockSortSharedKernel(
+   TNL::Containers::ArrayView< Value, TNL::Devices::GPU, Index > src,
+   TNL::Containers::ArrayView< Value, TNL::Devices::GPU, Index > dst,
+   Index tileSize )
+{
+   extern __shared__ int sharedMem[];
+   // 64-bit tile bounds avoid overflow of narrow index types
+   const std::int64_t size = src.getSize();
+   for( std::int64_t begin = blockIdx.x * std::int64_t( tileSize ); begin < size;
+        begin += gridDim.x * std::int64_t( tileSize ) )
+   {
+      const Index b = static_cast< Index >( begin );
+      const Index e = static_cast< Index >( TNL::min( begin + tileSize, size ) );
+      Sorting::detail::bitonicSort_Block(
+         src.getView( b, e ), dst.getView( b, e ), reinterpret_cast< Value* >( sharedMem ), std::less<>{} );
+   }
+}
+
+// Each block sorts tiles of `data` in place.
+template< typename Value, typename Index >
+__global__
+void
+blockSortInplaceKernel( TNL::Containers::ArrayView< Value, TNL::Devices::GPU, Index > data, Index tileSize )
+{
+   // 64-bit tile bounds avoid overflow of narrow index types
+   const std::int64_t size = data.getSize();
+   for( std::int64_t begin = blockIdx.x * std::int64_t( tileSize ); begin < size;
+        begin += gridDim.x * std::int64_t( tileSize ) )
+   {
+      const Index b = static_cast< Index >( begin );
+      const Index e = static_cast< Index >( TNL::min( begin + tileSize, size ) );
+      Sorting::detail::bitonicSort_Block( data.getView( b, e ), std::greater<>{} );
+   }
+}
+
+// Sorts the tiles on the host to get the expected result.
+template< typename Value, typename Compare >
+std::vector< Value >
+sortTilesOnHost( std::vector< Value > vec, int tileSize, const Compare& compare )
+{
+   for( std::size_t begin = 0; begin < vec.size(); begin += tileSize ) {
+      const std::size_t end = std::min( begin + tileSize, vec.size() );
+      std::sort( vec.begin() + begin, vec.begin() + end, compare );
+   }
+   return vec;
+}
+
+}  // namespace
+
+TEST( BitonicSortBlock, sharedMemory )
+{
+   std::mt19937 rng( 4 );
+   for( int blockSize : { 32, 128, 256 } )
+      for( int tileSize : { 1, 2, 7, 64, 300, 1024, 2047 } ) {
+         const int size = 5 * tileSize + tileSize / 3;
+         std::vector< int > vec( size );
+         for( auto& x : vec )
+            x = rng() % 1000 - 500;
+
+         TNL::Containers::Array< int, TNL::Devices::GPU > src( vec );
+         TNL::Containers::Array< int, TNL::Devices::GPU > dst( size );
+         TNL::Backend::LaunchConfiguration config;
+         config.blockSize.x = blockSize;
+         config.gridSize.x = blockSortGridSize;
+         config.dynamicSharedMemorySize = tileSize * sizeof( int );
+         constexpr auto kernel = blockSortSharedKernel< int, int >;
+         TNL::Backend::launchKernelSync( kernel, config, src.getView(), dst.getView(), tileSize );
+
+         const TNL::Containers::Array< int, TNL::Devices::GPU > expected( sortTilesOnHost( vec, tileSize, std::less<>{} ) );
+         EXPECT_EQ( dst, expected ) << "blockSize = " << blockSize << ", tileSize = " << tileSize;
+         // the source array must not be modified
+         const TNL::Containers::Array< int, TNL::Devices::GPU > original( vec );
+         EXPECT_EQ( src, original );
+      }
+}
+
+TEST( BitonicSortBlock, sharedMemoryInplace )
+{
+   std::mt19937 rng( 5 );
+   const int blockSize = 128;
+   const int tileSize = 1000;
+   const int size = 3 * tileSize + 17;
+   std::vector< double > vec( size );
+   for( auto& x : vec )
+      x = static_cast< double >( rng() % 10000 ) / 7.0;
+
+   TNL::Containers::Array< double, TNL::Devices::GPU > arr( vec );
+   TNL::Backend::LaunchConfiguration config;
+   config.blockSize.x = blockSize;
+   config.gridSize.x = blockSortGridSize;
+   config.dynamicSharedMemorySize = tileSize * sizeof( double );
+   constexpr auto kernel = blockSortSharedKernel< double, int >;
+   TNL::Backend::launchKernelSync( kernel, config, arr.getView(), arr.getView(), tileSize );
+
+   TNL::Containers::Array< double, TNL::Devices::GPU > expected( sortTilesOnHost( vec, tileSize, std::less<>{} ) );
+   EXPECT_EQ( arr, expected );
+}
+
+TEST( BitonicSortBlock, globalMemory )
+{
+   std::mt19937 rng( 6 );
+   for( int blockSize : { 32, 128, 256 } )
+      for( int tileSize : { 1, 2, 7, 64, 300, 1024, 5000 } ) {
+         const int size = 4 * tileSize + tileSize / 2;
+         std::vector< std::int64_t > vec( size );
+         for( auto& x : vec )
+            x = static_cast< std::int64_t >( rng() % 1000 ) - 500;
+
+         TNL::Containers::Array< std::int64_t, TNL::Devices::GPU, long > arr( vec );
+         TNL::Backend::LaunchConfiguration config;
+         config.blockSize.x = blockSize;
+         config.gridSize.x = blockSortGridSize;
+         constexpr auto kernel = blockSortInplaceKernel< std::int64_t, long >;
+         TNL::Backend::launchKernelSync( kernel, config, arr.getView(), long( tileSize ) );
+
+         TNL::Containers::Array< std::int64_t, TNL::Devices::GPU, long > expected(
+            sortTilesOnHost( vec, tileSize, std::greater<>{} ) );
+         EXPECT_EQ( arr, expected ) << "blockSize = " << blockSize << ", tileSize = " << tileSize;
+      }
+}
+
+// The padded tile size 2^15 does not fit into the 16-bit index type.
+TEST( BitonicSortBlock, narrowIndex )
+{
+   std::mt19937 rng( 7 );
+   const short tileSize = 20000;
+   const short size = 30000;
+   std::vector< int > vec( size );
+   for( auto& x : vec )
+      x = static_cast< int >( rng() % 100000 );
+
+   TNL::Containers::Array< int, TNL::Devices::GPU, short > arr( vec );
+   TNL::Backend::LaunchConfiguration config;
+   config.blockSize.x = 256;
+   config.gridSize.x = blockSortGridSize;
+   constexpr auto kernel = blockSortInplaceKernel< int, short >;
+   TNL::Backend::launchKernelSync( kernel, config, arr.getView(), tileSize );
+
+   const TNL::Containers::Array< int, TNL::Devices::GPU, short > expected( sortTilesOnHost( vec, tileSize, std::greater<>{} ) );
+   EXPECT_EQ( arr, expected );
 }
 
 #endif
