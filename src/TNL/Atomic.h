@@ -3,7 +3,9 @@
 
 #pragma once
 
-#include <atomic>  // std::atomic
+#include <atomic>       // std::atomic
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::enable_if_t, std::is_same_v, std::make_unsigned_t
 
 #include <TNL/Backend.h>
 #include <TNL/Devices/Host.h>
@@ -13,25 +15,82 @@
 #if defined( __CUDACC__ ) || defined( __HIP__ )
 namespace {
 
+/**
+ * \brief Atomically adds `val` to `*address` and returns the value before the
+ * addition.
+ *
+ * CUDA and HIP provide no signed `long long int` overload of `atomicAdd`,
+ * but both provide the 64-bit fetch-and-add for `unsigned long long int`.
+ * The operands are therefore reinterpreted:
+ * addition modulo 2^64 yields the same bit pattern
+ * for the signed and the unsigned interpretation (two's complement),
+ * which makes a compare-and-swap loop unnecessary.
+ * The two's complement representation
+ * and the congruent unsigned-to-signed conversion
+ * are checked by a `static_assert`
+ * when the 64-bit branch is instantiated.
+ *
+ * `long int` is 64-bit on LP64,
+ * but 32-bit on LLP64 and ILP32,
+ * so it is dispatched to the native fetch-and-add of the corresponding width.
+ *
+ * \tparam T The signed integer type, either `long int` or `long long int`.
+ * \param address Pointer to the value to be modified.
+ * \param val Value to be added to the value pointed to by `address`.
+ * \return The value which `*address` had before the addition.
+ */
+template< typename T, typename = std::enable_if_t< std::is_same_v< T, long int > || std::is_same_v< T, long long int > > >
 [[maybe_unused]] __device__
-long int
-atomicAdd( long int* address, long int val )
+T
+atomicAdd( T* address, T val )
 {
-   auto* address_as_unsigned = reinterpret_cast< unsigned long long int* >( address );
-   long int old = *address;
-   long int assumed;
-
-   do {
-      assumed = old;
-      long int sum = val + assumed;
-      old = atomicCAS(
-         address_as_unsigned,
-         *reinterpret_cast< unsigned long long int* >( &assumed ),
-         *reinterpret_cast< unsigned long long int* >( &sum ) );
-   } while( assumed != old );
-
-   return old;
+   if constexpr( sizeof( T ) == sizeof( int ) ) {
+      return static_cast< T >( ::atomicAdd( reinterpret_cast< int* >( address ), static_cast< int >( val ) ) );
+   }
+   else {
+      // Evaluated only when this branch is instantiated: the reinterpretation
+      // requires a two's complement representation and the congruent
+      // unsigned-to-signed conversion, which C++17 leaves implementation-defined.
+      static_assert( sizeof( T ) == sizeof( unsigned long long int ) );
+      static_assert(
+         std::numeric_limits< T >::max() + std::numeric_limits< T >::min() == -1
+            && static_cast< T >( static_cast< unsigned long long int >( -1 ) ) == -1,
+         "atomicAdd for signed integers requires a two's complement representation" );
+      return static_cast< T >(
+         ::atomicAdd( reinterpret_cast< unsigned long long int* >( address ), static_cast< unsigned long long int >( val ) ) );
+   }
 }
+
+   #ifndef __HIP__  // HIP provides atomicAdd( unsigned long int*, unsigned long int )
+/**
+ * \brief Atomically adds `val` to `*address` and returns the value before the
+ * addition.
+ *
+ * CUDA provides no `unsigned long int` overload of `atomicAdd`,
+ * so the operands are dispatched
+ * to the native fetch-and-add of the corresponding width.
+ * This overload is only defined for CUDA,
+ * because HIP provides its own `unsigned long int` overload.
+ *
+ * \param address Pointer to the value to be modified.
+ * \param val Value to be added to the value pointed to by `address`.
+ * \return The value which `*address` had before the addition.
+ */
+[[maybe_unused]] __device__
+unsigned long int
+atomicAdd( unsigned long int* address, unsigned long int val )
+{
+   static_assert(
+      sizeof( unsigned long int ) == sizeof( unsigned int )
+      || sizeof( unsigned long int ) == sizeof( unsigned long long int ) );
+   if constexpr( sizeof( unsigned long int ) == sizeof( unsigned int ) )
+      return static_cast< unsigned long int >(
+         ::atomicAdd( reinterpret_cast< unsigned int* >( address ), static_cast< unsigned int >( val ) ) );
+   else
+      return static_cast< unsigned long int >(
+         ::atomicAdd( reinterpret_cast< unsigned long long int* >( address ), static_cast< unsigned long long int >( val ) ) );
+}
+   #endif
 
    #ifndef __HIP__  // HIP has its own atomicMax and atomicMin functions for float and double
 [[maybe_unused]] __device__

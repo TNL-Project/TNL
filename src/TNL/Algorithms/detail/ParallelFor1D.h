@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include <limits>
+#include <type_traits>
+
 #include <TNL/Backend.h>
 #include <TNL/Devices/Sequential.h>
 #include <TNL/Devices/Host.h>
@@ -55,13 +58,32 @@ void
 ParallelFor1DKernel( Index begin, Index end, Function f, FunctionArgs... args )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   Index i = begin + blockIdx.x * blockDim.x + threadIdx.x;
-   while( i < end ) {
-      f( i, args... );
-      if( gridStride )
-         i += blockDim.x * gridDim.x;
-      else
+   using Offset = std::common_type_t< std::make_unsigned_t< Index >, unsigned int >;
+
+   // Use unsigned offset arithmetic to avoid signed overflow and
+   // implementation-defined conversions of large block and grid dimensions.
+   // The extent is exact modulo 2^N because end > begin. For offset < size,
+   // base + offset represents a value in [begin, end), so casting it back to
+   // Index yields that value on the supported two's-complement targets.
+   // The type is widened to at least 32 bits because the launch dimensions are
+   // 32-bit, so their products would wrap for smaller index types.
+   const Offset base = static_cast< Offset >( begin );
+   const Offset size = static_cast< Offset >( end ) - base;
+   const Offset start = static_cast< Offset >( blockIdx.x ) * blockDim.x + threadIdx.x;
+   const Offset stride = static_cast< Offset >( blockDim.x ) * gridDim.x;
+
+   Offset offset = start;
+   while( offset < size ) {
+      f( static_cast< Index >( base + offset ), args... );
+      if constexpr( gridStride ) {
+         // break instead of adding the stride, which could wrap around in Offset
+         if( stride >= size - offset )
+            break;
+         offset += stride;
+      }
+      else {
          break;
+      }
    }
 #endif
 }
@@ -86,8 +108,15 @@ struct ParallelFor1D< Devices::Cuda >
       launch_config.blockSize.y = 1;
       launch_config.blockSize.z = 1;
 
+      // The grid stride is computed in the unsigned index type, so the
+      // block-grid product must fit in that type as well.
+      using Offset = std::common_type_t< std::make_unsigned_t< Index >, unsigned int >;
+      const auto maxGridXStride =
+         static_cast< std::size_t >( std::numeric_limits< Offset >::max() ) / launch_config.blockSize.x;
       launch_config.gridSize.x =
          TNL::min( Backend::getMaxGridXSize(), Backend::getNumberOfBlocks( end - begin, launch_config.blockSize.x ) );
+      launch_config.gridSize.x =
+         static_cast< unsigned int >( TNL::min( static_cast< std::size_t >( launch_config.gridSize.x ), maxGridXStride ) );
       launch_config.gridSize.y = 1;
       launch_config.gridSize.z = 1;
 
@@ -104,6 +133,8 @@ struct ParallelFor1D< Devices::Cuda >
          const int desGridSize = 32 * Backend::getDeviceMultiprocessors( Backend::getDevice() );
          launch_config.gridSize.x =
             TNL::min( desGridSize, Backend::getNumberOfBlocks( end - begin, launch_config.blockSize.x ) );
+         launch_config.gridSize.x =
+            static_cast< unsigned int >( TNL::min( static_cast< std::size_t >( launch_config.gridSize.x ), maxGridXStride ) );
          constexpr auto kernel = ParallelFor1DKernel< true, Index, Function, FunctionArgs... >;
          Backend::launchKernel( kernel, launch_config, begin, end, f, args... );
       }
