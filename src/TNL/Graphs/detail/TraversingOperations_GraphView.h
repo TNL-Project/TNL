@@ -13,8 +13,7 @@ template< typename Value, typename Device, typename Index, typename Orientation,
 struct TraversingOperations< GraphView< Value, Device, Index, Orientation, AdjacencyMatrix > >
 {
    using GraphViewType = GraphView< Value, Device, Index, Orientation, AdjacencyMatrix >;
-   using ConstGraphViewType =
-      std::remove_cv_t< typename std::remove_reference_t< decltype( std::declval< GraphViewType >().getConstView() ) > >;
+   using ConstGraphViewType = std::remove_cvref_t< decltype( std::declval< GraphViewType >().getConstView() ) >;
    using ValueType = GraphViewType::ValueType;
    using DeviceType = GraphViewType::DeviceType;
    using IndexType = GraphViewType::IndexType;
