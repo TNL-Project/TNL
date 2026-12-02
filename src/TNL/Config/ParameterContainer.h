@@ -77,7 +77,7 @@ public:
    [[nodiscard]] bool
    checkParameter( const std::string& name ) const
    {
-      return parameters.count( name ) > 0;
+      return parameters.contains( name );
    }
 
    /**

@@ -115,7 +115,7 @@ getDeviceMultiprocessors( int deviceNum )
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    // results are cached because they are used for configuration of some kernels
    static std::unordered_map< int, int > results;
-   if( results.count( deviceNum ) == 0 ) {
+   if( ! results.contains( deviceNum ) ) {
    #if defined( __CUDACC__ )
       cudaDeviceProp properties;
       TNL_BACKEND_SAFE_CALL( cudaGetDeviceProperties( &properties, deviceNum ) );
@@ -199,7 +199,7 @@ getRegistersPerMultiprocessor( int deviceNum )
 #if defined( __CUDACC__ )
    // results are cached because they are used for configuration of some kernels
    static std::unordered_map< int, int > results;
-   if( results.count( deviceNum ) == 0 ) {
+   if( ! results.contains( deviceNum ) ) {
       cudaDeviceProp properties;
       TNL_BACKEND_SAFE_CALL( cudaGetDeviceProperties( &properties, deviceNum ) );
       results.emplace( deviceNum, properties.regsPerMultiprocessor );
@@ -220,7 +220,7 @@ getSharedMemoryPerBlock( int deviceNum )
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    // results are cached because they are used for configuration of some kernels
    static std::unordered_map< int, int > results;
-   if( results.count( deviceNum ) == 0 ) {
+   if( ! results.contains( deviceNum ) ) {
    #if defined( __CUDACC__ )
       cudaDeviceProp properties;
       TNL_BACKEND_SAFE_CALL( cudaGetDeviceProperties( &properties, deviceNum ) );

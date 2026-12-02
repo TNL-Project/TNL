@@ -47,7 +47,7 @@ public:
       std::istringstream iss;
 
       // parse points section
-      if( sectionPositions.count( "POINTS" ) == 0 )
+      if( ! sectionPositions.contains( "POINTS" ) )
          throw MeshReaderError( "VTKReader", "unable to find the POINTS section, the file may be invalid or corrupted" );
       inputFile.seekg( sectionPositions[ "POINTS" ] );
       getline( inputFile, line );
@@ -94,7 +94,7 @@ public:
       }
 
       // skip to the CELL_TYPES section
-      if( sectionPositions.count( "CELL_TYPES" ) == 0 )
+      if( ! sectionPositions.contains( "CELL_TYPES" ) )
          throw MeshReaderError( "VTKReader", "unable to find the CELL_TYPES section, the file may be invalid or corrupted" );
       inputFile.seekg( sectionPositions[ "CELL_TYPES" ] );
       getline( inputFile, line );
@@ -178,7 +178,7 @@ public:
       }
 
       // find to the CELLS section
-      if( sectionPositions.count( "CELLS" ) == 0 )
+      if( ! sectionPositions.contains( "CELLS" ) )
          throw MeshReaderError( "VTKReader", "unable to find the CELLS section, the file may be invalid or corrupted" );
       inputFile.seekg( sectionPositions[ "CELLS" ] );
       getline( inputFile, line );
@@ -237,7 +237,7 @@ public:
             throw MeshReaderError( "VTKReader", "invalid offsets count: " + std::to_string( offsets_count ) );
 
          // find to the OFFSETS section
-         if( sectionPositions.count( "OFFSETS" ) == 0 )
+         if( ! sectionPositions.contains( "OFFSETS" ) )
             throw MeshReaderError( "VTKReader", "unable to find the OFFSETS section, the file may be invalid or corrupted" );
          inputFile.seekg( sectionPositions[ "OFFSETS" ] );
 
@@ -268,7 +268,7 @@ public:
          }
 
          // find to the CONNECTIVITY section
-         if( sectionPositions.count( "CONNECTIVITY" ) == 0 )
+         if( ! sectionPositions.contains( "CONNECTIVITY" ) )
             throw MeshReaderError(
                "VTKReader", "unable to find the CONNECTIVITY section, the file may be invalid or corrupted" );
          inputFile.seekg( sectionPositions[ "CONNECTIVITY" ] );
@@ -803,7 +803,7 @@ protected:
       int values_per_element = 1;
 
       sectionName += "::" + arrayName;
-      if( sectionPositions.count( sectionName ) == 0 )
+      if( ! sectionPositions.contains( sectionName ) )
          throw MeshReaderError( "VTKReader", "array " + arrayName + " was not found in the CELL_DATA section" );
       inputFile.seekg( sectionPositions.at( sectionName ) );
 

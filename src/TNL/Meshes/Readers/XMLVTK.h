@@ -108,7 +108,7 @@ protected:
       getAttributeString( elem, "Name" );
       // verify type
       const std::string type = getAttributeString( elem, "type" );
-      if( VTKDataTypes.count( type ) == 0 )
+      if( ! VTKDataTypes.contains( type ) )
          throw MeshReaderError( "XMLVTK", "unsupported " + elemName + " type: " + type );
       // verify format (attribute not used on PDataArray)
       if( elemName == "DataArray" ) {
@@ -119,7 +119,7 @@ protected:
       // verify NumberOfComponents (optional)
       const std::string NumberOfComponents = getAttributeString( elem, "NumberOfComponents", "0" );
       static const std::set< std::string > validNumbersOfComponents = { "0", "1", "2", "3" };
-      if( validNumbersOfComponents.count( NumberOfComponents ) == 0 )
+      if( ! validNumbersOfComponents.contains( NumberOfComponents ) )
          throw MeshReaderError( "XMLVTK", "unsupported NumberOfComponents in " + elemName + ": " + NumberOfComponents );
    }
 
@@ -385,7 +385,7 @@ public:
 
       // verify header type
       headerType = getAttributeString( elem, "header_type", "UInt32" );
-      if( VTKDataTypes.count( headerType ) == 0 )
+      if( ! VTKDataTypes.contains( headerType ) )
          throw MeshReaderError( "XMLVTK", "invalid header_type: " + headerType );
       headerType = VTKDataTypes.at( headerType );
 

@@ -133,7 +133,7 @@ benchmarkIterativeSolvers(
       resolve_list( parameters.getList< std::string >( "preconditioners" ), valid_preconditioners );
    const bool with_preconditioner_update = parameters.getParameter< bool >( "with-preconditioner-update" );
 
-   if( preconditioners.count( "jacobi" ) ) {
+   if( preconditioners.contains( "jacobi" ) ) {
       if( with_preconditioner_update ) {
          benchmarkPreconditionerUpdate< Diagonal >( benchmark, parameters, matrixPointer, "Jacobi" );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -141,7 +141,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "gmres" ) ) {
+      if( solvers.contains( "gmres" ) ) {
          for( const auto& variant : gmresVariants ) {
             parameters.template setParameter< std::string >( "gmres-variant", variant );
             const std::string solver_name = variant + "-GMRES (Jacobi)";
@@ -152,7 +152,7 @@ benchmarkIterativeSolvers(
          }
       }
 
-      if( solvers.count( "tfqmr" ) ) {
+      if( solvers.contains( "tfqmr" ) ) {
          const std::string solver_name = "TFQMR (Jacobi)";
          benchmarkSolver< TFQMR, Diagonal >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -160,7 +160,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "bicgstab" ) ) {
+      if( solvers.contains( "bicgstab" ) ) {
          const std::string solver_name = "BiCGstab (Jacobi)";
          benchmarkSolver< BICGStab, Diagonal >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -168,7 +168,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "bicgstab-ell" ) ) {
+      if( solvers.contains( "bicgstab-ell" ) ) {
          for( int ell = 1; ell <= ell_max; ell++ ) {
             parameters.template setParameter< int >( "bicgstab-ell", ell );
             const std::string solver_name = "BiCGstab(" + std::to_string( ell ) + ") (Jacobi)";
@@ -179,7 +179,7 @@ benchmarkIterativeSolvers(
          }
       }
 
-      if( solvers.count( "idrs" ) ) {
+      if( solvers.contains( "idrs" ) ) {
          const std::string solver_name = "IDRs (Jacobi)";
          benchmarkSolver< IDRs, Diagonal >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -188,7 +188,7 @@ benchmarkIterativeSolvers(
       }
    }
 
-   if( preconditioners.count( "ilu0" ) ) {
+   if( preconditioners.contains( "ilu0" ) ) {
       if( with_preconditioner_update ) {
          benchmarkPreconditionerUpdate< ILU0 >( benchmark, parameters, matrixPointer, "ILU0" );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -196,7 +196,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "gmres" ) ) {
+      if( solvers.contains( "gmres" ) ) {
          for( const auto& variant : gmresVariants ) {
             parameters.template setParameter< std::string >( "gmres-variant", variant );
             const std::string solver_name = variant + "-GMRES (ILU0)";
@@ -207,7 +207,7 @@ benchmarkIterativeSolvers(
          }
       }
 
-      if( solvers.count( "tfqmr" ) ) {
+      if( solvers.contains( "tfqmr" ) ) {
          const std::string solver_name = "TFQMR (ILU0)";
          benchmarkSolver< TFQMR, ILU0 >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -215,7 +215,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "bicgstab" ) ) {
+      if( solvers.contains( "bicgstab" ) ) {
          const std::string solver_name = "BiCGstab (ILU0)";
          benchmarkSolver< BICGStab, ILU0 >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -223,7 +223,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "bicgstab-ell" ) ) {
+      if( solvers.contains( "bicgstab-ell" ) ) {
          for( int ell = 1; ell <= ell_max; ell++ ) {
             parameters.template setParameter< int >( "bicgstab-ell", ell );
             const std::string solver_name = "BiCGstab(" + std::to_string( ell ) + ") (ILU0)";
@@ -234,7 +234,7 @@ benchmarkIterativeSolvers(
          }
       }
 
-      if( solvers.count( "idrs" ) ) {
+      if( solvers.contains( "idrs" ) ) {
          const std::string solver_name = "IDRs (ILU0)";
          benchmarkSolver< IDRs, ILU0 >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -243,7 +243,7 @@ benchmarkIterativeSolvers(
       }
    }
 
-   if( preconditioners.count( "ilut" ) ) {
+   if( preconditioners.contains( "ilut" ) ) {
       if( with_preconditioner_update ) {
          benchmarkPreconditionerUpdate< ILUT >( benchmark, parameters, matrixPointer, "ILUT" );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -251,7 +251,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "gmres" ) ) {
+      if( solvers.contains( "gmres" ) ) {
          for( const auto& variant : gmresVariants ) {
             parameters.template setParameter< std::string >( "gmres-variant", variant );
             const std::string solver_name = variant + "-GMRES (ILUT)";
@@ -262,7 +262,7 @@ benchmarkIterativeSolvers(
          }
       }
 
-      if( solvers.count( "tfqmr" ) ) {
+      if( solvers.contains( "tfqmr" ) ) {
          const std::string solver_name = "TFQMR (ILUT)";
          benchmarkSolver< TFQMR, ILUT >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -270,7 +270,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "bicgstab" ) ) {
+      if( solvers.contains( "bicgstab" ) ) {
          const std::string solver_name = "BiCGstab (ILUT)";
          benchmarkSolver< BICGStab, ILUT >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
@@ -278,7 +278,7 @@ benchmarkIterativeSolvers(
 #endif
       }
 
-      if( solvers.count( "bicgstab-ell" ) ) {
+      if( solvers.contains( "bicgstab-ell" ) ) {
          for( int ell = 1; ell <= ell_max; ell++ ) {
             parameters.template setParameter< int >( "bicgstab-ell", ell );
             const std::string solver_name = "BiCGstab(" + std::to_string( ell ) + ") (ILUT)";
@@ -289,7 +289,7 @@ benchmarkIterativeSolvers(
          }
       }
 
-      if( solvers.count( "idrs" ) ) {
+      if( solvers.contains( "idrs" ) ) {
          const std::string solver_name = "IDRs (ILUT)";
          benchmarkSolver< IDRs, ILUT >( benchmark, parameters, matrixPointer, x0, b, solver_name );
 #if defined( __CUDACC__ ) || defined( __HIP__ )
