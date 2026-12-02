@@ -20,7 +20,7 @@ namespace TNL::Algorithms::Segments {
  * \tparam EmbeddedSegments The type of embedded segments.
  * \tparam IndexAllocator The allocator used for managing index containers.
  */
-template< typename EmbeddedSegments, typename IndexAllocator = typename EmbeddedSegments::IndexAllocatorType >
+template< typename EmbeddedSegments, typename IndexAllocator = EmbeddedSegments::IndexAllocatorType >
 class SortedSegments : public SortedSegmentsBase< typename EmbeddedSegments::ViewType >
 {
    using Base = SortedSegmentsBase< typename EmbeddedSegments::ViewType >;

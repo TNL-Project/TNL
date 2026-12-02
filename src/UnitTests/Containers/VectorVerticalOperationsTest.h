@@ -175,7 +175,7 @@ TYPED_TEST( VectorVerticalOperationsTest, max )
 TYPED_TEST( VectorVerticalOperationsTest, argMax )
 {
    SETUP_VERTICAL_TEST_ALIASES;
-   using RealType = typename TestFixture::VectorOrView::RealType;
+   using RealType = TestFixture::VectorOrView::RealType;
 
    // vector or view
    EXPECT_EQ( argMax( V1 ), std::make_pair( (RealType) size - 1, size - 1 ) );
@@ -206,7 +206,7 @@ TYPED_TEST( VectorVerticalOperationsTest, min )
 TYPED_TEST( VectorVerticalOperationsTest, argMin )
 {
    SETUP_VERTICAL_TEST_ALIASES;
-   using RealType = typename TestFixture::VectorOrView::RealType;
+   using RealType = TestFixture::VectorOrView::RealType;
 
    // vector or view
    EXPECT_EQ( argMin( V1 ), std::make_pair( (RealType) 0, 0 ) );
@@ -297,7 +297,7 @@ TYPED_TEST( VectorVerticalOperationsTest, l2Norm )
    #endif
    const int size = V1.getSize();
 
-   using ValueType = typename TestFixture::VectorOrView::ValueType;
+   using ValueType = TestFixture::VectorOrView::ValueType;
    #ifdef COMPLEX_VALUE_TYPE
    const ValueType two = 2;
    #else
@@ -343,7 +343,7 @@ TYPED_TEST( VectorVerticalOperationsTest, lpNorm )
    #endif
    const int size = V1.getSize();
 
-   using ValueType = typename TestFixture::VectorOrView::ValueType;
+   using ValueType = TestFixture::VectorOrView::ValueType;
    #ifdef COMPLEX_VALUE_TYPE
    const ValueType two = 2;
    #else
@@ -497,7 +497,7 @@ TYPED_TEST( VectorVerticalOperationsTest, any_linear )
 
 TYPED_TEST( VectorVerticalOperationsTest, argAny )
 {
-   using Index = typename TestFixture::VectorOrView::IndexType;
+   using Index = TestFixture::VectorOrView::IndexType;
    #ifdef STATIC_VECTOR
    setLinearSequence( this->V1 );
    const typename TestFixture::VectorOrView& V1( this->V1 );
@@ -509,7 +509,7 @@ TYPED_TEST( VectorVerticalOperationsTest, argAny )
    const Index step = VECTOR_TEST_REDUCTION_SIZE / 5;
    #endif
 
-   using Index = typename TestFixture::VectorOrView::IndexType;
+   using Index = TestFixture::VectorOrView::IndexType;
    for( Index i = 0; i < V1.getSize(); i += step ) {
       auto [ check, idx ] = argAny( greaterEqual( V1, i ) );
       EXPECT_TRUE( check ) << "i = " << i;

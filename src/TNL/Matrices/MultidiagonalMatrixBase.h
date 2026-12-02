@@ -28,7 +28,7 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    /**
     * \brief The device where the matrix is allocated.
@@ -58,7 +58,7 @@ public:
    /**
     * \brief Type for accessing constant matrix rows.
     */
-   using ConstRowView = typename RowView::ConstRowView;
+   using ConstRowView = RowView::ConstRowView;
 
    /**
     * \brief Constructor with no parameters.
@@ -76,7 +76,7 @@ public:
     */
    __cuda_callable__
    MultidiagonalMatrixBase(
-      typename Base::ValuesViewType values,
+      Base::ValuesViewType values,
       DiagonalOffsetsView diagonalOffsets,
       HostDiagonalOffsetsView hostDiagonalOffsets,
       IndexerType indexer );
@@ -941,7 +941,7 @@ public:
     * \brief Returns a view for the vector of diagonal offsets.
     */
    [[nodiscard]] __cuda_callable__
-   typename DiagonalOffsetsView::ConstViewType
+   DiagonalOffsetsView::ConstViewType
    getDiagonalOffsets() const;
 
 protected:
@@ -962,7 +962,7 @@ protected:
    __cuda_callable__
    void
    bind(
-      typename Base::ValuesViewType values,
+      Base::ValuesViewType values,
       DiagonalOffsetsView diagonalOffsets,
       HostDiagonalOffsetsView hostDiagonalOffsets,
       IndexerType indexer );

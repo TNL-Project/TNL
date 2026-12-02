@@ -15,7 +15,7 @@ CommonVectorOperations< Device >::getVectorMax( const Vector& v )
 {
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i )
@@ -37,7 +37,7 @@ CommonVectorOperations< Device >::getVectorMin( const Vector& v )
 {
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i )
@@ -59,7 +59,7 @@ CommonVectorOperations< Device >::getVectorAbsMax( const Vector& v )
 {
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i )
@@ -81,7 +81,7 @@ CommonVectorOperations< Device >::getVectorAbsMin( const Vector& v )
 {
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i )
@@ -103,7 +103,7 @@ CommonVectorOperations< Device >::getVectorL1Norm( const Vector& v )
 {
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i )
@@ -121,7 +121,7 @@ CommonVectorOperations< Device >::getVectorL2Norm( const Vector& v )
 {
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i )
@@ -141,7 +141,7 @@ CommonVectorOperations< Device >::getVectorLpNorm( const Vector& v, const Scalar
    TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_GE( p, 1.0, "Parameter of the L^p norm must be at least 1.0." );
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    if( p == 1.0 )
       return getVectorL1Norm< Vector, ResultType >( v );
@@ -169,7 +169,7 @@ CommonVectorOperations< Device >::getVectorSum( const Vector& v )
    if( std::is_same_v< ResultType, bool > )
       abort();
 
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    const auto* data = v.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i ) -> ResultType
@@ -188,7 +188,7 @@ CommonVectorOperations< Device >::getVectorDifferenceMax( const Vector1& v1, con
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -212,7 +212,7 @@ CommonVectorOperations< Device >::getVectorDifferenceMin( const Vector1& v1, con
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -236,7 +236,7 @@ CommonVectorOperations< Device >::getVectorDifferenceAbsMax( const Vector1& v1, 
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -260,7 +260,7 @@ CommonVectorOperations< Device >::getVectorDifferenceAbsMin( const Vector1& v1, 
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -284,7 +284,7 @@ CommonVectorOperations< Device >::getVectorDifferenceL1Norm( const Vector1& v1, 
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -304,7 +304,7 @@ CommonVectorOperations< Device >::getVectorDifferenceL2Norm( const Vector1& v1, 
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -332,7 +332,7 @@ CommonVectorOperations< Device >::getVectorDifferenceLpNorm( const Vector1& v1, 
    if( p == 2.0 )
       return getVectorDifferenceL2Norm< Vector1, Vector2, ResultType >( v1, v2 );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -354,7 +354,7 @@ CommonVectorOperations< Device >::getVectorDifferenceSum( const Vector1& v1, con
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();
@@ -374,7 +374,7 @@ CommonVectorOperations< Device >::getScalarProduct( const Vector1& v1, const Vec
    TNL_ASSERT_GT( v1.getSize(), 0, "Vector size must be positive." );
    TNL_ASSERT_EQ( v1.getSize(), v2.getSize(), "The vector sizes must be the same." );
 
-   using IndexType = typename Vector1::IndexType;
+   using IndexType = Vector1::IndexType;
 
    const auto* data1 = v1.getData();
    const auto* data2 = v2.getData();

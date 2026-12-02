@@ -7,7 +7,7 @@ template< typename Matrix, typename PermutationVector >
 void
 getTrivialOrdering( const Matrix& matrix, PermutationVector& perm, PermutationVector& iperm )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    // allocate permutation vectors
    perm.setSize( matrix.getRows() );

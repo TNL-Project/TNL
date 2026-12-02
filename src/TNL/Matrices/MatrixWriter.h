@@ -39,17 +39,17 @@ public:
    /**
     * \brief Type of matrix elements values.
     */
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
 
    /**
     * \brief Device where the matrix is allocated.
     */
-   using DeviceType = typename Matrix::DeviceType;
+   using DeviceType = Matrix::DeviceType;
 
    /**
     * \brief Type used for indexing of matrix elements.
     */
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * \brief Method for exporting matrix to file with given filename using Gnuplot format.
@@ -115,7 +115,7 @@ protected:
    /**
     * \brief Host copy of the matrix used for exporting matrices from other devices.
     */
-   using HostMatrix = typename Matrix::template Self< RealType, TNL::Devices::Host >;
+   using HostMatrix = Matrix::template Self< RealType, TNL::Devices::Host >;
 
    /**
     * \brief Method for writing the EPS header.

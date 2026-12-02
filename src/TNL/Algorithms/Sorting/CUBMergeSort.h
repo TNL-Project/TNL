@@ -69,7 +69,7 @@ struct CUBMergeSort
    static void
    sort( Array& array, const Compare& compare )
    {
-      using Device = typename Array::DeviceType;
+      using Device = Array::DeviceType;
       static_assert( std::is_same_v< Device, Devices::GPU >, "CUBMergeSort: unsupported device type" );
 
 #if defined( __CUDACC__ ) || defined( __HIPCC__ )
@@ -81,7 +81,7 @@ struct CUBMergeSort
       if( size <= 1 )
          return;
 
-      using Value = typename Array::ValueType;
+      using Value = Array::ValueType;
       Value* data = array.getData();
 
       std::size_t temp_storage_bytes = 0;

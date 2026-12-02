@@ -32,29 +32,29 @@ public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
 
    /**
     * \brief Device where the solver will run on and auxiliary data will alloacted on.
     *
     * See \ref Devices::Host or \ref Devices::Cuda.
     */
-   using DeviceType = typename Matrix::DeviceType;
+   using DeviceType = Matrix::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * \brief Type for vector view.
     */
-   using VectorViewType = typename Traits< Matrix >::VectorViewType;
+   using VectorViewType = Traits< Matrix >::VectorViewType;
 
    /**
     * \brief Type for constant vector view.
     */
-   using ConstVectorViewType = typename Traits< Matrix >::ConstVectorViewType;
+   using ConstVectorViewType = Traits< Matrix >::ConstVectorViewType;
 
    /**
     * \brief Type of the matrix representing the linear system.

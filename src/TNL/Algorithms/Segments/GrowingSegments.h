@@ -14,13 +14,13 @@ template< typename Segments >
 struct GrowingSegments : public Segments
 {
    using SegmentsType = Segments;
-   using SegmentsConstView = typename SegmentsType::ConstViewType;
-   using IndexType = typename SegmentsType::IndexType;
-   using DeviceType = typename SegmentsType::DeviceType;
+   using SegmentsConstView = SegmentsType::ConstViewType;
+   using IndexType = SegmentsType::IndexType;
+   using DeviceType = SegmentsType::DeviceType;
    using FillingVector = Containers::Vector< IndexType, DeviceType, IndexType >;
-   using FillingVectorView = typename FillingVector::ViewType;
+   using FillingVectorView = FillingVector::ViewType;
    using GrowingSegmentsViewType = GrowingSegmentsView< SegmentsType >;
-   using SegmentViewType = typename Segments::SegmentViewType;
+   using SegmentViewType = Segments::SegmentViewType;
 
    template< typename SizesContainer >
    GrowingSegments( const SizesContainer& segmentsSizes )

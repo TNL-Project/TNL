@@ -12,10 +12,10 @@ class NDArrayReduce1DTest : public ::testing::Test
 {
 protected:
    using Array1D = T;
-   using IndexType = typename Array1D::IndexType;
+   using IndexType = Array1D::IndexType;
 
    Array1D a;
-   typename Array1D::ValueType result;
+   Array1D::ValueType result;
 
 public:
    NDArrayReduce1DTest()

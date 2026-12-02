@@ -29,8 +29,8 @@ template<
    typename InGraph,
    typename OutGraph = InGraph,
    typename RootsVector = Containers::Vector< typename InGraph::IndexType >,
-   typename Value = typename InGraph::ValueType,
-   typename Index = typename InGraph::IndexType >
+   typename Value = InGraph::ValueType,
+   typename Index = InGraph::IndexType >
 void
 minimumSpanningTree( const InGraph& graph, OutGraph& spanning_tree, RootsVector& roots );
 

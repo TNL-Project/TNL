@@ -10,7 +10,7 @@ namespace TNL::Meshes {
 
 template< typename Grid >
 __cuda_callable__
-typename Grid::PointType
+Grid::PointType
 getOutwardNormalVector( const Grid& grid, const GridEntity< Grid, 0 >& face, const typename Grid::PointType cellCenter )
 {
    static_assert( Grid::getMeshDimension() == 1, "getOutwardNormalVector can be used only with faces." );
@@ -23,7 +23,7 @@ getOutwardNormalVector( const Grid& grid, const GridEntity< Grid, 0 >& face, con
 
 template< typename Grid >
 __cuda_callable__
-typename Grid::PointType
+Grid::PointType
 getOutwardNormalVector( const Grid& grid, const GridEntity< Grid, 1 >& face, const typename Grid::PointType cellCenter )
 {
    static_assert( Grid::getMeshDimension() == 2, "getOutwardNormalVector can be used only with faces." );
@@ -46,7 +46,7 @@ getOutwardNormalVector( const Grid& grid, const GridEntity< Grid, 1 >& face, con
 
 template< typename Grid >
 __cuda_callable__
-typename Grid::PointType
+Grid::PointType
 getOutwardNormalVector( const Grid& grid, const GridEntity< Grid, 2 >& face, const typename Grid::PointType cellCenter )
 {
    static_assert( Grid::getMeshDimension() == 3, "getOutwardNormalVector can be used only with faces." );
@@ -76,7 +76,7 @@ getOutwardNormalVector( const Grid& grid, const GridEntity< Grid, 2 >& face, con
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshTraits< MeshConfig >::PointType
+MeshTraits< MeshConfig >::PointType
 getOutwardNormalVector(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Edge >& face,
@@ -84,7 +84,7 @@ getOutwardNormalVector(
 {
    using MeshType = Mesh< MeshConfig, Device >;
    using FaceType = MeshEntity< MeshConfig, Device, Topologies::Edge >;
-   using PointType = typename MeshTraits< MeshConfig >::PointType;
+   using PointType = MeshTraits< MeshConfig >::PointType;
    static_assert(
       std::is_same_v< typename MeshType::Face, FaceType >, "getOutwardNormalVector called for an entity which is not a face" );
    static_assert( MeshConfig::spaceDimension == 2, "TODO: normal vectors for 2D meshes in a 3D space are not implemented yet" );
@@ -104,10 +104,10 @@ getOutwardNormalVector(
 
 template< typename MeshConfig, typename Device, typename EntityTopology >
 __cuda_callable__
-typename MeshTraits< MeshConfig >::PointType
+MeshTraits< MeshConfig >::PointType
 getNormalVector( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, EntityTopology >& entity )
 {
-   using PointType = typename MeshTraits< MeshConfig >::PointType;
+   using PointType = MeshTraits< MeshConfig >::PointType;
 
    const auto& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );
    const auto& v1 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 1 ) );
@@ -124,7 +124,7 @@ getNormalVector( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshC
 
 template< typename MeshConfig, typename Device, typename EntityTopology >
 __cuda_callable__
-typename MeshTraits< MeshConfig >::PointType
+MeshTraits< MeshConfig >::PointType
 getOutwardNormalVector(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, EntityTopology >& face,
@@ -132,7 +132,7 @@ getOutwardNormalVector(
 {
    using MeshType = Mesh< MeshConfig, Device >;
    using FaceType = MeshEntity< MeshConfig, Device, EntityTopology >;
-   using PointType = typename MeshTraits< MeshConfig >::PointType;
+   using PointType = MeshTraits< MeshConfig >::PointType;
    static_assert(
       std::is_same_v< typename MeshType::Face, FaceType >, "getOutwardNormalVector called for an entity which is not a face" );
    static_assert(

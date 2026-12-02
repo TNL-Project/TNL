@@ -35,7 +35,7 @@ TYPED_TEST_SUITE( GraphTest, GraphTestTypes );
 
 TYPED_TEST( GraphTest, test_isTree_small )
 {
-   using GraphType = typename TestFixture::GraphType;
+   using GraphType = TestFixture::GraphType;
    // Create a sample graph.
    // clang-format off
    GraphType graph(
@@ -55,7 +55,7 @@ TYPED_TEST( GraphTest, test_isTree_small )
 
 TYPED_TEST( GraphTest, test_isTree_not_tree )
 {
-   using GraphType = typename TestFixture::GraphType;
+   using GraphType = TestFixture::GraphType;
 
    // Create a sample graph.
    // clang-format off
@@ -92,7 +92,7 @@ TYPED_TEST( GraphTest, test_isTree_not_tree )
 
 TYPED_TEST( GraphTest, test_large_tree )
 {
-   using GraphType = typename TestFixture::GraphType;
+   using GraphType = TestFixture::GraphType;
 
    GraphType tree(
       29,
@@ -109,7 +109,7 @@ TYPED_TEST( GraphTest, test_large_tree )
 
 TYPED_TEST( GraphTest, test_small_forest )
 {
-   using GraphType = typename TestFixture::GraphType;
+   using GraphType = TestFixture::GraphType;
 
    GraphType graph( 5, { { 0, 3, 1.0 }, { 0, 4, 1.0 } }, TNL::Matrices::MatrixElementsEncoding::SymmetricMixed );
 

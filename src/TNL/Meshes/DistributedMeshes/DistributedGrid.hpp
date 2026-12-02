@@ -17,7 +17,7 @@ DistributedMesh< Grid< Dimension, Real, Device, Index > >::setDomainDecompositio
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getDomainDecomposition() const
 {
    return this->domainDecomposition;
@@ -141,7 +141,7 @@ DistributedMesh< Grid< Dimension, Real, Device, Index > >::getGhostLevels() cons
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getSubdomainCoordinates() const
 {
    return this->subdomainCoordinates;
@@ -165,49 +165,49 @@ DistributedMesh< Grid< Dimension, Real, Device, Index > >::isBoundarySubdomain()
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getLowerOverlap() const
 {
    return this->lowerOverlap;
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getUpperOverlap() const
 {
    return this->upperOverlap;
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::GridType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::GridType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getLocalMesh() const
 {
    return this->localGrid;
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getLocalSize() const
 {
    return this->localSize;
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getGlobalSize() const
 {
    return this->globalGrid.getDimensions();
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::GridType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::GridType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getGlobalGrid() const
 {
    return this->globalGrid;
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-const typename DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
+const DistributedMesh< Grid< Dimension, Real, Device, Index > >::CoordinatesType&
 DistributedMesh< Grid< Dimension, Real, Device, Index > >::getGlobalBegin() const
 {
    return this->globalBegin;

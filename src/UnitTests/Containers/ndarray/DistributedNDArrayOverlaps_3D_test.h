@@ -21,9 +21,9 @@ template< typename DistributedNDArray >
 class DistributedNDArrayOverlaps_3D_test : public ::testing::Test
 {
 protected:
-   using ValueType = typename DistributedNDArray::ValueType;
-   using DeviceType = typename DistributedNDArray::DeviceType;
-   using IndexType = typename DistributedNDArray::IndexType;
+   using ValueType = DistributedNDArray::ValueType;
+   using DeviceType = DistributedNDArray::DeviceType;
+   using IndexType = DistributedNDArray::IndexType;
    using DistributedNDArrayType = DistributedNDArray;
 
    const int globalSize = 31;  // prime number to force non-uniform distribution
@@ -36,7 +36,7 @@ protected:
    const int nproc = TNL::MPI::GetSize( communicator );
 
    using BlockType = Block< 3, IndexType >;
-   using MultiIndex = typename BlockType::CoordinatesType;
+   using MultiIndex = BlockType::CoordinatesType;
 
    BlockType globalBlock;
    std::vector< BlockType > decomposition;
@@ -105,7 +105,7 @@ template< typename DistributedArray >
 void
 test_helper_forAll( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlapX = a.template getOverlap< 0 >();
    const int overlapY = a.template getOverlap< 1 >();
@@ -169,7 +169,7 @@ template< typename DistributedArray >
 void
 test_helper_forLocalInterior( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlapX = a.template getOverlap< 0 >();
    const int overlapY = a.template getOverlap< 1 >();
@@ -234,7 +234,7 @@ template< typename DistributedArray >
 void
 test_helper_forLocalBoundary( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlapX = a.template getOverlap< 0 >();
    const int overlapY = a.template getOverlap< 1 >();
@@ -300,7 +300,7 @@ template< typename DistributedArray >
 void
 test_helper_forGhosts( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlapX = a.template getOverlap< 0 >();
    const int overlapY = a.template getOverlap< 1 >();
@@ -369,7 +369,7 @@ test_helper_synchronize_D3Q7(
    const std::vector< BlockType >& decomposition,
    const BlockType& globalBlock )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlapX = a.template getOverlap< 0 >();
    const int overlapY = a.template getOverlap< 1 >();
@@ -470,7 +470,7 @@ test_helper_synchronize_D3Q27(
    const std::vector< BlockType >& decomposition,
    const BlockType& globalBlock )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlapX = a.template getOverlap< 0 >();
    const int overlapY = a.template getOverlap< 1 >();

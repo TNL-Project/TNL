@@ -349,7 +349,7 @@ private:
    static std::enable_if_t< ! std::is_same_v< typename Array::DeviceType, TNL::Devices::Cuda > >
    generateAngles( RNG&& rng, Array& phi, Array& psi, Array& alpha, Array& theta )
    {
-      using Value = typename Array::ValueType;
+      using Value = Array::ValueType;
 
       std::uniform_real_distribution< Value > dis_phi( 0, 2 * TNL::pi );
       std::uniform_real_distribution< Value > dis_psi( 0, 2 * TNL::pi );
@@ -373,7 +373,7 @@ private:
    generateAngles( RNG&& rng, Array& phi, Array& psi, Array& alpha, Array& theta )
    {
       // create auxiliary host arrays
-      using HostArray = typename Array::template Self< typename Array::ValueType, TNL::Devices::Sequential >;
+      using HostArray = Array::template Self< typename Array::ValueType, TNL::Devices::Sequential >;
       HostArray _phi( phi.getSize() );
       HostArray _psi( psi.getSize() );
       HostArray _alpha( alpha.getSize() );

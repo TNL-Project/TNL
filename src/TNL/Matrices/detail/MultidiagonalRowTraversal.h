@@ -30,7 +30,7 @@ forMultidiagonalRowElements(
    RowIndex rowIdx,
    Function&& function )
 {
-   using IndexType = typename Indexer::IndexType;
+   using IndexType = Indexer::IndexType;
    const IndexType row = rowIdx;
    for( IndexType localIdx = 0; localIdx < indexer.getDiagonals(); localIdx++ ) {
       const IndexType columnIdx = row + diagonalOffsets[ localIdx ];

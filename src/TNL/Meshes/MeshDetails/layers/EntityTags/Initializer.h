@@ -27,9 +27,9 @@ template< typename Mesh >
 void
 initializeEntityTags( Mesh& mesh )
 {
-   using DeviceType = typename Mesh::DeviceType;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using DeviceType = Mesh::DeviceType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
 
    if constexpr( entityTagsNeedInitialization< Mesh >() ) {
       // set entities count

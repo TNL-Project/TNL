@@ -25,27 +25,27 @@ public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    /**
     * \brief Device where the solver will run on and auxiliary data will alloacted on.
     */
-   using DeviceType = typename Base::DeviceType;
+   using DeviceType = Base::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Base::IndexType;
+   using IndexType = Base::IndexType;
 
    /**
     * \brief Type for vector view.
     */
-   using VectorViewType = typename Base::VectorViewType;
+   using VectorViewType = Base::VectorViewType;
 
    /**
     * \brief Type for constant vector view.
     */
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
 
    /**
     * \brief Method for solving of a linear system.
@@ -64,7 +64,7 @@ protected:
    void
    setSize( const VectorViewType& x );
 
-   typename Traits< Matrix >::VectorType d, r, w, u, v, r_ast, Au, M_tmp;
+   Traits< Matrix >::VectorType d, r, w, u, v, r_ast, Au, M_tmp;
 };
 
 }  // namespace TNL::Solvers::Linear

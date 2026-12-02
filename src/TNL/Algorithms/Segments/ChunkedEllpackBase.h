@@ -35,7 +35,7 @@ public:
    using OffsetsView = Containers::VectorView< Index, DeviceType, IndexType >;
 
    //! \brief The type for representing the constant vector view with segment offsets.
-   using ConstOffsetsView = typename OffsetsView::ConstViewType;
+   using ConstOffsetsView = OffsetsView::ConstViewType;
 
    /**
     * \brief Templated view type.
@@ -52,7 +52,7 @@ public:
    using SliceInfoType = detail::ChunkedEllpackSliceInfo< IndexType >;
    using SliceInfoContainerView =
       Containers::ArrayView< typename TNL::copy_const< SliceInfoType >::template from< Index >::type, DeviceType, IndexType >;
-   using ConstSliceInfoContainerView = typename SliceInfoContainerView::ConstViewType;
+   using ConstSliceInfoContainerView = SliceInfoContainerView::ConstViewType;
 
    //! \brief Returns the data layout for the chunked ellpack format (it is always row-major order).
    [[nodiscard]] static constexpr ElementsOrganization

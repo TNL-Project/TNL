@@ -27,8 +27,8 @@ public:
    using DeviceType = Device;
    using IndexType = Index;
    using DistributedMeshType = DistributedMesh< MeshType >;
-   using SubdomainOverlapsType = typename DistributedMeshType::SubdomainOverlapsType;
-   using CoordinatesType = typename DistributedMeshType::CoordinatesType;
+   using SubdomainOverlapsType = DistributedMeshType::SubdomainOverlapsType;
+   using CoordinatesType = DistributedMeshType::CoordinatesType;
 
    // Computes subdomain overlaps
    /* SubdomainOverlapsType is a tuple of the same size as the mesh dimensions.
@@ -54,8 +54,8 @@ public:
    using DeviceType = Device;
    using IndexType = Index;
    using DistributedMeshType = DistributedMesh< MeshType >;
-   using SubdomainOverlapsType = typename DistributedMeshType::SubdomainOverlapsType;
-   using CoordinatesType = typename DistributedMeshType::CoordinatesType;
+   using SubdomainOverlapsType = DistributedMeshType::SubdomainOverlapsType;
+   using CoordinatesType = DistributedMeshType::CoordinatesType;
 
    // Computes subdomain overlaps
    /* SubdomainOverlapsType is a tuple of the same size as the mesh dimensions.
@@ -83,8 +83,8 @@ public:
    using DeviceType = Device;
    using IndexType = Index;
    using DistributedMeshType = DistributedMesh< MeshType >;
-   using SubdomainOverlapsType = typename DistributedMeshType::SubdomainOverlapsType;
-   using CoordinatesType = typename DistributedMeshType::CoordinatesType;
+   using SubdomainOverlapsType = DistributedMeshType::SubdomainOverlapsType;
+   using CoordinatesType = DistributedMeshType::CoordinatesType;
 
    // Computes subdomain overlaps
    /* SubdomainOverlapsType is a tuple of the same size as the mesh dimensions.

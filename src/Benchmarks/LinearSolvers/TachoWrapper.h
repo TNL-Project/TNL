@@ -51,12 +51,12 @@ class TachoWrapper : public TNL::Solvers::Linear::LinearSolver< Matrix >
    using Base = TNL::Solvers::Linear::LinearSolver< Matrix >;
 
 public:
-   using RealType = typename Base::RealType;
-   using DeviceType = typename Base::DeviceType;
-   using IndexType = typename Base::IndexType;
-   using VectorViewType = typename Base::VectorViewType;
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
-   using MatrixPointer = typename Base::MatrixPointer;
+   using RealType = Base::RealType;
+   using DeviceType = Base::DeviceType;
+   using IndexType = Base::IndexType;
+   using VectorViewType = Base::VectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
+   using MatrixPointer = Base::MatrixPointer;
 
 #ifdef HAVE_TRILINOS
    using device_type = typename Tacho::UseThisDevice< typename KokkosDevice< DeviceType >::type >::type;

@@ -29,7 +29,7 @@ struct LocalBeginsHolder : public SizesHolder
 
    template< std::size_t level >
    [[nodiscard]] __cuda_callable__
-   typename SizesHolder::IndexType
+   SizesHolder::IndexType
    getSize() const
    {
       if constexpr( SizesHolder::template getStaticSize< level >() != 0 )
@@ -41,7 +41,7 @@ struct LocalBeginsHolder : public SizesHolder
    template< std::size_t level >
    __cuda_callable__
    void
-   setSize( typename SizesHolder::IndexType newSize )
+   setSize( SizesHolder::IndexType newSize )
    {
       if constexpr( SizesHolder::template getStaticSize< level >() == 0 )
          SizesHolder::template setSize< level >( newSize );

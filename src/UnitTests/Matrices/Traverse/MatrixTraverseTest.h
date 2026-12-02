@@ -14,8 +14,8 @@ template< typename MatrixType >
 void
 test_forElements_Range()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
    constexpr IndexType paddingIndex = TNL::Matrices::paddingIndex< IndexType >;
@@ -77,8 +77,8 @@ template< typename MatrixType >
 void
 test_forAllElements()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
    constexpr IndexType paddingIndex = TNL::Matrices::paddingIndex< IndexType >;
@@ -127,8 +127,8 @@ template< typename MatrixType >
 void
 test_forElements_WithIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
    constexpr IndexType paddingIndex = TNL::Matrices::paddingIndex< IndexType >;
@@ -187,8 +187,8 @@ template< typename MatrixType >
 void
 test_forElements_WithFullIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
    constexpr IndexType paddingIndex = TNL::Matrices::paddingIndex< IndexType >;
@@ -237,8 +237,8 @@ template< typename MatrixType >
 void
 test_forElementsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
    constexpr IndexType paddingIndex = TNL::Matrices::paddingIndex< IndexType >;
@@ -299,8 +299,8 @@ template< typename MatrixType >
 void
 test_forAllElementsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
    constexpr IndexType paddingIndex = TNL::Matrices::paddingIndex< IndexType >;
@@ -358,11 +358,11 @@ template< typename MatrixType >
 void
 test_forRows()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    matrix.setRowCapacities( IndexVectorType( 5, 2 ) );
@@ -431,11 +431,11 @@ template< typename MatrixType >
 void
 test_forRows_WithIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    matrix.setRowCapacities( IndexVectorType( 5, 1 ) );
@@ -494,10 +494,10 @@ template< typename MatrixType >
 void
 test_forRows_WithFullIndexArray()
 {
-   using IndexType = typename MatrixType::IndexType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 4, 4 );
    matrix.setRowCapacities( IndexVectorType( 4, 1 ) );
@@ -541,11 +541,11 @@ template< typename MatrixType >
 void
 test_forRowsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    matrix.setRowCapacities( IndexVectorType( 5, 1 ) );
@@ -609,10 +609,10 @@ template< typename MatrixType >
 void
 test_forAllRowsIf()
 {
-   using IndexType = typename MatrixType::IndexType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 4, 4 );
    matrix.setRowCapacities( IndexVectorType( 4, 1 ) );
@@ -665,8 +665,8 @@ template< typename MatrixType >
 void
 test_forElementsIf_WithFullIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix( 4, 4 );
@@ -711,10 +711,10 @@ template< typename MatrixType >
 void
 test_forRowsIf_WithFullIndexArray()
 {
-   using IndexType = typename MatrixType::IndexType;
+   using IndexType = MatrixType::IndexType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 4, 4 );
    matrix.setRowCapacities( IndexVectorType( 4, 1 ) );
@@ -759,13 +759,13 @@ class MatrixTraverseTest : public ::testing::Test
 {
 protected:
    using MatrixType = Matrix;
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 };
 
 TYPED_TEST_SUITE_P( MatrixTraverseTest );

@@ -56,7 +56,7 @@ SlicedEllpackKernel< Index, Device >::reduceSegments(
    ResultKeeper& keeper,
    const Value& identity )
 {
-   using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const auto sliceSegmentSizes = segments.getSliceSegmentSizesView();
    const auto sliceOffsets = segments.getSliceOffsetsView();

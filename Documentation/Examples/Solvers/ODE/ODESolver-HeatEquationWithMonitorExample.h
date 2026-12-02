@@ -13,7 +13,7 @@ void
 solveHeatEquation( const char* file_name )
 {
    using Vector = TNL::Containers::Vector< Real, Device, Index >;
-   using VectorView = typename Vector::ViewType;
+   using VectorView = Vector::ViewType;
    using Method = TNL::Solvers::ODE::Methods::Euler< Real >;
    using ODESolver = TNL::Solvers::ODE::ODESolver< Method, Vector >;
 

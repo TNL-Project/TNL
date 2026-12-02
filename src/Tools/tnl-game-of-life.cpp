@@ -122,8 +122,8 @@ template< typename Mesh >
 bool
 runGameOfLife( const Mesh& mesh )
 {
-   using LocalMesh = typename Mesh::MeshType;
-   using Index = typename Mesh::GlobalIndexType;
+   using LocalMesh = Mesh::MeshType;
+   using Index = Mesh::GlobalIndexType;
 
    const LocalMesh& localMesh = mesh.getLocalMesh();
 

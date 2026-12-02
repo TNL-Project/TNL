@@ -24,8 +24,8 @@ triangularSolveLower( const Matrix& L, Vector1& x, const Vector2& b )
    TNL_ASSERT_EQ( b.getSize(), L.getRows(), "wrong size of the right hand side" );
    TNL_ASSERT_EQ( x.getSize(), L.getRows(), "wrong size of the solution vector" );
 
-   using RealType = typename Vector1::RealType;
-   using IndexType = typename Vector1::IndexType;
+   using RealType = Vector1::RealType;
+   using IndexType = Vector1::IndexType;
 
    const IndexType N = x.getSize();
 
@@ -72,8 +72,8 @@ triangularSolveUpper( const Matrix& U, Vector1& x, const Vector2& b )
    TNL_ASSERT_EQ( b.getSize(), U.getRows(), "wrong size of the right hand side" );
    TNL_ASSERT_EQ( x.getSize(), U.getRows(), "wrong size of the solution vector" );
 
-   using RealType = typename Vector1::RealType;
-   using IndexType = typename Vector1::IndexType;
+   using RealType = Vector1::RealType;
+   using IndexType = Vector1::IndexType;
 
    const IndexType N = x.getSize();
 

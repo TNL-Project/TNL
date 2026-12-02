@@ -20,13 +20,13 @@ struct DistributedScan
    perform(
       const InputDistributedArray& input,
       OutputDistributedArray& output,
-      typename InputDistributedArray::IndexType begin,
-      typename InputDistributedArray::IndexType end,
+      InputDistributedArray::IndexType begin,
+      InputDistributedArray::IndexType end,
       Reduction&& reduction,
-      typename OutputDistributedArray::ValueType identity )
+      OutputDistributedArray::ValueType identity )
    {
-      using ValueType = typename OutputDistributedArray::ValueType;
-      using DeviceType = typename OutputDistributedArray::DeviceType;
+      using ValueType = OutputDistributedArray::ValueType;
+      using DeviceType = OutputDistributedArray::DeviceType;
 
       const auto& communicator = input.getCommunicator();
       if( communicator != MPI_COMM_NULL ) {

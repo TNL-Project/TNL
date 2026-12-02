@@ -117,7 +117,7 @@ void
 iota( Array& array, typename Array::ValueType start = 0 )
 {
    array.forAllElements(
-      [ start ] __cuda_callable__( typename Array::IndexType idx, typename Array::ValueType& value )
+      [ start ] __cuda_callable__( Array::IndexType idx, Array::ValueType& value )
       {
          value = idx + start;
       } );
@@ -128,7 +128,7 @@ void
 mod( Array& array, typename Array::IndexType mod = 0 )
 {
    array.forAllElements(
-      [ mod ] __cuda_callable__( typename Array::IndexType idx, typename Array::ValueType& value )
+      [ mod ] __cuda_callable__( Array::IndexType idx, Array::ValueType& value )
       {
          value = idx % mod;
       } );
@@ -136,7 +136,7 @@ mod( Array& array, typename Array::IndexType mod = 0 )
 
 TYPED_TEST( ReduceTest, sum )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -158,7 +158,7 @@ TYPED_TEST( ReduceTest, sum )
 
 TYPED_TEST( ReduceTest, product )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    a.setSize( 10 );
    a.setValue( 2 );
@@ -173,7 +173,7 @@ TYPED_TEST( ReduceTest, product )
 
 TYPED_TEST( ReduceTest, min )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -186,7 +186,7 @@ TYPED_TEST( ReduceTest, min )
 
 TYPED_TEST( ReduceTest, max )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -199,7 +199,7 @@ TYPED_TEST( ReduceTest, max )
 
 TYPED_TEST( ReduceTest, minWithArg )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -213,7 +213,7 @@ TYPED_TEST( ReduceTest, minWithArg )
 
 TYPED_TEST( ReduceTest, maxWithArg )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -227,8 +227,8 @@ TYPED_TEST( ReduceTest, maxWithArg )
 
 TYPED_TEST( ReduceShortTest, sum )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
    ArrayType a;
    for( const int sizeInt : { 1, 255, 256, 257, 1000, 32512, 32513, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -242,8 +242,8 @@ TYPED_TEST( ReduceShortTest, sum )
 
 TYPED_TEST( ReduceShortTest, maxWithArg )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
    ArrayType a;
    for( const int sizeInt : { 1, 255, 256, 257, 1000, 32512, 32513, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -259,8 +259,8 @@ TYPED_TEST( ReduceShortTest, maxWithArg )
 
 TYPED_TEST( ReduceShortTest, minWithArg )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
    ArrayType a;
    for( const int sizeInt : { 1, 255, 256, 257, 1000, 32512, 32513, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -276,8 +276,8 @@ TYPED_TEST( ReduceShortTest, minWithArg )
 
 TYPED_TEST( ReduceShortTest, maxWithArgNonZeroBegin )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
    ArrayType a;
    for( const int sizeInt : { 1000, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -293,8 +293,8 @@ TYPED_TEST( ReduceShortTest, maxWithArgNonZeroBegin )
 
 TYPED_TEST( ReduceShortTest, sumNonZeroBegin )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
    ArrayType a;
    for( const int sizeInt : { 1000, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -309,8 +309,8 @@ TYPED_TEST( ReduceShortTest, sumNonZeroBegin )
 
 TYPED_TEST( ReduceShortTest, beginNearMax )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
    const Index size = 32767;
    const Index begin = 32000;
    ArrayType a;
@@ -328,9 +328,9 @@ TYPED_TEST( ReduceShortTest, beginNearMax )
 
 TYPED_TEST( ReduceShortTest, maxWithArgAllIdentityNonZeroBegin )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
-   using Value = typename ArrayType::ValueType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
+   using Value = ArrayType::ValueType;
    ArrayType a;
    for( const int sizeInt : { 1000, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -346,9 +346,9 @@ TYPED_TEST( ReduceShortTest, maxWithArgAllIdentityNonZeroBegin )
 
 TYPED_TEST( ReduceShortTest, minWithArgAllIdentityNonZeroBegin )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Index = typename ArrayType::IndexType;
-   using Value = typename ArrayType::ValueType;
+   using ArrayType = TestFixture::ArrayType;
+   using Index = ArrayType::IndexType;
+   using Value = ArrayType::ValueType;
    ArrayType a;
    for( const int sizeInt : { 1000, 32767 } ) {
       const Index size = static_cast< Index >( sizeInt );
@@ -507,7 +507,7 @@ TEST( ReduceEdgeCasesTest, emptyOneElementAndIdentityTie )
 
 TYPED_TEST( ReduceTest, logicalAnd )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -524,7 +524,7 @@ TYPED_TEST( ReduceTest, logicalAnd )
 
 TYPED_TEST( ReduceTest, logicalOr )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
@@ -550,7 +550,7 @@ test_bitAnd( ArrayType& a )
    for( int size = 1; size <= 100000; size *= 10 ) {
       a.setSize( size );
       a.forAllElements(
-         [] __cuda_callable__( typename ArrayType::IndexType idx, typename ArrayType::ValueType& value )
+         [] __cuda_callable__( ArrayType::IndexType idx, ArrayType::ValueType& value )
          {
             value = 1 | ( 1 << ( idx % 8 ) );
          } );
@@ -567,7 +567,7 @@ test_bitAnd( ArrayType& a )
 
 TYPED_TEST( ReduceTest, bitAnd )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    test_bitAnd( a );
 }
@@ -580,7 +580,7 @@ test_bitOr( ArrayType& a )
    for( int size = 10; size <= 100000; size *= 10 ) {
       a.setSize( size );
       a.forAllElements(
-         [] __cuda_callable__( typename ArrayType::IndexType idx, typename ArrayType::ValueType& value )
+         [] __cuda_callable__( ArrayType::IndexType idx, ArrayType::ValueType& value )
          {
             value = 1 << ( idx % 8 );
          } );
@@ -597,7 +597,7 @@ test_bitOr( ArrayType& a )
 
 TYPED_TEST( ReduceTest, bitOr )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType a;
    test_bitOr( a );
 }
@@ -606,9 +606,9 @@ template< typename ArrayType >
 void
 test_ReduceTest_powersOfTwoSizes()
 {
-   using ValueType = typename ArrayType::ValueType;
-   using DeviceType = typename ArrayType::DeviceType;
-   using IndexType = typename ArrayType::IndexType;
+   using ValueType = ArrayType::ValueType;
+   using DeviceType = ArrayType::DeviceType;
+   using IndexType = ArrayType::IndexType;
 
    // For GPU devices, size will be max 2^32 for 64-bit IndexType and 2^16 for 32-bit IndexType.
    // For host and sequential, it is just 2^16 to keep the test reasonably fast.

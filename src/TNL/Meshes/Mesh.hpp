@@ -12,9 +12,9 @@ namespace TNL::Meshes {
 template< typename MeshConfig, typename Device, typename MeshType >
 void
 MeshInitializableBase< MeshConfig, Device, MeshType >::init(
-   typename MeshTraitsType::PointArrayType& points,
-   typename MeshTraitsType::FaceSeedMatrixType& faceSeeds,
-   typename MeshTraitsType::CellSeedMatrixType& cellSeeds )
+   MeshTraitsType::PointArrayType& points,
+   MeshTraitsType::FaceSeedMatrixType& faceSeeds,
+   MeshTraitsType::CellSeedMatrixType& cellSeeds )
 {
    MeshType* mesh = static_cast< MeshType* >( this );
    Initializer< typename MeshType::Config > initializer;
@@ -55,7 +55,7 @@ Mesh< MeshConfig, Device >::getMeshDimension()
 template< typename MeshConfig, typename Device >
 template< int Dimension >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::GlobalIndexType
+Mesh< MeshConfig, Device >::GlobalIndexType
 Mesh< MeshConfig, Device >::getEntitiesCount() const
 {
    return StorageBaseType::getEntitiesCount( DimensionTag< Dimension >() );
@@ -64,7 +64,7 @@ Mesh< MeshConfig, Device >::getEntitiesCount() const
 template< typename MeshConfig, typename Device >
 template< int Dimension >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::template EntityType< Dimension >
+Mesh< MeshConfig, Device >::template EntityType< Dimension >
 Mesh< MeshConfig, Device >::getEntity( GlobalIndexType entityIndex ) const
 {
    TNL_ASSERT_LT( entityIndex, getEntitiesCount< Dimension >(), "invalid entity index" );
@@ -85,7 +85,7 @@ Mesh< MeshConfig, Device >::setEntitiesCount( GlobalIndexType entitiesCount )
 template< typename MeshConfig, typename Device >
 template< typename Entity >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::GlobalIndexType
+Mesh< MeshConfig, Device >::GlobalIndexType
 Mesh< MeshConfig, Device >::getEntitiesCount() const
 {
    return getEntitiesCount< Entity::getEntityDimension() >();
@@ -101,14 +101,14 @@ Mesh< MeshConfig, Device >::getEntity( GlobalIndexType entityIndex ) const
 }
 
 template< typename MeshConfig, typename Device >
-const typename Mesh< MeshConfig, Device >::MeshTraitsType::PointArrayType&
+const Mesh< MeshConfig, Device >::MeshTraitsType::PointArrayType&
 Mesh< MeshConfig, Device >::getPoints() const
 {
    return points;
 }
 
 template< typename MeshConfig, typename Device >
-typename Mesh< MeshConfig, Device >::MeshTraitsType::PointArrayType&
+Mesh< MeshConfig, Device >::MeshTraitsType::PointArrayType&
 Mesh< MeshConfig, Device >::getPoints()
 {
    return points;
@@ -116,7 +116,7 @@ Mesh< MeshConfig, Device >::getPoints()
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-const typename Mesh< MeshConfig, Device >::PointType&
+const Mesh< MeshConfig, Device >::PointType&
 Mesh< MeshConfig, Device >::getPoint( GlobalIndexType vertexIndex ) const
 {
    TNL_ASSERT_GE( vertexIndex, 0, "invalid vertex index" );
@@ -126,7 +126,7 @@ Mesh< MeshConfig, Device >::getPoint( GlobalIndexType vertexIndex ) const
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::PointType&
+Mesh< MeshConfig, Device >::PointType&
 Mesh< MeshConfig, Device >::getPoint( GlobalIndexType vertexIndex )
 {
    TNL_ASSERT_GE( vertexIndex, 0, "invalid vertex index" );
@@ -137,7 +137,7 @@ Mesh< MeshConfig, Device >::getPoint( GlobalIndexType vertexIndex )
 template< typename MeshConfig, typename Device >
 template< int EntityDimension, int SubentityDimension >
 void
-Mesh< MeshConfig, Device >::setSubentitiesCounts( const typename MeshTraitsType::NeighborCountsArray& counts )
+Mesh< MeshConfig, Device >::setSubentitiesCounts( const MeshTraitsType::NeighborCountsArray& counts )
 {
    StorageBaseType::template setSubentitiesCounts< EntityDimension, SubentityDimension >( counts );
 }
@@ -145,7 +145,7 @@ Mesh< MeshConfig, Device >::setSubentitiesCounts( const typename MeshTraitsType:
 template< typename MeshConfig, typename Device >
 template< int EntityDimension, int SubentityDimension >
 void
-Mesh< MeshConfig, Device >::setSubentitiesCounts( typename MeshTraitsType::NeighborCountsArray&& counts )
+Mesh< MeshConfig, Device >::setSubentitiesCounts( MeshTraitsType::NeighborCountsArray&& counts )
 {
    StorageBaseType::template setSubentitiesCounts< EntityDimension, SubentityDimension >( std::move( counts ) );
 }
@@ -153,7 +153,7 @@ Mesh< MeshConfig, Device >::setSubentitiesCounts( typename MeshTraitsType::Neigh
 template< typename MeshConfig, typename Device >
 template< int EntityDimension, int SubentityDimension >
 __cuda_callable__
-constexpr typename Mesh< MeshConfig, Device >::LocalIndexType
+constexpr Mesh< MeshConfig, Device >::LocalIndexType
 Mesh< MeshConfig, Device >::getSubentitiesCount( GlobalIndexType entityIndex ) const
 {
    return StorageBaseType::template getSubentitiesCount< EntityDimension, SubentityDimension >( entityIndex );
@@ -162,7 +162,7 @@ Mesh< MeshConfig, Device >::getSubentitiesCount( GlobalIndexType entityIndex ) c
 template< typename MeshConfig, typename Device >
 template< int EntityDimension, int SubentityDimension >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::GlobalIndexType
+Mesh< MeshConfig, Device >::GlobalIndexType
 Mesh< MeshConfig, Device >::getSubentityIndex( GlobalIndexType entityIndex, LocalIndexType subentityIndex ) const
 {
    const auto& row = this->template getSubentitiesMatrix< EntityDimension, SubentityDimension >().getRow( entityIndex );
@@ -173,7 +173,7 @@ Mesh< MeshConfig, Device >::getSubentityIndex( GlobalIndexType entityIndex, Loca
 template< typename MeshConfig, typename Device >
 template< int EntityDimension, int SuperentityDimension >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::LocalIndexType
+Mesh< MeshConfig, Device >::LocalIndexType
 Mesh< MeshConfig, Device >::getSuperentitiesCount( GlobalIndexType entityIndex ) const
 {
    return this->template getSuperentitiesCountsArray< EntityDimension, SuperentityDimension >()[ entityIndex ];
@@ -182,7 +182,7 @@ Mesh< MeshConfig, Device >::getSuperentitiesCount( GlobalIndexType entityIndex )
 template< typename MeshConfig, typename Device >
 template< int EntityDimension, int SuperentityDimension >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::GlobalIndexType
+Mesh< MeshConfig, Device >::GlobalIndexType
 Mesh< MeshConfig, Device >::getSuperentityIndex( GlobalIndexType entityIndex, LocalIndexType superentityIndex ) const
 {
    const auto row = this->template getSuperentitiesMatrix< EntityDimension, SuperentityDimension >().getRow( entityIndex );
@@ -192,7 +192,7 @@ Mesh< MeshConfig, Device >::getSuperentityIndex( GlobalIndexType entityIndex, Lo
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::LocalIndexType
+Mesh< MeshConfig, Device >::LocalIndexType
 Mesh< MeshConfig, Device >::getCellNeighborsCount( GlobalIndexType cellIndex ) const
 {
    static_assert(
@@ -202,7 +202,7 @@ Mesh< MeshConfig, Device >::getCellNeighborsCount( GlobalIndexType cellIndex ) c
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::GlobalIndexType
+Mesh< MeshConfig, Device >::GlobalIndexType
 Mesh< MeshConfig, Device >::getCellNeighborIndex( GlobalIndexType cellIndex, LocalIndexType neighborIndex ) const
 {
    static_assert(

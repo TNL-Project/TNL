@@ -26,10 +26,10 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
 : public ReducingOperationsBase< SlicedEllpackView< Device, Index, Organization, SliceSize > >
 {
    using SegmentsViewType = SlicedEllpackView< Device, Index, Organization, SliceSize >;
-   using ConstViewType = typename SegmentsViewType::ConstViewType;
+   using ConstViewType = SegmentsViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename SegmentsViewType::ConstOffsetsView;
+   using ConstOffsetsView = SegmentsViewType::ConstOffsetsView;
 
    /**
     * \brief Resolves the `Default` mapping of `launchConfig` in place
@@ -60,7 +60,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsSequential(
       const ConstViewType& segments,
@@ -72,7 +72,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       const Value& identity,
       const LaunchConfiguration& launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
       const auto sliceSegmentSizes = segments.getSliceSegmentSizesView();
       const auto sliceOffsets = segments.getSliceOffsetsView();
@@ -115,7 +115,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -223,7 +223,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexes(
       const ConstViewType& segments,
@@ -238,7 +238,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       // so the launch configuration is only checked for an unsupported mapping.
       if constexpr( std::is_same_v< Device, Devices::GPU > )
          resolveLaunchConfiguration( launchConfig );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
       const auto sliceSegmentSizes = segments.getSliceSegmentSizesView();
       const auto sliceOffsets = segments.getSliceOffsetsView();
@@ -285,7 +285,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -301,7 +301,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       // so the launch configuration is only checked for an unsupported mapping.
       if constexpr( std::is_same_v< Device, Devices::GPU > )
          resolveLaunchConfiguration( launchConfig );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
       const auto sliceSegmentSizes = segments.getSliceSegmentSizesView();
       const auto sliceOffsets = segments.getSliceOffsetsView();
@@ -352,7 +352,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexesAndArgument(
       const ConstViewType& segments,
@@ -367,7 +367,7 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       // so the launch configuration is only checked for an unsupported mapping.
       if constexpr( std::is_same_v< Device, Devices::GPU > )
          resolveLaunchConfiguration( launchConfig );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
       const auto sliceSegmentSizes = segments.getSliceSegmentSizesView();
       const auto sliceOffsets = segments.getSliceOffsetsView();

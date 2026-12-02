@@ -31,9 +31,9 @@ TYPED_TEST_SUITE( GraphTest, GraphTestTypes );
 
 TYPED_TEST( GraphTest, test_BFS_empty )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
    GraphType graph;
@@ -44,9 +44,9 @@ TYPED_TEST( GraphTest, test_BFS_empty )
 
 TYPED_TEST( GraphTest, test_BFS_small )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
    // Create a sample graph.
@@ -75,9 +75,9 @@ TYPED_TEST( GraphTest, test_BFS_small )
 
 TYPED_TEST( GraphTest, test_BFS_larger )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
    // Create a sample graph.
@@ -114,9 +114,9 @@ TYPED_TEST( GraphTest, test_BFS_larger )
 
 TYPED_TEST( GraphTest, test_BFS_largest )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
    // Create a sample graph with 15 nodes.

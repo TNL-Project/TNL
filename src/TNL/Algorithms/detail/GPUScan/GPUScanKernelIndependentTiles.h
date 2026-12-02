@@ -53,7 +53,7 @@ GPUScanKernelIndependentTiles(
    typename OutputView::ValueType* blockResults )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ValueType = typename OutputView::ValueType;
+   using ValueType = OutputView::ValueType;
    using TileScan = GPUTileScan< scanType, blockSize, valuesPerThread, Reduction, ValueType >;
 
    // allocate shared memory

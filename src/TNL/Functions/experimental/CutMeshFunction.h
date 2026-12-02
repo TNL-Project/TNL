@@ -98,7 +98,7 @@ public:
       if( inCut ) {
          outData.setSize( outMesh.template getEntitiesCount< typename OutMesh::Cell >() );
          auto kernel = [ &fromData, &fromMesh, &outData, &outMesh, &savedDimensions, &localFixedIndexes, &reducedDimensions ](
-                          typename OutMesh::CoordinatesType index )
+                          OutMesh::CoordinatesType index )
          {
             typename MeshFunctionType::MeshType::Cell fromEntity( fromMesh );
             typename OutMesh::Cell outEntity( outMesh );

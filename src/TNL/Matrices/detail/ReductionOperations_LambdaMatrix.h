@@ -16,10 +16,10 @@ struct ReductionOperations< LambdaMatrix< MatrixElementsLambda, CompressedRowLen
 : public ReductionOperationsBase< LambdaMatrix< MatrixElementsLambda, CompressedRowLengthsLambda, Real, Device, Index > >
 {
    using Matrix = LambdaMatrix< MatrixElementsLambda, CompressedRowLengthsLambda, Real, Device, Index >;
-   using ConstMatrixView = typename Matrix::ConstViewType;
-   using ValueType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using ConstMatrixView = Matrix::ConstViewType;
+   using ValueType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    // TODO: `launchConfig` is accepted below only for consistency with the other matrix types and it is
    // not used. Most of it describes how threads are mapped to segments, but the rows of this matrix type

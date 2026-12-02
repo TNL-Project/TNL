@@ -27,7 +27,7 @@ TYPED_TEST_SUITE( EqualTest, ValueTypes );
 
 TYPED_TEST( EqualTest, equal_cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using HostAllocator = Allocators::Host< ValueType >;
    using CudaAllocator = Allocators::Cuda< ValueType >;
 

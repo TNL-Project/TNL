@@ -24,7 +24,7 @@ TYPED_TEST_SUITE( AllocatorsTestCuda, ValueTypes );
 
 TYPED_TEST( AllocatorsTestCuda, CudaHost )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::CudaHost< ValueType >;
 
    Allocator allocator;
@@ -42,7 +42,7 @@ TYPED_TEST( AllocatorsTestCuda, CudaHost )
 
 TYPED_TEST( AllocatorsTestCuda, CudaManaged )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::CudaManaged< ValueType >;
 
    Allocator allocator;
@@ -65,7 +65,7 @@ TYPED_TEST( AllocatorsTestCuda, CudaManaged )
 
 TYPED_TEST( AllocatorsTestCuda, Cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Cuda< ValueType >;
 
    Allocator allocator;

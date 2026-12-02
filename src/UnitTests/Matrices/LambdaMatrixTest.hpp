@@ -8,9 +8,9 @@ template< typename Matrix >
 void
 test_Constructors()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    IndexType size = 5;
    auto rowLengths =
@@ -43,9 +43,9 @@ template< typename Matrix >
 void
 test_SetDimensions()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    IndexType size = 5;
    auto rowLengths =
@@ -82,9 +82,9 @@ template< typename Matrix >
 void
 test_GetCompressedRowLengths()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    IndexType size = 5;
    auto rowLengths =
@@ -128,9 +128,9 @@ template< typename Matrix >
 void
 test_GetElement()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    IndexType size = 5;
    auto rowLengths =
@@ -198,9 +198,9 @@ template< typename Matrix >
 void
 test_ForRows()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * Prepare lambda matrix of the following form:
@@ -249,7 +249,7 @@ test_ForRows()
    TNL::Matrices::DenseMatrix< RealType, DeviceType, IndexType > denseMatrix( size, size );
    denseMatrix.setValue( 0.0 );
    auto dense_view = denseMatrix.getView();
-   auto f = [ = ] __cuda_callable__( const typename MatrixType::RowView& row ) mutable
+   auto f = [ = ] __cuda_callable__( const MatrixType::RowView& row ) mutable
    {
       auto dense_row = dense_view.getRow( row.getRowIndex() );
       for( IndexType localIdx = 0; localIdx < row.getSize(); localIdx++ )
@@ -264,7 +264,7 @@ test_ForRows()
    ////
    // Test with iterator
    denseMatrix.getValues() = 0.0;
-   auto f_iter = [ = ] __cuda_callable__( const typename MatrixType::RowView& row ) mutable
+   auto f_iter = [ = ] __cuda_callable__( const MatrixType::RowView& row ) mutable
    {
       auto dense_row = dense_view.getRow( row.getRowIndex() );
       for( const auto element : row )
@@ -281,9 +281,9 @@ template< typename Matrix >
 void
 test_VectorProduct()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    IndexType size = 5;
    auto rowLengths =
@@ -330,9 +330,9 @@ template< typename Matrix >
 void
 test_reduceRows()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    IndexType size = 5;
    auto rowLengths =

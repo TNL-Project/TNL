@@ -15,9 +15,9 @@ template< typename MeshFunctionType >
 class CopyEntitiesHelper< MeshFunctionType, 1 >
 {
 public:
-   using CoordinatesType = typename MeshFunctionType::MeshType::CoordinatesType;
-   using Cell = typename MeshFunctionType::MeshType::Cell;
-   using Index = typename MeshFunctionType::MeshType::GlobalIndexType;
+   using CoordinatesType = MeshFunctionType::MeshType::CoordinatesType;
+   using Cell = MeshFunctionType::MeshType::Cell;
+   using Index = MeshFunctionType::MeshType::GlobalIndexType;
 
    template< typename FromFunction >
    static void
@@ -46,9 +46,9 @@ template< typename MeshFunctionType >
 class CopyEntitiesHelper< MeshFunctionType, 2 >
 {
 public:
-   using CoordinatesType = typename MeshFunctionType::MeshType::CoordinatesType;
-   using Cell = typename MeshFunctionType::MeshType::Cell;
-   using Index = typename MeshFunctionType::MeshType::GlobalIndexType;
+   using CoordinatesType = MeshFunctionType::MeshType::CoordinatesType;
+   using Cell = MeshFunctionType::MeshType::Cell;
+   using Index = MeshFunctionType::MeshType::GlobalIndexType;
 
    template< typename FromFunction >
    static void
@@ -80,9 +80,9 @@ template< typename MeshFunctionType >
 class CopyEntitiesHelper< MeshFunctionType, 3 >
 {
 public:
-   using CoordinatesType = typename MeshFunctionType::MeshType::CoordinatesType;
-   using Cell = typename MeshFunctionType::MeshType::Cell;
-   using Index = typename MeshFunctionType::MeshType::GlobalIndexType;
+   using CoordinatesType = MeshFunctionType::MeshType::CoordinatesType;
+   using Cell = MeshFunctionType::MeshType::Cell;
+   using Index = MeshFunctionType::MeshType::GlobalIndexType;
 
    template< typename FromFunction >
    static void

@@ -23,19 +23,19 @@ public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
 
    /**
     * \brief Device where the preconditioner will run on and auxiliary data will alloacted on.
     *
     * See \ref Devices::Host or \ref Devices::Cuda.
     */
-   using DeviceType = typename Matrix::DeviceType;
+   using DeviceType = Matrix::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * \brief Type for vector view.
@@ -99,19 +99,19 @@ public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename MatrixType::RealType;
+   using RealType = MatrixType::RealType;
 
    /**
     * \brief Device where the solver will run on and auxiliary data will alloacted on.
     *
     * See \ref Devices::Host or \ref Devices::Cuda.
     */
-   using DeviceType = typename MatrixType::DeviceType;
+   using DeviceType = MatrixType::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename MatrixType::IndexType;
+   using IndexType = MatrixType::IndexType;
 
    /**
     * \brief Type for vector view.

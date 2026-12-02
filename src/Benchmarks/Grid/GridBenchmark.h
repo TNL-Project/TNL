@@ -22,7 +22,7 @@ template< int EntityDimension, typename Grid, typename Operation >
 void
 timeTraverse( TNL::Benchmarks::Benchmark& benchmark, const Grid& grid )
 {
-   auto exec = [] __cuda_callable__( typename Grid::template EntityType< EntityDimension >& entity ) mutable
+   auto exec = [] __cuda_callable__( Grid::template EntityType< EntityDimension >& entity ) mutable
    {
       Operation::exec( entity );
    };
@@ -70,7 +70,7 @@ void
 runBenchmark( TNL::Benchmarks::Benchmark& benchmark, const TNL::Config::ParameterContainer& parameters )
 {
    using Grid = TNL::Meshes::Grid< GridDimension, Real, Device, int >;
-   using CoordinatesType = typename Grid::CoordinatesType;
+   using CoordinatesType = Grid::CoordinatesType;
 
    CoordinatesType dimensions;
 

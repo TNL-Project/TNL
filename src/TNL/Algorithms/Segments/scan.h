@@ -562,7 +562,7 @@ template<
    typename Fetch,
    typename Reduce,
    typename Write,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 inclusiveScanSegmentsIf(
    const Segments& segments,
@@ -613,7 +613,7 @@ template<
    typename Fetch,
    typename Reduce,
    typename Write,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 exclusiveScanSegmentsIf(
    const Segments& segments,

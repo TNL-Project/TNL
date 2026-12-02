@@ -11,7 +11,7 @@ template< typename Mesh, typename Device, int Dimension >
 class GlobalIndexStorage
 {
 public:
-   using GlobalIndexArray = typename Mesh::GlobalIndexArray;
+   using GlobalIndexArray = Mesh::GlobalIndexArray;
 
    GlobalIndexStorage() = default;
    GlobalIndexStorage( const GlobalIndexStorage& ) = default;
@@ -51,7 +51,7 @@ protected:
    GlobalIndexArray globalIndices;
 };
 
-template< typename Mesh, typename Device = typename Mesh::DeviceType, typename DimensionTag = Meshes::DimensionTag< 0 > >
+template< typename Mesh, typename Device = Mesh::DeviceType, typename DimensionTag = Meshes::DimensionTag< 0 > >
 class GlobalIndexStorageFamily
 // Doxygen complains about recursive classes
 //! \cond

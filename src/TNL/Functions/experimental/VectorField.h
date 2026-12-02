@@ -23,8 +23,8 @@ class VectorField : public Domain< Function::getDomainDimension(), Function::get
 {
 public:
    using FunctionType = Function;
-   using RealType = typename FunctionType::RealType;
-   using PointType = typename FunctionType::PointType;
+   using RealType = FunctionType::RealType;
+   using PointType = FunctionType::PointType;
 
    static void
    configSetup( Config::ConfigDescription& config, const String& prefix = "" )
@@ -75,8 +75,8 @@ public:
    using MeshPointer = Pointers::SharedPointer< MeshType >;
    using FunctionType = MeshFunction< MeshType, MeshEntityDimension, RealType >;
    using FunctionPointer = Pointers::SharedPointer< FunctionType >;
-   using DeviceType = typename MeshType::DeviceType;
-   using IndexType = typename MeshType::GlobalIndexType;
+   using DeviceType = MeshType::DeviceType;
+   using IndexType = MeshType::GlobalIndexType;
    using VectorType = Containers::StaticVector< Size, RealType >;
 
    static constexpr int
@@ -296,8 +296,8 @@ public:
    using MeshPointer = Pointers::SharedPointer< MeshType >;
    using FunctionType = MeshFunctionView< MeshType, MeshEntityDimension, RealType >;
    using FunctionPointer = Pointers::SharedPointer< FunctionType >;
-   using DeviceType = typename MeshType::DeviceType;
-   using IndexType = typename MeshType::GlobalIndexType;
+   using DeviceType = MeshType::DeviceType;
+   using IndexType = MeshType::GlobalIndexType;
    using VectorType = Containers::StaticVector< Size, RealType >;
 
    static constexpr int

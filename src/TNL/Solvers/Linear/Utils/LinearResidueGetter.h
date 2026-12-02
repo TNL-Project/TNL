@@ -8,8 +8,8 @@ namespace TNL::Solvers::Linear {
 struct LinearResidueGetter
 {
    template< typename Matrix, typename Vector1, typename Vector2 >
-   static typename Matrix::RealType
-   getResidue( const Matrix& matrix, const Vector1& x, const Vector2& b, typename Matrix::RealType bNorm = 0 );
+   static Matrix::RealType
+   getResidue( const Matrix& matrix, const Vector1& x, const Vector2& b, Matrix::RealType bNorm = 0 );
 };
 
 }  // namespace TNL::Solvers::Linear

@@ -99,9 +99,9 @@ createAntiDiagonalMatrix( typename TestType::IndexType size ) -> TNL::Matrices::
    typename TestType::DeviceType,
    typename TestType::IndexType >
 {
-   using Real = typename TestType::RealType;
-   using Device = typename TestType::DeviceType;
-   using Index = typename TestType::IndexType;
+   using Real = TestType::RealType;
+   using Device = TestType::DeviceType;
+   using Index = TestType::IndexType;
 
    detail::AntiDiagonalRowLengths< Index > rowLengths;
    detail::AntiDiagonalMatrixElements< Real, Index > matrixElements;
@@ -129,9 +129,9 @@ createUpperTriangularMatrixWithEmptyRows( typename TestType::IndexType size ) ->
    typename TestType::DeviceType,
    typename TestType::IndexType >
 {
-   using Real = typename TestType::RealType;
-   using Device = typename TestType::DeviceType;
-   using Index = typename TestType::IndexType;
+   using Real = TestType::RealType;
+   using Device = TestType::DeviceType;
+   using Index = TestType::IndexType;
 
    detail::UpperTriangularWithEmptyRowsRowLengths< Index > rowLengths;
    detail::UpperTriangularWithEmptyRowsMatrixElements< Real, Index > matrixElements;
@@ -142,9 +142,9 @@ template< typename TestType >
 void
 test_reduceRows()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
 
    const Index size = 5;
@@ -190,9 +190,9 @@ template< typename TestType >
 void
 test_reduceAllRows_explicit_identity()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
 
    const Index size = 5;
@@ -237,9 +237,9 @@ template< typename TestType >
 void
 test_reduceAllRows_deduced_identity()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
 
    const Index size = 5;
@@ -282,9 +282,9 @@ template< typename TestType >
 void
 test_reduceRowsWithArgument()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
    using IndexVectorType = TNL::Containers::Vector< Index, Device, Index >;
 
@@ -350,9 +350,9 @@ template< typename TestType >
 void
 test_reduceRowsIf()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
    using IndexVectorType = TNL::Containers::Vector< Index, Device, Index >;
 
@@ -429,9 +429,9 @@ template< typename TestType >
 void
 test_reduceRowsWithArgumentIf()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
    using IndexVectorType = TNL::Containers::Vector< Index, Device, Index >;
 
@@ -503,9 +503,9 @@ template< typename TestType >
 void
 test_emptyRows()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
 
    const Index size = 5;

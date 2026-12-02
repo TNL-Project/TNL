@@ -30,10 +30,10 @@ TYPED_TEST_SUITE( GraphTest, GraphTestTypes );
 
 TYPED_TEST( GraphTest, test_SSSP_empty )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using RealType = typename GraphType::ValueType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using RealType = GraphType::ValueType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    GraphType graph;
@@ -44,10 +44,10 @@ TYPED_TEST( GraphTest, test_SSSP_empty )
 
 TYPED_TEST( GraphTest, test_BFS_small )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using RealType = typename GraphType::ValueType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using RealType = GraphType::ValueType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    // Create a sample graph.
@@ -77,10 +77,10 @@ TYPED_TEST( GraphTest, test_BFS_small )
 
 TYPED_TEST( GraphTest, test_BFS_larger )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using RealType = typename GraphType::ValueType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using RealType = GraphType::ValueType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    // Create a larger sample graph.
@@ -122,10 +122,10 @@ TYPED_TEST( GraphTest, test_BFS_larger )
 
 TYPED_TEST( GraphTest, test_BFS_largest )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using RealType = typename GraphType::ValueType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using RealType = GraphType::ValueType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    // Create a sample graph with 15 nodes.

@@ -43,8 +43,8 @@ class Reduction2DTest : public ::testing::Test
 protected:
    using DeviceVector = Vector;
    using DeviceView = VectorView< typename Vector::RealType, typename Vector::DeviceType, typename Vector::IndexType >;
-   using HostVector = typename DeviceVector::template Self< typename DeviceVector::RealType, Devices::Sequential >;
-   using HostView = typename DeviceView::template Self< typename DeviceView::RealType, Devices::Sequential >;
+   using HostVector = DeviceVector::template Self< typename DeviceVector::RealType, Devices::Sequential >;
+   using HostView = DeviceView::template Self< typename DeviceView::RealType, Devices::Sequential >;
 
    // should be small enough to have fast tests, but larger than minGPUReductionDataSize
    // and large enough to require multiple CUDA blocks for reduction
@@ -99,9 +99,9 @@ template< typename DeviceVector, typename HostVector >
 void
 test_Reduction2D( const DeviceVector& V, const DeviceVector& y, HostVector& result )
 {
-   using RealType = typename DeviceVector::RealType;
-   using DeviceType = typename DeviceVector::DeviceType;
-   using IndexType = typename DeviceVector::IndexType;
+   using RealType = DeviceVector::RealType;
+   using DeviceType = DeviceVector::DeviceType;
+   using IndexType = DeviceVector::IndexType;
 
    const RealType* _V = V.getData();
    const RealType* _y = y.getData();

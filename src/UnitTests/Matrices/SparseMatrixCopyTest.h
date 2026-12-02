@@ -430,8 +430,8 @@ template< typename Matrix >
 void
 tridiagonalMatrixAssignment()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
 
    using TridiagonalHost = TNL::Matrices::TridiagonalMatrix< RealType, TNL::Devices::Host, IndexType >;
 
@@ -444,7 +444,7 @@ tridiagonalMatrixAssignment()
 
    Matrix matrix;
    matrix = hostMatrix;
-   using RowCapacitiesType = typename Matrix::RowCapacitiesType;
+   using RowCapacitiesType = Matrix::RowCapacitiesType;
    RowCapacitiesType rowCapacities;
    matrix.getCompressedRowLengths( rowCapacities );
    RowCapacitiesType exactRowLengths{ 1, 3, 3, 3, 3, 3, 3, 3, 3, 2 };
@@ -479,11 +479,11 @@ template< typename Matrix >
 void
 multidiagonalMatrixAssignment()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
 
    using MultidiagonalHost = TNL::Matrices::MultidiagonalMatrix< RealType, TNL::Devices::Host, IndexType >;
-   using DiagonalsOffsetsType = typename MultidiagonalHost::DiagonalOffsetsType;
+   using DiagonalsOffsetsType = MultidiagonalHost::DiagonalOffsetsType;
    DiagonalsOffsetsType diagonals{ -4, -2, 0, 1, 3, 5 };
 
    const IndexType rows( 10 );
@@ -496,7 +496,7 @@ multidiagonalMatrixAssignment()
 
    Matrix matrix;
    matrix = hostMatrix;
-   using RowCapacitiesType = typename Matrix::RowCapacitiesType;
+   using RowCapacitiesType = Matrix::RowCapacitiesType;
    RowCapacitiesType rowCapacities;
    matrix.getCompressedRowLengths( rowCapacities );
    RowCapacitiesType exactRowLengths{ 3, 4, 5, 5, 6, 5, 5, 4, 4, 3 };
@@ -531,8 +531,8 @@ template< typename Matrix >
 void
 denseMatrixAssignment()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
 
    using DenseHost = TNL::Matrices::DenseMatrix< RealType, TNL::Devices::Host, IndexType >;
 
@@ -545,7 +545,7 @@ denseMatrixAssignment()
 
    Matrix matrix;
    matrix = hostMatrix;
-   using RowCapacitiesType = typename Matrix::RowCapacitiesType;
+   using RowCapacitiesType = Matrix::RowCapacitiesType;
    RowCapacitiesType rowCapacities;
    matrix.getCompressedRowLengths( rowCapacities );
    RowCapacitiesType exactRowLengths{ 0, 2, 3, 4, 5, 6, 7, 8, 9, 10 };

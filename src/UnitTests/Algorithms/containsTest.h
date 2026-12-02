@@ -66,7 +66,7 @@ TYPED_TEST_SUITE( ContainsTest, ArrayTypes );
 
 TYPED_TEST( ContainsTest, contains )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType array;
    array.setSize( 1024 );
@@ -83,7 +83,7 @@ TYPED_TEST( ContainsTest, contains )
 
 TYPED_TEST( ContainsTest, containsOnlyValue )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType array;
    array.setSize( 1024 );

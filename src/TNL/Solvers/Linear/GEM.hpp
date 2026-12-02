@@ -42,7 +42,7 @@ GEM< Matrix >::solve( MatrixType& A, ConstVectorViewType b, VectorViewType x )
    if( this->matrix->getColumns() != b.getSize() )
       throw std::invalid_argument( "GEM::solve: wrong size of the right hand side" );
 
-   using CoordinateType = typename Containers::StaticVector< 2, IndexType >;
+   using CoordinateType = Containers::StaticVector< 2, IndexType >;
 
    const int n = A.getRows();
    auto matrix_view = A.getView();

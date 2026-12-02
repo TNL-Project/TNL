@@ -43,70 +43,70 @@ TYPED_TEST_SUITE( BinaryMatrixTest_SlicedEllpack, SlicedEllpackMatrixTypes );
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, setDimensionsTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_SetDimensions< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, setRowCapacitiesTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_SetRowCapacities< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, setLikeTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_SetLike< SlicedEllpackMatrixType, SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, resetTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_Reset< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, getRowTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_GetRow< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, setElementTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_SetElement< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, vectorProductTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_VectorProduct< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, reduceRows )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_reduceRows< SlicedEllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, saveAndLoadTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_SaveAndLoad< SlicedEllpackMatrixType >( "test_BinarySparseMatrixTest" );
 }
 
 TYPED_TEST( BinaryMatrixTest_SlicedEllpack, comparisonTest )
 {
-   using SlicedEllpackMatrixType = typename TestFixture::SlicedEllpackMatrixType;
+   using SlicedEllpackMatrixType = TestFixture::SlicedEllpackMatrixType;
 
    test_Comparison< SlicedEllpackMatrixType >();
 }

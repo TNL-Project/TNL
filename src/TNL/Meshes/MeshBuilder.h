@@ -24,18 +24,18 @@ class MeshBuilder
 {
 public:
    using MeshType = Mesh;
-   using MeshTraitsType = typename MeshType::MeshTraitsType;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
-   using PointType = typename MeshTraitsType::PointType;
-   using PointArrayType = typename MeshTraitsType::PointArrayType;
+   using MeshTraitsType = MeshType::MeshTraitsType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
+   using PointType = MeshTraitsType::PointType;
+   using PointArrayType = MeshTraitsType::PointArrayType;
    using BoolVector = Containers::Vector< bool, Devices::Host, GlobalIndexType >;
-   using CellTopology = typename MeshTraitsType::CellTopology;
-   using CellSeedMatrixType = typename MeshTraitsType::CellSeedMatrixType;
-   using CellSeedType = typename CellSeedMatrixType::EntitySeedMatrixSeed;
-   using FaceSeedMatrixType = typename MeshTraitsType::FaceSeedMatrixType;
-   using FaceSeedType = typename FaceSeedMatrixType::EntitySeedMatrixSeed;
-   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
+   using CellTopology = MeshTraitsType::CellTopology;
+   using CellSeedMatrixType = MeshTraitsType::CellSeedMatrixType;
+   using CellSeedType = CellSeedMatrixType::EntitySeedMatrixSeed;
+   using FaceSeedMatrixType = MeshTraitsType::FaceSeedMatrixType;
+   using FaceSeedType = FaceSeedMatrixType::EntitySeedMatrixSeed;
+   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
 
    void
    setEntitiesCount( const GlobalIndexType& points, const GlobalIndexType& cells = 0, const GlobalIndexType& faces = 0 )

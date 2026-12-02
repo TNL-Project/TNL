@@ -42,7 +42,7 @@ TYPED_TEST_SUITE( DenseMatrixTranspositionTest, MatrixTypes );
 
 TYPED_TEST( DenseMatrixTranspositionTest, EmptyMatrix )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{};         // Empty matrix
    DenseMatrixType InPlaceMatrix{};  //Empty matrix for the InPlace Transposition
 
@@ -60,7 +60,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, EmptyMatrix )
 
 TYPED_TEST( DenseMatrixTranspositionTest, SingleElementMatrix )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{ { 5 } };         // 1x1 matrix
    DenseMatrixType InPlaceMatrix{ { 5 } };  // 1x1 matrix for the InPlace Transposition
 
@@ -77,7 +77,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, SingleElementMatrix )
 
 TYPED_TEST( DenseMatrixTranspositionTest, SingleRowMatrix )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{ { 1, 2, 3, 4 } };  // Single row matrix
 
    DenseMatrixType resultMatrix;
@@ -93,7 +93,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, SingleRowMatrix )
 
 TYPED_TEST( DenseMatrixTranspositionTest, SingleColumnMatrix )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{ { 1 }, { 2 }, { 3 }, { 4 } };  // Single column matrix
 
    DenseMatrixType resultMatrix;
@@ -109,7 +109,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, SingleColumnMatrix )
 
 TYPED_TEST( DenseMatrixTranspositionTest, SquareMatrix )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{ { 1, 2, 3, 4 }, { 1, 2, 3, 4 }, { 1, 2, 3, 4 }, { 1, 2, 3, 4 } };
    DenseMatrixType InPlaceMatrix{ { 1, 2, 3, 4 }, { 1, 2, 3, 4 }, { 1, 2, 3, 4 }, { 1, 2, 3, 4 } };
 
@@ -128,7 +128,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, SquareMatrix )
 
 TYPED_TEST( DenseMatrixTranspositionTest, Transposition1 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{ { 5, 6, 6 }, { 6, 5, 7 }, { 7, 2, 1 }, { 3, 3, 9 } };
 
    DenseMatrixType resultMatrix;
@@ -143,7 +143,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, Transposition1 )
 
 TYPED_TEST( DenseMatrixTranspositionTest, TranspositionWrong )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{ { 5, 6, 6 }, { 6, 5, 7 }, { 7, 2, 1 }, { 3, 3, 9 } };
 
    DenseMatrixType resultMatrix;
@@ -158,7 +158,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, TranspositionWrong )
 
 TYPED_TEST( DenseMatrixTranspositionTest, Transposition2 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{
       { 4, 3, 1, 2 }, { 3, 4, 4, 3 }, { 2, 2, 7, 8 }, { 6, 8, 9, 0 }, { 7, 6, 5, 4 }, { 8, 1, 2, 0 }, { 4, 5, 6, 7 },
    };
@@ -180,7 +180,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, Transposition2 )
 
 TYPED_TEST( DenseMatrixTranspositionTest, Transposition3 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
    DenseMatrixType matrix{
       { 134, 567, 454, 323, 234, 342, 865, 543, 146, 642 },
       { 543, 589, 577, 432, 242, 643, 533, 477, 642, 123 },
@@ -202,7 +202,7 @@ TYPED_TEST( DenseMatrixTranspositionTest, Transposition3 )
 
 TYPED_TEST( DenseMatrixTranspositionTest, LargeMatrices )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix( 110, 110 );
    DenseMatrixType InPlaceMatrix( 110, 110 );
@@ -256,8 +256,8 @@ TYPED_TEST( DenseMatrixTranspositionTest, LargeMatrices )
  */
 TYPED_TEST( DenseMatrixTranspositionTest, TranspositionLargerThanOneTile )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   using IndexType = typename DenseMatrixType::IndexType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
+   using IndexType = DenseMatrixType::IndexType;
 
    // shapes spanning more than one tile (tileDim = 16) in at least one dimension
    const std::vector< std::pair< IndexType, IndexType > > shapes{ { 1, 40 }, { 40, 1 }, { 17, 33 }, { 33, 17 }, { 40, 40 } };

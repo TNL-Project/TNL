@@ -61,14 +61,14 @@ protected:
 
 template<
    typename MeshFunction,
-   typename Mesh = typename MeshFunction::MeshType,
+   typename Mesh = MeshFunction::MeshType,
    int EntitiesDimension = MeshFunction::getEntitiesDimension() >
 class MeshFunctionGnuplotWriter : public MeshFunctionGnuplotWriterBase
 {
 public:
-   using MeshType = typename MeshFunction::MeshType;
-   using EntityType = typename MeshType::template EntityType< MeshFunction::getEntitiesDimension() >;
-   using GlobalIndex = typename MeshType::GlobalIndexType;
+   using MeshType = MeshFunction::MeshType;
+   using EntityType = MeshType::template EntityType< MeshFunction::getEntitiesDimension() >;
+   using GlobalIndex = MeshType::GlobalIndexType;
 
    static void
    write( const MeshFunction& function, std::ostream& str )
@@ -90,9 +90,9 @@ class MeshFunctionGnuplotWriter< MeshFunction, Meshes::Grid< 2, Real, Device, In
 : public MeshFunctionGnuplotWriterBase
 {
 public:
-   using MeshType = typename MeshFunction::MeshType;
-   using EntityType = typename MeshType::template EntityType< MeshFunction::getEntitiesDimension() >;
-   using GlobalIndex = typename MeshType::GlobalIndexType;
+   using MeshType = MeshFunction::MeshType;
+   using EntityType = MeshType::template EntityType< MeshFunction::getEntitiesDimension() >;
+   using GlobalIndex = MeshType::GlobalIndexType;
 
    static void
    write( const MeshFunction& function, std::ostream& str )
@@ -118,9 +118,9 @@ class MeshFunctionGnuplotWriter< MeshFunction, Meshes::Grid< 3, Real, Device, In
 : public MeshFunctionGnuplotWriterBase
 {
 public:
-   using MeshType = typename MeshFunction::MeshType;
-   using EntityType = typename MeshType::template EntityType< MeshFunction::getEntitiesDimension() >;
-   using GlobalIndex = typename MeshType::GlobalIndexType;
+   using MeshType = MeshFunction::MeshType;
+   using EntityType = MeshType::template EntityType< MeshFunction::getEntitiesDimension() >;
+   using GlobalIndex = MeshType::GlobalIndexType;
 
    static void
    write( const MeshFunction& function, std::ostream& str )

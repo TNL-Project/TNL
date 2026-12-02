@@ -9,7 +9,7 @@
 template< typename Segments, bool isSorted = TNL::Algorithms::Segments::isSortedSegments_v< Segments > >
 struct HostSegmentsGetter
 {
-   using type = typename Segments::template Self< TNL::Devices::Host >;
+   using type = Segments::template Self< TNL::Devices::Host >;
 };
 
 template< typename Segments >

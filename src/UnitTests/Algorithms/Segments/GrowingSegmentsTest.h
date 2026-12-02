@@ -34,8 +34,8 @@ template< typename SegmentsType >
 void
 newSlotTest()
 {
-   using IndexType = typename SegmentsType::IndexType;
-   using DeviceType = typename SegmentsType::DeviceType;
+   using IndexType = SegmentsType::IndexType;
+   using DeviceType = SegmentsType::DeviceType;
    using GrowingSegmentsType = TNL::Algorithms::Segments::GrowingSegments< SegmentsType >;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
@@ -59,7 +59,7 @@ newSlotTest()
 
 TYPED_TEST( GrowingSegmentsTest, newSlot )
 {
-   using SegmentsType = typename TestFixture::SegmentsType;
+   using SegmentsType = TestFixture::SegmentsType;
    newSlotTest< SegmentsType >();
 }
 
@@ -67,8 +67,8 @@ template< typename SegmentsType >
 void
 deleteSlotTest()
 {
-   using IndexType = typename SegmentsType::IndexType;
-   using DeviceType = typename SegmentsType::DeviceType;
+   using IndexType = SegmentsType::IndexType;
+   using DeviceType = SegmentsType::DeviceType;
    using GrowingSegmentsType = TNL::Algorithms::Segments::GrowingSegments< SegmentsType >;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
@@ -94,7 +94,7 @@ deleteSlotTest()
 
 TYPED_TEST( GrowingSegmentsTest, deleteSlot )
 {
-   using SegmentsType = typename TestFixture::SegmentsType;
+   using SegmentsType = TestFixture::SegmentsType;
    deleteSlotTest< SegmentsType >();
 }
 
@@ -102,8 +102,8 @@ template< typename SegmentsType >
 void
 forElementsTest()
 {
-   using IndexType = typename SegmentsType::IndexType;
-   using DeviceType = typename SegmentsType::DeviceType;
+   using IndexType = SegmentsType::IndexType;
+   using DeviceType = SegmentsType::DeviceType;
    using GrowingSegmentsType = TNL::Algorithms::Segments::GrowingSegments< SegmentsType >;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
@@ -129,7 +129,7 @@ forElementsTest()
 
 TYPED_TEST( GrowingSegmentsTest, forElements )
 {
-   using SegmentsType = typename TestFixture::SegmentsType;
+   using SegmentsType = TestFixture::SegmentsType;
    forElementsTest< SegmentsType >();
 }
 
@@ -137,8 +137,8 @@ template< typename SegmentsType >
 void
 reduceSegmentsTest()
 {
-   using IndexType = typename SegmentsType::IndexType;
-   using DeviceType = typename SegmentsType::DeviceType;
+   using IndexType = SegmentsType::IndexType;
+   using DeviceType = SegmentsType::DeviceType;
    using GrowingSegmentsType = TNL::Algorithms::Segments::GrowingSegments< SegmentsType >;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 

@@ -11,9 +11,9 @@ template< typename Matrix >
 void
 copyDenseToDenseMatrix_test()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using DenseMatrixType = TNL::Matrices::DenseMatrix< RealType, DeviceType, IndexType >;
 
    // Create source matrix
@@ -65,9 +65,9 @@ template< typename Matrix >
 void
 copySparseToDenseMatrix_test()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using DenseMatrixType = TNL::Matrices::DenseMatrix< RealType, DeviceType, IndexType >;
 
    // Create sparse source matrix
@@ -134,9 +134,9 @@ template< typename Matrix >
 void
 copyDenseToSparseMatrix_test()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using DenseMatrixType = TNL::Matrices::DenseMatrix< RealType, DeviceType, IndexType >;
 
    // Create dense source matrix

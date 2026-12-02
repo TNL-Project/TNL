@@ -282,8 +282,8 @@ expect_vectors_near( const Left& _v1, const Right& _v2 )
    using LeftVector = Vector< LeftNonConstReal, typename Left::DeviceType, typename Left::IndexType >;
    using RightVector = Vector< RightNonConstReal, typename Right::DeviceType, typename Right::IndexType >;
    #endif
-   using LeftHostVector = typename LeftVector::template Self< LeftNonConstReal, Devices::Sequential >;
-   using RightHostVector = typename RightVector::template Self< RightNonConstReal, Devices::Sequential >;
+   using LeftHostVector = LeftVector::template Self< LeftNonConstReal, Devices::Sequential >;
+   using RightHostVector = RightVector::template Self< RightNonConstReal, Devices::Sequential >;
 
    // first evaluate expressions
    LeftVector v1;
@@ -349,7 +349,7 @@ TYPED_TEST( VectorUnaryOperationsTest, logicalNot )
 TYPED_TEST( VectorUnaryOperationsTest, bitNot )
 {
    // binary negation is defined only for integral types
-   using ValueType = typename TestFixture::VectorOrView::ValueType;
+   using ValueType = TestFixture::VectorOrView::ValueType;
    if constexpr( std::is_integral_v< ValueType > ) {
       SETUP_UNARY_VECTOR_TEST( VECTOR_TEST_SIZE );
 

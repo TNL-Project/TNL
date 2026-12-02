@@ -947,9 +947,9 @@ struct CedermanQuicksort
    static void
    sort( Array& array )
    {
-      using ValueType = typename Array::ValueType;
-      using DeviceType = typename Array::DeviceType;
-      using IndexType = typename Array::IndexType;
+      using ValueType = Array::ValueType;
+      using DeviceType = Array::DeviceType;
+      using IndexType = Array::IndexType;
 
       static_assert( std::is_same_v< DeviceType, TNL::Devices::GPU >, "CedermanQuicksort requires Devices::GPU" );
 

@@ -40,7 +40,7 @@ reduceAllVertices(
    const FetchValue& identity,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    reduceVertices(
       graph,
       static_cast< IndexType >( 0 ),
@@ -61,7 +61,7 @@ reduceAllVertices(
    Store&& store,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    using FetchValue =
       decltype( fetch( typename Graph::IndexType(), typename Graph::IndexType(), typename Graph::ValueType() ) );
    reduceVertices(
@@ -84,7 +84,7 @@ reduceAllVertices(
    Store&& store,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    using FetchValue =
       decltype( fetch( typename Graph::IndexType(), typename Graph::IndexType(), typename Graph::ValueType() ) );
    reduceVertices(
@@ -299,7 +299,7 @@ reduceVertices(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesIf(
    Graph& graph,
    Condition&& condition,
@@ -322,7 +322,7 @@ reduceAllVerticesIf(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesIf(
    const Graph& graph,
    Condition&& condition,
@@ -345,7 +345,7 @@ reduceAllVerticesIf(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesIf(
    Graph& graph,
    Condition&& condition,
@@ -369,7 +369,7 @@ reduceAllVerticesIf(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesIf(
    const Graph& graph,
    Condition&& condition,
@@ -401,7 +401,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesIf(
    Graph& graph,
    IndexBegin begin,
@@ -435,7 +435,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesIf(
    const Graph& graph,
    IndexBegin begin,
@@ -467,7 +467,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesIf(
    Graph& graph,
    IndexBegin begin,
@@ -500,7 +500,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesIf(
    const Graph& graph,
    IndexBegin begin,
@@ -810,7 +810,7 @@ reduceVerticesWithArgument(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesWithArgumentIf(
    Graph& graph,
    Condition&& condition,
@@ -833,7 +833,7 @@ reduceAllVerticesWithArgumentIf(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesWithArgumentIf(
    const Graph& graph,
    Condition&& condition,
@@ -856,7 +856,7 @@ reduceAllVerticesWithArgumentIf(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesWithArgumentIf(
    Graph& graph,
    Condition&& condition,
@@ -880,7 +880,7 @@ reduceAllVerticesWithArgumentIf(
 }
 
 template< typename Graph, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceAllVerticesWithArgumentIf(
    const Graph& graph,
    Condition&& condition,
@@ -912,7 +912,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesWithArgumentIf(
    Graph& graph,
    IndexBegin begin,
@@ -946,7 +946,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesWithArgumentIf(
    const Graph& graph,
    IndexBegin begin,
@@ -978,7 +978,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesWithArgumentIf(
    Graph& graph,
    IndexBegin begin,
@@ -1011,7 +1011,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store >
-typename Graph::IndexType
+Graph::IndexType
 reduceVerticesWithArgumentIf(
    const Graph& graph,
    IndexBegin begin,

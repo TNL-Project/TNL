@@ -25,10 +25,10 @@ public:
    using MeshIndexType = MeshIndex;
 
    template< typename MeshFunctionType >
-   static typename MeshFunctionType::RealType
-   getNorm( const MeshFunctionType& function, const typename MeshFunctionType::RealType& p )
+   static MeshFunctionType::RealType
+   getNorm( const MeshFunctionType& function, const MeshFunctionType::RealType& p )
    {
-      using RealType = typename MeshFunctionType::RealType;
+      using RealType = MeshFunctionType::RealType;
       static constexpr int EntityDimension = MeshFunctionType::getEntitiesDimension();
       if constexpr( EntityDimension == Dimension ) {
          if( p == 1.0 )
@@ -38,8 +38,8 @@ public:
          return std::pow( function.getMesh().getCellMeasure(), 1.0 / p ) * lpNorm( function.getData(), p );
       }
       else if constexpr( EntityDimension > 0 ) {
-         using MeshType = typename MeshFunctionType::MeshType;
-         using EntityType = typename MeshType::Face;
+         using MeshType = MeshFunctionType::MeshType;
+         using EntityType = MeshType::Face;
          if( p == 1.0 ) {
             RealType result( 0.0 );
             for( MeshIndexType i = 0; i < function.getMesh().template getEntitiesCount< EntityType >(); i++ ) {
@@ -87,8 +87,8 @@ public:
    using MeshIndexType = MeshIndex;
 
    template< typename MeshFunctionType >
-   static typename MeshFunctionType::RealType
-   getNorm( const MeshFunctionType& function, const typename MeshFunctionType::RealType& p )
+   static MeshFunctionType::RealType
+   getNorm( const MeshFunctionType& function, const MeshFunctionType::RealType& p )
    {
       static constexpr int EntityDimension = MeshFunctionType::getEntitiesDimension();
       if constexpr( EntityDimension == Dimension ) {

@@ -17,9 +17,9 @@ protected:
    using AdjacencyMatrixType = Matrix;
    using DirectedGraphType = TNL::Graphs::
       Graph< typename Matrix::RealType, typename Matrix::DeviceType, typename Matrix::IndexType, TNL::Graphs::DirectedGraph >;
-   using ValueType = typename AdjacencyMatrixType::RealType;
-   using DeviceType = typename AdjacencyMatrixType::DeviceType;
-   using IndexType = typename AdjacencyMatrixType::IndexType;
+   using ValueType = AdjacencyMatrixType::RealType;
+   using DeviceType = AdjacencyMatrixType::DeviceType;
+   using IndexType = AdjacencyMatrixType::IndexType;
 };
 
 // Types for which GraphReductionTest is instantiated
@@ -46,9 +46,9 @@ template< typename GraphType >
 void
 createSimpleDirectedGraph( GraphType& graph )
 {
-   using ValueType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
-   using DeviceType = typename GraphType::DeviceType;
+   using ValueType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
+   using DeviceType = GraphType::DeviceType;
    using IndexVector = TNL::Containers::Vector< IndexType, DeviceType >;
 
    graph.setVertexCount( 5 );
@@ -205,10 +205,10 @@ struct OddVertexCondition
 
 TYPED_TEST( GraphReductionTest, reduceAllVertices_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -238,10 +238,10 @@ TYPED_TEST( GraphReductionTest, reduceAllVertices_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceAllVertices_SumWeights )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -271,9 +271,9 @@ TYPED_TEST( GraphReductionTest, reduceAllVertices_SumWeights )
 
 TYPED_TEST( GraphReductionTest, reduceAllVertices_EdgeCount )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -303,10 +303,10 @@ TYPED_TEST( GraphReductionTest, reduceAllVertices_EdgeCount )
 
 TYPED_TEST( GraphReductionTest, reduceVertices_Range_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -336,10 +336,10 @@ TYPED_TEST( GraphReductionTest, reduceVertices_Range_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceVertices_Array_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -371,10 +371,10 @@ TYPED_TEST( GraphReductionTest, reduceVertices_Array_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceAllVerticesWithArgument_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -417,10 +417,10 @@ TYPED_TEST( GraphReductionTest, reduceAllVerticesWithArgument_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceVerticesWithArgument_Range_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -461,10 +461,10 @@ TYPED_TEST( GraphReductionTest, reduceVerticesWithArgument_Range_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceVerticesWithArgument_Array_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -507,10 +507,10 @@ TYPED_TEST( GraphReductionTest, reduceVerticesWithArgument_Array_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceAllVerticesIf_EvenVertices_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -541,10 +541,10 @@ TYPED_TEST( GraphReductionTest, reduceAllVerticesIf_EvenVertices_MaxWeight )
 
 TYPED_TEST( GraphReductionTest, reduceVerticesIf_Range_OddVertices_SumWeights )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -575,10 +575,10 @@ TYPED_TEST( GraphReductionTest, reduceVerticesIf_Range_OddVertices_SumWeights )
 
 TYPED_TEST( GraphReductionTest, reduceAllVerticesWithArgumentIf_OddVertices_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -620,10 +620,10 @@ TYPED_TEST( GraphReductionTest, reduceAllVerticesWithArgumentIf_OddVertices_MaxW
 
 TYPED_TEST( GraphReductionTest, reduceVerticesWithArgumentIf_Range_EvenVertices_MaxWeight )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -666,10 +666,10 @@ TYPED_TEST( GraphReductionTest, reduceVerticesWithArgumentIf_Range_EvenVertices_
 
 TYPED_TEST( GraphReductionTest, reduceAllVertices_ConstGraph )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );

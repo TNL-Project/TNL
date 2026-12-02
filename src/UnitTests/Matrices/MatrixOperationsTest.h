@@ -28,14 +28,14 @@ TYPED_TEST_SUITE( MatrixOperationsTest, MatrixTypes );
 
 TYPED_TEST( MatrixOperationsTest, getDiagonal_DenseMatrix )
 {
-   using TripleType = typename TestFixture::TripleType;
+   using TripleType = TestFixture::TripleType;
 
    getDiagonal_DenseMatrix_test< TripleType >();
 }
 
 TYPED_TEST( MatrixOperationsTest, getDiagonal_SparseMatrix )
 {
-   using TripleType = typename TestFixture::TripleType;
+   using TripleType = TestFixture::TripleType;
 
    getDiagonal_SparseMatrix_test< TripleType >();
 }

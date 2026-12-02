@@ -40,9 +40,9 @@ struct TraversingOperations;
 template< typename Matrix >
 struct TraversingOperationsBase
 {
-   using IndexType = typename Matrix::IndexType;
-   using DeviceType = typename Matrix::DeviceType;
-   using ConstMatrixView = typename Matrix::ConstViewType;
+   using IndexType = Matrix::IndexType;
+   using DeviceType = Matrix::DeviceType;
+   using ConstMatrixView = Matrix::ConstViewType;
 
    template< typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
    static void

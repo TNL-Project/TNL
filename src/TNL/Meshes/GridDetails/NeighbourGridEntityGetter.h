@@ -18,9 +18,9 @@ public:
    template< class Grid >
    [[nodiscard]] __cuda_callable__
    static GridEntity< Grid, NeighbourEntityDimension >
-   getEntity( const GridEntity< Grid, ParentEntityDimension >& entity, const typename Grid::CoordinatesType& offset )
+   getEntity( const GridEntity< Grid, ParentEntityDimension >& entity, const Grid::CoordinatesType& offset )
    {
-      using CoordinatesType = typename Grid::CoordinatesType;
+      using CoordinatesType = Grid::CoordinatesType;
 
       constexpr int orientationsCount = combinationsCount( NeighbourEntityDimension, GridDimension );
 
@@ -46,10 +46,10 @@ public:
          bool > = true >
    [[nodiscard]] __cuda_callable__
    static GridEntity< Grid, NeighbourEntityDimension >
-   getEntity( const GridEntity< Grid, ParentEntityDimension >& entity, const typename Grid::CoordinatesType& offset )
+   getEntity( const GridEntity< Grid, ParentEntityDimension >& entity, const Grid::CoordinatesType& offset )
    {
       using NormalsGetterType = NormalsGetter< typename Grid::IndexType, NeighbourEntityDimension, GridDimension >;
-      using CoordinatesType = typename Grid::CoordinatesType;
+      using CoordinatesType = Grid::CoordinatesType;
 
       const CoordinatesType coordinate = entity.getCoordinates() + offset;
       const CoordinatesType normals = NormalsGetterType::template getNormals< Orientation >();

@@ -17,10 +17,10 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
 : public ReducingOperationsBase< ChunkedEllpackView< Device, Index, Organization > >
 {
    using SegmentsViewType = ChunkedEllpackView< Device, Index, Organization >;
-   using ConstViewType = typename SegmentsViewType::ConstViewType;
+   using ConstViewType = SegmentsViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename SegmentsViewType::ConstOffsetsView;
+   using ConstOffsetsView = SegmentsViewType::ConstOffsetsView;
 
    template<
       typename IndexBegin,
@@ -28,7 +28,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -41,7 +41,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       const LaunchConfiguration& launchConfig )
    {
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "ChunkedEllpack" );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx = begin; segmentIdx < end; segmentIdx++ ) {
             const IndexType sliceIndex = segments.getSegmentToSliceMappingView()[ segmentIdx ];
@@ -89,7 +89,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_ChunkedEllpack<
                ConstSegmentsView,
                IndexType,
@@ -109,7 +109,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexes(
       const ConstViewType& segments,
@@ -121,8 +121,8 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       const LaunchConfiguration& launchConfig )
    {
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "ChunkedEllpack" );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-      using ArrayView = typename Array::ConstViewType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ArrayView = Array::ConstViewType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx_idx = 0; segmentIdx_idx < segmentIndexes.getSize(); segmentIdx_idx++ ) {
             TNL_ASSERT_LT( segmentIdx_idx, segmentIndexes.getSize(), "" );
@@ -173,7 +173,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_ChunkedEllpack_WithIndexes<
                ConstSegmentsView,
                ArrayView,
@@ -203,7 +203,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -216,7 +216,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       const LaunchConfiguration& launchConfig )
    {
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "ChunkedEllpack" );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx = begin; segmentIdx < end; segmentIdx++ ) {
             const IndexType sliceIndex = segments.getSegmentToSliceMappingView()[ segmentIdx ];
@@ -277,7 +277,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_ChunkedEllpack_WithArgument<
                ConstSegmentsView,
                IndexType,
@@ -297,7 +297,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexesAndArgument(
       const ConstViewType& segments,
@@ -309,8 +309,8 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
       const LaunchConfiguration& launchConfig )
    {
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "ChunkedEllpack" );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-      using ArrayView = typename Array::ConstViewType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ArrayView = Array::ConstViewType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx_idx = 0; segmentIdx_idx < segmentIndexes.getSize(); segmentIdx_idx++ ) {
             TNL_ASSERT_LT( segmentIdx_idx, segmentIndexes.getSize(), "" );
@@ -368,7 +368,7 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_ChunkedEllpack_WithIndexesAndArgument<
                ConstSegmentsView,
                ArrayView,

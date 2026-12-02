@@ -47,7 +47,7 @@ void
 ODEStaticSolverTest_LinearFunctionTest()
 {
    using StaticVectorType = DofContainerType;
-   using RealType = typename DofContainerType::RealType;
+   using RealType = DofContainerType::RealType;
 
    const RealType final_time = 10.0;
    SolverType solver;
@@ -72,8 +72,8 @@ ODEStaticSolverTest_LinearFunctionTest()
 
 TYPED_TEST( ODEStaticSolverTest, LinearFunctionTest )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
-   using ODEMethodType = typename TestFixture::ODEMethodType;
+   using DofContainerType = TestFixture::DofContainerType;
+   using ODEMethodType = TestFixture::ODEMethodType;
    using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
 
    ODEStaticSolverTest_LinearFunctionTest< DofContainerType, SolverType >();
@@ -83,7 +83,7 @@ template< typename DofContainerType, typename SolverType, typename Device >
 void
 ODEStaticSolverTest_ParallelLinearFunctionTest()
 {
-   using RealType = typename DofContainerType::RealType;
+   using RealType = DofContainerType::RealType;
 
    const int size = 10;
    const RealType final_time = 10.0;
@@ -125,8 +125,8 @@ ODEStaticSolverTest_ParallelLinearFunctionTest()
 
 TYPED_TEST( ODEStaticSolverTest, ParallelLinearFunctionTest )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
-   using ODEMethodType = typename TestFixture::ODEMethodType;
+   using DofContainerType = TestFixture::DofContainerType;
+   using ODEMethodType = TestFixture::ODEMethodType;
    using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
 
 #if ! defined( __CUDACC__ ) && ! defined( __HIP__ )
@@ -147,7 +147,7 @@ void
 ODEStaticSolverTest_EOCTest()
 {
    using StaticVectorType = DofContainerType;
-   using RealType = typename DofContainerType::RealType;
+   using RealType = DofContainerType::RealType;
 
    const RealType final_time = 1.0;
    auto f =
@@ -183,8 +183,8 @@ ODEStaticSolverTest_EOCTest()
 
 TYPED_TEST( ODEStaticSolverTest, EOCTest )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
-   using ODEMethodType = typename TestFixture::ODEMethodType;
+   using DofContainerType = TestFixture::DofContainerType;
+   using ODEMethodType = TestFixture::ODEMethodType;
    using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
 
    if constexpr( std::is_same_v< DofContainerType, StaticVector< 1, double > > )
@@ -196,7 +196,7 @@ void
 ODEStaticSolverTest_EOCTest_iterate()
 {
    using StaticVectorType = DofContainerType;
-   using RealType = typename DofContainerType::RealType;
+   using RealType = DofContainerType::RealType;
 
    const RealType final_time = 1.0;
    auto f =
@@ -235,8 +235,8 @@ ODEStaticSolverTest_EOCTest_iterate()
 
 TYPED_TEST( ODEStaticSolverTest, EOCTest_iterate )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
-   using ODEMethodType = typename TestFixture::ODEMethodType;
+   using DofContainerType = TestFixture::DofContainerType;
+   using ODEMethodType = TestFixture::ODEMethodType;
    using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
 
    if constexpr( std::is_same_v< DofContainerType, StaticVector< 1, double > > )

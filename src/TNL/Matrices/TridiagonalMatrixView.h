@@ -63,7 +63,7 @@ public:
     * \param indexer is an indexer of matrix elements
     */
    __cuda_callable__
-   TridiagonalMatrixView( typename Base::ValuesViewType values, typename Base::IndexerType indexer );
+   TridiagonalMatrixView( Base::ValuesViewType values, Base::IndexerType indexer );
 
    /**
     * \brief Copy constructor.

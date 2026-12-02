@@ -35,8 +35,8 @@ template< typename VectorType >
 VectorType
 generateVector( const int& size )
 {
-   using PrecisionType = typename VectorType::RealType;
-   using Device = typename VectorType::DeviceType;
+   using PrecisionType = VectorType::RealType;
+   using Device = VectorType::DeviceType;
    VectorType vector( size );
    TNL::Algorithms::fillRandom< Device >(
       vector.getData(), vector.getSize(), static_cast< PrecisionType >( -1 ), static_cast< PrecisionType >( 1 ) );
@@ -47,7 +47,7 @@ template< typename Device, typename MatrixType, typename VectorType, typename Pr
 void
 benchmark_pi( Benchmark& benchmark, MatrixType& matrix, VectorType& initialVecOrig )
 {
-   using DoubleMatrix = typename MatrixType::template Self< double >;
+   using DoubleMatrix = MatrixType::template Self< double >;
    DoubleMatrix doubleMatrix( matrix.getColumns(), matrix.getColumns() );
    Vector< double, Device > doubleEigenvector( matrix.getColumns() );
    doubleMatrix = matrix;
@@ -88,7 +88,7 @@ template< typename Device, typename MatrixType, typename VectorType, typename Pr
 void
 benchmark_spi( Benchmark& benchmark, MatrixType& matrix, VectorType& initialVecOrig, const PrecisionType& shiftValue )
 {
-   using DoubleMatrix = typename MatrixType::template Self< double >;
+   using DoubleMatrix = MatrixType::template Self< double >;
    PrecisionType eigenvalue = 0;
    DoubleMatrix doubleMatrix( matrix.getColumns(), matrix.getColumns() );
    doubleMatrix = matrix;

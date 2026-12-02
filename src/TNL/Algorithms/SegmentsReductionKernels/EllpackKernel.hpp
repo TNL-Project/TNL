@@ -26,7 +26,7 @@ EllpackCudaReductionKernel(
    Index segmentSize )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    constexpr int warpSize = Backend::getWarpSize();
    const Index segmentIdx = begin + Backend::getGlobalThreadIdx_x( blockOffset ) / warpSize;
@@ -105,7 +105,7 @@ EllpackKernel< Index, Device >::reduceSegments(
    ResultKeeper& keeper,
    const Value& identity )
 {
-   using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    if constexpr( SegmentsView::getOrganization() == Segments::RowMajorOrder ) {
       const IndexType segmentSize = segments.getSegmentSize( 0 );
       if constexpr( std::is_same_v< Device, Devices::Cuda > ) {

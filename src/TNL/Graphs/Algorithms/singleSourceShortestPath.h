@@ -20,7 +20,7 @@ namespace TNL::Graphs::Algorithms {
  * \param distances is the vector where distances from the start node will be stored.
  * \param launchConfig is the configuration for launching the segments traversal.
  */
-template< typename Graph, typename Vector, typename Index = typename Graph::IndexType >
+template< typename Graph, typename Vector, typename Index = Graph::IndexType >
 void
 singleSourceShortestPath(
    const Graph& graph,

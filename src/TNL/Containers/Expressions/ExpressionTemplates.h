@@ -44,8 +44,8 @@ struct BinaryExpressionTemplate< T1, T2, Operation, VectorExpressionVariable, Ve
 {
    using RealType = decltype( Operation{}( std::declval< T1 >()[ 0 ], std::declval< T2 >()[ 0 ] ) );
    using ValueType = RealType;
-   using DeviceType = typename T1::DeviceType;
-   using IndexType = typename T1::IndexType;
+   using DeviceType = T1::DeviceType;
+   using IndexType = T1::IndexType;
    using ConstViewType = BinaryExpressionTemplate;
 
    static_assert(
@@ -100,8 +100,8 @@ struct BinaryExpressionTemplate< T1, T2, Operation, VectorExpressionVariable, Ve
    }
 
 protected:
-   const typename T1::ConstViewType op1;
-   const typename T2::ConstViewType op2;
+   const T1::ConstViewType op1;
+   const T2::ConstViewType op2;
 };
 
 template< typename T1, typename T2, typename Operation >
@@ -109,8 +109,8 @@ struct BinaryExpressionTemplate< T1, T2, Operation, VectorExpressionVariable, Ar
 {
    using RealType = decltype( Operation{}( std::declval< T1 >()[ 0 ], std::declval< T2 >() ) );
    using ValueType = RealType;
-   using DeviceType = typename T1::DeviceType;
-   using IndexType = typename T1::IndexType;
+   using DeviceType = T1::DeviceType;
+   using IndexType = T1::IndexType;
    using ConstViewType = BinaryExpressionTemplate;
 
    static_assert(
@@ -156,7 +156,7 @@ struct BinaryExpressionTemplate< T1, T2, Operation, VectorExpressionVariable, Ar
    }
 
 protected:
-   const typename T1::ConstViewType op1;
+   const T1::ConstViewType op1;
    const T2 op2;
 };
 
@@ -165,8 +165,8 @@ struct BinaryExpressionTemplate< T1, T2, Operation, ArithmeticVariable, VectorEx
 {
    using RealType = decltype( Operation{}( std::declval< T1 >(), std::declval< T2 >()[ 0 ] ) );
    using ValueType = RealType;
-   using DeviceType = typename T2::DeviceType;
-   using IndexType = typename T2::IndexType;
+   using DeviceType = T2::DeviceType;
+   using IndexType = T2::IndexType;
    using ConstViewType = BinaryExpressionTemplate;
 
    static_assert(
@@ -213,7 +213,7 @@ struct BinaryExpressionTemplate< T1, T2, Operation, ArithmeticVariable, VectorEx
 
 protected:
    const T1 op1;
-   const typename T2::ConstViewType op2;
+   const T2::ConstViewType op2;
 };
 
 ////
@@ -223,8 +223,8 @@ struct UnaryExpressionTemplate
 {
    using RealType = decltype( Operation{}( std::declval< T1 >()[ 0 ] ) );
    using ValueType = RealType;
-   using DeviceType = typename T1::DeviceType;
-   using IndexType = typename T1::IndexType;
+   using DeviceType = T1::DeviceType;
+   using IndexType = T1::IndexType;
    using ConstViewType = UnaryExpressionTemplate;
 
    static_assert(
@@ -271,7 +271,7 @@ struct UnaryExpressionTemplate
    }
 
 protected:
-   const typename T1::ConstViewType operand;
+   const T1::ConstViewType operand;
 };
 
 #ifndef DOXYGEN_ONLY
@@ -360,7 +360,7 @@ template< typename ResultType, typename ET1, typename..., EnableIfUnaryExpressio
 auto
 cast( const ET1& a )
 {
-   using CastOperation = typename Cast< ResultType >::Operation;
+   using CastOperation = Cast< ResultType >::Operation;
    return UnaryExpressionTemplate< ET1, CastOperation >( a );
 }
 
@@ -754,9 +754,9 @@ template< typename Vector, typename ET1, typename Reduction, typename Result >
 std::enable_if_t< Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value, Result >
 evaluateAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
-   using RealType = typename Vector::RealType;
-   using IndexType = typename Vector::IndexType;
-   using DeviceType = typename Vector::DeviceType;
+   using RealType = Vector::RealType;
+   using IndexType = Vector::IndexType;
+   using DeviceType = Vector::DeviceType;
 
    RealType* lhs_data = lhs.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i ) -> RealType
@@ -772,9 +772,9 @@ template< typename Vector, typename ET1, typename Reduction, typename Result >
 std::enable_if_t< Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value, Result >
 addAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
-   using RealType = typename Vector::RealType;
-   using IndexType = typename Vector::IndexType;
-   using DeviceType = typename Vector::DeviceType;
+   using RealType = Vector::RealType;
+   using IndexType = Vector::IndexType;
+   using DeviceType = Vector::DeviceType;
 
    RealType* lhs_data = lhs.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i ) -> RealType
@@ -792,9 +792,9 @@ template< typename Vector, typename ET1, typename Reduction, typename Result >
 std::enable_if_t< Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value, Result >
 addAndReduceAbs( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
-   using RealType = typename Vector::RealType;
-   using IndexType = typename Vector::IndexType;
-   using DeviceType = typename Vector::DeviceType;
+   using RealType = Vector::RealType;
+   using IndexType = Vector::IndexType;
+   using DeviceType = Vector::DeviceType;
 
    RealType* lhs_data = lhs.getData();
    auto fetch = [ = ] __cuda_callable__( IndexType i ) -> RealType

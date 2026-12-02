@@ -17,18 +17,18 @@ namespace TNL::Algorithms::detail {
 
 template< ScanType Type, ScanPhaseType PhaseType >
 template< typename InputArray, typename OutputArray, typename Reduction >
-typename OutputArray::ValueType
+OutputArray::ValueType
 Scan< Devices::Sequential, Type, PhaseType >::perform(
    const InputArray& input,
    OutputArray& output,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity,
+   OutputArray::ValueType identity,
    [[maybe_unused]] Devices::Sequential::LaunchConfiguration launch_config )
 {
-   using ValueType = typename OutputArray::ValueType;
+   using ValueType = OutputArray::ValueType;
 
    // simple sequential algorithm - not split into phases
    ValueType aux = identity;
@@ -56,11 +56,11 @@ auto
 Scan< Devices::Sequential, Type, PhaseType >::performFirstPhase(
    const InputArray& input,
    OutputArray& output,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity )
+   OutputArray::ValueType identity )
 {
    if( end <= begin ) {
       Containers::Array< typename OutputArray::ValueType, Devices::Sequential > block_results( 1 );
@@ -92,12 +92,12 @@ Scan< Devices::Sequential, Type, PhaseType >::performSecondPhase(
    const InputArray& input,
    OutputArray& output,
    const BlockShifts& blockShifts,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity,
-   typename OutputArray::ValueType shift )
+   OutputArray::ValueType identity,
+   OutputArray::ValueType shift )
 {
    if constexpr( PhaseType == ScanPhaseType::WriteInFirstPhase ) {
       // artificial second phase - uniform shift of a pre-scanned block
@@ -118,16 +118,16 @@ void
 Scan< Devices::Host, Type, PhaseType >::perform(
    const InputArray& input,
    OutputArray& output,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity,
+   OutputArray::ValueType identity,
    [[maybe_unused]] Devices::Host::LaunchConfiguration launch_config )
 {
 #ifdef HAVE_OPENMP
-   using ValueType = typename OutputArray::ValueType;
-   using IndexType = typename InputArray::IndexType;
+   using ValueType = OutputArray::ValueType;
+   using IndexType = InputArray::IndexType;
 
    if( end <= begin )
       return;
@@ -202,15 +202,15 @@ auto
 Scan< Devices::Host, Type, PhaseType >::performFirstPhase(
    const InputArray& input,
    OutputArray& output,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity )
+   OutputArray::ValueType identity )
 {
 #ifdef HAVE_OPENMP
-   using ValueType = typename OutputArray::ValueType;
-   using IndexType = typename InputArray::IndexType;
+   using ValueType = OutputArray::ValueType;
+   using IndexType = InputArray::IndexType;
 
    if( end <= begin ) {
       Containers::Array< ValueType, Devices::Sequential > block_results( 1 );
@@ -266,16 +266,16 @@ Scan< Devices::Host, Type, PhaseType >::performSecondPhase(
    const InputArray& input,
    OutputArray& output,
    const BlockShifts& blockShifts,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity,
-   typename OutputArray::ValueType shift )
+   OutputArray::ValueType identity,
+   OutputArray::ValueType shift )
 {
 #ifdef HAVE_OPENMP
-   using ValueType = typename OutputArray::ValueType;
-   using IndexType = typename InputArray::IndexType;
+   using ValueType = OutputArray::ValueType;
+   using IndexType = InputArray::IndexType;
 
    if( end <= begin )
       return;
@@ -324,11 +324,11 @@ void
 Scan< Devices::Cuda, Type, PhaseType >::perform(
    const InputArray& input,
    OutputArray& output,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity,
+   OutputArray::ValueType identity,
    Devices::Cuda::LaunchConfiguration launch_config )
 {
    if( end <= begin )
@@ -344,11 +344,11 @@ auto
 Scan< Devices::Cuda, Type, PhaseType >::performFirstPhase(
    const InputArray& input,
    OutputArray& output,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity )
+   OutputArray::ValueType identity )
 {
    return detail::GPUScanKernelLauncher< Type, PhaseType, typename OutputArray::ValueType >::performFirstPhase(
       input, output, begin, end, outputBegin, std::forward< Reduction >( reduction ), identity );
@@ -361,12 +361,12 @@ Scan< Devices::Cuda, Type, PhaseType >::performSecondPhase(
    const InputArray& input,
    OutputArray& output,
    const BlockShifts& blockShifts,
-   typename InputArray::IndexType begin,
-   typename InputArray::IndexType end,
-   typename OutputArray::IndexType outputBegin,
+   InputArray::IndexType begin,
+   InputArray::IndexType end,
+   OutputArray::IndexType outputBegin,
    Reduction&& reduction,
-   typename OutputArray::ValueType identity,
-   typename OutputArray::ValueType shift )
+   OutputArray::ValueType identity,
+   OutputArray::ValueType shift )
 {
    if( end <= begin )
       return;

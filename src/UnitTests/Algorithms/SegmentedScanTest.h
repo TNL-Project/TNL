@@ -93,8 +93,8 @@ template< typename Array >
 void
 setLinearSequence( Array& array )
 {
-   using Value = typename Array::ValueType;
-   using Index = typename Array::IndexType;
+   using Value = Array::ValueType;
+   using Index = Array::IndexType;
    auto f1 = [] __cuda_callable__( Index i, Value& value )
    {
       value = i;
@@ -106,8 +106,8 @@ template< typename FlagsView >
 void
 setupFlags( FlagsView& flags )
 {
-   using Value = typename FlagsView::ValueType;
-   using Index = typename FlagsView::IndexType;
+   using Value = FlagsView::ValueType;
+   using Index = FlagsView::IndexType;
    auto f1 = [] __cuda_callable__( Index i, Value& value )
    {
       value = ( i % 5 == 0 );
@@ -117,11 +117,11 @@ setupFlags( FlagsView& flags )
 
 TYPED_TEST( SegmentedScanTest, inclusive )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
-   using ValueType = typename ArrayType::ValueType;
-   using DeviceType = typename ArrayType::DeviceType;
-   using IndexType = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
+   using ValueType = ArrayType::ValueType;
+   using DeviceType = ArrayType::DeviceType;
+   using IndexType = ArrayType::IndexType;
    using FlagsArrayType = Array< bool, DeviceType, IndexType >;
    using FlagsViewType = ArrayView< bool, DeviceType, IndexType >;
    const int size = ARRAY_TEST_SIZE;

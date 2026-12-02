@@ -46,7 +46,7 @@ TYPED_TEST_SUITE( GraphBasicTest, GraphBasicTestTypes );
 
 TYPED_TEST( GraphBasicTest, DefaultConstructor )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph;
    EXPECT_EQ( graph.getVertexCount(), 0 );
@@ -55,8 +55,8 @@ TYPED_TEST( GraphBasicTest, DefaultConstructor )
 
 TYPED_TEST( GraphBasicTest, GraphTypeChecks )
 {
-   using DirectedGraphType = typename TestFixture::DirectedGraphType;
-   using UndirectedGraphType = typename TestFixture::UndirectedGraphType;
+   using DirectedGraphType = TestFixture::DirectedGraphType;
+   using UndirectedGraphType = TestFixture::UndirectedGraphType;
 
    EXPECT_TRUE( DirectedGraphType::isDirected() );
    EXPECT_FALSE( DirectedGraphType::isUndirected() );
@@ -67,7 +67,7 @@ TYPED_TEST( GraphBasicTest, GraphTypeChecks )
 
 TYPED_TEST( GraphBasicTest, SetVertexCount )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph;
    graph.setVertexCount( 5 );
@@ -80,13 +80,13 @@ TYPED_TEST( GraphBasicTest, SetVertexCount )
    auto graph_view = graph.getView();
    EXPECT_EQ( graph_view.getVertexCount(), 10 );
 
-   using GraphViewType = typename GraphType::ViewType;
+   using GraphViewType = GraphType::ViewType;
    EXPECT_TRUE( ( std::is_same_v< GraphViewType, decltype( graph.getView() ) > ) );
 }
 
 TYPED_TEST( GraphBasicTest, ConstructorWithInitializerList )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    // clang-format off
    GraphType graph( { { 0.0, 1.0, 2.0 },
@@ -110,9 +110,9 @@ TYPED_TEST( GraphBasicTest, ConstructorWithInitializerList )
 
 TYPED_TEST( GraphBasicTest, ConstructorWithMap )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
 
    std::map< std::pair< IndexType, IndexType >, ValueType > edges;
    edges[ { 0, 1 } ] = 1.0;
@@ -134,7 +134,7 @@ TYPED_TEST( GraphBasicTest, ConstructorWithMap )
    EXPECT_EQ( graph.getEdgeWeight( 2, 3 ), 5.0 );
 
    // Create the same graph as undirected
-   using UndirectedGraphType = typename TestFixture::UndirectedGraphType;
+   using UndirectedGraphType = TestFixture::UndirectedGraphType;
    UndirectedGraphType undirectedGraph( 4, edges );
 
    EXPECT_EQ( undirectedGraph.getVertexCount(), 4 );
@@ -155,7 +155,7 @@ TYPED_TEST( GraphBasicTest, ConstructorWithMap )
 
 TYPED_TEST( GraphBasicTest, SetEdgesWithInitializerList )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph;
    // clang-format off
@@ -182,9 +182,9 @@ TYPED_TEST( GraphBasicTest, SetEdgesWithInitializerList )
 
 TYPED_TEST( GraphBasicTest, SetEdgesWithMap )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
 
    // Test directed graph with map variant of setEdges
    GraphType graph;
@@ -205,7 +205,7 @@ TYPED_TEST( GraphBasicTest, SetEdgesWithMap )
    EXPECT_EQ( graph.getEdgeWeight( 0, 2 ), 3.5 );
 
    // Test for undirected graph
-   using UndirectedGraphType = typename TestFixture::UndirectedGraphType;
+   using UndirectedGraphType = TestFixture::UndirectedGraphType;
    UndirectedGraphType undirectedGraph;
    undirectedGraph.setVertexCount( 3 );
    undirectedGraph.setEdges( edges );
@@ -223,7 +223,7 @@ TYPED_TEST( GraphBasicTest, SetEdgesWithMap )
 
 TYPED_TEST( GraphBasicTest, GetAdjacencyMatrix )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 } } );
 
@@ -235,10 +235,10 @@ TYPED_TEST( GraphBasicTest, GetAdjacencyMatrix )
 
 TYPED_TEST( GraphBasicTest, SetAdjacencyMatrix )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using AdjacencyMatrixType = typename GraphType::AdjacencyMatrixType;
-   using IndexType = typename GraphType::IndexType;
-   using ValueType = typename GraphType::ValueType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using AdjacencyMatrixType = GraphType::AdjacencyMatrixType;
+   using IndexType = GraphType::IndexType;
+   using ValueType = GraphType::ValueType;
 
    AdjacencyMatrixType matrix;
    matrix.setDimensions( 3, 3 );
@@ -262,7 +262,7 @@ TYPED_TEST( GraphBasicTest, SetAdjacencyMatrix )
 
 TYPED_TEST( GraphBasicTest, CopyConstructor )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph1( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 }, { 0, 2, 3.0 } } );
 
@@ -280,8 +280,8 @@ TYPED_TEST( GraphBasicTest, CopyConstructor )
    EXPECT_EQ( graph2.getEdgeWeight( 0, 2 ), 3.0 );
 
    // Test assignment between directed and undirected graphs
-   using DirectedGraphType = typename TestFixture::DirectedGraphType;
-   using UndirectedGraphType = typename TestFixture::UndirectedGraphType;
+   using DirectedGraphType = TestFixture::DirectedGraphType;
+   using UndirectedGraphType = TestFixture::UndirectedGraphType;
 
    UndirectedGraphType undirectedGraph( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 }, { 0, 2, 3.0 } } );
    DirectedGraphType directedGraph;
@@ -302,7 +302,7 @@ TYPED_TEST( GraphBasicTest, CopyConstructor )
 
 TYPED_TEST( GraphBasicTest, MoveConstructor )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph1( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 }, { 0, 2, 3.0 } } );
 
@@ -318,7 +318,7 @@ TYPED_TEST( GraphBasicTest, MoveConstructor )
 
 TYPED_TEST( GraphBasicTest, CopyAssignment )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph1( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 }, { 0, 2, 3.0 }, { 2, 0, 4.0 } } );
    GraphType graph2;
@@ -336,7 +336,7 @@ TYPED_TEST( GraphBasicTest, CopyAssignment )
 
 TYPED_TEST( GraphBasicTest, MoveAssignment )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph1( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 } } );
    GraphType graph2;
@@ -352,7 +352,7 @@ TYPED_TEST( GraphBasicTest, MoveAssignment )
 
 TYPED_TEST( GraphBasicTest, EqualityOperator )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph1( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 } } );
    GraphType graph2( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 } } );
@@ -364,7 +364,7 @@ TYPED_TEST( GraphBasicTest, EqualityOperator )
 
 TYPED_TEST( GraphBasicTest, EmptyGraph )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph( 5, {} );
 
@@ -374,7 +374,7 @@ TYPED_TEST( GraphBasicTest, EmptyGraph )
 
 TYPED_TEST( GraphBasicTest, SingleEdge )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph( 2, { { 0, 1, 1.0 } } );
 
@@ -386,7 +386,7 @@ TYPED_TEST( GraphBasicTest, SingleEdge )
 
 TYPED_TEST( GraphBasicTest, SelfLoop )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph( 3, { { 0, 0, 1.0 }, { 1, 2, 2.0 }, { 2, 2, 3.0 } } );
 
@@ -400,7 +400,7 @@ TYPED_TEST( GraphBasicTest, SelfLoop )
 
 TYPED_TEST( GraphBasicTest, CompleteGraph )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    // Complete graph with 3 nodes (all nodes connected to all other nodes)
    GraphType graph( 3, { { 0, 1, 1.0 }, { 0, 2, 1.0 }, { 1, 0, 1.0 }, { 1, 2, 1.0 }, { 2, 0, 1.0 }, { 2, 1, 1.0 } } );
@@ -420,7 +420,7 @@ TYPED_TEST( GraphBasicTest, CompleteGraph )
 
 TYPED_TEST( GraphBasicTest, LinearChain )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    // Linear chain: 0 -> 1 -> 2 -> 3 -> 4
    GraphType graph( 5, { { 0, 1, 1.0 }, { 1, 2, 1.0 }, { 2, 3, 1.0 }, { 3, 4, 1.0 } } );
@@ -442,7 +442,7 @@ TYPED_TEST( GraphBasicTest, LinearChain )
 
 TYPED_TEST( GraphBasicTest, StarGraph )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    // Star graph: central node 0 connected to nodes 1, 2, 3, 4
    GraphType graph( 5, { { 0, 1, 1.0 }, { 0, 2, 1.0 }, { 0, 3, 1.0 }, { 0, 4, 1.0 } } );
@@ -465,7 +465,7 @@ TYPED_TEST( GraphBasicTest, StarGraph )
 // Test for undirected graphs
 TYPED_TEST( GraphBasicTest, UndirectedGraphBasic )
 {
-   using UndirectedGraphType = typename TestFixture::UndirectedGraphType;
+   using UndirectedGraphType = TestFixture::UndirectedGraphType;
 
    // For undirected graphs with non-symmetric matrix, edges are added in both directions
    UndirectedGraphType graph( 3, { { 0, 1, 1.0 }, { 1, 2, 2.0 } } );
@@ -482,7 +482,7 @@ TYPED_TEST( GraphBasicTest, UndirectedGraphBasic )
 
 TYPED_TEST( GraphBasicTest, DirectedGraphBasic )
 {
-   using DirectedGraphType = typename TestFixture::DirectedGraphType;
+   using DirectedGraphType = TestFixture::DirectedGraphType;
 
    DirectedGraphType graph( 3, { { 0, 1, 1.0 }, { 1, 0, 2.0 }, { 1, 2, 3.0 } } );
 
@@ -492,7 +492,7 @@ TYPED_TEST( GraphBasicTest, DirectedGraphBasic )
 
 TYPED_TEST( GraphBasicTest, LargerGraph )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
+   using GraphType = TestFixture::DirectedGraphType;
 
    GraphType graph(
       10,

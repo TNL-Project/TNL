@@ -39,20 +39,20 @@ public:
    using DeviceType = Device;
 
    //! \brief Type of indices used for addressing the array elements.
-   using IndexType = typename Indexer::IndexType;
+   using IndexType = Indexer::IndexType;
 
    //! \brief Type of the underlying object which represents the sizes of the N-dimensional array.
-   using SizesHolderType = typename Indexer::SizesHolderType;
+   using SizesHolderType = Indexer::SizesHolderType;
 
    //! \brief Type of the base class which represents the strides of the N-dimensional array.
-   using StridesHolderType = typename Indexer::StridesHolderType;
+   using StridesHolderType = Indexer::StridesHolderType;
 
    //! \brief Permutation that determines the internal memory layout of the N-dimensional array.
    using PermutationType = Permutation;
 
    //! \brief Sequence of integers representing the overlaps in each dimension
    //! of a distributed N-dimensional array.
-   using OverlapsType = typename Indexer::OverlapsType;
+   using OverlapsType = Indexer::OverlapsType;
 
    //! \brief Type of the N-dimensional indexer, \ref NDArrayIndexer.
    using IndexerType = Indexer;
@@ -313,7 +313,7 @@ public:
 #endif
 
       using Getter = detail::SubarrayGetter< PermutationType, Dimensions... >;
-      using Subpermutation = typename Getter::Subpermutation;
+      using Subpermutation = Getter::Subpermutation;
       ValueType* begin = getData() + getStorageIndex( std::forward< IndexTypes >( indices )... );
       auto subarray_sizes = Getter::filterSizes( getSizes(), std::forward< IndexTypes >( indices )... );
       auto strides = Getter::getStrides( getStrides() );
@@ -432,8 +432,7 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forAll( Func f, const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
-      const
+   forAll( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -459,14 +458,13 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forInterior(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forInterior( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
+      const
    {
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 1 >;
       // subtract static sizes
-      using Ends = typename detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
+      using Ends = detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
       // subtract dynamic sizes
       Ends ends;
       using NoOverlapsType = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -488,7 +486,7 @@ public:
       const Begins& begins,
       const Ends& ends,
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // TODO: assert "begins <= getSizes()", "ends <= getSizes()"
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
@@ -514,14 +512,13 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forBoundary(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forBoundary( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
+      const
    {
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
       using SkipBegins = ConstStaticSizesHolder< IndexType, getDimension(), 1 >;
       // subtract static sizes
-      using SkipEnds = typename detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
+      using SkipEnds = detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
       // subtract dynamic sizes
       SkipEnds skipEnds;
       using NoOverlapsType = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -545,7 +542,7 @@ public:
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // TODO: assert "skipBegins <= getSizes()", "skipEnds <= getSizes()"
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;

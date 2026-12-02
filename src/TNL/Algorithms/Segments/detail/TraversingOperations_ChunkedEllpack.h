@@ -15,10 +15,10 @@ struct TraversingOperations< ChunkedEllpackView< Device, Index, Organization > >
 : public TraversingOperationsBase< ChunkedEllpackView< Device, Index, Organization > >
 {
    using ViewType = Segments::ChunkedEllpackView< Device, Index, Organization >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename ViewType::ConstOffsetsView;
+   using ConstOffsetsView = ViewType::ConstOffsetsView;
 
    template< typename IndexBegin, typename IndexEnd, typename Function >
    static void

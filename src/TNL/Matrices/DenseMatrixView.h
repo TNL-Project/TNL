@@ -74,7 +74,7 @@ public:
     * \include DenseMatrixViewExample_constructor.out
     */
    __cuda_callable__
-   DenseMatrixView( Index rows, Index columns, typename Base::ValuesViewType values );
+   DenseMatrixView( Index rows, Index columns, Base::ValuesViewType values );
 
    /**
     * \brief Copy constructor.

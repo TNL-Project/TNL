@@ -21,11 +21,11 @@ template< typename DistributedArray >
 class DistributedArrayTest : public ::testing::Test
 {
 protected:
-   using ValueType = typename DistributedArray::ValueType;
-   using DeviceType = typename DistributedArray::DeviceType;
-   using IndexType = typename DistributedArray::IndexType;
+   using ValueType = DistributedArray::ValueType;
+   using DeviceType = DistributedArray::DeviceType;
+   using IndexType = DistributedArray::IndexType;
    using DistributedArrayType = DistributedArray;
-   using ArrayViewType = typename DistributedArrayType::LocalViewType;
+   using ArrayViewType = DistributedArrayType::LocalViewType;
    using ArrayType =
       Array< typename ArrayViewType::ValueType, typename ArrayViewType::DeviceType, typename ArrayViewType::IndexType >;
 
@@ -43,7 +43,7 @@ protected:
 
    DistributedArrayTest()
    {
-      using LocalRangeType = typename DistributedArray::LocalRangeType;
+      using LocalRangeType = DistributedArray::LocalRangeType;
       const LocalRangeType localRange = splitRange< IndexType >( globalSize, communicator );
       distributedArray.setDistribution( localRange, ghosts, globalSize, communicator );
 
@@ -92,8 +92,8 @@ TYPED_TEST( DistributedArrayTest, checkSumOfLocalSizes )
 
 TYPED_TEST( DistributedArrayTest, copyFromGlobal )
 {
-   using ArrayViewType = typename TestFixture::ArrayViewType;
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayViewType = TestFixture::ArrayViewType;
+   using ArrayType = TestFixture::ArrayType;
 
    this->distributedArray.setValue( 0.0 );
    ArrayType globalArray( this->globalSize );
@@ -122,7 +122,7 @@ TYPED_TEST( DistributedArrayTest, copyFromGlobal )
 
 TYPED_TEST( DistributedArrayTest, setLike )
 {
-   using DistributedArrayType = typename TestFixture::DistributedArrayType;
+   using DistributedArrayType = TestFixture::DistributedArrayType;
 
    EXPECT_EQ( this->distributedArray.getSize(), this->globalSize );
    DistributedArrayType copy;
@@ -144,8 +144,8 @@ TYPED_TEST( DistributedArrayTest, reset )
 
 TYPED_TEST( DistributedArrayTest, setValue )
 {
-   using ArrayViewType = typename TestFixture::ArrayViewType;
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayViewType = TestFixture::ArrayViewType;
+   using ArrayType = TestFixture::ArrayType;
 
    this->distributedArray.setValue( 1.0 );
    this->distributedArray.waitForSynchronization();
@@ -157,8 +157,8 @@ TYPED_TEST( DistributedArrayTest, setValue )
 
 TYPED_TEST( DistributedArrayTest, setValueGhosts )
 {
-   using ArrayViewType = typename TestFixture::ArrayViewType;
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayViewType = TestFixture::ArrayViewType;
+   using ArrayType = TestFixture::ArrayType;
 
    this->distributedArray.setValue( this->rank );
    this->distributedArray.waitForSynchronization();
@@ -179,7 +179,7 @@ TYPED_TEST( DistributedArrayTest, setValueGhosts )
 
 TYPED_TEST( DistributedArrayTest, ghostHaloValues )
 {
-   using IndexType = typename TestFixture::IndexType;
+   using IndexType = TestFixture::IndexType;
 
    if( this->ghosts == 0 )
       GTEST_SKIP() << "ghosts are not used with a single process";
@@ -206,9 +206,9 @@ TYPED_TEST( DistributedArrayTest, ghostHaloValues )
 
 TYPED_TEST( DistributedArrayTest, rejectGhostsWithSingleProcess )
 {
-   using DistributedArrayType = typename TestFixture::DistributedArrayType;
-   using IndexType = typename TestFixture::IndexType;
-   using LocalRangeType = typename DistributedArrayType::LocalRangeType;
+   using DistributedArrayType = TestFixture::DistributedArrayType;
+   using IndexType = TestFixture::IndexType;
+   using LocalRangeType = DistributedArrayType::LocalRangeType;
 
    if( this->nproc != 1 )
       GTEST_SKIP() << "ghosts are allowed with multiple processes";
@@ -222,8 +222,8 @@ TYPED_TEST( DistributedArrayTest, rejectGhostsWithSingleProcess )
 
 TYPED_TEST( DistributedArrayTest, elementwiseAccess )
 {
-   using ArrayViewType = typename TestFixture::ArrayViewType;
-   using IndexType = typename TestFixture::IndexType;
+   using ArrayViewType = TestFixture::ArrayViewType;
+   using IndexType = TestFixture::IndexType;
 
    this->distributedArray.setValue( 0 );
    this->distributedArray.waitForSynchronization();
@@ -278,7 +278,7 @@ TYPED_TEST( DistributedArrayTest, elementwiseAccess )
 
 TYPED_TEST( DistributedArrayTest, copyConstructor )
 {
-   using DistributedArrayType = typename TestFixture::DistributedArrayType;
+   using DistributedArrayType = TestFixture::DistributedArrayType;
 
    this->distributedArray.setValue( 1 );
    DistributedArrayType copy( this->distributedArray );
@@ -289,7 +289,7 @@ TYPED_TEST( DistributedArrayTest, copyConstructor )
 
 TYPED_TEST( DistributedArrayTest, copyAssignment )
 {
-   using DistributedArrayType = typename TestFixture::DistributedArrayType;
+   using DistributedArrayType = TestFixture::DistributedArrayType;
 
    this->distributedArray.setValue( 1 );
    DistributedArrayType copy;
@@ -301,8 +301,8 @@ TYPED_TEST( DistributedArrayTest, copyAssignment )
 
 TYPED_TEST( DistributedArrayTest, comparisonOperators )
 {
-   using DistributedArrayType = typename TestFixture::DistributedArrayType;
-   using IndexType = typename TestFixture::IndexType;
+   using DistributedArrayType = TestFixture::DistributedArrayType;
+   using IndexType = TestFixture::IndexType;
 
    const auto localRange = this->distributedArray.getLocalRange();
    DistributedArrayType& u = this->distributedArray;

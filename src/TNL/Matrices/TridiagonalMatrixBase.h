@@ -28,7 +28,7 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    /**
     * \brief The device where the matrix is allocated.
@@ -54,7 +54,7 @@ public:
    /**
     * \brief Type for accessing constant matrix rows.
     */
-   using ConstRowView = typename RowView::ConstRowView;
+   using ConstRowView = RowView::ConstRowView;
 
    /**
     * \brief Constructor with no parameters.
@@ -69,7 +69,7 @@ public:
     * \param indexer is an indexer of matrix elements
     */
    __cuda_callable__
-   TridiagonalMatrixBase( typename Base::ValuesViewType values, IndexerType indexer );
+   TridiagonalMatrixBase( Base::ValuesViewType values, IndexerType indexer );
 
    /**
     * \brief Copy constructor.
@@ -911,7 +911,7 @@ protected:
     */
    __cuda_callable__
    void
-   bind( typename Base::ValuesViewType values, IndexerType indexer );
+   bind( Base::ValuesViewType values, IndexerType indexer );
 };
 
 /**

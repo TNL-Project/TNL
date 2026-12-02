@@ -11,9 +11,9 @@ template< typename Grid, int EntityDimension, int NeighbourEntityDimension >
 class NeighbourGridEntityGetterTestCase
 {
 public:
-   using Index = typename Grid::IndexType;
-   using Real = typename Grid::RealType;
-   using Coordinate = typename Grid::CoordinatesType;
+   using Index = Grid::IndexType;
+   using Real = Grid::RealType;
+   using Coordinate = Grid::CoordinatesType;
    using DataStore = EntityDataStore< Index, Real, typename Grid::DeviceType, Grid::getMeshDimension() >;
    using HostDataStore = EntityDataStore< Index, Real, TNL::Devices::Host, Grid::getMeshDimension() >;
 
@@ -25,7 +25,7 @@ public:
       constexpr int neighbourOrientationsCount = Grid::getEntityOrientationsCount( NeighbourEntityDimension );
 
       auto view = store.getView();
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          int neighbourEntityOrientation = TNL::min( entity.getOrientation(), neighbourOrientationsCount - 1 );
          Coordinate alignedCoordinate = entity.getCoordinates() + offset;
@@ -51,7 +51,7 @@ public:
       SCOPED_TRACE( "Store using dynamic accessor with orientation" );
 
       auto view = store.getView();
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          Coordinate alignedCoordinate = entity.getCoordinates() + offset;
          Coordinate boundary =

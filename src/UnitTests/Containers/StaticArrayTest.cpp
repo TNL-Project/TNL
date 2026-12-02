@@ -12,7 +12,7 @@ class StaticArrayTest : public ::testing::Test
 {
 protected:
    using ArrayType = Array;
-   using ValueType = typename Array::ValueType;
+   using ValueType = Array::ValueType;
 };
 
 // types for which ArrayTest is instantiated
@@ -72,8 +72,8 @@ TYPED_TEST_SUITE( StaticArrayTest, StaticArrayTypes );
 
 TYPED_TEST( StaticArrayTest, constructors )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ValueType = typename TestFixture::ValueType;
+   using ArrayType = TestFixture::ArrayType;
+   using ValueType = TestFixture::ValueType;
    constexpr int size = ArrayType::getSize();
 
    ValueType data[ size ];
@@ -126,7 +126,7 @@ TYPED_TEST( StaticArrayTest, constructors )
 
 TYPED_TEST( StaticArrayTest, getSize )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
 
    ArrayType u;
@@ -135,7 +135,7 @@ TYPED_TEST( StaticArrayTest, getSize )
 
 TYPED_TEST( StaticArrayTest, getData )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u1;
    EXPECT_TRUE( u1.getData() );
@@ -199,7 +199,7 @@ checkCoordinates( StaticArray< _size, Value >& u )
 
 TYPED_TEST( StaticArrayTest, CoordinatesGetter )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
 
    ArrayType u;
@@ -211,7 +211,7 @@ TYPED_TEST( StaticArrayTest, CoordinatesGetter )
 
 TYPED_TEST( StaticArrayTest, ComparisonOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
 
    ArrayType u1;
@@ -243,7 +243,7 @@ TYPED_TEST( StaticArrayTest, ComparisonOperator )
 
 TYPED_TEST( StaticArrayTest, AssignmentOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
 
    ArrayType u1;
@@ -279,7 +279,7 @@ TYPED_TEST( StaticArrayTest, AssignmentOperator )
 
 TYPED_TEST( StaticArrayTest, setValue )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
 
    ArrayType u;
@@ -290,7 +290,7 @@ TYPED_TEST( StaticArrayTest, setValue )
 
 TYPED_TEST( StaticArrayTest, CastToDifferentStaticArray )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
    using OtherArray = StaticArray< size, char >;
 
@@ -302,7 +302,7 @@ TYPED_TEST( StaticArrayTest, CastToDifferentStaticArray )
 
 TYPED_TEST( StaticArrayTest, SaveAndLoad )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    const char* TEST_FILE_NAME = "test_StaticArrayTest.tnl";
 
    ArrayType u1( 7 );
@@ -329,7 +329,7 @@ TYPED_TEST( StaticArrayTest, SaveAndLoad )
 
 TYPED_TEST( StaticArrayTest, sort )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int size = ArrayType::getSize();
 
    ArrayType u;
@@ -343,7 +343,7 @@ TYPED_TEST( StaticArrayTest, sort )
 
 TYPED_TEST( StaticArrayTest, streamOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u = 0;
    std::stringstream testStream;
@@ -357,7 +357,7 @@ unused_variables( const Ts&... )
 
 TYPED_TEST( StaticArrayTest, structuredBinding )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    constexpr int N = ArrayType::getSize();
 
    ArrayType array;

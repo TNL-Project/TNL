@@ -315,7 +315,7 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
    if( static_cast< Index >( rowCapacities.getSize() ) != this->getRows() )
       throw std::invalid_argument( "setRowCapacities: size of the input vector does not match the number of matrix rows" );
 
-   using RowCapacitiesVectorDevice = typename RowCapacitiesVector::DeviceType;
+   using RowCapacitiesVectorDevice = RowCapacitiesVector::DeviceType;
    if constexpr( std::is_same_v< Device, RowCapacitiesVectorDevice > ) {
       this->segments.setSegmentsSizes( rowCapacities );
    }
@@ -547,7 +547,7 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
    RowCapacitiesVectorType capacities;
    capacities.resize( this->getRows(), 0 );
    auto capacities_view = capacities.getView();
-   using MatrixRowView = typename SparseMatrix< Real2, Device, Index2, MatrixType, Segments2 >::ConstRowView;
+   using MatrixRowView = SparseMatrix< Real2, Device, Index2, MatrixType, Segments2 >::ConstRowView;
    matrix.forAllRows(
       [ = ] __cuda_callable__( const MatrixRowView& row ) mutable
       {

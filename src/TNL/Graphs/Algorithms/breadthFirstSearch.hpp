@@ -27,9 +27,9 @@ breadthFirstSearchParallel(
    Visitor&& visitor,
    const TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using Real = typename Graph::ValueType;
-   using Device = typename Graph::DeviceType;
-   using Index = typename Graph::IndexType;
+   using Real = Graph::ValueType;
+   using Device = Graph::DeviceType;
+   using Index = Graph::IndexType;
    const Index n = graph.getVertexCount();
    distances.setSize( n );
 
@@ -129,8 +129,8 @@ breadthFirstSearch_impl(
 {
    static_assert(
       ! Graph::AdjacencyMatrixType::MatrixType::isSymmetric(), "BFS requires general adjacency matrix, not symmetric." );
-   using Index = typename Graph::IndexType;
-   using Device = typename Graph::DeviceType;
+   using Index = Graph::IndexType;
+   using Device = Graph::DeviceType;
    const auto& adjacencyMatrix = graph.getAdjacencyMatrix();
    const Index n = graph.getVertexCount();
 
@@ -180,7 +180,7 @@ breadthFirstSearch(
    Vector& distances,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using Index = typename Graph::IndexType;
+   using Index = Graph::IndexType;
    breadthFirstSearch_impl( graph, start, distances, [] __cuda_callable__( Index, Index ) {}, launchConfig );
 }
 

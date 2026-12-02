@@ -61,8 +61,8 @@ template< typename Matrix >
 void
 test_SetDimensions()
 {
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    const IndexType rows = 9;
    const IndexType cols = 8;
@@ -79,8 +79,8 @@ template< typename Matrix >
 void
 test_SetDiagonalsOffsets()
 {
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    const IndexType rows = 9;
    const IndexType cols = 8;
@@ -98,7 +98,7 @@ template< typename Matrix >
 void
 test_SetDiagonalsOffsets_initializer_list()
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    const IndexType rows = 9;
    const IndexType cols = 8;
@@ -115,8 +115,8 @@ template< typename Matrix1, typename Matrix2 >
 void
 test_SetLike()
 {
-   using IndexType = typename Matrix1::IndexType;
-   using DiagonalOffsetsType = typename Matrix1::DiagonalOffsetsType;
+   using IndexType = Matrix1::IndexType;
+   using DiagonalOffsetsType = Matrix1::DiagonalOffsetsType;
 
    const IndexType rows = 8;
    const IndexType cols = 7;
@@ -192,8 +192,8 @@ template< typename Matrix >
 void
 test_GetCompressedRowLengths()
 {
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 8x8 matrix:
@@ -227,7 +227,7 @@ template< typename Matrix >
 void
 test_GetAllocatedElementsCount()
 {
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    //const IndexType rows = 7;
    //const IndexType cols = 6;
@@ -246,8 +246,8 @@ template< typename Matrix >
 void
 test_GetNonzeroElementsCount()
 {
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 7x6 matrix:
@@ -276,8 +276,8 @@ template< typename Matrix >
 void
 test_Reset()
 {
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x4 matrix:
@@ -302,8 +302,8 @@ template< typename Matrix >
 void
 test_SetValue()
 {
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 7x6 matrix:
@@ -376,9 +376,9 @@ template< typename Matrix >
 void
 test_ForElements()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x7 matrix:
@@ -446,9 +446,9 @@ template< typename Matrix >
 void
 test_ForElementsWithArray()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x7 matrix:
@@ -525,9 +525,9 @@ template< typename Matrix >
 void
 test_ForElementsIf()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x7 matrix:
@@ -606,9 +606,9 @@ template< typename Matrix >
 void
 test_SetElement()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x5 matrix:
@@ -669,9 +669,9 @@ template< typename Matrix >
 void
 test_AddElement()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x5 matrix:
@@ -788,10 +788,10 @@ template< typename Matrix >
 void
 test_SetRow()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x7 matrix:
@@ -862,10 +862,10 @@ template< typename Matrix >
 void
 test_AddRow()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 6x5 matrix:
@@ -997,7 +997,7 @@ template< typename Matrix >
 void
 test_ForRows()
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * Prepare lambda matrix of the following form:
@@ -1014,7 +1014,7 @@ test_ForRows()
 
    /////
    // Test without iterator
-   auto f = [ = ] __cuda_callable__( typename Matrix::RowView& row ) mutable
+   auto f = [ = ] __cuda_callable__( Matrix::RowView& row ) mutable
    {
       const IndexType rowIdx = row.getRowIndex();
       if( rowIdx > 0 )
@@ -1041,7 +1041,7 @@ test_ForRows()
    /////
    // Test with iterator
    m.getValues() = 0.0;
-   auto f_iter = [ = ] __cuda_callable__( typename Matrix::RowView& row ) mutable
+   auto f_iter = [ = ] __cuda_callable__( Matrix::RowView& row ) mutable
    {
       for( auto element : row ) {
          if( element.rowIndex() > 0 && element.localIndex() == 0 )
@@ -1072,10 +1072,10 @@ template< typename Matrix >
 void
 test_VectorProduct()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x4 matrix:
@@ -1121,10 +1121,10 @@ template< typename Matrix1, typename Matrix2 = Matrix1 >
 void
 test_AddMatrix()
 {
-   using RealType = typename Matrix1::RealType;
-   using IndexType = typename Matrix1::IndexType;
-   using DiagonalOffsetsType1 = typename Matrix1::DiagonalOffsetsType;
-   using DiagonalOffsetsType2 = typename Matrix2::DiagonalOffsetsType;
+   using RealType = Matrix1::RealType;
+   using IndexType = Matrix1::IndexType;
+   using DiagonalOffsetsType1 = Matrix1::DiagonalOffsetsType;
+   using DiagonalOffsetsType2 = Matrix2::DiagonalOffsetsType;
 
    /*
     * Sets up the following 5x4 matrix:
@@ -1283,9 +1283,9 @@ template< typename Matrix >
 void
 test_GetTransposition()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 3x2 matrix with diagonal offsets { -1, 0, 1 }:
@@ -1375,9 +1375,9 @@ template< typename Matrix >
 void
 test_AssignmentOperator()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
    constexpr TNL::Algorithms::Segments::ElementsOrganization organization = Matrix::getOrganization();
 
    using MultidiagonalHost = TNL::Matrices::MultidiagonalMatrix< RealType, TNL::Devices::Host, IndexType, organization >;
@@ -1430,9 +1430,9 @@ template< typename Matrix >
 void
 test_SaveAndLoad()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
-   using DiagonalOffsetsType = typename Matrix::DiagonalOffsetsType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
+   using DiagonalOffsetsType = Matrix::DiagonalOffsetsType;
 
    /*
     * Sets up the following 4x4 matrix:
@@ -1599,119 +1599,119 @@ TYPED_TEST( MatrixTest, getSerializationType )
 
 TYPED_TEST( MatrixTest, setDimensionsTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetDimensions< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setLikeTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetLike< MatrixType, MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setElements )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetElements< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, getCompressedRowLengthTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_GetCompressedRowLengths< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, getAllocatedElementsCountTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_GetAllocatedElementsCount< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, getNumberOfNonzeroMatrixElementsTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_GetNonzeroElementsCount< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, resetTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Reset< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setValueTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetValue< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, forElementsTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_ForElements< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, forElementsWithArrayTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_ForElementsWithArray< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, forElementsIfTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_ForElementsIf< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setElementTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetElement< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, addElementTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_AddElement< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setRowTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetRow< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, addRowTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_AddRow< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, forRowsTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_ForRows< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, vectorProductTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_VectorProduct< MatrixType >();
 }
@@ -1725,28 +1725,28 @@ TYPED_TEST( MatrixTest, vectorProductTest )
 
 TYPED_TEST( MatrixTest, getTranspositionTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_GetTransposition< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, assignmentOperatorTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_AssignmentOperator< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, saveAndLoadTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SaveAndLoad< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, comparisonTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Comparison< MatrixType >();
 }

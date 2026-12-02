@@ -19,10 +19,10 @@ template< typename Device, typename Index >
 struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperationsBase< CSRView< Device, Index > >
 {
    using SegmentsViewType = CSRView< Device, Index >;
-   using ConstViewType = typename SegmentsViewType::ConstViewType;
+   using ConstViewType = SegmentsViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename SegmentsViewType::ConstOffsetsView;
+   using ConstOffsetsView = SegmentsViewType::ConstOffsetsView;
 
    /**
     * \brief Resolves the `Default` mapping of `launchConfig` in place
@@ -106,7 +106,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsSequential(
       const ConstViewType& segments,
@@ -118,7 +118,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       const Value& identity,
       const LaunchConfiguration& launchConfig )
    {
-      using OffsetsView = typename SegmentsViewType::ConstOffsetsView;
+      using OffsetsView = SegmentsViewType::ConstOffsetsView;
       OffsetsView offsets = segments.getOffsets();
 
       if constexpr( std::is_same_v< Device, TNL::Devices::Sequential > || std::is_same_v< Device, TNL::Devices::Host > ) {
@@ -129,7 +129,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
          {
             const IndexType begin = offsets[ segmentIdx ];
             const IndexType end = offsets[ segmentIdx + 1 ];
-            using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+            using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
             ReturnType aux0 = identity;
             IndexType globalIdx = begin;
             if( end - begin >= 16 ) {
@@ -178,7 +178,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
          {
             const IndexType begin = offsets[ segmentIdx ];
             const IndexType end = offsets[ segmentIdx + 1 ];
-            using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+            using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
             ReturnType aux = identity;
             if constexpr( callableArgumentCount< Fetch >() == 3 ) {
                IndexType localIdx = 0;
@@ -201,7 +201,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -320,7 +320,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using OffsetsView = typename SegmentsViewType::ConstOffsetsView;
+      using OffsetsView = SegmentsViewType::ConstOffsetsView;
       OffsetsView offsets = segments.getOffsets();
       auto segmentIndexes_view = segmentIndexes.getConstView();
 
@@ -330,7 +330,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
          const IndexType segmentIdx = segmentIndexes_view[ segmentIdx_idx ];
          const IndexType begin = offsets[ segmentIdx ];
          const IndexType end = offsets[ segmentIdx + 1 ];
-         using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+         using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
          ReturnType result = identity;
          if constexpr( callableArgumentCount< Fetch >() == 3 ) {
             IndexType localIdx = 0;
@@ -371,7 +371,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ArrayView = typename Array::ConstViewType;
+      using ArrayView = Array::ConstViewType;
       if constexpr( std::is_same_v< Device, TNL::Devices::GPU > ) {
          resolveLaunchConfiguration( launchConfig );
          if( launchConfig.getThreadsToSegmentsMapping() == ThreadsToSegmentsMapping::Uniform
@@ -474,7 +474,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsSequentialWithArgument(
       const ConstViewType& segments,
@@ -486,14 +486,14 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       const Value& identity,
       const LaunchConfiguration& launchConfig )
    {
-      using OffsetsView = typename SegmentsViewType::ConstOffsetsView;
+      using OffsetsView = SegmentsViewType::ConstOffsetsView;
       OffsetsView offsets = segments.getOffsets();
 
       auto l = [ offsets, fetch, reduction, storer, identity ] __cuda_callable__( const Index segmentIdx ) mutable
       {
          const IndexType begin = offsets[ segmentIdx ];
          const IndexType end = offsets[ segmentIdx + 1 ];
-         using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+         using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
          ReturnType result = identity;
          IndexType argument = 0;
          IndexType localIdx = 0;
@@ -526,7 +526,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -645,7 +645,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using OffsetsView = typename SegmentsViewType::ConstOffsetsView;
+      using OffsetsView = SegmentsViewType::ConstOffsetsView;
       OffsetsView offsets = segments.getOffsets();
       auto segmentIndexes_view = segmentIndexes.getConstView();
 
@@ -655,7 +655,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
          const IndexType segmentIdx = segmentIndexes_view[ segmentIdx_idx ];
          const IndexType begin = offsets[ segmentIdx ];
          const IndexType end = offsets[ segmentIdx + 1 ];
-         using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+         using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
          ReturnType result = identity;
          IndexType argument = 0;
          {
@@ -697,7 +697,7 @@ struct ReducingOperations< CSRView< Device, Index > > : public ReducingOperation
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ArrayView = typename Array::ConstViewType;
+      using ArrayView = Array::ConstViewType;
       if constexpr( std::is_same_v< Device, TNL::Devices::GPU > ) {
          resolveLaunchConfiguration( launchConfig );
          if( launchConfig.getThreadsToSegmentsMapping() == ThreadsToSegmentsMapping::Uniform

@@ -32,7 +32,7 @@ template<
    typename Real = double,
    typename Device = Devices::Host,
    typename Index = int,
-   typename Allocator = typename Allocators::Default< Device >::template Allocator< Real > >
+   typename Allocator = Allocators::Default< Device >::template Allocator< Real > >
 class Vector : public Array< Real, Device, Index, Allocator >
 {
 public:
@@ -79,7 +79,7 @@ public:
       typename _Real,
       typename _Device = Device,
       typename _Index = Index,
-      typename _Allocator = typename Allocators::Default< _Device >::template Allocator< _Real > >
+      typename _Allocator = Allocators::Default< _Device >::template Allocator< _Real > >
    using Self = Vector< _Real, _Device, _Index, _Allocator >;
 
    // constructors are inherited from the class Array

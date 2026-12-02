@@ -93,7 +93,7 @@ Grid< Dimension, Real, Device, Index >::setDimensions( Dimensions... dimensions 
 template< int Dimension, typename Real, typename Device, typename Index >
 void
 Grid< Dimension, Real, Device, Index >::setDimensions(
-   const typename Grid< Dimension, Real, Device, Index >::CoordinatesType& dimensions )
+   const Grid< Dimension, Real, Device, Index >::CoordinatesType& dimensions )
 {
    this->dimensions = dimensions;
 
@@ -110,7 +110,7 @@ Grid< Dimension, Real, Device, Index >::setDimensions(
 
 template< int Dimension, typename Real, typename Device, typename Index >
 __cuda_callable__
-const typename Grid< Dimension, Real, Device, Index >::CoordinatesType&
+const Grid< Dimension, Real, Device, Index >::CoordinatesType&
 Grid< Dimension, Real, Device, Index >::getDimensions() const noexcept
 {
    return this->dimensions;
@@ -166,7 +166,7 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCounts( DimensionIndex... ind
 
 template< int Dimension, typename Real, typename Device, typename Index >
 __cuda_callable__
-const typename Grid< Dimension, Real, Device, Index >::EntitiesCounts&
+const Grid< Dimension, Real, Device, Index >::EntitiesCounts&
 Grid< Dimension, Real, Device, Index >::getEntitiesCounts() const noexcept
 {
    return this->cumulativeEntitiesCountAlongNormals;
@@ -174,8 +174,7 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCounts() const noexcept
 
 template< int Dimension, typename Real, typename Device, typename Index >
 void
-Grid< Dimension, Real, Device, Index >::setOrigin(
-   const typename Grid< Dimension, Real, Device, Index >::PointType& origin ) noexcept
+Grid< Dimension, Real, Device, Index >::setOrigin( const Grid< Dimension, Real, Device, Index >::PointType& origin ) noexcept
 {
    this->origin = origin;
 }
@@ -210,7 +209,7 @@ Grid< Dimension, Real, Device, Index >::getOrientedEntitiesCount( IndexType dime
 template< int Dimension, typename Real, typename Device, typename Index >
 template< int EntityDimension >
 __cuda_callable__
-typename Grid< Dimension, Real, Device, Index >::CoordinatesType
+Grid< Dimension, Real, Device, Index >::CoordinatesType
 Grid< Dimension, Real, Device, Index >::getNormals( Index orientation ) const noexcept
 {
    constexpr Index index = firstKCombinationsSum( EntityDimension, Dimension );
@@ -221,7 +220,7 @@ Grid< Dimension, Real, Device, Index >::getNormals( Index orientation ) const no
 template< int Dimension, typename Real, typename Device, typename Index >
 template< int EntityDimension >
 __cuda_callable__
-typename Grid< Dimension, Real, Device, Index >::CoordinatesType
+Grid< Dimension, Real, Device, Index >::CoordinatesType
 Grid< Dimension, Real, Device, Index >::getBasis( Index orientation ) const noexcept
 {
    constexpr Index index = firstKCombinationsSum( EntityDimension, Dimension );
@@ -291,7 +290,7 @@ Grid< Dimension, Real, Device, Index >::getOrientedEntitiesCount() const noexcep
 
 template< int Dimension, typename Real, typename Device, typename Index >
 __cuda_callable__
-const typename Grid< Dimension, Real, Device, Index >::PointType&
+const Grid< Dimension, Real, Device, Index >::PointType&
 Grid< Dimension, Real, Device, Index >::getOrigin() const noexcept
 {
    return this->origin;
@@ -300,8 +299,8 @@ Grid< Dimension, Real, Device, Index >::getOrigin() const noexcept
 template< int Dimension, typename Real, typename Device, typename Index >
 void
 Grid< Dimension, Real, Device, Index >::setDomain(
-   const typename Grid< Dimension, Real, Device, Index >::PointType& origin,
-   const typename Grid< Dimension, Real, Device, Index >::PointType& proportions )
+   const Grid< Dimension, Real, Device, Index >::PointType& origin,
+   const Grid< Dimension, Real, Device, Index >::PointType& proportions )
 {
    this->origin = origin;
    this->proportions = proportions;
@@ -312,7 +311,7 @@ Grid< Dimension, Real, Device, Index >::setDomain(
 template< int Dimension, typename Real, typename Device, typename Index >
 void
 Grid< Dimension, Real, Device, Index >::setSpaceSteps(
-   const typename Grid< Dimension, Real, Device, Index >::PointType& spaceSteps ) noexcept
+   const Grid< Dimension, Real, Device, Index >::PointType& spaceSteps ) noexcept
 {
    this->spaceSteps = spaceSteps;
 
@@ -336,7 +335,7 @@ Grid< Dimension, Real, Device, Index >::setSpaceSteps( Steps... spaceSteps ) noe
 
 template< int Dimension, typename Real, typename Device, typename Index >
 __cuda_callable__
-const typename Grid< Dimension, Real, Device, Index >::PointType&
+const Grid< Dimension, Real, Device, Index >::PointType&
 Grid< Dimension, Real, Device, Index >::getSpaceSteps() const noexcept
 {
    return this->spaceSteps;
@@ -344,7 +343,7 @@ Grid< Dimension, Real, Device, Index >::getSpaceSteps() const noexcept
 
 template< int Dimension, typename Real, typename Device, typename Index >
 __cuda_callable__
-const typename Grid< Dimension, Real, Device, Index >::PointType&
+const Grid< Dimension, Real, Device, Index >::PointType&
 Grid< Dimension, Real, Device, Index >::getProportions() const noexcept
 {
    return this->proportions;

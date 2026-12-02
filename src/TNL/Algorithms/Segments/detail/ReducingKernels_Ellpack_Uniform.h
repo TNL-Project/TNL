@@ -52,8 +52,8 @@ reduceSegments_Ellpack_Uniform(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename Segments::IndexType;
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using Index = Segments::IndexType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = begin + Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx < end );
@@ -122,8 +122,8 @@ reduceSegments_Ellpack_Uniform_WithIndexes(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename Segments::IndexType;
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using Index = Segments::IndexType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx_idx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );
@@ -200,8 +200,8 @@ reduceSegments_Ellpack_Uniform_WithArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename Segments::IndexType;
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using Index = Segments::IndexType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = begin + Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx < end );
@@ -273,8 +273,8 @@ reduceSegments_Ellpack_Uniform_WithIndexesAndArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename Segments::IndexType;
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using Index = Segments::IndexType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx_idx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );

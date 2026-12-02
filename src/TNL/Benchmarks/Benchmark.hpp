@@ -114,7 +114,7 @@ Benchmark::setMetadataColumns( const MetadataColumns& metadata )
 }
 
 inline void
-Benchmark::setMetadataElement( const typename MetadataColumns::value_type& element )
+Benchmark::setMetadataElement( const MetadataColumns::value_type& element )
 {
    for( auto& logger : loggers )
       logger->setMetadataElement( element );

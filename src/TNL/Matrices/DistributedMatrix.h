@@ -19,15 +19,15 @@ class DistributedMatrix
 {
 public:
    using MatrixType = Matrix;
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using LocalRangeType = Containers::Subrange< typename Matrix::IndexType >;
 
    using RowCapacitiesType = Containers::DistributedVector< IndexType, DeviceType, IndexType >;
 
-   using MatrixRow = typename Matrix::RowView;
-   using ConstMatrixRow = typename Matrix::ConstRowView;
+   using MatrixRow = Matrix::RowView;
+   using ConstMatrixRow = Matrix::ConstRowView;
 
    template< typename _Real = RealType, typename _Device = DeviceType, typename _Index = IndexType >
    using Self = DistributedMatrix< typename MatrixType::template Self< _Real, _Device, _Index > >;

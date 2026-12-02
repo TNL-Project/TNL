@@ -25,14 +25,14 @@ initializeSuperentities(
    typename Initializer< MeshConfig >::MeshType& mesh,
    SeedIndexGetter&& getEntitySeedIndex )
 {
-   using MeshType = typename Initializer< MeshConfig >::MeshType;
-   using GlobalIndexType = typename MeshType::GlobalIndexType;
-   using LocalIndexType = typename MeshType::LocalIndexType;
-   using SuperentityMatrixType = typename MeshType::MeshTraitsType::SuperentityMatrixType;
-   using NeighborCountsArray = typename MeshType::MeshTraitsType::NeighborCountsArray;
-   using SuperentityTopology = typename MeshType::MeshTraitsType::template EntityTraits< superdimension >::EntityTopology;
+   using MeshType = Initializer< MeshConfig >::MeshType;
+   using GlobalIndexType = MeshType::GlobalIndexType;
+   using LocalIndexType = MeshType::LocalIndexType;
+   using SuperentityMatrixType = MeshType::MeshTraitsType::SuperentityMatrixType;
+   using NeighborCountsArray = MeshType::MeshTraitsType::NeighborCountsArray;
+   using SuperentityTopology = MeshType::MeshTraitsType::template EntityTraits< superdimension >::EntityTopology;
    using SubentitySeedsCreatorType = SubentitySeedsCreator< MeshType, SuperentityTopology, DimensionTag< subdimension > >;
-   using SeedType = typename SubentitySeedsCreatorType::SubentitySeed;
+   using SeedType = SubentitySeedsCreatorType::SubentitySeed;
 
    static constexpr bool subentityStorage = MeshConfig::subentityStorage( superdimension, subdimension );
    static constexpr bool superentityStorage = MeshConfig::superentityStorage( subdimension, superdimension );
@@ -136,11 +136,11 @@ initializeFacesOfPolyhedrons(
    typename Initializer< MeshConfig >::MeshType::MeshTraitsType::CellSeedMatrixType& cellSeeds,
    typename Initializer< MeshConfig >::MeshType& mesh )
 {
-   using MeshType = typename Initializer< MeshConfig >::MeshType;
-   using GlobalIndexType = typename MeshType::GlobalIndexType;
-   using LocalIndexType = typename MeshType::LocalIndexType;
-   using SuperentityMatrixType = typename MeshType::MeshTraitsType::SuperentityMatrixType;
-   using NeighborCountsArray = typename MeshType::MeshTraitsType::NeighborCountsArray;
+   using MeshType = Initializer< MeshConfig >::MeshType;
+   using GlobalIndexType = MeshType::GlobalIndexType;
+   using LocalIndexType = MeshType::LocalIndexType;
+   using SuperentityMatrixType = MeshType::MeshTraitsType::SuperentityMatrixType;
+   using NeighborCountsArray = MeshType::MeshTraitsType::NeighborCountsArray;
 
    static constexpr int subdimension = 2;
    static constexpr int superdimension = 3;
@@ -200,15 +200,15 @@ template< typename MeshConfig, int EntityDimension >
 class EntityInitializer
 {
    using InitializerType = Initializer< MeshConfig >;
-   using MeshType = typename InitializerType::MeshType;
-   using MeshTraitsType = typename MeshType::MeshTraitsType;
-   using EntityTraitsType = typename MeshTraitsType::template EntityTraits< EntityDimension >;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using MeshType = InitializerType::MeshType;
+   using MeshTraitsType = MeshType::MeshTraitsType;
+   using EntityTraitsType = MeshTraitsType::template EntityTraits< EntityDimension >;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
 
    using SeedType = EntitySeed< MeshConfig, typename EntityTraitsType::EntityTopology >;
-   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
-   using SeedIndexedSet = typename MeshTraits< MeshConfig >::template EntityTraits< EntityDimension >::SeedIndexedSetType;
+   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
+   using SeedIndexedSet = MeshTraits< MeshConfig >::template EntityTraits< EntityDimension >::SeedIndexedSetType;
 
    static constexpr bool subvertexStorage = MeshConfig::subentityStorage( EntityDimension, 0 );
 

@@ -11,11 +11,11 @@ template< typename Vector, typename SolverMonitor = IterativeSolverMonitor< type
 class Momentum : public IterativeSolver< typename Vector::RealType, typename Vector::IndexType, SolverMonitor >
 {
 public:
-   using RealType = typename Vector::RealType;
-   using DeviceType = typename Vector::DeviceType;
-   using IndexType = typename Vector::IndexType;
+   using RealType = Vector::RealType;
+   using DeviceType = Vector::DeviceType;
+   using IndexType = Vector::IndexType;
    using VectorType = Vector;
-   using VectorView = typename Vector::ViewType;
+   using VectorView = Vector::ViewType;
 
    Momentum() = default;
 

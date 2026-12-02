@@ -17,7 +17,7 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
 : public ReducingOperationsBase< EllpackView< Device, Index, Organization, Alignment > >
 {
    using SegmentsViewType = EllpackView< Device, Index, Organization, Alignment >;
-   using ConstViewType = typename SegmentsViewType::ConstViewType;
+   using ConstViewType = SegmentsViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
 
@@ -49,8 +49,8 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType,
-      typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType,
+      typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -62,7 +62,7 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       if constexpr( SegmentsViewType::getOrganization() == Segments::RowMajorOrder ) {
          if constexpr( std::is_same_v< Device, Devices::GPU > ) {
             resolveLaunchConfiguration( launchConfig );
@@ -152,7 +152,7 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexes(
       const ConstViewType& segments,
@@ -163,8 +163,8 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-      using ArrayView = typename Array::ConstViewType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ArrayView = Array::ConstViewType;
       auto segmentIndexes_view = segmentIndexes.getConstView();
       if constexpr( SegmentsViewType::getOrganization() == Segments::RowMajorOrder ) {
          if constexpr( std::is_same_v< Device, Devices::GPU > ) {
@@ -268,7 +268,7 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -280,7 +280,7 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       if constexpr( SegmentsViewType::getOrganization() == Segments::RowMajorOrder ) {
          if constexpr( std::is_same_v< Device, Devices::GPU > ) {
             resolveLaunchConfiguration( launchConfig );
@@ -381,7 +381,7 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexesAndArgument(
       const ConstViewType& segments,
@@ -392,8 +392,8 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-      using ArrayView = typename Array::ConstViewType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ArrayView = Array::ConstViewType;
       auto segmentIndexes_view = segmentIndexes.getConstView();
       if constexpr( SegmentsViewType::getOrganization() == Segments::RowMajorOrder ) {
          if constexpr( std::is_same_v< Device, Devices::GPU > ) {

@@ -490,7 +490,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    Matrix& matrix,
@@ -536,7 +536,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    const Matrix& matrix,
@@ -585,7 +585,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    Matrix& matrix,
@@ -633,7 +633,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    const Matrix& matrix,
@@ -671,7 +671,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRows(
    Matrix& matrix,
@@ -709,7 +709,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRows(
    const Matrix& matrix,
@@ -750,7 +750,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRows(
    Matrix& matrix,
@@ -790,7 +790,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRows(
    const Matrix& matrix,
@@ -839,8 +839,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    Matrix& matrix,
@@ -892,8 +892,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    const Matrix& matrix,
@@ -942,8 +942,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    Matrix& matrix,
@@ -991,8 +991,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRows(
    const Matrix& matrix,
@@ -1032,7 +1032,7 @@ reduceRows(
  * \include MatrixExample_reduceAllRowsIf.out
  */
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    Matrix& matrix,
    Condition&& condition,
@@ -1070,7 +1070,7 @@ reduceAllRowsIf(
  * \include MatrixExample_reduceAllRowsIf.out
  */
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -1107,7 +1107,7 @@ reduceAllRowsIf(
  * \include MatrixExample_reduceAllRowsIf.out
  */
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    Matrix& matrix,
    Condition&& condition,
@@ -1143,7 +1143,7 @@ reduceAllRowsIf(
  * \include MatrixExample_reduceAllRowsIf.out
  */
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -1194,8 +1194,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -1250,8 +1250,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -1303,8 +1303,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -1355,8 +1355,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -1412,9 +1412,9 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1473,9 +1473,9 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1531,9 +1531,9 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1588,9 +1588,9 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1639,8 +1639,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1688,8 +1688,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1734,8 +1734,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1779,8 +1779,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1953,7 +1953,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -1998,7 +1998,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2040,7 +2040,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2081,7 +2081,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2126,7 +2126,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2171,7 +2171,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2213,7 +2213,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2254,7 +2254,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2303,8 +2303,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2356,8 +2356,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2407,8 +2407,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2457,8 +2457,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2505,7 +2505,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ) >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    Matrix& matrix,
    Condition&& condition,
@@ -2550,7 +2550,7 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ) >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -2587,7 +2587,7 @@ reduceAllRowsWithArgumentIf(
  * \include MatrixExample_reduceAllRowsWithArgumentIf.out
  */
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    Matrix& matrix,
    Condition&& condition,
@@ -2623,7 +2623,7 @@ reduceAllRowsWithArgumentIf(
  * \include MatrixExample_reduceAllRowsWithArgumentIf.out
  */
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -2675,8 +2675,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ),
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -2731,8 +2731,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ),
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -2784,8 +2784,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -2836,8 +2836,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -2890,9 +2890,9 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -2947,9 +2947,9 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -3001,9 +3001,9 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -3054,9 +3054,9 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t<
-      IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-typename Matrix::IndexType
+   typename T =
+      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -3105,8 +3105,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -3154,8 +3154,8 @@ template<
    typename Reduction,
    typename Store,
    typename FetchValue,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -3200,8 +3200,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -3246,8 +3246,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
-typename Matrix::IndexType
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,

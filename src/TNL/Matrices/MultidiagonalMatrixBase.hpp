@@ -15,7 +15,7 @@ template< typename Real, typename Device, typename Index, ElementsOrganization O
 __cuda_callable__
 void
 MultidiagonalMatrixBase< Real, Device, Index, Organization >::bind(
-   typename Base::ValuesViewType values,
+   Base::ValuesViewType values,
    DiagonalOffsetsView diagonalOffsets,
    HostDiagonalOffsetsView hostDiagonalOffsets,
    IndexerType indexer )
@@ -29,7 +29,7 @@ MultidiagonalMatrixBase< Real, Device, Index, Organization >::bind(
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
 MultidiagonalMatrixBase< Real, Device, Index, Organization >::MultidiagonalMatrixBase(
-   typename Base::ValuesViewType values,
+   Base::ValuesViewType values,
    DiagonalOffsetsView diagonalOffsets,
    HostDiagonalOffsetsView hostDiagonalOffsets,
    IndexerType indexer )
@@ -763,8 +763,7 @@ MultidiagonalMatrixBase< Real, Device, Index, Organization >::getIndexer() -> In
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
 auto
-MultidiagonalMatrixBase< Real, Device, Index, Organization >::getDiagonalOffsets() const ->
-   typename DiagonalOffsetsView::ConstViewType
+MultidiagonalMatrixBase< Real, Device, Index, Organization >::getDiagonalOffsets() const -> DiagonalOffsetsView::ConstViewType
 {
    return this->diagonalOffsets;
 }

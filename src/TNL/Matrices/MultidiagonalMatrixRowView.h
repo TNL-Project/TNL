@@ -31,12 +31,12 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename ValuesView::RealType;
+   using RealType = ValuesView::RealType;
 
    /**
     * \brief The type used for matrix elements indexing.
     */
-   using IndexType = typename ValuesView::IndexType;
+   using IndexType = ValuesView::IndexType;
 
    /**
     * \brief Type of container view used for storing the matrix elements values.
@@ -58,12 +58,12 @@ public:
    /**
     * \brief Type of constant container view used for storing the matrix elements values.
     */
-   using ConstValuesViewType = typename ValuesViewType::ConstViewType;
+   using ConstValuesViewType = ValuesViewType::ConstViewType;
 
    /**
     * \brief Type of constant container view used for storing the column indexes of the matrix elements.
     */
-   using ConstDiagonalsOffsetsView = typename DiagonalsOffsetsView::ConstViewType;
+   using ConstDiagonalsOffsetsView = DiagonalsOffsetsView::ConstViewType;
 
    /**
     * \brief Type of constant sparse matrix row view.

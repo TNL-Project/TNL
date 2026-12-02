@@ -48,7 +48,7 @@ public:
    using ElementType = MemoryAccessBenchmarkTestElement< Size >;
    using ArrayType = TNL::Containers::Array< ElementType >;
    using PtrArrayType = TNL::Containers::Array< ElementType* >;
-   using ArrayView = typename ArrayType::ViewType;
+   using ArrayView = ArrayType::ViewType;
 
    MemoryAccessBenchmarkTestArray( std::uintptr_t size );
 

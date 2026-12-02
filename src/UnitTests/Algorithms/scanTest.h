@@ -24,12 +24,12 @@ class ScanTest : public ::testing::Test
 {
 protected:
    using ArrayType = Array;
-   using ValueType = typename ArrayType::ValueType;
-   using DeviceType = typename ArrayType::DeviceType;
-   using IndexType = typename ArrayType::IndexType;
+   using ValueType = ArrayType::ValueType;
+   using DeviceType = ArrayType::DeviceType;
+   using IndexType = ArrayType::IndexType;
    using ArrayView = Containers::ArrayView< ValueType, DeviceType, IndexType >;
    using VectorView = Containers::VectorView< ValueType, DeviceType, IndexType >;
-   using HostArrayType = typename ArrayType::template Self< ValueType, Devices::Sequential >;
+   using HostArrayType = ArrayType::template Self< ValueType, Devices::Sequential >;
 
    ArrayType a, b, c;
    ArrayView a_view, b_view, c_view;
@@ -186,7 +186,7 @@ TYPED_TEST_SUITE( ScanTest, ArrayTypes );
 
 TYPED_TEST( ScanTest, inclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -246,7 +246,7 @@ TYPED_TEST( ScanTest, inclusiveScan_zero_array )
 
 TYPED_TEST( ScanTest, inplaceInclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -294,7 +294,7 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_zero_array )
 
 TYPED_TEST( ScanTest, inclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = 0; i < this->size; i++ )
@@ -355,7 +355,7 @@ TYPED_TEST( ScanTest, inclusiveScan_constant_sequence )
 
 TYPED_TEST( ScanTest, inplaceInclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = 0; i < this->size; i++ )
@@ -404,7 +404,7 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_constant_sequence )
 
 TYPED_TEST( ScanTest, inclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = 0; i < this->size; i++ ) {
       this->input_host[ i ] = i;
@@ -426,7 +426,7 @@ TYPED_TEST( ScanTest, inclusiveScan_linear_sequence )
 
 TYPED_TEST( ScanTest, inplaceInclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = 0; i < this->size; i++ ) {
       this->input_host[ i ] = i;
@@ -446,7 +446,7 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_linear_sequence )
 
 TYPED_TEST( ScanTest, exclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -506,7 +506,7 @@ TYPED_TEST( ScanTest, exclusiveScan_zero_array )
 
 TYPED_TEST( ScanTest, inplaceExclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -554,7 +554,7 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_zero_array )
 
 TYPED_TEST( ScanTest, exclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = 0; i < this->size; i++ )
@@ -615,7 +615,7 @@ TYPED_TEST( ScanTest, exclusiveScan_constant_sequence )
 
 TYPED_TEST( ScanTest, inplaceExclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = 0; i < this->size; i++ )
@@ -664,7 +664,7 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_constant_sequence )
 
 TYPED_TEST( ScanTest, exclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = 0; i < this->size; i++ ) {
       this->input_host[ i ] = i;
@@ -686,7 +686,7 @@ TYPED_TEST( ScanTest, exclusiveScan_linear_sequence )
 
 TYPED_TEST( ScanTest, inplaceExclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = 0; i < this->size; i++ ) {
       this->input_host[ i ] = i;
@@ -740,7 +740,7 @@ TYPED_TEST( ScanTest, multiplication )
 
 TYPED_TEST( ScanTest, custom_begin_end )
 {
-   using IndexType = typename TestFixture::IndexType;
+   using IndexType = TestFixture::IndexType;
 
    const IndexType begin = 42;
    const IndexType end = this->size - begin;
@@ -774,7 +774,7 @@ TYPED_TEST( ScanTest, custom_begin_end )
 
 TYPED_TEST( ScanTest, empty_range )
 {
-   using IndexType = typename TestFixture::IndexType;
+   using IndexType = TestFixture::IndexType;
 
    this->input_host.setSize( 42 );
    this->input_host.setValue( 1 );
@@ -833,9 +833,9 @@ TYPED_TEST( ScanTest, vector_expression )
 // produces a visible mismatch.
 TYPED_TEST( ScanTest, lookback_kernel_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using IndexType = typename TestFixture::IndexType;
-   using DeviceType = typename TestFixture::DeviceType;
+   using ValueType = TestFixture::ValueType;
+   using IndexType = TestFixture::IndexType;
+   using DeviceType = TestFixture::DeviceType;
 
    // The fixture constrains maxGridSize to 3, which would route to the
    // three-phase path. Disable it so the lookback kernel is selected.
@@ -909,8 +909,8 @@ TYPED_TEST( ScanTest, lookback_kernel_linear_sequence )
 // fall back to scalar loads. This test exercises the fallback.
 TYPED_TEST( ScanTest, lookback_kernel_unaligned_begin )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using IndexType = typename TestFixture::IndexType;
+   using ValueType = TestFixture::ValueType;
+   using IndexType = TestFixture::IndexType;
 
    Backend::detail::MaxGridXSizeOverride maxGridSizeOverride( 0 );
 
@@ -957,8 +957,8 @@ TYPED_TEST( ScanTest, lookback_kernel_unaligned_begin )
 // misalignments.
 TYPED_TEST( ScanTest, lookback_kernel_unaligned_view )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using IndexType = typename TestFixture::IndexType;
+   using ValueType = TestFixture::ValueType;
+   using IndexType = TestFixture::IndexType;
 
    Backend::detail::MaxGridXSizeOverride maxGridSizeOverride( 0 );
 
@@ -1017,10 +1017,10 @@ TYPED_TEST( ScanTest, lookback_kernel_unaligned_view )
 // concurrent host threads, just not of the lookback kernel itself.
 TYPED_TEST( ScanTest, lookback_kernel_concurrent_host_threads )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ValueType = typename TestFixture::ValueType;
-   using IndexType = typename TestFixture::IndexType;
-   using HostArrayType = typename TestFixture::HostArrayType;
+   using ArrayType = TestFixture::ArrayType;
+   using ValueType = TestFixture::ValueType;
+   using IndexType = TestFixture::IndexType;
+   using HostArrayType = TestFixture::HostArrayType;
 
    Backend::detail::MaxGridXSizeOverride maxGridSizeOverride( 0 );
 
@@ -1064,10 +1064,10 @@ TYPED_TEST( ScanTest, lookback_kernel_concurrent_host_threads )
 // non-blocking single-block path.
 TYPED_TEST( ScanTest, inplaceExclusiveScan_nonblocking )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using ArrayType = typename TestFixture::ArrayType;
-   using HostArrayType = typename TestFixture::HostArrayType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using ArrayType = TestFixture::ArrayType;
+   using HostArrayType = TestFixture::HostArrayType;
 
    typename DeviceType::LaunchConfiguration launch_config;
    if constexpr( std::is_same_v< DeviceType, Devices::Cuda > )
@@ -1118,10 +1118,10 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_nonblocking )
 
 TYPED_TEST( ScanTest, inplaceInclusiveScan_nonblocking )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using ArrayType = typename TestFixture::ArrayType;
-   using HostArrayType = typename TestFixture::HostArrayType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using ArrayType = TestFixture::ArrayType;
+   using HostArrayType = TestFixture::HostArrayType;
 
    typename DeviceType::LaunchConfiguration launch_config;
    if constexpr( std::is_same_v< DeviceType, Devices::Cuda > )
@@ -1175,9 +1175,9 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_nonblocking )
 // restores `maxGridSize` first (mirroring `lookback_kernel_linear_sequence`).
 TYPED_TEST( ScanTest, inplaceScan_lookback_nonblocking )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using IndexType = typename TestFixture::IndexType;
-   using DeviceType = typename TestFixture::DeviceType;
+   using ValueType = TestFixture::ValueType;
+   using IndexType = TestFixture::IndexType;
+   using DeviceType = TestFixture::DeviceType;
 
    // the lookback kernel exists only on the GPU
    if constexpr( ! std::is_same_v< DeviceType, Devices::Cuda > )
@@ -1235,8 +1235,8 @@ TYPED_TEST( ScanTest, inplaceScan_lookback_nonblocking )
 // kernels is safe.
 TYPED_TEST( ScanTest, inplaceScan_multiple_streams )
 {
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
 
    if constexpr( std::is_same_v< DeviceType, Devices::Cuda > ) {
       for( int i = 0; i < this->size; i++ ) {

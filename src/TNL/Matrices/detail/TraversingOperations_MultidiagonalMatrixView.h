@@ -17,12 +17,12 @@ struct TraversingOperations< MultidiagonalMatrixView< Real, Device, Index, Organ
 : public TraversingOperationsBase< MultidiagonalMatrixView< Real, Device, Index, Organization > >
 {
    using MatrixView = MultidiagonalMatrixView< Real, Device, Index, Organization >;
-   using ConstMatrixView = typename MatrixView::ConstViewType;
-   using ValueType = typename MatrixView::RealType;
-   using DeviceType = typename MatrixView::DeviceType;
-   using IndexType = typename MatrixView::IndexType;
-   using RowView = typename MatrixView::RowView;
-   using ConstRowView = typename ConstMatrixView::ConstRowView;
+   using ConstMatrixView = MatrixView::ConstViewType;
+   using ValueType = MatrixView::RealType;
+   using DeviceType = MatrixView::DeviceType;
+   using IndexType = MatrixView::IndexType;
+   using RowView = MatrixView::RowView;
+   using ConstRowView = ConstMatrixView::ConstRowView;
 
    // TODO: `launchConfig` is accepted below only for consistency with the other matrix types and it is
    // not used. Most of it describes how threads are mapped to segments, but the rows of this matrix type

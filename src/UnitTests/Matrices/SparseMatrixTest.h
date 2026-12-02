@@ -33,37 +33,37 @@ TYPED_TEST_SUITE( MatrixTest, MatrixTypes );
 
 TYPED_TEST( MatrixTest, Constructors )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Constructors< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setDimensionsTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetDimensions< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setRowCapacitiesTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetRowCapacities< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setLikeTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetLike< MatrixType, MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setElementsTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using MatrixType = TestFixture::MatrixType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
 
    if constexpr(
       std::is_same_v< DeviceType, TNL::Devices::Sequential > || std::is_same_v< DeviceType, TNL::Devices::Host >
@@ -73,9 +73,9 @@ TYPED_TEST( MatrixTest, setElementsTest )
 
 TYPED_TEST( MatrixTest, setElementsFromVectorTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using MatrixType = TestFixture::MatrixType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
 
    // the test creates a symmetric matrix which requires atomic operations on GPU
    if constexpr(
@@ -86,42 +86,42 @@ TYPED_TEST( MatrixTest, setElementsFromVectorTest )
 
 TYPED_TEST( MatrixTest, resetTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Reset< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, getRowTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_GetRow< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, setElementTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SetElement< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, addElementTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_AddElement< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, findElementTest )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_FindElement< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, forElements )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    // SortedSegments have huge memory requirements for building traversing kernels so we just skip them
    if constexpr( ! TNL::Algorithms::Segments::isSortedSegments_v< typename MatrixType::SegmentsType > )
@@ -130,7 +130,7 @@ TYPED_TEST( MatrixTest, forElements )
 
 TYPED_TEST( MatrixTest, forElementsIf )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    // SortedSegments have huge memory requirements for building traversing kernels so we just skip them
    if constexpr( ! TNL::Algorithms::Segments::isSortedSegments_v< typename MatrixType::SegmentsType > )
@@ -139,7 +139,7 @@ TYPED_TEST( MatrixTest, forElementsIf )
 
 TYPED_TEST( MatrixTest, forElementsWithArray )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    // SortedSegments have huge memory requirements for building traversing kernels so we just skip them
    if constexpr( ! TNL::Algorithms::Segments::isSortedSegments_v< typename MatrixType::SegmentsType > )
@@ -148,7 +148,7 @@ TYPED_TEST( MatrixTest, forElementsWithArray )
 
 TYPED_TEST( MatrixTest, forRows )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    // SortedSegments have huge memory requirements for building traversing kernels so we just skip them
    if constexpr( ! TNL::Algorithms::Segments::isSortedSegments_v< typename MatrixType::SegmentsType > )
@@ -157,7 +157,7 @@ TYPED_TEST( MatrixTest, forRows )
 
 TYPED_TEST( MatrixTest, reduceRows )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    // SortedSegments have huge memory requirements for building reduction kernels so we just skip them
    if constexpr( ! TNL::Algorithms::Segments::isSortedSegments_v< typename MatrixType::SegmentsType > )
@@ -166,28 +166,28 @@ TYPED_TEST( MatrixTest, reduceRows )
 
 TYPED_TEST( MatrixTest, sortColumnIndexes )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SortColumnIndexes< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, saveAndLoad )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_SaveAndLoad< MatrixType >( saveAndLoadFileName );
 }
 
 TYPED_TEST( MatrixTest, getTransposition )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_getTransposition< MatrixType >();
 }
 
 TYPED_TEST( MatrixTest, comparison )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Comparison< MatrixType >();
 }

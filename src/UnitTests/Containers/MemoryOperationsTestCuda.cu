@@ -24,7 +24,7 @@ TYPED_TEST_SUITE( MemoryOperationsTest, ValueTypes );
 
 TYPED_TEST( MemoryOperationsTest, allocateMemory_cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Cuda< ValueType >;
 
    Allocator allocator;
@@ -38,7 +38,7 @@ TYPED_TEST( MemoryOperationsTest, allocateMemory_cuda )
 
 TYPED_TEST( MemoryOperationsTest, setElement_cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Cuda< ValueType >;
 
    Allocator allocator;

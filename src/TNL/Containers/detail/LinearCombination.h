@@ -62,23 +62,22 @@ struct LinearCombinationReturnType
 template< typename Coefficients, typename VectorsWrapper, typename CoefficientIndex, typename Size >
 class LinearCombinationReturnType< Coefficients, VectorsWrapper, CoefficientIndex, Size, std::integral_constant< bool, false > >
 {
-   using CurrentVectorType = typename VectorsWrapper::template VectorType< CoefficientIndex::value >;
+   using CurrentVectorType = VectorsWrapper::template VectorType< CoefficientIndex::value >;
    using MultipliedType = decltype( Coefficients::getValue( CoefficientIndex::value ) * std::declval< CurrentVectorType >() );
-   using RemainingCombinationType = typename LinearCombinationReturnType<
+   using RemainingCombinationType = LinearCombinationReturnType<
       Coefficients,
       VectorsWrapper,
       std::integral_constant< std::size_t, CoefficientIndex::value + 1 > >::type;
 
 public:
    using type =
-      typename MergeLinearCombinationTypes< MultipliedType, RemainingCombinationType, typename CurrentVectorType::RealType >::
-         type;
+      MergeLinearCombinationTypes< MultipliedType, RemainingCombinationType, typename CurrentVectorType::RealType >::type;
 };
 
 template< typename Coefficients, typename VectorsWrapper, typename CoefficientIndex, typename Size >
 struct LinearCombinationReturnType< Coefficients, VectorsWrapper, CoefficientIndex, Size, std::integral_constant< bool, true > >
 {
-   using type = typename LinearCombinationReturnType<
+   using type = LinearCombinationReturnType<
       Coefficients,
       VectorsWrapper,
       std::integral_constant< std::size_t, CoefficientIndex::value + 1 > >::type;
@@ -92,7 +91,7 @@ class LinearCombinationReturnType<
    std::integral_constant< std::size_t, CoefficientIndex::value + 1 >,
    std::integral_constant< bool, false > >
 {
-   using CurrentVectorType = typename VectorsWrapper::template VectorType< CoefficientIndex::value >;
+   using CurrentVectorType = VectorsWrapper::template VectorType< CoefficientIndex::value >;
 
 public:
    using type = decltype( Coefficients::getValue( CoefficientIndex::value ) * std::declval< CurrentVectorType >() );
@@ -106,10 +105,10 @@ class LinearCombinationReturnType<
    std::integral_constant< std::size_t, CoefficientIndex::value + 1 >,
    std::integral_constant< bool, true > >
 {
-   using CurrentVectorType = typename VectorsWrapper::template VectorType< CoefficientIndex::value >;
+   using CurrentVectorType = VectorsWrapper::template VectorType< CoefficientIndex::value >;
 
 public:
-   using type = typename CurrentVectorType::RealType;
+   using type = CurrentVectorType::RealType;
 };
 
 template<
@@ -122,8 +121,8 @@ struct LinearCombinationEvaluation
    constexpr static auto
    evaluate( const Vector& v, const OtherVectors&... others )
    {
-      using ValueType = typename Vector::RealType;
-      using AuxResultType = typename LinearCombinationReturnType<
+      using ValueType = Vector::RealType;
+      using AuxResultType = LinearCombinationReturnType<
          Coefficients,
          VectorTypesWrapper< OtherVectors... >,
          std::integral_constant< std::size_t, CoefficientIndex::value + 1 > >::type;
@@ -152,8 +151,8 @@ struct LinearCombinationEvaluation
    constexpr static auto
    evaluate( const std::array< Vector, Size::value >& vectors )
    {
-      using ValueType = typename Vector::RealType;
-      using AuxResultType = typename LinearCombinationReturnType<
+      using ValueType = Vector::RealType;
+      using AuxResultType = LinearCombinationReturnType<
          Coefficients,
          ConstantVectorTypesWrapper< Vector >,
          std::integral_constant< std::size_t, CoefficientIndex::value + 1 > >::type;

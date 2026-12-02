@@ -29,12 +29,12 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename ValuesView::RealType;
+   using RealType = ValuesView::RealType;
 
    /**
     * \brief The type used for matrix elements indexing.
     */
-   using IndexType = typename SegmentView::IndexType;
+   using IndexType = SegmentView::IndexType;
 
    /**
     * \brief Type representing matrix row format.
@@ -49,7 +49,7 @@ public:
    /**
     * \brief Type of constant container view used for storing the matrix elements values.
     */
-   using ConstValuesViewType = typename ValuesViewType::ConstViewType;
+   using ConstValuesViewType = ValuesViewType::ConstViewType;
 
    /**
     * \brief Type of dense matrix row view.

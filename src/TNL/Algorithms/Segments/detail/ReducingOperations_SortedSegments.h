@@ -18,10 +18,10 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
 : public ReducingOperationsBase< SortedSegmentsView< EmbeddedSegmentsView_ > >
 {
    using EmbeddedSegmentsView = EmbeddedSegmentsView_;
-   using DeviceType = typename EmbeddedSegmentsView::DeviceType;
-   using IndexType = typename EmbeddedSegmentsView::IndexType;
+   using DeviceType = EmbeddedSegmentsView::DeviceType;
+   using IndexType = EmbeddedSegmentsView::IndexType;
    using ViewType = SortedSegmentsView< EmbeddedSegmentsView_ >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    template<
       typename IndexBegin,
@@ -29,7 +29,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -41,7 +41,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       const Value& identity,
       const LaunchConfiguration& launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
 
       if( end <= begin )
          return;
@@ -173,7 +173,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexes(
       const ConstViewType& segments,
@@ -184,7 +184,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       const Value& identity,
       const LaunchConfiguration& launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
 
       if( segmentIndexes.getSize() == 0 )
          return;
@@ -237,7 +237,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -249,7 +249,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       const Value& identity,
       const LaunchConfiguration& launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
 
       if( end <= begin )
          return;
@@ -345,7 +345,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
 
       if( segmentIndexes.getSize() == 0 )
          return;
@@ -422,7 +422,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
       using VectorType = Containers::Vector< IndexType, DeviceType, IndexType >;
 
       if( end <= begin )
@@ -492,7 +492,7 @@ struct ReducingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       const Value& identity,
       LaunchConfiguration launchConfig )
    {
-      using ReturnType = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType;
       using VectorType = Containers::Vector< IndexType, DeviceType, IndexType >;
 
       if( end <= begin )

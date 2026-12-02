@@ -55,7 +55,7 @@ MatrixBase< Real, Device, Index, MatrixType, Organization >::getColumns() const
 
 template< typename Real, typename Device, typename Index, typename MatrixType, ElementsOrganization Organization >
 __cuda_callable__
-const typename MatrixBase< Real, Device, Index, MatrixType, Organization >::ValuesViewType&
+const MatrixBase< Real, Device, Index, MatrixType, Organization >::ValuesViewType&
 MatrixBase< Real, Device, Index, MatrixType, Organization >::getValues() const
 {
    return this->values;
@@ -63,7 +63,7 @@ MatrixBase< Real, Device, Index, MatrixType, Organization >::getValues() const
 
 template< typename Real, typename Device, typename Index, typename MatrixType, ElementsOrganization Organization >
 __cuda_callable__
-typename MatrixBase< Real, Device, Index, MatrixType, Organization >::ValuesViewType&
+MatrixBase< Real, Device, Index, MatrixType, Organization >::ValuesViewType&
 MatrixBase< Real, Device, Index, MatrixType, Organization >::getValues()
 {
    return this->values;

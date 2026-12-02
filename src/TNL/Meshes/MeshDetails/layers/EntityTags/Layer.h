@@ -23,9 +23,9 @@ class Layer
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
 
 public:
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using EntityTagsArrayType = typename MeshTraitsType::EntityTagsArrayType;
-   using TagType = typename MeshTraitsType::EntityTagType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using EntityTagsArrayType = MeshTraitsType::EntityTagsArrayType;
+   using TagType = MeshTraitsType::EntityTagType;
    using OrderingArray = Containers::Array< GlobalIndexType, Device, GlobalIndexType >;
 
    Layer() = default;
@@ -64,13 +64,13 @@ public:
       ghostsOffset = entitiesCount;
    }
 
-   [[nodiscard]] typename EntityTagsArrayType::ViewType
+   [[nodiscard]] EntityTagsArrayType::ViewType
    getEntityTagsView( DimensionTag )
    {
       return tags.getView();
    }
 
-   [[nodiscard]] typename EntityTagsArrayType::ConstViewType
+   [[nodiscard]] EntityTagsArrayType::ConstViewType
    getEntityTagsView( DimensionTag ) const
    {
       return tags.getConstView();
@@ -152,8 +152,8 @@ public:
       // TODO: parallelize directly on the device
       else {
          using EntityTagsHostArray =
-            typename EntityTagsArrayType::template Self< typename EntityTagsArrayType::ValueType, Devices::Host >;
-         using OrderingHostArray = typename OrderingArray::template Self< typename OrderingArray::ValueType, Devices::Host >;
+            EntityTagsArrayType::template Self< typename EntityTagsArrayType::ValueType, Devices::Host >;
+         using OrderingHostArray = OrderingArray::template Self< typename OrderingArray::ValueType, Devices::Host >;
 
          EntityTagsHostArray hostTags;
          OrderingHostArray hostBoundaryIndices;
@@ -242,8 +242,8 @@ template< typename MeshConfig, typename Device, typename DimensionTag >
 class Layer< MeshConfig, Device, DimensionTag, false >
 {
 protected:
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using TagType = typename MeshTraits< MeshConfig, Device >::EntityTagsArrayType::ValueType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using TagType = MeshTraits< MeshConfig, Device >::EntityTagsArrayType::ValueType;
 
    Layer() = default;
    explicit Layer( const Layer& other ) = default;

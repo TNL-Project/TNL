@@ -67,7 +67,7 @@ reduceSegments_AdaptiveCSR(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr int BlockSize = detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::BlockSize();
    constexpr int WarpSize = Backend::getWarpSize();
    constexpr int WarpsCount = detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::WarpsCount();
@@ -210,7 +210,7 @@ reduceSegments_AdaptiveCSR_WithArgument(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr int BlockSize = detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::BlockSize();
    constexpr int WarpSize = Backend::getWarpSize();
    constexpr int WarpsCount = detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::WarpsCount();

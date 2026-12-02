@@ -14,7 +14,7 @@ template< typename Segments, typename T >
 std::ostream&
 operator<<( std::ostream& str, const Segments& segments )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    auto segmentsCount = segments.getSegmentCount();
    str << " [";
    for( IndexType segmentIdx = 0; segmentIdx < segmentsCount; segmentIdx++ ) {
@@ -43,8 +43,8 @@ template< typename SegmentsView, typename Fetch >
 std::ostream&
 operator<<( std::ostream& str, const SegmentsPrinter< SegmentsView, Fetch >& printer )
 {
-   using IndexType = typename SegmentsView::IndexType;
-   using DeviceType = typename SegmentsView::DeviceType;
+   using IndexType = SegmentsView::IndexType;
+   using DeviceType = SegmentsView::DeviceType;
 
    using ValueType = decltype( printer.fetch( IndexType() ) );
 

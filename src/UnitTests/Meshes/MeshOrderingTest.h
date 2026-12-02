@@ -35,9 +35,9 @@ void
 buildTriangleMesh( Mesh< TestTriangleMeshConfig, Device >& mesh )
 {
    using TriangleMesh = Mesh< TestTriangleMeshConfig, Device >;
-   using TriangleMeshEntityType = typename TriangleMesh::template EntityType< 2 >;
-   using EdgeMeshEntityType = typename TriangleMesh::template EntityType< 1 >;
-   using VertexMeshEntityType = typename TriangleMesh::template EntityType< 0 >;
+   using TriangleMeshEntityType = TriangleMesh::template EntityType< 2 >;
+   using EdgeMeshEntityType = TriangleMesh::template EntityType< 1 >;
+   using VertexMeshEntityType = TriangleMesh::template EntityType< 0 >;
 
    static_assert(
       TriangleMeshEntityType::template SubentityTraits< 1 >::storageEnabled,
@@ -58,7 +58,7 @@ buildTriangleMesh( Mesh< TestTriangleMeshConfig, Device >& mesh )
       VertexMeshEntityType::template SuperentityTraits< 1 >::storageEnabled,
       "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, double > > );
 
    /****
@@ -112,7 +112,7 @@ testMesh(
    const PermutationArray& cellPermutation )
 {
    using MeshType = Mesh< TestTriangleMeshConfig, Devices::Host >;
-   using PointType = typename MeshType::PointType;
+   using PointType = MeshType::PointType;
 
    ASSERT_EQ( vertexPermutation.getSize(), 4 );
    ASSERT_EQ( edgePermutation.getSize(), 5 );

@@ -17,11 +17,11 @@ ChunkedEllpackView< Device, Index, Organization >::ChunkedEllpackView(
    Index numberOfSlices,
    Index chunksInSlice,
    Index desiredChunkSize,
-   typename Base::OffsetsView segmentToChunkMapping,
-   typename Base::OffsetsView segmentToSliceMapping,
-   typename Base::OffsetsView chunksToSegmentsMapping,
-   typename Base::OffsetsView segmentPointers,
-   typename Base::SliceInfoContainerView slices )
+   Base::OffsetsView segmentToChunkMapping,
+   Base::OffsetsView segmentToSliceMapping,
+   Base::OffsetsView chunksToSegmentsMapping,
+   Base::OffsetsView segmentPointers,
+   Base::SliceInfoContainerView slices )
 : Base(
      size,
      storageSize,
@@ -55,7 +55,7 @@ ChunkedEllpackView< Device, Index, Organization >::bind( ChunkedEllpackView view
 
 template< typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
-typename ChunkedEllpackView< Device, Index, Organization >::ViewType
+ChunkedEllpackView< Device, Index, Organization >::ViewType
 ChunkedEllpackView< Device, Index, Organization >::getView()
 {
    return {

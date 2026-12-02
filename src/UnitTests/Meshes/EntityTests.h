@@ -92,7 +92,7 @@ template< int Dimension, typename Mesh >
 void
 testEntities( const Mesh& mesh )
 {
-   using Index = typename Mesh::GlobalIndexType;
+   using Index = Mesh::GlobalIndexType;
    const Index entitiesCount = mesh.template getEntitiesCount< Dimension >();
    for( Index i = 0; i < entitiesCount; i++ ) {
       const auto entity = mesh.template getEntity< Dimension >( i );

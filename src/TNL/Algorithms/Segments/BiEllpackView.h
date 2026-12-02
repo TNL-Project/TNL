@@ -56,11 +56,7 @@ public:
 
    //! \brief Constructor that initializes segments based on all necessary data.
    __cuda_callable__
-   BiEllpackView(
-      Index size,
-      Index storageSize,
-      typename Base::OffsetsView segmentsPermutation,
-      typename Base::OffsetsView groupPointers );
+   BiEllpackView( Index size, Index storageSize, Base::OffsetsView segmentsPermutation, Base::OffsetsView groupPointers );
 
    //! \brief Copy-assignment operator.
    BiEllpackView&

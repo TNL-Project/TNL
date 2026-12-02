@@ -78,10 +78,10 @@ call_with_unshifted_indices( const SizesHolder& begins, Func&& f, Indices&&... i
 
 template< typename StridesHolder, typename Overlaps, typename... Indices >
 __cuda_callable__
-typename StridesHolder::IndexType
+StridesHolder::IndexType
 getStorageIndex( const StridesHolder& strides, const Overlaps& overlaps, Indices&&... indices )
 {
-   using Index = typename StridesHolder::IndexType;
+   using Index = StridesHolder::IndexType;
 
    Index result = 0;
    TNL::Algorithms::staticFor< std::size_t, 0, StridesHolder::getDimension() >(
@@ -104,10 +104,10 @@ getStorageIndex( const StridesHolder& strides, const Overlaps& overlaps, Indices
 
 template< typename SizesHolder, typename Overlaps >
 __cuda_callable__
-typename SizesHolder::IndexType
+SizesHolder::IndexType
 getStorageSize( const SizesHolder& sizes, const Overlaps& overlaps )
 {
-   using Index = typename SizesHolder::IndexType;
+   using Index = SizesHolder::IndexType;
 
    Index result = 0;
    TNL::Algorithms::staticFor< std::size_t, 0, SizesHolder::getDimension() >(
@@ -147,7 +147,7 @@ getStaticStorageSize( const SizesHolder& sizes )
 // Note: If SizesHolder has a dynamic size (i.e. static size = 0), then
 // all strides crossing this axis are also dynamic (i.e. the product yields 0).
 template< typename Permutation, typename SizesHolder, std::size_t idx >
-constexpr typename SizesHolder::IndexType
+constexpr SizesHolder::IndexType
 compute_static_stride()
 {
    if constexpr( idx >= SizesHolder::getDimension() - 1 ) {
@@ -166,10 +166,10 @@ compute_static_stride()
 }
 
 template< std::size_t idx, typename Permutation, typename SizesHolder, typename Overlaps >
-constexpr typename SizesHolder::IndexType
+constexpr SizesHolder::IndexType
 compute_dynamic_stride( const SizesHolder& sizes, const Overlaps& overlaps )
 {
-   using Index = typename SizesHolder::IndexType;
+   using Index = SizesHolder::IndexType;
 
    if constexpr( idx >= SizesHolder::getDimension() - 1 ) {
       return 1;
@@ -215,6 +215,6 @@ struct make_strides_impl< Permutation, SizesHolder, std::index_sequence< idx... 
 };
 
 template< typename Permutation, typename SizesHolder >
-using make_strides_holder = typename make_strides_impl< Permutation, SizesHolder >::type;
+using make_strides_holder = make_strides_impl< Permutation, SizesHolder >::type;
 
 }  // namespace TNL::Containers::detail

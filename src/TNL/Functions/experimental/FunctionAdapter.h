@@ -22,8 +22,8 @@ class FunctionAdapter
 public:
    using FunctionType = Function;
    using MeshType = Mesh;
-   using RealType = typename FunctionType::RealType;
-   using IndexType = typename MeshType::GlobalIndexType;
+   using RealType = FunctionType::RealType;
+   using IndexType = MeshType::GlobalIndexType;
    // typedef typename FunctionType::PointType PointType;
 
    template< typename MeshPointer >
@@ -56,9 +56,9 @@ class FunctionAdapter< Mesh, Function, SpaceDomain >
 public:
    using FunctionType = Function;
    using MeshType = Mesh;
-   using RealType = typename FunctionType::RealType;
-   using IndexType = typename MeshType::GlobalIndexType;
-   using PointType = typename FunctionType::PointType;
+   using RealType = FunctionType::RealType;
+   using IndexType = MeshType::GlobalIndexType;
+   using PointType = FunctionType::PointType;
 
    template< typename MeshPointer >
    static bool
@@ -91,9 +91,9 @@ class FunctionAdapter< Mesh, Function, NonspaceDomain >
 public:
    using FunctionType = Function;
    using MeshType = Mesh;
-   using RealType = typename FunctionType::RealType;
-   using IndexType = typename MeshType::GlobalIndexType;
-   using PointType = typename FunctionType::PointType;
+   using RealType = FunctionType::RealType;
+   using IndexType = MeshType::GlobalIndexType;
+   using PointType = FunctionType::PointType;
 
    template< typename MeshPointer >
    static bool

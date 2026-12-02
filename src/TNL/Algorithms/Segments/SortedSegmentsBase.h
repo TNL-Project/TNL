@@ -28,20 +28,20 @@ class SortedSegmentsBase
 public:
    using EmbeddedSegmentsView = EmbeddedSegmentsView_;
 
-   using EmbeddedSegmentsConstView = typename EmbeddedSegmentsView::ConstViewType;
+   using EmbeddedSegmentsConstView = EmbeddedSegmentsView::ConstViewType;
 
    //! \brief The device where the segments are operating.
-   using DeviceType = typename EmbeddedSegmentsView::DeviceType;
+   using DeviceType = EmbeddedSegmentsView::DeviceType;
 
    //! \brief The type used for indexing of segments elements.
-   using IndexType = typename EmbeddedSegmentsView::IndexType;
+   using IndexType = EmbeddedSegmentsView::IndexType;
 
    //! \brief Accessor type for one particular segment.
-   using SegmentViewType = typename EmbeddedSegmentsView::SegmentViewType;
+   using SegmentViewType = EmbeddedSegmentsView::SegmentViewType;
 
-   using PermutationView = typename Containers::VectorView< IndexType, DeviceType, IndexType >;
+   using PermutationView = Containers::VectorView< IndexType, DeviceType, IndexType >;
 
-   using ConstPermutationView = typename Containers::VectorView< std::add_const_t< IndexType >, DeviceType, IndexType >;
+   using ConstPermutationView = Containers::VectorView< std::add_const_t< IndexType >, DeviceType, IndexType >;
 
    //! \brief Returns the data layout (it is always row-major order).
    [[nodiscard]] static constexpr ElementsOrganization

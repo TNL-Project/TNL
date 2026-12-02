@@ -18,10 +18,10 @@ template< typename Device, typename Index >
 struct TraversingOperations< CSRView< Device, Index > > : public TraversingOperationsBase< CSRView< Device, Index > >
 {
    using ViewType = CSRView< Device, Index >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename ViewType::ConstOffsetsView;
+   using ConstOffsetsView = ViewType::ConstOffsetsView;
 
    /**
     * \brief Resolves the `Default` mapping of `launchConfig` in place
@@ -316,7 +316,7 @@ struct TraversingOperations< CSRView< Device, Index > > : public TraversingOpera
                      Backend::launchKernelAsync(
                         kernel, launchConfig, blockOffset, segments.getOffsets(), segmentIndexesView, function );
                   };
-                  using ArrayView = typename Array::ConstViewType;
+                  using ArrayView = Array::ConstViewType;
                   using F = std::remove_reference_t< Function >;
                   dispatchThreadsPerSegment< 1, 2, 4, 8, 16, 32, 64 >(
                      launchConfig.getThreadsPerSegmentCount(),

@@ -127,15 +127,11 @@ struct ParallelExecutorDeviceDispatch
 {
    template< typename Begins, typename Ends, typename Func >
    void
-   operator()(
-      const Begins& begins,
-      const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
-      Func f )
+   operator()( const Begins& begins, const Ends& ends, const Device::LaunchConfiguration& launch_configuration, Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 3, Index >;
 
       auto kernel = [ = ]( const MultiIndex& i )
@@ -167,7 +163,7 @@ struct ParallelExecutorDeviceDispatch< Permutation, Devices::Cuda >
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 3, Index >;
 
       auto kernel = [ = ] __cuda_callable__( const MultiIndex& i )
@@ -195,11 +191,7 @@ struct ParallelExecutor
 {
    template< typename Begins, typename Ends, typename Func >
    void
-   operator()(
-      const Begins& begins,
-      const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
-      Func f )
+   operator()( const Begins& begins, const Ends& ends, const Device::LaunchConfiguration& launch_configuration, Func f )
    {
       ParallelExecutorDeviceDispatch< Permutation, Device > dispatch;
       dispatch( begins, ends, launch_configuration, f );
@@ -211,15 +203,11 @@ struct ParallelExecutor< Permutation, Device, IndexTag< 3 > >
 {
    template< typename Begins, typename Ends, typename Func >
    void
-   operator()(
-      const Begins& begins,
-      const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
-      Func f )
+   operator()( const Begins& begins, const Ends& ends, const Device::LaunchConfiguration& launch_configuration, Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 3, Index >;
 
       // nvcc does not like nested __cuda_callable__ and normal lambdas...
@@ -244,15 +232,11 @@ struct ParallelExecutor< Permutation, Device, IndexTag< 2 > >
 {
    template< typename Begins, typename Ends, typename Func >
    void
-   operator()(
-      const Begins& begins,
-      const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
-      Func f )
+   operator()( const Begins& begins, const Ends& ends, const Device::LaunchConfiguration& launch_configuration, Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 2, Index >;
 
       // nvcc does not like nested __cuda_callable__ and normal lambdas...
@@ -275,15 +259,11 @@ struct ParallelExecutor< Permutation, Device, IndexTag< 1 > >
 {
    template< typename Begins, typename Ends, typename Func >
    void
-   operator()(
-      const Begins& begins,
-      const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
-      Func f )
+   operator()( const Begins& begins, const Ends& ends, const Device::LaunchConfiguration& launch_configuration, Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
 
       const Index begin = begins.template getSize< get< 0 >( Permutation{} ) >();
       const Index end = ends.template getSize< get< 0 >( Permutation{} ) >();
@@ -297,11 +277,7 @@ struct ExecutorDispatcher
 {
    template< typename Begins, typename Ends, typename Func >
    void
-   operator()(
-      const Begins& begins,
-      const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
-      Func f )
+   operator()( const Begins& begins, const Ends& ends, const Device::LaunchConfiguration& launch_configuration, Func f )
    {
       SequentialExecutor< Permutation >()( begins, ends, f );
    }

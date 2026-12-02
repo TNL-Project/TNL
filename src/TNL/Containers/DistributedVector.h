@@ -20,7 +20,7 @@ template<
    typename Real,
    typename Device = Devices::Host,
    typename Index = int,
-   typename Allocator = typename Allocators::Default< Device >::template Allocator< Real > >
+   typename Allocator = Allocators::Default< Device >::template Allocator< Real > >
 class DistributedVector : public DistributedArray< Real, Device, Index, Allocator >
 {
    using BaseType = DistributedArray< Real, Device, Index, Allocator >;
@@ -42,7 +42,7 @@ public:
       typename _Real,
       typename _Device = Device,
       typename _Index = Index,
-      typename _Allocator = typename Allocators::Default< _Device >::template Allocator< _Real > >
+      typename _Allocator = Allocators::Default< _Device >::template Allocator< _Real > >
    using Self = DistributedVector< _Real, _Device, _Index, _Allocator >;
 
    // inherit all constructors from DistributedArray

@@ -31,7 +31,7 @@ struct MeshEntitiesFPMAWriter
    static void
    exec( const Mesh& mesh, std::ostream& str )
    {
-      using Index = typename Mesh::GlobalIndexType;
+      using Index = Mesh::GlobalIndexType;
 
       const Index entitiesCount = mesh.template getEntitiesCount< EntityDimension >();
       str << '\n' << entitiesCount;

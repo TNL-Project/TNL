@@ -35,10 +35,10 @@ public:
    using ValueType = Value;
    using DeviceType = Device;
    using IndexType = gko::size_type;
-   using AllocatorType = typename Allocators::Default< Device >::template Allocator< ValueType >;
+   using AllocatorType = Allocators::Default< Device >::template Allocator< ValueType >;
 
    using ViewType = Containers::VectorView< RealType, DeviceType, IndexType >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    /**
     * \brief Bind or copy data into a new `GinkgoVector` object.

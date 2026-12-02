@@ -32,11 +32,11 @@ planarCorrection( const Mesh< MeshConfig, Devices::Host >& inMesh )
 
    using PolygonMesh = Mesh< MeshConfig, Devices::Host >;
    using MeshBuilder = MeshBuilder< PolygonMesh >;
-   using NeighborCountsArray = typename MeshBuilder::NeighborCountsArray;
-   using GlobalIndexType = typename PolygonMesh::GlobalIndexType;
-   using LocalIndexType = typename PolygonMesh::LocalIndexType;
-   using PointType = typename PolygonMesh::PointType;
-   using RealType = typename PolygonMesh::RealType;
+   using NeighborCountsArray = MeshBuilder::NeighborCountsArray;
+   using GlobalIndexType = PolygonMesh::GlobalIndexType;
+   using LocalIndexType = PolygonMesh::LocalIndexType;
+   using PointType = PolygonMesh::PointType;
+   using RealType = PolygonMesh::RealType;
    using EntityDecomposer = EntityDecomposer< MeshConfig, Topologies::Polygon, DecomposerVersion >;
    constexpr int CellDimension = PolygonMesh::getMeshDimension();
 
@@ -162,11 +162,11 @@ planarCorrection( const Mesh< MeshConfig, Devices::Host >& inMesh )
 
    using PolyhedronMesh = Mesh< MeshConfig, Devices::Host >;
    using MeshBuilder = MeshBuilder< PolyhedronMesh >;
-   using NeighborCountsArray = typename MeshBuilder::NeighborCountsArray;
-   using GlobalIndexType = typename PolyhedronMesh::GlobalIndexType;
-   using LocalIndexType = typename PolyhedronMesh::LocalIndexType;
-   using PointType = typename PolyhedronMesh::PointType;
-   using RealType = typename PolyhedronMesh::RealType;
+   using NeighborCountsArray = MeshBuilder::NeighborCountsArray;
+   using GlobalIndexType = PolyhedronMesh::GlobalIndexType;
+   using LocalIndexType = PolyhedronMesh::LocalIndexType;
+   using PointType = PolyhedronMesh::PointType;
+   using RealType = PolyhedronMesh::RealType;
    using EntityDecomposer = EntityDecomposer< MeshConfig, Topologies::Polygon, DecomposerVersion >;
    constexpr int CellDimension = PolyhedronMesh::getMeshDimension();
    constexpr int FaceDimension = CellDimension - 1;

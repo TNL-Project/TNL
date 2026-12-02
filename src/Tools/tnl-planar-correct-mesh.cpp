@@ -222,7 +222,7 @@ triangulateMesh(
 {
    const auto planarMesh = getPlanarMeshHelper( mesh, decompositionType );
    using PlanarMesh = decltype( planarMesh );
-   using CellTopology = typename PlanarMesh::Cell::EntityTopology;
+   using CellTopology = PlanarMesh::Cell::EntityTopology;
    return PlanarMeshWriter< CellTopology >::exec( planarMesh, outputFileName, outputFormat );
 }
 

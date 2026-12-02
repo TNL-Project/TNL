@@ -10,10 +10,7 @@ namespace TNL::Matrices {
 
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
-DenseMatrixView< Real, Device, Index, Organization >::DenseMatrixView(
-   Index rows,
-   Index columns,
-   typename Base::ValuesViewType values )
+DenseMatrixView< Real, Device, Index, Organization >::DenseMatrixView( Index rows, Index columns, Base::ValuesViewType values )
 : Base( rows, columns, std::move( values ) )
 {}
 

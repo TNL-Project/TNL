@@ -72,9 +72,9 @@ createAntiDiagonalMatrix( typename TestType::IndexType size ) -> TNL::Matrices::
    typename TestType::DeviceType,
    typename TestType::IndexType >
 {
-   using Real = typename TestType::RealType;
-   using Device = typename TestType::DeviceType;
-   using Index = typename TestType::IndexType;
+   using Real = TestType::RealType;
+   using Device = TestType::DeviceType;
+   using Index = TestType::IndexType;
 
    detail::AntiDiagonalRowLengths< Index > rowLengths;
    detail::AntiDiagonalMatrixElements< Real, Index > matrixElements;
@@ -85,9 +85,9 @@ template< typename TestType >
 void
 test_forElements_Range()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
 
    const Index size = 5;
@@ -136,9 +136,9 @@ template< typename TestType >
 void
 test_forAllElements()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
 
    const Index size = 5;
@@ -183,13 +183,13 @@ template< typename TestType >
 void
 test_forRows()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
    using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( static_cast< Index >( 5 ) ) );
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    const Index size = 5;
    auto matrix = createAntiDiagonalMatrix< TestType >( size );
@@ -237,13 +237,13 @@ template< typename TestType >
 void
 test_forAllRows()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using VectorType = TNL::Containers::Vector< Real, Device, Index >;
    using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( static_cast< Index >( 5 ) ) );
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    const Index size = 5;
    auto matrix = createAntiDiagonalMatrix< TestType >( size );
@@ -293,13 +293,13 @@ template< typename TestType >
 void
 test_variantsWithRowIndexesAndConditions()
 {
-   using Real = typename TestType::RealType;
-   using Index = typename TestType::IndexType;
-   using Device = typename TestType::DeviceType;
+   using Real = TestType::RealType;
+   using Index = TestType::IndexType;
+   using Device = TestType::DeviceType;
    using RealVector = TNL::Containers::Vector< Real, Device, Index >;
    using IndexVector = TNL::Containers::Vector< Index, Device, Index >;
    using MatrixType = decltype( createAntiDiagonalMatrix< TestType >( static_cast< Index >( 6 ) ) );
-   using RowView = typename MatrixType::RowView;
+   using RowView = MatrixType::RowView;
 
    const Index size = 6;
    auto matrix = createAntiDiagonalMatrix< TestType >( size );

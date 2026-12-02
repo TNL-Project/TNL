@@ -76,7 +76,7 @@ struct SegmentsBenchmark
    TNLBenchmarks( const HostVector& hostSegmentsSizes, TNL::Benchmarks::Benchmark& benchmark, const TNL::String& segmentsType )
    {
       using IndexVector = TNL::Containers::Vector< Index, Device, Index >;
-      using IndexAllocator = typename TNL::Allocators::Default< Device >::template Allocator< Index >;
+      using IndexAllocator = TNL::Allocators::Default< Device >::template Allocator< Index >;
       using SegmentsType = Segments< Device, Index, IndexAllocator >;
 
       IndexVector segmentsSizes( hostSegmentsSizes );  // NOLINT(performance-unnecessary-copy-initialization)

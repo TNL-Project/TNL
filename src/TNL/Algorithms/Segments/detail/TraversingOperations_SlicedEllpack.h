@@ -17,10 +17,10 @@ struct TraversingOperations< SlicedEllpackView< Device, Index, Organization, Sli
 : public TraversingOperationsBase< SlicedEllpackView< Device, Index, Organization, SliceSize > >
 {
    using ViewType = SlicedEllpackView< Device, Index, Organization, SliceSize >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename ViewType::ConstOffsetsView;
+   using ConstOffsetsView = ViewType::ConstOffsetsView;
 
    /**
     * \brief Resolves the `Default` mapping of `launchConfig` in place

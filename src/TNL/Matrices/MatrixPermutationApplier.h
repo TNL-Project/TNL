@@ -16,8 +16,8 @@ permuteMatrixRows( Matrix& matrix, const PermutationArray& perm )
    static_assert(
       std::is_same_v< typename Matrix::DeviceType, typename PermutationArray::DeviceType >,
       "The matrix and permutation vector must be stored on the same device." );
-   using IndexType = typename Matrix::IndexType;
-   using DeviceType = typename Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
+   using DeviceType = Matrix::DeviceType;
    if( matrix.getRows() != perm.getSize() )
       throw std::invalid_argument( "permuteMatrixRows: permutation size does not match the matrix size" );
 
@@ -64,8 +64,8 @@ permuteMatrixColumns( Matrix& matrix, const PermutationArray& iperm )
    static_assert(
       std::is_same_v< typename Matrix::DeviceType, typename PermutationArray::DeviceType >,
       "The matrix and permutation vector must be stored on the same device." );
-   using IndexType = typename Matrix::IndexType;
-   using DeviceType = typename Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
+   using DeviceType = Matrix::DeviceType;
 
    auto matrix_view = matrix.getView();
    const auto iperm_view = iperm.getConstView();

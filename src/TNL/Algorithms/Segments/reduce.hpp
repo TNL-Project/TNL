@@ -22,7 +22,7 @@ reduceAllSegments(
    const Value& identity,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    reduceSegments(
       segments,
       static_cast< IndexType >( 0 ),
@@ -43,8 +43,8 @@ reduceAllSegments(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using IndexType = Segments::IndexType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    reduceSegments(
       segments,
       static_cast< IndexType >( 0 ),
@@ -105,7 +105,7 @@ reduceSegments(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    detail::ReducingOperations< typename Segments::ConstViewType >::reduceSegments(
       segments.getConstView(),
       begin,
@@ -155,7 +155,7 @@ reduceSegments(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    detail::ReducingOperations< typename Segments::ConstViewType >::reduceSegmentsWithSegmentIndexes(
       segments.getConstView(),
       segmentIndexes,
@@ -167,7 +167,7 @@ reduceSegments(
 }
 
 template< typename Segments, typename Condition, typename Fetch, typename Reduction, typename ResultStorer, typename Value >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceAllSegmentsIf(
    const Segments& segments,
    Condition&& condition,
@@ -177,7 +177,7 @@ reduceAllSegmentsIf(
    const Value& identity,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    return reduceSegmentsIf(
       segments,
       static_cast< IndexType >( 0 ),
@@ -191,7 +191,7 @@ reduceAllSegmentsIf(
 }
 
 template< typename Segments, typename Condition, typename Fetch, typename Reduction, typename ResultStorer >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceAllSegmentsIf(
    const Segments& segments,
    Condition&& condition,
@@ -200,8 +200,8 @@ reduceAllSegmentsIf(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using IndexType = Segments::IndexType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    return reduceSegmentsIf(
       segments,
       static_cast< IndexType >( 0 ),
@@ -224,7 +224,7 @@ template<
    typename ResultStorer,
    typename Value,
    typename T >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsIf(
    const Segments& segments,
    IndexBegin begin,
@@ -257,7 +257,7 @@ template<
    typename Reduction,
    typename ResultStorer,
    typename T >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsIf(
    const Segments& segments,
    IndexBegin begin,
@@ -268,7 +268,7 @@ reduceSegmentsIf(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    return reduceSegmentsIf(
       segments.getConstView(),
       begin,
@@ -291,7 +291,7 @@ reduceAllSegmentsWithArgument(
    const Value& identity,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    reduceSegmentsWithArgument(
       segments,
       static_cast< IndexType >( 0 ),
@@ -312,8 +312,8 @@ reduceAllSegmentsWithArgument(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using IndexType = Segments::IndexType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    reduceSegmentsWithArgument(
       segments,
       static_cast< IndexType >( 0 ),
@@ -374,7 +374,7 @@ reduceSegmentsWithArgument(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    detail::ReducingOperations< typename Segments::ConstViewType >::reduceSegmentsWithArgument(
       segments.getConstView(),
       begin,
@@ -424,7 +424,7 @@ reduceSegmentsWithArgument(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    detail::ReducingOperations< typename Segments::ConstViewType >::reduceSegmentsWithSegmentIndexesAndArgument(
       segments.getConstView(),
       segmentIndexes,
@@ -436,7 +436,7 @@ reduceSegmentsWithArgument(
 }
 
 template< typename Segments, typename Condition, typename Fetch, typename Reduction, typename ResultStorer, typename Value >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceAllSegmentsWithArgumentIf(
    const Segments& segments,
    Condition&& condition,
@@ -446,7 +446,7 @@ reduceAllSegmentsWithArgumentIf(
    const Value& identity,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    return reduceSegmentsWithArgumentIf(
       segments,
       static_cast< IndexType >( 0 ),
@@ -460,7 +460,7 @@ reduceAllSegmentsWithArgumentIf(
 }
 
 template< typename Segments, typename Condition, typename Fetch, typename Reduction, typename ResultStorer >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceAllSegmentsWithArgumentIf(
    const Segments& segments,
    Condition&& condition,
@@ -469,8 +469,8 @@ reduceAllSegmentsWithArgumentIf(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using IndexType = Segments::IndexType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    return reduceSegmentsWithArgumentIf(
       segments,
       static_cast< IndexType >( 0 ),
@@ -493,7 +493,7 @@ template<
    typename ResultStorer,
    typename Value,
    typename T >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsWithArgumentIf(
    const Segments& segments,
    IndexBegin begin,
@@ -526,7 +526,7 @@ template<
    typename Reduction,
    typename ResultStorer,
    typename T >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsWithArgumentIf(
    const Segments& segments,
    IndexBegin begin,
@@ -537,7 +537,7 @@ reduceSegmentsWithArgumentIf(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
+   using Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType;
    return reduceSegmentsWithArgumentIf(
       segments.getConstView(),
       begin,
@@ -571,7 +571,7 @@ reduceAll(
 {
    return reduce(
       segments,
-      static_cast< typename Segments::IndexType >( 0 ),
+      static_cast< Segments::IndexType >( 0 ),
       segments.getSegmentCount(),
       std::forward< SegmentFetch >( segmentFetch ),
       std::forward< SegmentReduction >( segmentReduction ),
@@ -583,7 +583,7 @@ reduceAll(
 }
 
 template< typename Segments, typename SegmentFetch, typename SegmentReduction, typename FinalFetch, typename FinalReduction >
-static typename detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType
+static detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType
 reduceAll(
    const Segments& segments,
    SegmentFetch&& segmentFetch,
@@ -592,11 +592,11 @@ reduceAll(
    FinalReduction&& finalReduction,
    LaunchConfiguration launchConfig )
 {
-   using SegmentValue = typename detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType;
-   using FinalValue = typename detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType;
+   using SegmentValue = detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType;
+   using FinalValue = detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType;
    return reduce(
       segments,
-      static_cast< typename Segments::IndexType >( 0 ),
+      static_cast< Segments::IndexType >( 0 ),
       segments.getSegmentCount(),
       std::forward< SegmentFetch >( segmentFetch ),
       std::forward< SegmentReduction >( segmentReduction ),
@@ -631,8 +631,8 @@ reduce(
    const FinalReductionValue& finalReductionIdentity,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
-   using DeviceType = typename Segments::DeviceType;
+   using IndexType = Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
 
    if( end <= begin )
       return finalReductionIdentity;
@@ -676,7 +676,7 @@ template<
    typename FinalFetch,
    typename FinalReduction,
    typename T >
-static typename detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType
+static detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType
 reduce(
    const Segments& segments,
    IndexBegin begin,
@@ -687,8 +687,8 @@ reduce(
    FinalReduction&& finalReduction,
    LaunchConfiguration launchConfig )
 {
-   using SegmentValue = typename detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType;
-   using FinalValue = typename detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType;
+   using SegmentValue = detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType;
+   using FinalValue = detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType;
    return reduce(
       segments,
       begin,

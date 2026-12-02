@@ -14,7 +14,7 @@ namespace TNL::Matrices {
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
 void
-TridiagonalMatrixBase< Real, Device, Index, Organization >::bind( typename Base::ValuesViewType values, IndexerType indexer )
+TridiagonalMatrixBase< Real, Device, Index, Organization >::bind( Base::ValuesViewType values, IndexerType indexer )
 {
    Base::bind( indexer.getRows(), indexer.getColumns(), std::move( values ) );
    this->indexer = std::move( indexer );
@@ -23,7 +23,7 @@ TridiagonalMatrixBase< Real, Device, Index, Organization >::bind( typename Base:
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
 TridiagonalMatrixBase< Real, Device, Index, Organization >::TridiagonalMatrixBase(
-   typename Base::ValuesViewType values,
+   Base::ValuesViewType values,
    IndexerType indexer )
 : Base( indexer.getRows(), indexer.getColumns(), std::move( values ) ),
   indexer( std::move( indexer ) )

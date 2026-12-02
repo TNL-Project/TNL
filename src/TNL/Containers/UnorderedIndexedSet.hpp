@@ -15,7 +15,7 @@ UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::clear()
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size_type
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size_type
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size() const
 {
    return map.size();
@@ -64,14 +64,14 @@ UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::reserve( size_type
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size_type
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size_type
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::count( const Key& key ) const
 {
    return map.count( key );
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size_type
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::size_type
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::erase( const Key& key )
 {
    return map.erase( key );
@@ -91,28 +91,28 @@ UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::print( std::ostrea
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::iterator
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::iterator
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::begin()
 {
    return map.begin();
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::const_iterator
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::const_iterator
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::begin() const
 {
    return map.begin();
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::iterator
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::iterator
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::end()
 {
    return map.end();
 }
 
 template< class Key, class Index, class Hash, class KeyEqual, class Allocator >
-typename UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::const_iterator
+UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::const_iterator
 UnorderedIndexedSet< Key, Index, Hash, KeyEqual, Allocator >::end() const
 {
    return map.end();

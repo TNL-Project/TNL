@@ -56,10 +56,10 @@ struct ODESolversBenchmark
    static bool
    benchmarkSolver( Benchmark& benchmark, const Config::ParameterContainer& parameters, const char* solverName )
    {
-      using ValueType = typename SolverType::ValueType;
-      using ElementType = typename SolverElementType< SolverType >::type;
+      using ValueType = SolverType::ValueType;
+      using ElementType = SolverElementType< SolverType >::type;
       using VectorType = TNL::Containers::Vector< ElementType, DeviceType, IndexType >;
-      using VectorView = typename VectorType::ViewType;
+      using VectorView = VectorType::ViewType;
 
       double adaptivity = parameters.getParameter< double >( "adaptivity" );
       SolverType solver;

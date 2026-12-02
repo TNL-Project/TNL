@@ -46,8 +46,8 @@ template< typename Segments >
 void
 test_reduceSegments_ReversedRange()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 100;
@@ -82,8 +82,8 @@ template< typename Segments >
 void
 test_reduceSegmentsWithArgument_EmptySlices()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    // Blocks of 64 segments alternate between non-empty and empty segments,

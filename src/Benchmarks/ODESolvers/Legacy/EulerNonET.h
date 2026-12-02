@@ -16,10 +16,10 @@ class EulerNonET : public Solvers::ODE::ExplicitSolver< typename Vector::RealTyp
 {
 public:
    using DofVectorType = Vector;
-   using RealType = typename Vector::RealType;
+   using RealType = Vector::RealType;
    using ValueType = RealType;
-   using DeviceType = typename Vector::DeviceType;
-   using IndexType = typename Vector::IndexType;
+   using DeviceType = Vector::DeviceType;
+   using IndexType = Vector::IndexType;
 
    static constexpr bool
    isStatic()

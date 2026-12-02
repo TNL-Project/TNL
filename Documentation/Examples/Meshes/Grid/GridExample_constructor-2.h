@@ -6,7 +6,7 @@ void
 createGrid()
 {
    using GridType = TNL::Meshes::Grid< Dimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
    GridType grid( 10 );
    CoordinatesType origin( 0.0 );
    CoordinatesType proportions( 1.0 );

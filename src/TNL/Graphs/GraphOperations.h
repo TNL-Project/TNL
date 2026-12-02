@@ -9,7 +9,7 @@ namespace TNL::Graphs {
 
 //! \brief Computes the total weight of all edges in the graph.
 template< typename Graph >
-[[nodiscard]] typename Graph::ValueType
+[[nodiscard]] Graph::ValueType
 getTotalWeight( const Graph& graph );
 
 }  // namespace TNL::Graphs

@@ -39,8 +39,8 @@ template< typename MatrixType >
 void
 setupTestMatrix( MatrixType& matrix )
 {
-   using IndexType = typename MatrixType::IndexType;
-   using RealType = typename MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
 
    const IndexType rows = 6;
    const IndexType cols = 6;
@@ -60,8 +60,8 @@ template< typename MatrixType >
 void
 test_forElements_Range()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -112,8 +112,8 @@ template< typename MatrixType >
 void
 test_forAllElements()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -150,8 +150,8 @@ template< typename MatrixType >
 void
 test_forElements_WithIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
 
@@ -207,8 +207,8 @@ template< typename MatrixType >
 void
 test_forElementsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -267,8 +267,8 @@ template< typename MatrixType >
 void
 test_forRows_Range()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -283,7 +283,7 @@ test_forRows_Range()
       view,
       1,
       4,
-      [ = ] __cuda_callable__( typename MatrixType::RowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::RowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -305,7 +305,7 @@ test_forRows_Range()
       constView,
       1,
       4,
-      [ = ] __cuda_callable__( typename MatrixType::ConstRowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::ConstRowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -325,8 +325,8 @@ template< typename MatrixType >
 void
 test_forAllRows()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -339,7 +339,7 @@ test_forAllRows()
 
    TNL::Matrices::forAllRows(
       view,
-      [ = ] __cuda_callable__( typename MatrixType::RowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::RowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -359,7 +359,7 @@ test_forAllRows()
 
    TNL::Matrices::forAllRows(
       constView,
-      [ = ] __cuda_callable__( typename MatrixType::ConstRowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::ConstRowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -379,8 +379,8 @@ template< typename MatrixType >
 void
 test_forRows_WithIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, typename MatrixType::DeviceType, IndexType >;
 
@@ -399,7 +399,7 @@ test_forRows_WithIndexArray()
       rowIndexes,
       0,
       3,
-      [ = ] __cuda_callable__( typename MatrixType::RowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::RowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -422,7 +422,7 @@ test_forRows_WithIndexArray()
       rowIndexes,
       0,
       3,
-      [ = ] __cuda_callable__( typename MatrixType::ConstRowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::ConstRowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -442,8 +442,8 @@ template< typename MatrixType >
 void
 test_forRowsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -462,7 +462,7 @@ test_forRowsIf()
       {
          return rowIdx % 2 == 1;
       },
-      [ = ] __cuda_callable__( typename MatrixType::RowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::RowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -488,7 +488,7 @@ test_forRowsIf()
       {
          return rowIdx % 2 == 1;
       },
-      [ = ] __cuda_callable__( typename MatrixType::ConstRowView& rowView ) mutable
+      [ = ] __cuda_callable__( MatrixType::ConstRowView& rowView ) mutable
       {
          RealType sum = 0;
          for( IndexType localIdx = 0; localIdx < rowView.getSize(); localIdx++ )
@@ -508,9 +508,9 @@ template< typename MatrixType >
 void
 test_forElements_Shapes()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using IndexVector = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using RealVector = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 

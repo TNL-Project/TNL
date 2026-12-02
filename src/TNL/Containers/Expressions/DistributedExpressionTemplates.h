@@ -44,12 +44,12 @@ struct DistributedBinaryExpressionTemplate< T1, T2, Operation, VectorExpressionV
 {
    using RealType = decltype( Operation{}( std::declval< T1 >()[ 0 ], std::declval< T2 >()[ 0 ] ) );
    using ValueType = RealType;
-   using DeviceType = typename T1::DeviceType;
-   using IndexType = typename T1::IndexType;
-   using LocalRangeType = typename T1::LocalRangeType;
+   using DeviceType = T1::DeviceType;
+   using IndexType = T1::IndexType;
+   using LocalRangeType = T1::LocalRangeType;
    using ConstLocalViewType =
       BinaryExpressionTemplate< typename T1::ConstLocalViewType, typename T2::ConstLocalViewType, Operation >;
-   using SynchronizerType = typename T1::SynchronizerType;
+   using SynchronizerType = T1::SynchronizerType;
 
    static_assert(
       HasEnabledDistributedExpressionTemplates< T1 >::value,
@@ -157,11 +157,11 @@ struct DistributedBinaryExpressionTemplate< T1, T2, Operation, VectorExpressionV
 {
    using RealType = decltype( Operation{}( std::declval< T1 >()[ 0 ], std::declval< T2 >() ) );
    using ValueType = RealType;
-   using DeviceType = typename T1::DeviceType;
-   using IndexType = typename T1::IndexType;
-   using LocalRangeType = typename T1::LocalRangeType;
+   using DeviceType = T1::DeviceType;
+   using IndexType = T1::IndexType;
+   using LocalRangeType = T1::LocalRangeType;
    using ConstLocalViewType = BinaryExpressionTemplate< typename T1::ConstLocalViewType, T2, Operation >;
-   using SynchronizerType = typename T1::SynchronizerType;
+   using SynchronizerType = T1::SynchronizerType;
 
    static_assert(
       HasEnabledDistributedExpressionTemplates< T1 >::value,
@@ -252,11 +252,11 @@ struct DistributedBinaryExpressionTemplate< T1, T2, Operation, ArithmeticVariabl
 {
    using RealType = decltype( Operation{}( std::declval< T1 >(), std::declval< T2 >()[ 0 ] ) );
    using ValueType = RealType;
-   using DeviceType = typename T2::DeviceType;
-   using IndexType = typename T2::IndexType;
-   using LocalRangeType = typename T2::LocalRangeType;
+   using DeviceType = T2::DeviceType;
+   using IndexType = T2::IndexType;
+   using LocalRangeType = T2::LocalRangeType;
    using ConstLocalViewType = BinaryExpressionTemplate< T1, typename T2::ConstLocalViewType, Operation >;
-   using SynchronizerType = typename T2::SynchronizerType;
+   using SynchronizerType = T2::SynchronizerType;
 
    static_assert(
       HasEnabledDistributedExpressionTemplates< T2 >::value,
@@ -349,11 +349,11 @@ struct DistributedUnaryExpressionTemplate
 {
    using RealType = decltype( Operation{}( std::declval< T1 >()[ 0 ] ) );
    using ValueType = RealType;
-   using DeviceType = typename T1::DeviceType;
-   using IndexType = typename T1::IndexType;
-   using LocalRangeType = typename T1::LocalRangeType;
+   using DeviceType = T1::DeviceType;
+   using IndexType = T1::IndexType;
+   using LocalRangeType = T1::LocalRangeType;
    using ConstLocalViewType = UnaryExpressionTemplate< typename T1::ConstLocalViewType, Operation >;
-   using SynchronizerType = typename T1::SynchronizerType;
+   using SynchronizerType = T1::SynchronizerType;
 
    static_assert(
       HasEnabledDistributedExpressionTemplates< T1 >::value,
@@ -524,7 +524,7 @@ template< typename ResultType, typename ET1, typename..., EnableIfDistributedUna
 auto
 cast( const ET1& a )
 {
-   using CastOperation = typename Cast< ResultType >::Operation;
+   using CastOperation = Cast< ResultType >::Operation;
    return DistributedUnaryExpressionTemplate< ET1, CastOperation >( a );
 }
 

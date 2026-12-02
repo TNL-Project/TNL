@@ -21,8 +21,8 @@ template< typename Pair >
 class ArrayCommunicationTest : public ::testing::Test
 {
 protected:
-   using SrcArrayType = typename Pair::Left;
-   using DestArrayType = typename Pair::Right;
+   using SrcArrayType = Pair::Left;
+   using DestArrayType = Pair::Right;
    using ValueType = std::decay_t< decltype( SrcArrayType{}[ 0 ] ) >;
 
    const MPI_Comm communicator = MPI_COMM_WORLD;
@@ -55,8 +55,8 @@ TYPED_TEST_SUITE( ArrayCommunicationTest, ArrayTypes );
 
 TYPED_TEST( ArrayCommunicationTest, send_recv )
 {
-   using DestArrayType = typename TestFixture::DestArrayType;
-   using ValueType = typename TestFixture::ValueType;
+   using DestArrayType = TestFixture::DestArrayType;
+   using ValueType = TestFixture::ValueType;
 
    const int src = ( this->rank - 1 + this->nproc ) % this->nproc;
    const int dest = ( this->rank + 1 + this->nproc ) % this->nproc;
@@ -81,8 +81,8 @@ TYPED_TEST( ArrayCommunicationTest, send_recv )
 
 TYPED_TEST( ArrayCommunicationTest, sendrecv )
 {
-   using DestArrayType = typename TestFixture::DestArrayType;
-   using ValueType = typename TestFixture::ValueType;
+   using DestArrayType = TestFixture::DestArrayType;
+   using ValueType = TestFixture::ValueType;
 
    const int src = ( this->rank - 1 + this->nproc ) % this->nproc;
    const int dest = ( this->rank + 1 + this->nproc ) % this->nproc;
@@ -99,8 +99,8 @@ TYPED_TEST( ArrayCommunicationTest, sendrecv )
 
 TYPED_TEST( ArrayCommunicationTest, bcast )
 {
-   using DestArrayType = typename TestFixture::DestArrayType;
-   using ValueType = typename TestFixture::ValueType;
+   using DestArrayType = TestFixture::DestArrayType;
+   using ValueType = TestFixture::ValueType;
 
    for( int root = 0; root < this->nproc; root++ ) {
       // reset the array on rank

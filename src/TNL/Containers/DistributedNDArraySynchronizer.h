@@ -44,7 +44,7 @@ private:
       return offset += count;
    }
 
-   using DistributedNDArrayView = typename DistributedNDArray::ViewType;
+   using DistributedNDArrayView = DistributedNDArray::ViewType;
    using Buffer = detail::SynchronizerBuffers< DistributedNDArray >;
    using Buffers = std::map< SyncDirection, Buffer >;
 
@@ -470,8 +470,8 @@ protected:
       if( buffers.empty() || buffers.size() > staging_detection_capacity )
          return;
 
-      using SizesHolder = typename DistributedNDArray::SizesHolderType;
-      using OffsetsHolder = typename DistributedNDArray::LocalBeginsType;
+      using SizesHolder = DistributedNDArray::SizesHolderType;
+      using OffsetsHolder = DistributedNDArray::LocalBeginsType;
 
       std::array< OffsetsHolder, staging_detection_capacity > recv_begins{};
       std::array< SizesHolder, staging_detection_capacity > recv_ends{};
@@ -675,7 +675,7 @@ protected:
          if( ( to_buffer && is_contiguous ) || ( ! to_buffer && ! buffer.recv_needs_staging ) )
             continue;
 
-         using BufferView = typename Buffer::NDArrayType::ViewType;
+         using BufferView = Buffer::NDArrayType::ViewType;
          CopyKernel< BufferView > copy_kernel;
          copy_kernel.local_array_view.bind( array_view.getLocalView() );
          copy_kernel.to_buffer = to_buffer;
@@ -708,8 +708,8 @@ public:
    template< typename BufferView >
    struct CopyKernel
    {
-      using LocalArrayView = typename DistributedNDArray::LocalViewType;
-      using LocalBegins = typename DistributedNDArray::LocalBeginsType;
+      using LocalArrayView = DistributedNDArray::LocalViewType;
+      using LocalBegins = DistributedNDArray::LocalBeginsType;
 
       BufferView buffer_view;
       LocalArrayView local_array_view;
@@ -760,7 +760,7 @@ setNeighbors(
 {
    const BlockType& reference = decomposition.at( rank );
 
-   auto find = [ & ]( SyncDirection direction, typename BlockType::CoordinatesType point, SyncDirection vertexDirection )
+   auto find = [ & ]( SyncDirection direction, BlockType::CoordinatesType point, SyncDirection vertexDirection )
    {
       // handle periodic boundaries
       if( ( direction & SyncDirection::Left ) != SyncDirection::None && point.x() == global.begin.x() )

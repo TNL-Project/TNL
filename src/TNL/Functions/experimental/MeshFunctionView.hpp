@@ -150,28 +150,28 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::setMesh( const MeshPointer&
 template< typename Mesh, int MeshEntityDimension, typename Real >
 template< typename Device >
 __cuda_callable__
-const typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::MeshType&
+const MeshFunctionView< Mesh, MeshEntityDimension, Real >::MeshType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getMesh() const
 {
    return this->meshPointer.template getData< Device >();
 }
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
-const typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::MeshPointer&
+const MeshFunctionView< Mesh, MeshEntityDimension, Real >::MeshPointer&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getMeshPointer() const
 {
    return this->meshPointer;
 }
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
-typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::MeshPointer&
+MeshFunctionView< Mesh, MeshEntityDimension, Real >::MeshPointer&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getMeshPointer()
 {
    return this->meshPointer;
 }
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
-typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::IndexType
+MeshFunctionView< Mesh, MeshEntityDimension, Real >::IndexType
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getDofs( const MeshPointer& meshPointer )
 {
    return meshPointer->template getEntitiesCount< getEntitiesDimension() >();
@@ -179,7 +179,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::getDofs( const MeshPointer&
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
 __cuda_callable__
-const typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::VectorType&
+const MeshFunctionView< Mesh, MeshEntityDimension, Real >::VectorType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getData() const
 {
    return this->data;
@@ -187,7 +187,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::getData() const
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
 __cuda_callable__
-typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::VectorType&
+MeshFunctionView< Mesh, MeshEntityDimension, Real >::VectorType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getData()
 {
    return this->data;
@@ -209,7 +209,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::deepRefresh( const RealType
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
 template< typename EntityType >
-typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType
+MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::getValue( const EntityType& meshEntity ) const
 {
    static_assert(
@@ -232,7 +232,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::setValue( const EntityType&
 template< typename Mesh, int MeshEntityDimension, typename Real >
 template< typename EntityType >
 __cuda_callable__
-typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
+MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator()( const EntityType& meshEntity, const RealType& time )
 {
    static_assert(
@@ -244,7 +244,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator()( const EntityTyp
 template< typename Mesh, int MeshEntityDimension, typename Real >
 template< typename EntityType >
 __cuda_callable__
-const typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
+const MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator()( const EntityType& meshEntity, const RealType& time ) const
 {
    static_assert(
@@ -255,7 +255,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator()( const EntityTyp
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
 __cuda_callable__
-typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
+MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator[]( const IndexType& meshEntityIndex )
 {
    return this->data[ meshEntityIndex ];
@@ -263,7 +263,7 @@ MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator[]( const IndexType
 
 template< typename Mesh, int MeshEntityDimension, typename Real >
 __cuda_callable__
-const typename MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
+const MeshFunctionView< Mesh, MeshEntityDimension, Real >::RealType&
 MeshFunctionView< Mesh, MeshEntityDimension, Real >::operator[]( const IndexType& meshEntityIndex ) const
 {
    return this->data[ meshEntityIndex ];

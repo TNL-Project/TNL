@@ -14,7 +14,7 @@ class LinearCombinationTest : public ::testing::Test
 {
 protected:
    using VectorType = Vector;
-   using RealType = typename VectorType::RealType;
+   using RealType = VectorType::RealType;
 };
 
 // types for which VectorTest is instantiated
@@ -253,8 +253,8 @@ struct Coefficients_1_2_3
 
 TYPED_TEST( LinearCombinationTest, TypeTest_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_0< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >( std::declval< VectorType >() ) );
    using TrueResultType = RealType;
@@ -264,8 +264,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_0 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >( std::declval< VectorType >() ) );
    using TrueResultType = decltype( 1.0 * std::declval< VectorType >() );
@@ -275,8 +275,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_0_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_0_1< RealType >;
    using ResultType =
       decltype( linearCombination< Coefficients >( std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -287,8 +287,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_0_1 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1_0< RealType >;
    using ResultType =
       decltype( linearCombination< Coefficients >( std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -299,8 +299,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1_0 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1_2 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1_2< RealType >;
    using ResultType =
       decltype( linearCombination< Coefficients >( std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -311,8 +311,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1_2 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1_0_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1_0_0< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -323,8 +323,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1_0_0 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_0_1_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_0_1_0< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -335,8 +335,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_0_1_0 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_0_0_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_0_0_1< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -347,8 +347,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_0_0_1 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1_1_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1_1_0< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -359,8 +359,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1_1_0 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1_0_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1_0_1< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -371,8 +371,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1_0_1 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_0_1_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_0_1_1< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -383,8 +383,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_0_1_1 )
 
 TYPED_TEST( LinearCombinationTest, TypeTest_1_2_3 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    using Coefficients = Coefficients_1_2_3< RealType >;
    using ResultType = decltype( linearCombination< Coefficients >(
       std::declval< VectorType >(), std::declval< VectorType >(), std::declval< VectorType >() ) );
@@ -396,8 +396,8 @@ TYPED_TEST( LinearCombinationTest, TypeTest_1_2_3 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -415,8 +415,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_0 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -434,8 +434,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_1 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_0_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -455,8 +455,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_0_1 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -476,8 +476,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_1_0 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1_2 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -497,8 +497,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_1_2 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1_0_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -520,8 +520,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_1_0_0 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_0_1_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -543,8 +543,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_0_1_0 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_0_0_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -566,8 +566,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_0_0_1 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1_1_0 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -589,8 +589,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_1_1_0 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1_0_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -612,8 +612,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_1_0_1 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_0_1_1 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 
@@ -635,8 +635,8 @@ TYPED_TEST( LinearCombinationTest, VectorTests_0_1_1 )
 
 TYPED_TEST( LinearCombinationTest, VectorTests_1_2_3 )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
 
    const int size = 10;
 

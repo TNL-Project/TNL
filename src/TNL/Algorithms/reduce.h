@@ -134,12 +134,12 @@ reduce( Index begin, Index end, Fetch&& fetch, Reduction&& reduction = TNL::Plus
  *
  * \include reduceArrayExample.out
  */
-template< typename Array, typename Device = typename Array::DeviceType, typename Reduction, typename Result >
+template< typename Array, typename Device = Array::DeviceType, typename Reduction, typename Result >
 auto
 reduce( const Array& array, Reduction&& reduction, Result identity )
 {
    return reduce< Device >(
-      static_cast< typename Array::IndexType >( 0 ),
+      static_cast< Array::IndexType >( 0 ),
       array.getSize(),
       array.getConstView(),
       std::forward< Reduction >( reduction ),
@@ -166,7 +166,7 @@ reduce( const Array& array, Reduction&& reduction, Result identity )
  *
  * \include reduceArrayExample.out
  */
-template< typename Array, typename Device = typename Array::DeviceType, typename Reduction = TNL::Plus >
+template< typename Array, typename Device = Array::DeviceType, typename Reduction = TNL::Plus >
 auto
 reduce( const Array& array, Reduction&& reduction = TNL::Plus{} )
 {
@@ -294,12 +294,12 @@ reduceWithArgument( Index begin, Index end, Fetch&& fetch, Reduction&& reduction
  *
  * \include reduceWithArgumentArrayExample.out
  */
-template< typename Array, typename Device = typename Array::DeviceType, typename Reduction, typename Result >
+template< typename Array, typename Device = Array::DeviceType, typename Reduction, typename Result >
 auto
 reduceWithArgument( const Array& array, Reduction&& reduction, Result identity )
 {
    return reduceWithArgument< Device >(
-      static_cast< typename Array::IndexType >( 0 ),
+      static_cast< Array::IndexType >( 0 ),
       array.getSize(),
       array.getConstView(),
       std::forward< Reduction >( reduction ),
@@ -328,7 +328,7 @@ reduceWithArgument( const Array& array, Reduction&& reduction, Result identity )
  *
  * \include reduceWithArgumentArrayExample.out
  */
-template< typename Array, typename Device = typename Array::DeviceType, typename Reduction >
+template< typename Array, typename Device = Array::DeviceType, typename Reduction >
 auto
 reduceWithArgument( const Array& array, Reduction&& reduction )
 {

@@ -21,7 +21,7 @@ void
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::bind(
    IndexType rows,
    IndexType columns,
-   typename Base::ValuesViewType values,
+   Base::ValuesViewType values,
    ColumnIndexesViewType columnIndexes,
    SegmentsViewType segments )
 {
@@ -35,7 +35,7 @@ __cuda_callable__
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::SparseMatrixBase(
    IndexType rows,
    IndexType columns,
-   typename Base::ValuesViewType values,
+   Base::ValuesViewType values,
    ColumnIndexesViewType columnIndexes,
    SegmentsViewType segments )
 : Base( rows, columns, values ),
@@ -284,7 +284,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    if( this->getRows() != outVector.getSize() )
       throw std::invalid_argument( "vectorProduct: size of the output vector does not match the number of matrix rows" );
 
-   using OutVectorReal = typename OutVector::RealType;
+   using OutVectorReal = OutVector::RealType;
    static_assert(
       ! MatrixType::isSymmetric() || ! std::is_same_v< Device, Devices::Cuda >
          || (std::is_same_v< OutVectorReal, float > || std::is_same_v< OutVectorReal, double > || std::is_same_v< OutVectorReal, int > || std::is_same_v< OutVectorReal, long long int >),
@@ -421,7 +421,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    if( this->getRows() != outVector.getSize() )
       throw std::invalid_argument( "vectorProduct: size of the output vector does not match the number of matrix rows" );
 
-   using OutVectorReal = typename OutVector::RealType;
+   using OutVectorReal = OutVector::RealType;
    static_assert(
       ! MatrixType::isSymmetric() || ! std::is_same_v< Device, Devices::Cuda >
          || (std::is_same_v< OutVectorReal, float > || std::is_same_v< OutVectorReal, double > || std::is_same_v< OutVectorReal, int > || std::is_same_v< OutVectorReal, long long int >),
@@ -564,7 +564,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
       return;
    }
 
-   using OutVectorReal = typename OutVector::RealType;
+   using OutVectorReal = OutVector::RealType;
    static_assert(
       ! std::is_same_v< Device, Devices::Cuda >
          || (std::is_same_v< OutVectorReal, float > || std::is_same_v< OutVectorReal, double > || std::is_same_v< OutVectorReal, int > || std::is_same_v< OutVectorReal, long long int > || std::is_same_v< OutVectorReal, long >),
@@ -931,7 +931,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 {
    auto columns_view = this->columnIndexes.getView();
    auto values_view = this->values.getView();
-   using SegmentViewType = typename SegmentsViewType::SegmentViewType;
+   using SegmentViewType = SegmentsViewType::SegmentViewType;
    auto f = [ = ] __cuda_callable__( SegmentViewType& segmentView ) mutable
    {
       auto rowView = RowView( segmentView, values_view, columns_view );
@@ -950,7 +950,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 {
    const auto columns_view = this->columnIndexes.getConstView();
    const auto values_view = this->values.getConstView();
-   using SegmentViewType = typename SegmentsViewType::SegmentViewType;
+   using SegmentViewType = SegmentsViewType::SegmentViewType;
    auto f = [ = ] __cuda_callable__( const SegmentViewType& segmentView ) mutable
    {
       const auto rowView = ConstRowView( segmentView, values_view, columns_view );

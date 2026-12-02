@@ -31,10 +31,7 @@ namespace TNL::Algorithms::Segments {
  * \tparam Index The type used for indexing the elements managed by the segments.
  * \tparam IndexAllocator The allocator used for managing index containers.
  */
-template<
-   typename Device,
-   typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+template< typename Device, typename Index, typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 class AdaptiveCSR : public CSR< Device, Index, IndexAllocator >
 {
    using Base = CSR< Device, Index, IndexAllocator >;
@@ -47,16 +44,16 @@ public:
    using ConstViewType = AdaptiveCSRView< Device, std::add_const_t< Index > >;
 
    //! \brief Type for descriptor blocks of AdaptiveCSR.
-   using BlocksType = typename ViewType::BlocksType;
+   using BlocksType = ViewType::BlocksType;
 
    //! \brief Type for descriptor blocks view of AdaptiveCSR.
-   using BlocksView = typename BlocksType::ViewType;
+   using BlocksView = BlocksType::ViewType;
 
    //! \brief Type for arrays of descriptor block of AdaptiveCSR.
-   using BlocksArray = typename ViewType::BlocksArray;
+   using BlocksArray = ViewType::BlocksArray;
 
    //! \brief Type for arrays of descriptor block view of AdaptiveCSR.
-   using BlocksViewArray = typename ViewType::BlocksViewArray;
+   using BlocksViewArray = ViewType::BlocksViewArray;
 
    /**
     * \brief Templated view type.
@@ -77,7 +74,7 @@ public:
    template<
       typename Device_ = Device,
       typename Index_ = Index,
-      typename IndexAllocator_ = typename Allocators::Default< Device_ >::template Allocator< Index_ > >
+      typename IndexAllocator_ = Allocators::Default< Device_ >::template Allocator< Index_ > >
    using Self = AdaptiveCSR< Device_, Index_, IndexAllocator_ >;
 
    //! \brief Constructor with no parameters to create empty segments.
@@ -266,10 +263,7 @@ protected:
  * \tparam Index The type used for indexing elements managed by the segments.
  * \tparam IndexAllocator The allocator used for managing index containers.
  */
-template<
-   typename Device,
-   typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+template< typename Device, typename Index, typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 using SortedAdaptiveCSR = SortedSegments< AdaptiveCSR< Device, Index, IndexAllocator > >;
 
 template< typename Segments >

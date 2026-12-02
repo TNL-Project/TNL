@@ -13,14 +13,14 @@ template< typename Mesh, int Dimension >
 struct IndexPermutationApplier
 {
 private:
-   using GlobalIndexArray = typename Mesh::GlobalIndexArray;
+   using GlobalIndexArray = Mesh::GlobalIndexArray;
 
    template< int Subdimension >
    static void
    permuteSubentitiesStorage( Mesh& mesh, const GlobalIndexArray& perm )
    {
       if constexpr( Mesh::Config::subentityStorage( Dimension, Subdimension ) ) {
-         using EntityTopology = typename Mesh::template EntityType< Dimension >::EntityTopology;
+         using EntityTopology = Mesh::template EntityType< Dimension >::EntityTopology;
          if constexpr( Topologies::IsDynamicTopology< EntityTopology >::value ) {
             // copy the subentity counts into an array
             typename Mesh::MeshTraitsType::NeighborCountsArray counts( perm.getSize() );
@@ -84,9 +84,9 @@ public:
    static void
    permuteArray( ArrayOrView& array, const GlobalIndexArray& perm )
    {
-      using ValueType = typename ArrayOrView::ValueType;
-      using IndexType = typename ArrayOrView::IndexType;
-      using DeviceType = typename ArrayOrView::DeviceType;
+      using ValueType = ArrayOrView::ValueType;
+      using IndexType = ArrayOrView::IndexType;
+      using DeviceType = ArrayOrView::DeviceType;
 
       Containers::Array< ValueType, DeviceType, IndexType > buffer( array.getSize() );
 

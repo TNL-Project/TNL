@@ -41,7 +41,7 @@ GPUScanKernelDownsweep(
    const typename OutputView::ValueType* reductionResults )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ValueType = typename OutputView::ValueType;
+   using ValueType = OutputView::ValueType;
    using TileScan = GPUTileScan< scanType, blockSize, valuesPerThread, Reduction, ValueType >;
 
    // allocate shared memory

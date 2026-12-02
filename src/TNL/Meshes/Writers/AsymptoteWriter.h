@@ -25,8 +25,8 @@ template< typename Real, typename Device, typename Index >
 class AsymptoteWriter< Grid< 2, Real, Device, Index > >
 {
    using Mesh = Grid< 2, Real, Device, Index >;
-   using CoordinatesType = typename Mesh::CoordinatesType;
-   using PointType = typename Mesh::PointType;
+   using CoordinatesType = Mesh::CoordinatesType;
+   using PointType = Mesh::PointType;
 
 public:
    static void

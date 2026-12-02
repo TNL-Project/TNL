@@ -28,13 +28,13 @@ class UmfpackWrapper : public LinearSolver< Matrix >
    using Base = LinearSolver< Matrix >;
 
 public:
-   using RealType = typename Base::RealType;
-   using DeviceType = typename Base::DeviceType;
-   using IndexType = typename Base::IndexType;
-   using MatrixType = typename Base::MatrixType;
-   using MatrixPointer = typename Base::MatrixPointer;
-   using VectorViewType = typename Base::VectorViewType;
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
+   using RealType = Base::RealType;
+   using DeviceType = Base::DeviceType;
+   using IndexType = Base::IndexType;
+   using MatrixType = Base::MatrixType;
+   using MatrixPointer = Base::MatrixPointer;
+   using VectorViewType = Base::VectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
 
    UmfpackWrapper() = default;
 

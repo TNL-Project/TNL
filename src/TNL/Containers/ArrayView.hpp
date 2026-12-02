@@ -58,7 +58,7 @@ ArrayView< Value, Device, Index >::bind( ArrayView view )
 
 template< typename Value, typename Device, typename Index >
 __cuda_callable__
-typename ArrayView< Value, Device, Index >::ViewType
+ArrayView< Value, Device, Index >::ViewType
 ArrayView< Value, Device, Index >::getView( IndexType begin, IndexType end )
 {
    TNL_ASSERT_GE( begin, (Index) 0, "Parameter 'begin' must be non-negative." );
@@ -74,7 +74,7 @@ ArrayView< Value, Device, Index >::getView( IndexType begin, IndexType end )
 
 template< typename Value, typename Device, typename Index >
 __cuda_callable__
-typename ArrayView< Value, Device, Index >::ConstViewType
+ArrayView< Value, Device, Index >::ConstViewType
 ArrayView< Value, Device, Index >::getConstView( IndexType begin, IndexType end ) const
 {
    TNL_ASSERT_GE( begin, (Index) 0, "Parameter 'begin' must be non-negative." );

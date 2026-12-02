@@ -71,11 +71,11 @@ struct RemoveExpressionTemplate
 template< typename R >
 struct RemoveExpressionTemplate< R, typename enable_if_type< typename std::decay_t< R >::VectorOperandType >::type >
 {
-   using type = typename RemoveExpressionTemplate< typename std::decay_t< R >::VectorOperandType >::type;
+   using type = RemoveExpressionTemplate< typename std::decay_t< R >::VectorOperandType >::type;
 };
 
 template< typename R >
-using RemoveET = typename RemoveExpressionTemplate< R >::type;
+using RemoveET = RemoveExpressionTemplate< R >::type;
 
 template< typename T1, typename T2 >
 constexpr std::enable_if_t<

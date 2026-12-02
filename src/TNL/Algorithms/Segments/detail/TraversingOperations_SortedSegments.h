@@ -15,10 +15,10 @@ struct TraversingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
 : public TraversingOperationsBase< SortedSegmentsView< EmbeddedSegmentsView_ > >
 {
    using EmbeddedSegmentsView = EmbeddedSegmentsView_;
-   using DeviceType = typename EmbeddedSegmentsView::DeviceType;
-   using IndexType = typename EmbeddedSegmentsView::IndexType;
+   using DeviceType = EmbeddedSegmentsView::DeviceType;
+   using IndexType = EmbeddedSegmentsView::IndexType;
    using ViewType = SortedSegmentsView< EmbeddedSegmentsView >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    template< typename IndexBegin, typename IndexEnd, typename Function >
    static void
@@ -211,7 +211,7 @@ struct TraversingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       Function&& function,
       LaunchConfiguration launchConfig )
    {
-      using SegmentView = typename ConstViewType::SegmentViewType;
+      using SegmentView = ConstViewType::SegmentViewType;
 
       if( end <= begin )
          return;
@@ -258,7 +258,7 @@ struct TraversingOperations< SortedSegmentsView< EmbeddedSegmentsView_ > >
       Function&& function,
       LaunchConfiguration launchConfig )
    {
-      using SegmentView = typename ConstViewType::SegmentViewType;
+      using SegmentView = ConstViewType::SegmentViewType;
 
       if( segmentIndexes.getSize() == 0 )
          return;

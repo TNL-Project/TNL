@@ -44,7 +44,7 @@ public:
 protected:
    template< int Superdimension >
    [[nodiscard]] __cuda_callable__
-   typename MeshTraitsType::NeighborCountsArray&
+   MeshTraitsType::NeighborCountsArray&
    getSuperentitiesCountsArray()
    {
       static_assert( EntityDimensionTag::value < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -53,7 +53,7 @@ protected:
 
    template< int Superdimension >
    [[nodiscard]] __cuda_callable__
-   const typename MeshTraitsType::NeighborCountsArray&
+   const MeshTraitsType::NeighborCountsArray&
    getSuperentitiesCountsArray() const
    {
       static_assert( EntityDimensionTag::value < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -62,7 +62,7 @@ protected:
 
    template< int Superdimension >
    [[nodiscard]] __cuda_callable__
-   typename MeshTraitsType::SuperentityMatrixType&
+   MeshTraitsType::SuperentityMatrixType&
    getSuperentitiesMatrix()
    {
       static_assert( EntityDimensionTag::value < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -71,7 +71,7 @@ protected:
 
    template< int Superdimension >
    [[nodiscard]] __cuda_callable__
-   const typename MeshTraitsType::SuperentityMatrixType&
+   const MeshTraitsType::SuperentityMatrixType&
    getSuperentitiesMatrix() const
    {
       static_assert( EntityDimensionTag::value < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -87,8 +87,8 @@ class SuperentityStorageLayer< MeshConfig, Device, EntityDimensionTag, Superdime
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
 
 protected:
-   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
-   using SuperentityMatrixType = typename MeshTraitsType::SuperentityMatrixType;
+   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
+   using SuperentityMatrixType = MeshTraitsType::SuperentityMatrixType;
 
    SuperentityStorageLayer() = default;
 

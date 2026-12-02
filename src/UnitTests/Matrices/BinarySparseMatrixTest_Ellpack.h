@@ -43,70 +43,70 @@ TYPED_TEST_SUITE( BinaryMatrixTest_Ellpack, EllpackMatrixTypes );
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, setDimensionsTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_SetDimensions< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, setRowCapacitiesTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_SetRowCapacities< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, setLikeTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_SetLike< EllpackMatrixType, EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, resetTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_Reset< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, getRowTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_GetRow< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, setElementTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_SetElement< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, vectorProductTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_VectorProduct< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, reduceRows )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_reduceRows< EllpackMatrixType >();
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, saveAndLoadTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_SaveAndLoad< EllpackMatrixType >( "test_BinarySparseMatrixTest_Ellpack" );
 }
 
 TYPED_TEST( BinaryMatrixTest_Ellpack, comparisonTest )
 {
-   using EllpackMatrixType = typename TestFixture::EllpackMatrixType;
+   using EllpackMatrixType = TestFixture::EllpackMatrixType;
 
    test_Comparison< EllpackMatrixType >();
 }

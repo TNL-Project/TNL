@@ -107,7 +107,7 @@ template< typename Matrix >
 void
 test_writeMtx()
 {
-   using HostMatrix = typename Matrix::template Self< typename Matrix::RealType, TNL::Devices::Host >;
+   using HostMatrix = Matrix::template Self< typename Matrix::RealType, TNL::Devices::Host >;
 
    Matrix matrix( 3, 2 );
    matrix.setElements( { { 0, 0, 1.0 }, { 0, 1, 2.0 }, { 1, 0, 3.0 }, { 2, 1, -4.0 } } );

@@ -87,7 +87,7 @@ public:
    /**
     * \brief Type of constant vector view holding values of matrix elements.
     */
-   using ConstValuesViewType = typename ValuesViewType::ConstViewType;
+   using ConstValuesViewType = ValuesViewType::ConstViewType;
 
    // TODO: add documentation for this type (it is also questionable if it should be in MatrixBase or SparseMatrixBase)
    using RowCapacitiesType = Containers::Vector< Index, Device, Index >;

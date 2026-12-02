@@ -28,7 +28,7 @@ TYPED_TEST_SUITE( FillTest, ValueTypes );
 
 TYPED_TEST( FillTest, fill_cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using HostAllocator = Allocators::Host< ValueType >;
    using CudaAllocator = Allocators::Cuda< ValueType >;
 
@@ -47,7 +47,7 @@ TYPED_TEST( FillTest, fill_cuda )
 
 TYPED_TEST( FillTest, fill_cuda_nonblocking )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using HostAllocator = Allocators::Host< ValueType >;
    using CudaAllocator = Allocators::Cuda< ValueType >;
 

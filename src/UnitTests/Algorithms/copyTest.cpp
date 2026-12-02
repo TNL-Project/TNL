@@ -28,7 +28,7 @@ TYPED_TEST_SUITE( CopyTest, ValueTypes );
 
 TYPED_TEST( CopyTest, copy_host )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Host< ValueType >;
 
    Allocator allocator;
@@ -61,7 +61,7 @@ TYPED_TEST( CopyTest, copyWithConversion_host )
 
 TYPED_TEST( CopyTest, copyArrayToSTLVector_host )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    Containers::Array< ValueType > array( ARRAY_TEST_SIZE, 13 );
    std::vector< ValueType > vector1;

@@ -18,9 +18,9 @@ __cuda_callable__
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::SparseMatrixView(
    Index rows,
    Index columns,
-   typename Base::ValuesViewType values,
-   typename Base::ColumnIndexesViewType columnIndexes,
-   typename Base::SegmentsViewType segments )
+   Base::ValuesViewType values,
+   Base::ColumnIndexesViewType columnIndexes,
+   Base::SegmentsViewType segments )
 : Base( rows, columns, std::move( values ), std::move( columnIndexes ), std::move( segments ) )
 {}
 

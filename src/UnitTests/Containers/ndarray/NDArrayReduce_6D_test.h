@@ -12,7 +12,7 @@ class NDArrayReduce6DTest : public ::testing::Test
 {
 protected:
    using Array6D = T;
-   using IndexType = typename Array6D::IndexType;
+   using IndexType = Array6D::IndexType;
    using Array5D = NDArray<
       typename Array6D::ValueType,
       SizesHolder< IndexType, 0, 0, 0, 0, 0 >,

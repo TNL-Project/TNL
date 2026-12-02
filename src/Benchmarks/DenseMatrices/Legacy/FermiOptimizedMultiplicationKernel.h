@@ -23,8 +23,8 @@ MultiplicationKernel6(
    const typename ResultMatrix::RealType matrixMultiplicator )
 {
 #ifdef __CUDACC__
-   using IndexType = typename ResultMatrix::IndexType;
-   using RealType = typename ResultMatrix::RealType;
+   using IndexType = ResultMatrix::IndexType;
+   using RealType = ResultMatrix::RealType;
 
    // Shared memory for submatrices of A and B
    __shared__ RealType sharedA[ 64 ][ 17 ];  // Padding to prevent bank conflicts

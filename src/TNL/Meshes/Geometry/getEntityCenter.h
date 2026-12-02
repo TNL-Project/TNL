@@ -13,7 +13,7 @@ namespace TNL::Meshes {
 // compatibility wrapper
 template< typename Grid, int EntityDimension >
 __cuda_callable__
-typename Grid::PointType
+Grid::PointType
 getEntityCenter( const Grid& grid, const GridEntity< Grid, EntityDimension >& entity )
 {
    return entity.getCenter();
@@ -21,7 +21,7 @@ getEntityCenter( const Grid& grid, const GridEntity< Grid, EntityDimension >& en
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshTraits< MeshConfig >::PointType
+MeshTraits< MeshConfig >::PointType
 getEntityCenter( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Vertex >& entity )
 {
    return entity.getPoint();
@@ -36,7 +36,7 @@ getEntityCenter( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshC
  */
 template< typename MeshConfig, typename Device, typename EntityTopology >
 __cuda_callable__
-typename MeshTraits< MeshConfig >::PointType
+MeshTraits< MeshConfig >::PointType
 getEntityCenter( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, EntityTopology >& entity )
 {
    const typename MeshConfig::LocalIndexType subvertices = entity.template getSubentitiesCount< 0 >();

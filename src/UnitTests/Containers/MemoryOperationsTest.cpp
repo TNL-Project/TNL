@@ -23,7 +23,7 @@ TYPED_TEST_SUITE( MemoryOperationsTest, ValueTypes );
 
 TYPED_TEST( MemoryOperationsTest, allocateMemory_host )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Host< ValueType >;
 
    Allocator allocator;
@@ -35,7 +35,7 @@ TYPED_TEST( MemoryOperationsTest, allocateMemory_host )
 
 TYPED_TEST( MemoryOperationsTest, setElement_host )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Host< ValueType >;
 
    Allocator allocator;

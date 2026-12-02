@@ -28,14 +28,14 @@ template< typename DistributedArray >
 class DistributedScanTest : public ::testing::Test
 {
 protected:
-   using ValueType = typename DistributedArray::ValueType;
-   using DeviceType = typename DistributedArray::DeviceType;
-   using IndexType = typename DistributedArray::IndexType;
+   using ValueType = DistributedArray::ValueType;
+   using DeviceType = DistributedArray::DeviceType;
+   using IndexType = DistributedArray::IndexType;
    using DistributedArrayType = DistributedArray;
    using DistributedArrayView = Containers::DistributedArrayView< ValueType, DeviceType, IndexType >;
    using DistributedVectorView = Containers::DistributedVectorView< ValueType, DeviceType, IndexType >;
-   using HostDistributedArrayType = typename DistributedArrayType::template Self< ValueType, Devices::Sequential >;
-   using LocalRangeType = typename DistributedArray::LocalRangeType;
+   using HostDistributedArrayType = DistributedArrayType::template Self< ValueType, Devices::Sequential >;
+   using LocalRangeType = DistributedArray::LocalRangeType;
    using Synchronizer = Containers::DistributedArraySynchronizer< DistributedArrayType >;
    using HostSynchronizer = Containers::DistributedArraySynchronizer< HostDistributedArrayType >;
 
@@ -137,7 +137,7 @@ TYPED_TEST_SUITE( DistributedScanTest, DistributedArrayTypes );
 
 TYPED_TEST( DistributedScanTest, distributedInclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -191,7 +191,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_zero_array )
 
 TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -239,7 +239,7 @@ TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_zero_array )
 
 TYPED_TEST( DistributedScanTest, distributedInclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ )
@@ -294,7 +294,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_constant_sequence )
 
 TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ )
@@ -343,7 +343,7 @@ TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_constant_sequen
 
 TYPED_TEST( DistributedScanTest, distributedInclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ ) {
       this->input_host[ i ] = i;
@@ -365,7 +365,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_linear_sequence )
 
 TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ ) {
       this->input_host[ i ] = i;
@@ -385,7 +385,7 @@ TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_linear_sequence
 
 TYPED_TEST( DistributedScanTest, distributedExclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -439,7 +439,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_zero_array )
 
 TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_zero_array )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 0 );
    this->expected_host.setValue( 0 );
@@ -487,7 +487,7 @@ TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_zero_array )
 
 TYPED_TEST( DistributedScanTest, distributedExclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ )
@@ -542,7 +542,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_constant_sequence )
 
 TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_constant_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    this->input_host.setValue( 1 );
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ )
@@ -591,7 +591,7 @@ TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_constant_sequen
 
 TYPED_TEST( DistributedScanTest, distributedExclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ ) {
       this->input_host[ i ] = i;
@@ -613,7 +613,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_linear_sequence )
 
 TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_linear_sequence )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    for( int i = this->localRange.getBegin(); i < this->localRange.getEnd(); i++ ) {
       this->input_host[ i ] = i;
@@ -670,7 +670,7 @@ TYPED_TEST( DistributedScanTest, multiplication )
 
 TYPED_TEST( DistributedScanTest, custom_begin_end )
 {
-   using IndexType = typename TestFixture::IndexType;
+   using IndexType = TestFixture::IndexType;
 
    // make it span multiple processes
    const IndexType begin = 42;
@@ -711,7 +711,7 @@ TYPED_TEST( DistributedScanTest, custom_begin_end )
 
 TYPED_TEST( DistributedScanTest, empty_range )
 {
-   using IndexType = typename TestFixture::IndexType;
+   using IndexType = TestFixture::IndexType;
 
    this->localRange = splitRange< typename TestFixture::IndexType >( 42, this->communicator );
    this->input_host.setDistribution( this->localRange, 0, 42, this->communicator );

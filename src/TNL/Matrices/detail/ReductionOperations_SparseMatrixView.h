@@ -24,9 +24,9 @@ struct ReductionOperations< SparseMatrixView< Real, Device, Index, MatrixType_, 
 {
    using MatrixView = SparseMatrixView< Real, Device, Index, MatrixType_, SegmentsView, ComputeReal >;
    using ConstMatrixView = SparseMatrixView< const Real, Device, Index, MatrixType_, SegmentsView, ComputeReal >;
-   using ValueType = typename MatrixView::RealType;
-   using DeviceType = typename MatrixView::DeviceType;
-   using IndexType = typename MatrixView::IndexType;
+   using ValueType = MatrixView::RealType;
+   using DeviceType = MatrixView::DeviceType;
+   using IndexType = MatrixView::IndexType;
 
    template< typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store, typename FetchValue >
    static void

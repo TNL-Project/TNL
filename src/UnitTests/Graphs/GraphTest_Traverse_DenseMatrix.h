@@ -29,9 +29,9 @@ protected:
       TNL::Graphs::UndirectedGraph,
       TNL::Algorithms::Segments::CSR,  // this parameter is ignored for dense matrices
       Matrix >;
-   using ValueType = typename AdjacencyMatrixType::RealType;
-   using DeviceType = typename AdjacencyMatrixType::DeviceType;
-   using IndexType = typename AdjacencyMatrixType::IndexType;
+   using ValueType = AdjacencyMatrixType::RealType;
+   using DeviceType = AdjacencyMatrixType::DeviceType;
+   using IndexType = AdjacencyMatrixType::IndexType;
 };
 
 // Types for which DenseGraphTraversalTest is instantiated
@@ -59,8 +59,8 @@ template< typename GraphType >
 void
 createCompleteDirectedGraph( GraphType& graph )
 {
-   using ValueType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
+   using ValueType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
 
    const IndexType n = 4;
    graph.setVertexCount( n );
@@ -223,10 +223,10 @@ struct DoubleWeightFunctor
 
 TYPED_TEST( DenseGraphTraversalTest, forAllEdges )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -256,10 +256,10 @@ TYPED_TEST( DenseGraphTraversalTest, forAllEdges )
 
 TYPED_TEST( DenseGraphTraversalTest, forEdges_Range )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -289,10 +289,10 @@ TYPED_TEST( DenseGraphTraversalTest, forEdges_Range )
 
 TYPED_TEST( DenseGraphTraversalTest, forEdges_Array )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -324,10 +324,10 @@ TYPED_TEST( DenseGraphTraversalTest, forEdges_Array )
 
 TYPED_TEST( DenseGraphTraversalTest, forAllEdgesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -362,10 +362,10 @@ TYPED_TEST( DenseGraphTraversalTest, forAllEdgesIf )
 
 TYPED_TEST( DenseGraphTraversalTest, forEdgesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -401,9 +401,9 @@ TYPED_TEST( DenseGraphTraversalTest, forEdgesIf )
 
 TYPED_TEST( DenseGraphTraversalTest, forAllVertices )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -434,9 +434,9 @@ TYPED_TEST( DenseGraphTraversalTest, forAllVertices )
 
 TYPED_TEST( DenseGraphTraversalTest, forVertices_Range )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -466,9 +466,9 @@ TYPED_TEST( DenseGraphTraversalTest, forVertices_Range )
 
 TYPED_TEST( DenseGraphTraversalTest, forVertices_Array )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -501,9 +501,9 @@ TYPED_TEST( DenseGraphTraversalTest, forVertices_Array )
 
 TYPED_TEST( DenseGraphTraversalTest, forAllVerticesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -538,9 +538,9 @@ TYPED_TEST( DenseGraphTraversalTest, forAllVerticesIf )
 
 TYPED_TEST( DenseGraphTraversalTest, forVerticesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );
@@ -575,9 +575,9 @@ TYPED_TEST( DenseGraphTraversalTest, forVerticesIf )
 
 TYPED_TEST( DenseGraphTraversalTest, EdgeWeightModification )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
 
    GraphType graph;
    createCompleteDirectedGraph( graph );

@@ -19,11 +19,11 @@ template< typename MeshConfig, typename EntityTopology >
 class EntitySeed< MeshConfig, EntityTopology, false >
 {
    using MeshTraitsType = MeshTraits< MeshConfig >;
-   using SubvertexTraits = typename MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
+   using SubvertexTraits = MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
 
 public:
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
    using IdArrayType = Containers::StaticArray< SubvertexTraits::count, GlobalIndexType >;
    using HashType = EntitySeedHash< EntitySeed >;
    using KeyEqual = EntitySeedEq< EntitySeed >;
@@ -72,8 +72,8 @@ class EntitySeed< MeshConfig, Topologies::Vertex, false >
    using MeshTraitsType = MeshTraits< MeshConfig >;
 
 public:
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
    using IdArrayType = Containers::StaticArray< 1, GlobalIndexType >;
    using HashType = EntitySeedHash< EntitySeed >;
    using KeyEqual = EntitySeedEq< EntitySeed >;
@@ -122,8 +122,8 @@ class EntitySeed< MeshConfig, EntityTopology, true >
    using MeshTraitsType = MeshTraits< MeshConfig >;
 
 public:
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
    using IdArrayType = Containers::Array< GlobalIndexType, Devices::Host, LocalIndexType >;
    using HashType = EntitySeedHash< EntitySeed >;
    using KeyEqual = EntitySeedEq< EntitySeed >;
@@ -196,8 +196,8 @@ struct EntitySeedHash
    [[nodiscard]] std::size_t
    operator()( const EntitySeed& seed ) const
    {
-      using LocalIndexType = typename EntitySeed::LocalIndexType;
-      using GlobalIndexType = typename EntitySeed::GlobalIndexType;
+      using LocalIndexType = EntitySeed::LocalIndexType;
+      using GlobalIndexType = EntitySeed::GlobalIndexType;
 
       // Note that we must use an associative function to combine the hashes,
       // because we *want* to ignore the order of the corner IDs.
@@ -215,7 +215,7 @@ struct EntitySeedEq
    [[nodiscard]] bool
    operator()( const EntitySeed& left, const EntitySeed& right ) const
    {
-      using IdArrayType = typename EntitySeed::IdArrayType;
+      using IdArrayType = EntitySeed::IdArrayType;
 
       IdArrayType sortedLeft( left.getCornerIds() );
       IdArrayType sortedRight( right.getCornerIds() );

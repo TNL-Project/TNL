@@ -30,7 +30,7 @@ writeValue( VTK::FileFormat format, std::ostream& str, T value )
 
 // TODO: specialization for disabled entities
 // Unstructured meshes, entities
-template< typename Mesh, int EntityDimension, typename EntityType = typename Mesh::template EntityType< EntityDimension > >
+template< typename Mesh, int EntityDimension, typename EntityType = Mesh::template EntityType< EntityDimension > >
 struct VTKMeshEntitiesWriter
 {
    template< typename Index >
@@ -130,7 +130,7 @@ struct VTKMeshEntitiesWriter< Mesh, 0, MeshEntity< typename Mesh::Config, typena
    static void
    writeOffsets( const Mesh& mesh, std::ostream& str, VTK::FileFormat format )
    {
-      using EntityType = typename Mesh::template EntityType< 0 >;
+      using EntityType = Mesh::template EntityType< 0 >;
 
       Index offset = 0;
       writeValue< Index >( format, str, offset );
@@ -147,7 +147,7 @@ struct VTKMeshEntitiesWriter< Mesh, 0, MeshEntity< typename Mesh::Config, typena
    static void
    writeConnectivity( const Mesh& mesh, std::ostream& str, VTK::FileFormat format )
    {
-      using EntityType = typename Mesh::template EntityType< 0 >;
+      using EntityType = Mesh::template EntityType< 0 >;
 
       const Index entitiesCount = mesh.template getEntitiesCount< EntityType >();
       for( Index i = 0; i < entitiesCount; i++ ) {
@@ -693,8 +693,8 @@ struct VTKMeshEntityTypesWriter
    static void
    exec( const Mesh& mesh, std::ostream& str, VTK::FileFormat format )
    {
-      using EntityType = typename Mesh::template EntityType< EntityDimension >;
-      using Index = typename Mesh::GlobalIndexType;
+      using EntityType = Mesh::template EntityType< EntityDimension >;
+      using Index = Mesh::GlobalIndexType;
 
       const Index entitiesCount = mesh.template getEntitiesCount< EntityType >();
       for( Index i = 0; i < entitiesCount; i++ ) {
@@ -714,7 +714,7 @@ struct VTKMeshEntityTypesWriter< Grid< Dimension, MeshReal, Device, MeshIndex >,
    static void
    exec( const MeshType& mesh, std::ostream& str, VTK::FileFormat format )
    {
-      using EntityType = typename MeshType::template EntityType< EntityDimension >;
+      using EntityType = MeshType::template EntityType< EntityDimension >;
 
       const MeshIndex entitiesCount = mesh.template getEntitiesCount< EntityType >();
       for( MeshIndex i = 0; i < entitiesCount; i++ ) {

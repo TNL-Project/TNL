@@ -17,9 +17,9 @@ class NetgenWriter
       isGrid< Mesh >::value || ! std::is_same_v< typename Mesh::DeviceType, Devices::GPU >,
       "Writers cannot be used with unstructured meshes allocated on GPU." );
 
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using PointType = typename Mesh::PointType;
-   using Cell = typename Mesh::Cell;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using PointType = Mesh::PointType;
+   using Cell = Mesh::Cell;
    static constexpr int meshDimension = Mesh::getMeshDimension();
 
 public:

@@ -91,7 +91,7 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::operator=(
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
-typename BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::ViewType
+BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::ViewType
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::getView()
 {
    return { this->getElementCount(), this->getStorageSize(), this->getSegmentsPermutationView(), this->getGroupPointersView() };

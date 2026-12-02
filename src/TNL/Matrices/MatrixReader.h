@@ -53,17 +53,17 @@ public:
    /**
     * \brief Type of matrix elements values.
     */
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
 
    /**
     * \brief Device where the matrix is allocated.
     */
-   using DeviceType = typename Matrix::DeviceType;
+   using DeviceType = Matrix::DeviceType;
 
    /**
     * \brief Type used for indexing of matrix elements.
     */
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * \brief Method for importing matrix from file with given filename.

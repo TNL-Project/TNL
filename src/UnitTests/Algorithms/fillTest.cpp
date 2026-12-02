@@ -25,7 +25,7 @@ TYPED_TEST_SUITE( FillTest, ValueTypes );
 
 TYPED_TEST( FillTest, fill_host )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using Allocator = Allocators::Host< ValueType >;
 
    Allocator allocator;

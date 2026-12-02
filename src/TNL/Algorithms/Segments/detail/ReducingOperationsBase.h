@@ -16,10 +16,10 @@ struct ReducingOperations
 template< typename Segments >
 struct ReducingOperationsBase
 {
-   using ViewType = typename Segments::ViewType;
-   using ConstViewType = typename ViewType::ConstViewType;
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using ViewType = Segments::ViewType;
+   using ConstViewType = ViewType::ConstViewType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    template<
       typename IndexBegin,

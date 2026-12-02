@@ -57,7 +57,7 @@ public:
    /**
     * \brief Type of the allocator for \e DeviceType.
     */
-   using AllocatorType = typename Allocators::Default< DeviceType >::Allocator< ObjectType >;
+   using AllocatorType = Allocators::Default< DeviceType >::Allocator< ObjectType >;
 
    /**
     * \brief Constructor of empty pointer.

@@ -29,7 +29,7 @@ TYPED_TEST_SUITE( CopyTest, ValueTypes );
 
 TYPED_TEST( CopyTest, copy_cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
    using HostAllocator = Allocators::Host< ValueType >;
    using CudaAllocator = Allocators::Cuda< ValueType >;
 
@@ -83,7 +83,7 @@ TYPED_TEST( CopyTest, copyWithConversions_cuda )
 
 TYPED_TEST( CopyTest, copyArrayToSTLVector_cuda )
 {
-   using ValueType = typename TestFixture::ValueType;
+   using ValueType = TestFixture::ValueType;
 
    Containers::Array< ValueType, Devices::Cuda > array( ARRAY_TEST_SIZE, 13 );
    std::vector< ValueType > vector1;

@@ -12,7 +12,7 @@ class NDArrayReduce4DTest : public ::testing::Test
 {
 protected:
    using Array4D = T;
-   using IndexType = typename Array4D::IndexType;
+   using IndexType = Array4D::IndexType;
    using Array3D = NDArray<
       typename Array4D::ValueType,  //
       SizesHolder< IndexType, 0, 0, 0 >,

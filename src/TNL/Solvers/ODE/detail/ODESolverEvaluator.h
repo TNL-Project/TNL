@@ -16,7 +16,7 @@ namespace TNL::Solvers::ODE::detail {
 template< typename Method, std::size_t Stage >
 struct CoefficientsProxy
 {
-   using ValueType = typename Method::ValueType;
+   using ValueType = Method::ValueType;
 
    static constexpr std::size_t
    getSize()
@@ -40,7 +40,7 @@ struct UpdateCoefficientsProxy
       return Method::getStages();
    }
 
-   using ValueType = typename Method::ValueType;
+   using ValueType = Method::ValueType;
 
    static constexpr ValueType
    getValue( std::size_t i )
@@ -52,7 +52,7 @@ struct UpdateCoefficientsProxy
 template< typename Method >
 struct ErrorCoefficientsProxy
 {
-   using ValueType = typename Method::ValueType;
+   using ValueType = Method::ValueType;
 
    static constexpr std::size_t
    getSize()

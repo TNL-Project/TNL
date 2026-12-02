@@ -17,14 +17,14 @@ template< typename Matrix1, typename Matrix2 >
 void
 copySparseToDenseMatrix( Matrix1& A, const Matrix2& B )
 {
-   using Index = typename Matrix1::IndexType;
-   using Real = typename Matrix1::RealType;
-   using Device = typename Matrix1::DeviceType;
-   using RealAllocatorType = typename Matrix1::RealAllocatorType;
-   using RHSIndexType = typename Matrix2::IndexType;
-   using RHSRealType = typename Matrix2::RealType;
-   using RHSDeviceType = typename Matrix2::DeviceType;
-   using RHSRealAllocatorType = typename Matrix2::RealAllocatorType;
+   using Index = Matrix1::IndexType;
+   using Real = Matrix1::RealType;
+   using Device = Matrix1::DeviceType;
+   using RealAllocatorType = Matrix1::RealAllocatorType;
+   using RHSIndexType = Matrix2::IndexType;
+   using RHSRealType = Matrix2::RealType;
+   using RHSDeviceType = Matrix2::DeviceType;
+   using RHSRealAllocatorType = Matrix2::RealAllocatorType;
 
    Containers::Vector< RHSIndexType, RHSDeviceType, RHSIndexType > rowLengths;
    B.getCompressedRowLengths( rowLengths );
@@ -111,15 +111,15 @@ template< typename Matrix1, typename Matrix2 >
 void
 copyDenseToSparseMatrix( Matrix1& A, const Matrix2& B )
 {
-   using Index = typename Matrix1::IndexType;
-   using Real = typename Matrix1::RealType;
-   using Device = typename Matrix1::DeviceType;
-   using RealAllocatorType = typename Matrix1::RealAllocatorType;
-   using IndexAllocatorType = typename Matrix1::IndexAllocatorType;
-   using RHSIndexType = typename Matrix2::IndexType;
-   using RHSRealType = typename Matrix2::RealType;
-   using RHSDeviceType = typename Matrix2::DeviceType;
-   using RHSRealAllocatorType = typename Matrix2::RealAllocatorType;
+   using Index = Matrix1::IndexType;
+   using Real = Matrix1::RealType;
+   using Device = Matrix1::DeviceType;
+   using RealAllocatorType = Matrix1::RealAllocatorType;
+   using IndexAllocatorType = Matrix1::IndexAllocatorType;
+   using RHSIndexType = Matrix2::IndexType;
+   using RHSRealType = Matrix2::RealType;
+   using RHSDeviceType = Matrix2::DeviceType;
+   using RHSRealAllocatorType = Matrix2::RealAllocatorType;
 
    Containers::Vector< RHSIndexType, RHSDeviceType, RHSIndexType > rowLengths;
    B.getCompressedRowLengths( rowLengths );

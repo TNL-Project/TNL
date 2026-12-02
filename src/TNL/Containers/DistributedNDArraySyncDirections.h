@@ -175,7 +175,7 @@ inline constexpr std::array< SyncDirection, 26 > D3Q27 = {
  *         \ref SyncDirection::TopRight or \ref SyncDirection::Left are not.
  */
 template< int D, typename Index >
-typename Block< D, Index >::CoordinatesType
+Block< D, Index >::CoordinatesType
 getBlockVertex( const Block< D, Index >& block, SyncDirection direction )
 {
    switch( direction ) {

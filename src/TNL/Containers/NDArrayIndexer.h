@@ -50,7 +50,7 @@ public:
    using OverlapsType = Overlaps;
 
    //! \brief Type of indices used for addressing the array elements.
-   using IndexType = typename SizesHolder::IndexType;
+   using IndexType = SizesHolder::IndexType;
 
 // HACK for https://stackoverflow.com/q/74240374
 #ifdef _MSC_VER

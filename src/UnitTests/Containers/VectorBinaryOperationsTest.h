@@ -46,8 +46,8 @@ template< typename Pair >
 class VectorBinaryOperationsTest : public ::testing::Test
 {
 protected:
-   using Left = typename Pair::Left;
-   using Right = typename Pair::Right;
+   using Left = Pair::Left;
+   using Right = Pair::Right;
    using LeftReal = std::remove_const_t< typename Left::RealType >;
    using RightReal = std::remove_const_t< typename Right::RealType >;
 #ifdef STATIC_VECTOR
@@ -765,7 +765,7 @@ TYPED_TEST( VectorBinaryOperationsTest, maximum )
 TYPED_TEST( VectorBinaryOperationsTest, lexicographicComparison )
 {
    SETUP_BINARY_TEST_ALIASES;
-   using Index = typename TestFixture::Left::IndexType;
+   using Index = TestFixture::Left::IndexType;
 
    this->reset( VECTOR_TEST_REDUCTION_SIZE );
    #ifdef STATIC_VECTOR
@@ -792,7 +792,7 @@ TYPED_TEST( VectorBinaryOperationsTest, lexicographicComparison )
    #endif
 
    #if ! defined( STATIC_VECTOR ) && ! defined( DISTRIBUTED_VECTOR )
-      using LeftDeviceType = typename TestFixture::Left::DeviceType;
+      using LeftDeviceType = TestFixture::Left::DeviceType;
       // test with std::lexicographical_compare
       if constexpr( std::is_same_v< LeftDeviceType, TNL::Devices::Host > ) {
          std::vector< std::remove_cv_t< typename TestFixture::Left::ValueType > > L_v( L.getSize() );
@@ -836,8 +836,8 @@ TYPED_TEST( VectorBinaryOperationsTest, comparisonOnDifferentDevices )
    SETUP_BINARY_TEST_ALIASES;
 
    using RightHostVector =
-      typename TestFixture::RightVector::template Self< typename TestFixture::RightVector::RealType, Devices::Sequential >;
-   using RightHost = typename TestFixture::Right::template Self< typename TestFixture::Right::RealType, Devices::Sequential >;
+      TestFixture::RightVector::template Self< typename TestFixture::RightVector::RealType, Devices::Sequential >;
+   using RightHost = TestFixture::Right::template Self< typename TestFixture::Right::RealType, Devices::Sequential >;
 
    RightHostVector _R1_h;
    _R1_h = this->_R1;

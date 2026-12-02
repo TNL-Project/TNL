@@ -56,16 +56,15 @@ protected:
 public:
    using MeshType = Mesh< MeshConfig >;
    using MeshTraitsType = MeshTraits< MeshConfig >;
-   using PointArrayType = typename MeshTraitsType::PointArrayType;
-   using CellSeedMatrixType = typename MeshTraitsType::CellSeedMatrixType;
-   using FaceSeedMatrixType = typename MeshTraitsType::FaceSeedMatrixType;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
-   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
+   using PointArrayType = MeshTraitsType::PointArrayType;
+   using CellSeedMatrixType = MeshTraitsType::CellSeedMatrixType;
+   using FaceSeedMatrixType = MeshTraitsType::FaceSeedMatrixType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
+   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
 
    template< int Dimension, int Subdimension >
-   using SubentityMatrixRowCapacitiesType =
-      typename MeshTraitsType::template SubentityMatrixType< Dimension >::RowCapacitiesType;
+   using SubentityMatrixRowCapacitiesType = MeshTraitsType::template SubentityMatrixType< Dimension >::RowCapacitiesType;
 
    // The points and cellSeeds arrays will be reset when not needed to save memory.
    void
@@ -221,8 +220,8 @@ class InitializerLayer< MeshConfig, DimensionTag< 0 > >
    using DimensionTag = Meshes::DimensionTag< 0 >;
    using EntityInitializerType = EntityInitializer< MeshConfig, DimensionTag::value >;
 
-   using EntityTraitsType = typename MeshType::MeshTraitsType::template EntityTraits< DimensionTag::value >;
-   using EntityTopology = typename EntityTraitsType::EntityTopology;
+   using EntityTraitsType = MeshType::MeshTraitsType::template EntityTraits< DimensionTag::value >;
+   using EntityTopology = EntityTraitsType::EntityTopology;
    using SeedType = EntitySeed< MeshConfig, EntityTopology >;
 
 public:

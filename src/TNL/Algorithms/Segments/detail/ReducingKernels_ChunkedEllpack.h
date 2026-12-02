@@ -40,7 +40,7 @@ reduceSegments_ChunkedEllpack(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index firstSlice = segments.getSegmentToSliceMappingView()[ begin ];
    const Index lastSlice = segments.getSegmentToSliceMappingView()[ end - 1 ];
@@ -142,7 +142,7 @@ reduceSegments_ChunkedEllpack_WithIndexes(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    const Index segmentIdx_idx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x;
    if( segmentIdx_idx >= segmentIndexes.getSize() )
       return;
@@ -206,7 +206,7 @@ reduceSegments_ChunkedEllpack_WithArgument(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index firstSlice = segments.getSegmentToSliceMappingView()[ begin ];
    const Index lastSlice = segments.getSegmentToSliceMappingView()[ end - 1 ];
@@ -312,7 +312,7 @@ reduceSegments_ChunkedEllpack_WithIndexesAndArgument(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    const Index segmentIdx_idx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x;
    if( segmentIdx_idx >= segmentIndexes.getSize() )
       return;

@@ -10,8 +10,8 @@ namespace TNL::Meshes {
 template< typename MeshConfig, typename Device, typename EntityTopology, int Dimension >
 class MeshSuperentityTraits
 {
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
 
 public:
    static_assert( 0 <= Dimension && Dimension <= MeshConfig::meshDimension, "invalid dimension" );
@@ -19,8 +19,8 @@ public:
 
    static constexpr bool storageEnabled = MeshConfig::superentityStorage( EntityTopology::dimension, Dimension );
 
-   using SuperentityTopology = typename MeshEntityTraits< MeshConfig, Device, Dimension >::EntityTopology;
-   using SuperentityType = typename MeshEntityTraits< MeshConfig, Device, Dimension >::EntityType;
+   using SuperentityTopology = MeshEntityTraits< MeshConfig, Device, Dimension >::EntityTopology;
+   using SuperentityType = MeshEntityTraits< MeshConfig, Device, Dimension >::EntityType;
 };
 
 }  // namespace TNL::Meshes

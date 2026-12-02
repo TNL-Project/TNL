@@ -33,7 +33,7 @@ struct VTUPolyhedralFacesWriter
    exec( W& writer, const M& mesh )
    {
       // build the "face stream" for VTK
-      using IndexType = typename Mesh::GlobalIndexType;
+      using IndexType = Mesh::GlobalIndexType;
       std::vector< IndexType > faces;
       std::vector< IndexType > faceoffsets;
       for( IndexType c = 0; c < mesh.template getEntitiesCount< M::getMeshDimension() >(); c++ ) {

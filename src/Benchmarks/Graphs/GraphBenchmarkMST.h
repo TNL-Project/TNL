@@ -106,7 +106,7 @@ public:
       TNL::Benchmarks::Benchmark& benchmark,
       const TNL::String& segments )
    {
-      using Device = typename std::remove_reference_t< decltype( digraph ) >::DeviceType;
+      using Device = std::remove_reference_t< decltype( digraph ) >::DeviceType;
       using IndexVector = TNL::Containers::Vector< Index, Device, Index >;
 
       // Benchmarking minimum spanning tree

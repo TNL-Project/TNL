@@ -251,7 +251,7 @@ Array< Value, Device, Index, Allocator >::setLike( const ArrayT& array )
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename Array< Value, Device, Index, Allocator >::ViewType
+Array< Value, Device, Index, Allocator >::ViewType
 Array< Value, Device, Index, Allocator >::getView( IndexType begin, IndexType end )
 {
    if( end == 0 )
@@ -266,7 +266,7 @@ Array< Value, Device, Index, Allocator >::getView( IndexType begin, IndexType en
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename Array< Value, Device, Index, Allocator >::ConstViewType
+Array< Value, Device, Index, Allocator >::ConstViewType
 Array< Value, Device, Index, Allocator >::getConstView( IndexType begin, IndexType end ) const
 {
    if( end == 0 )

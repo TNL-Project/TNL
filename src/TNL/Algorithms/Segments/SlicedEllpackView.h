@@ -60,8 +60,8 @@ public:
       Index size,
       Index alignedSize,
       Index segmentsCount,
-      typename Base::OffsetsView sliceOffsets,
-      typename Base::OffsetsView sliceSegmentSizes );
+      Base::OffsetsView sliceOffsets,
+      Base::OffsetsView sliceSegmentSizes );
 
    //! \brief Copy-assignment operator.
    SlicedEllpackView&

@@ -65,8 +65,8 @@ public:
    addPiece(
       const std::string& mainFileName,
       unsigned subdomainIndex,
-      const typename Grid::CoordinatesType& globalBegin,
-      const typename Grid::CoordinatesType& globalEnd );
+      const Grid::CoordinatesType& globalBegin,
+      const Grid::CoordinatesType& globalEnd );
 
    // add all pieces and return the source path for the current rank
    // (useful for parallel writing)

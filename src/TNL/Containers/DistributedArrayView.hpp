@@ -101,28 +101,28 @@ DistributedArrayView< Value, Device, Index >::getCommunicator() const
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedArrayView< Value, Device, Index >::LocalViewType
+DistributedArrayView< Value, Device, Index >::LocalViewType
 DistributedArrayView< Value, Device, Index >::getLocalView()
 {
    return LocalViewType( localData.getData(), localRange.getSize() );
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedArrayView< Value, Device, Index >::ConstLocalViewType
+DistributedArrayView< Value, Device, Index >::ConstLocalViewType
 DistributedArrayView< Value, Device, Index >::getConstLocalView() const
 {
    return ConstLocalViewType( localData.getData(), localRange.getSize() );
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedArrayView< Value, Device, Index >::LocalViewType
+DistributedArrayView< Value, Device, Index >::LocalViewType
 DistributedArrayView< Value, Device, Index >::getLocalViewWithGhosts()
 {
    return localData;
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedArrayView< Value, Device, Index >::ConstLocalViewType
+DistributedArrayView< Value, Device, Index >::ConstLocalViewType
 DistributedArrayView< Value, Device, Index >::getConstLocalViewWithGhosts() const
 {
    return localData;
@@ -201,14 +201,14 @@ DistributedArrayView< Value, Device, Index >::waitForSynchronization() const
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedArrayView< Value, Device, Index >::ViewType
+DistributedArrayView< Value, Device, Index >::ViewType
 DistributedArrayView< Value, Device, Index >::getView()
 {
    return *this;
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedArrayView< Value, Device, Index >::ConstViewType
+DistributedArrayView< Value, Device, Index >::ConstViewType
 DistributedArrayView< Value, Device, Index >::getConstView() const
 {
    return *this;

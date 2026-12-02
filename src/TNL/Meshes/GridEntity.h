@@ -34,28 +34,28 @@ public:
    /**
     * \brief Type of floating point numbers.
     */
-   using RealType = typename Grid::RealType;
+   using RealType = Grid::RealType;
 
    /**
     * \brief Device to be used for execution of operations with the grid.
     */
-   using DeviceType = typename Grid::DeviceType;
+   using DeviceType = Grid::DeviceType;
 
    /**
     * \brief Type for indexing of the grid entities.
     *
     */
-   using IndexType = typename Grid::IndexType;
+   using IndexType = Grid::IndexType;
 
    /**
     * \brief Type of grid entities coordinates.
     */
-   using CoordinatesType = typename Grid::CoordinatesType;
+   using CoordinatesType = Grid::CoordinatesType;
 
    /**
     * \brief Type of world coordinates.
     */
-   using PointType = typename Grid::PointType;
+   using PointType = Grid::PointType;
 
    /**
     * \brief Getter of the dimension of the grid.

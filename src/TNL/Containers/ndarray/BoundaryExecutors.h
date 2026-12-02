@@ -148,12 +148,12 @@ struct ParallelBoundaryExecutor< Permutation, Device, IndexTag< 3 > >
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
+      const Device::LaunchConfiguration& launch_configuration,
       Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 3, Index >;
 
       // nvcc does not like nested __cuda_callable__ and normal lambdas...
@@ -210,7 +210,7 @@ struct ParallelBoundaryExecutor< Permutation, Devices::Cuda, IndexTag< 3 > >
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 3, Index >;
 
       // nvcc does not like nested __cuda_callable__ and normal lambdas...
@@ -290,12 +290,12 @@ struct ParallelBoundaryExecutor< Permutation, Device, IndexTag< 2 > >
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
+      const Device::LaunchConfiguration& launch_configuration,
       Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 2, Index >;
 
       // nvcc does not like nested __cuda_callable__ and normal lambdas...
@@ -336,7 +336,7 @@ struct ParallelBoundaryExecutor< Permutation, Devices::Cuda, IndexTag< 2 > >
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
 
-      using Index = typename Ends::IndexType;
+      using Index = Ends::IndexType;
       using MultiIndex = Containers::StaticArray< 2, Index >;
 
       // nvcc does not like nested __cuda_callable__ and normal lambdas...
@@ -394,7 +394,7 @@ struct ParallelBoundaryExecutor< Permutation, Device, IndexTag< 1 > >
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
+      const Device::LaunchConfiguration& launch_configuration,
       Func f )
    {
       static_assert( Begins::getDimension() == Ends::getDimension(), "wrong begins or ends" );
@@ -461,7 +461,7 @@ struct BoundaryExecutorDispatcher
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       const Ends& ends,
-      const typename Device::LaunchConfiguration& launch_configuration,
+      const Device::LaunchConfiguration& launch_configuration,
       Func f )
    {
       SequentialBoundaryExecutor< Permutation >()( begins, skipBegins, skipEnds, ends, f );

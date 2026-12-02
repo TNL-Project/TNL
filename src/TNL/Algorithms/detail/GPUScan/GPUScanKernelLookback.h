@@ -314,7 +314,7 @@ GPUScanKernelLookback(
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    using TileScan = GPUTileScan< scanType, blockSize, valuesPerThread, Reduction, ValueType >;
-   using BlockScan = typename TileScan::BlockScan;
+   using BlockScan = TileScan::BlockScan;
 
    __shared__ Backend::Uninitialized< typename TileScan::Storage > tileStorage;
    __shared__ Backend::Uninitialized< ValueType > sharedAggregateStorage;
@@ -334,7 +334,7 @@ GPUScanKernelLookback(
 
    // the offset is computed in the index type, since one grid may cover more
    // elements than int can represent
-   using InputIndex = typename InputView::IndexType;
+   using InputIndex = InputView::IndexType;
    const InputIndex tileOffset = static_cast< InputIndex >( tileIdx ) * TileScan::maxElementsInTile;
    const int elementsInTile =
       static_cast< int >( TNL::min( end - begin - tileOffset, static_cast< InputIndex >( TileScan::maxElementsInTile ) ) );

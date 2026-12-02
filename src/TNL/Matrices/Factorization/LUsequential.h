@@ -13,7 +13,7 @@ __cuda_callable__
 void
 LU_sequential_factorize( Matrix& A )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    TNL_ASSERT_EQ( A.getRows(), A.getColumns(), "LU factorization is possible only for square matrices" );
 
@@ -39,7 +39,7 @@ __cuda_callable__
 void
 LU_sequential_solve_inplace( const Matrix& A, Vector& x )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    static_assert( std::is_signed_v< IndexType >, "LU got a matrix with an unsigned index type (2nd for loop won't work)" );
 
    TNL_ASSERT_EQ( A.getRows(), A.getColumns(), "LU factorization is possible only for square matrices" );

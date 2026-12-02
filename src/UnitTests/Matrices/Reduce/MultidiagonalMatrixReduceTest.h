@@ -39,8 +39,8 @@ template< typename MatrixType >
 void
 setupTestMatrix( MatrixType& matrix )
 {
-   using IndexType = typename MatrixType::IndexType;
-   using RealType = typename MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
 
    const IndexType rows = 6;
    const IndexType cols = 6;
@@ -60,8 +60,8 @@ template< typename MatrixType >
 void
 test_reduceRows()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -124,8 +124,8 @@ template< typename MatrixType >
 void
 test_reduceRows_AutoIdentity()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -186,8 +186,8 @@ template< typename MatrixType >
 void
 test_reduceAllRows()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -246,8 +246,8 @@ template< typename MatrixType >
 void
 test_reduceAllRows_AutoIdentity()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, typename MatrixType::DeviceType, IndexType >;
 
    MatrixType matrix;
@@ -304,9 +304,9 @@ template< typename MatrixType >
 void
 test_reduceRowsWithArgument()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
@@ -387,9 +387,9 @@ template< typename MatrixType >
 void
 test_reduceRowsWithArgumentIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
@@ -471,9 +471,9 @@ template< typename MatrixType >
 void
 test_reduceRows_Shapes()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using RealVector = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVector = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostRealVector = TNL::Containers::Vector< RealType, TNL::Devices::Host, IndexType >;

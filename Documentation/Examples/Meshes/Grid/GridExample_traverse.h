@@ -14,14 +14,14 @@ traverseGrid()
 
    // Setup necessary types.
    using GridType = TNL::Meshes::Grid< Dimension, double, Device >;
-   using CoordinatesType = typename GridType::CoordinatesType;
-   using PointType = typename GridType::PointType;
+   using CoordinatesType = GridType::CoordinatesType;
+   using PointType = GridType::PointType;
    using VectorType = TNL::Containers::Vector< double, Device >;
 
    // Setup types of grid entities.
-   using GridCell = typename GridType::Cell;
-   using GridFace = typename GridType::Face;
-   using GridVertex = typename GridType::Vertex;
+   using GridCell = GridType::Cell;
+   using GridFace = GridType::Face;
+   using GridVertex = GridType::Vertex;
    //! [setup]
 
    //! [create grid]

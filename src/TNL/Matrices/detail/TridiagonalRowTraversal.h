@@ -25,7 +25,7 @@ __cuda_callable__
 void
 forTridiagonalRowElements( const Indexer& indexer, RowIndex rowIdx, Function&& function )
 {
-   using IndexType = typename Indexer::IndexType;
+   using IndexType = Indexer::IndexType;
    const IndexType row = rowIdx;
    for( IndexType localIdx = 0; localIdx < 3; localIdx++ ) {
       const IndexType columnIdx = row + localIdx - 1;

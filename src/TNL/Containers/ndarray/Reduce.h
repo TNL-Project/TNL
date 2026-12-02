@@ -141,8 +141,8 @@ nd_reduce( const Input& input, Reduction reduction, typename Input::ValueType id
 
    static_assert( axis <= dimension, "Axis must be less than or equal to dimension" );
 
-   using DeviceType = typename Input::DeviceType;
-   using IndexType = typename Input::IndexType;
+   using DeviceType = Input::DeviceType;
+   using IndexType = Input::IndexType;
 
    auto input_view = input.getConstView();
 

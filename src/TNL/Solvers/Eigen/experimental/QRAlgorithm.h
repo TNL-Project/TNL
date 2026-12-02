@@ -54,7 +54,7 @@ QRAlgorithm(
       throw std::invalid_argument( "Power iteration is possible only for square matrices" );
    if( matrix.getRows() == 0 )
       throw std::invalid_argument( "Zero-sized matrices are not allowed" );
-   using IndexType = typename MatrixType::IndexType;
+   using IndexType = MatrixType::IndexType;
    IndexType size = matrix.getColumns();
    MatrixType Q( size, size );
    MatrixType R( size, size );

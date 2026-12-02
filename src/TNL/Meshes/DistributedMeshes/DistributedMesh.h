@@ -16,13 +16,13 @@ class DistributedMesh : protected GlobalIndexStorageFamily< Mesh >
 {
 public:
    using MeshType = Mesh;
-   using Config = typename Mesh::Config;
-   using DeviceType = typename Mesh::DeviceType;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
-   using PointType = typename Mesh::PointType;
-   using RealType = typename PointType::RealType;
-   using GlobalIndexArray = typename Mesh::GlobalIndexArray;
+   using Config = Mesh::Config;
+   using DeviceType = Mesh::DeviceType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
+   using PointType = Mesh::PointType;
+   using RealType = PointType::RealType;
+   using GlobalIndexArray = Mesh::GlobalIndexArray;
    using VTKTypesArrayType = Containers::Array< std::uint8_t, Devices::Sequential, GlobalIndexType >;
 
    DistributedMesh() = default;
@@ -78,9 +78,9 @@ public:
    }
 
    // types of common entities
-   using Cell = typename MeshType::template EntityType< getMeshDimension() >;
-   using Face = typename MeshType::template EntityType< getMeshDimension() - 1 >;
-   using Vertex = typename MeshType::template EntityType< 0 >;
+   using Cell = MeshType::template EntityType< getMeshDimension() >;
+   using Face = MeshType::template EntityType< getMeshDimension() - 1 >;
+   using Vertex = MeshType::template EntityType< 0 >;
 
    static_assert( Mesh::Config::entityTagsStorage( getMeshDimension() ), "DistributedMesh must store entity tags on cells" );
    static_assert( Mesh::Config::entityTagsStorage( 0 ), "DistributedMesh must store entity tags on vertices" );

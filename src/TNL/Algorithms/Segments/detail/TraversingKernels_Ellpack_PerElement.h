@@ -166,7 +166,7 @@ forElements_Ellpack_PerElement_If(
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    using InclusiveGPUScan =
       Algorithms::detail::GPUBlockScanShfl< Algorithms::detail::ScanType::Inclusive, BlockSize, Plus, Index >;
-   using InclusiveScanStorage = typename InclusiveGPUScan::Storage;  // TODO: Storage should not depend on the scan type
+   using InclusiveScanStorage = InclusiveGPUScan::Storage;  // TODO: Storage should not depend on the scan type
 
    __shared__ InclusiveScanStorage inclusive_scan_storage;
    __shared__ Index conditions[ SegmentsPerBlock ];

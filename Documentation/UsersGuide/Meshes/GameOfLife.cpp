@@ -86,7 +86,7 @@ void
 runGameOfLife( const Mesh& mesh )
 {
    //! [Data vectors]
-   using Index = typename Mesh::GlobalIndexType;
+   using Index = Mesh::GlobalIndexType;
    const Index cellsCount = mesh.template getEntitiesCount< Mesh::getMeshDimension() >();
 
    using VectorType = Containers::Vector< std::uint8_t, typename Mesh::DeviceType, Index >;

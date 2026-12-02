@@ -20,17 +20,17 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename RowViewType::RealType;
+   using RealType = RowViewType::RealType;
 
    /**
     * \brief The type used for matrix elements indexing.
     */
-   using IndexType = typename RowViewType::IndexType;
+   using IndexType = RowViewType::IndexType;
 
    /**
     * \brief The type of related matrix element.
     */
-   using MatrixElementType = typename RowView::MatrixElementType;
+   using MatrixElementType = RowView::MatrixElementType;
 
    /**
     * \brief Tells whether the parent matrix is a binary matrix.

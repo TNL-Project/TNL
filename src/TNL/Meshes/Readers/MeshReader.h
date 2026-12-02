@@ -173,10 +173,10 @@ public:
                + "of cells used in the file (" + VTK::getShapeName( cellShape ) + ")" );
 
       using MeshBuilder = MeshBuilder< MeshType >;
-      using NeighborCountsArray = typename MeshBuilder::NeighborCountsArray;
-      using PointType = typename MeshType::PointType;
-      using FaceSeedType = typename MeshBuilder::FaceSeedType;
-      using CellSeedType = typename MeshBuilder::CellSeedType;
+      using NeighborCountsArray = MeshBuilder::NeighborCountsArray;
+      using PointType = MeshType::PointType;
+      using FaceSeedType = MeshBuilder::FaceSeedType;
+      using CellSeedType = MeshBuilder::CellSeedType;
 
       MeshBuilder meshBuilder;
       meshBuilder.setEntitiesCount( NumberOfPoints, NumberOfCells, NumberOfFaces );

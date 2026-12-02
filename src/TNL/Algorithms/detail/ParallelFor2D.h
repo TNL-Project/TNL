@@ -19,12 +19,7 @@ struct ParallelFor2D
 {
    template< typename MultiIndex, typename Function, typename... FunctionArgs >
    static void
-   exec(
-      MultiIndex begin,
-      MultiIndex end,
-      typename Device::LaunchConfiguration launch_config,
-      Function f,
-      FunctionArgs... args )
+   exec( MultiIndex begin, MultiIndex end, Device::LaunchConfiguration launch_config, Function f, FunctionArgs... args )
    {
       static_assert( MultiIndex::getSize() == 2, "ParallelFor2D requires a multi-index of size 2" );
 
@@ -48,7 +43,7 @@ struct ParallelFor2D< Devices::Host >
       // Benchmarks show that this is significantly faster compared
       // to '#pragma omp parallel for if( Devices::Host::isOMPEnabled() )'
       if( Devices::Host::isOMPEnabled() && begin.x() < end.x() && begin.y() < end.y() ) {
-         using Index = typename MultiIndex::ValueType;
+         using Index = MultiIndex::ValueType;
          #pragma omp parallel for
          for( Index y = begin.y(); y < end.y(); y++ ) {
             MultiIndex i{ begin.x(), y };
@@ -73,7 +68,7 @@ void
 ParallelFor2DKernel( MultiIndex begin, MultiIndex end, Function f, FunctionArgs... args )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename MultiIndex::ValueType;
+   using Index = MultiIndex::ValueType;
    using Offset = std::common_type_t< std::make_unsigned_t< Index >, unsigned int >;
 
    // Use unsigned offset arithmetic to avoid signed overflow and

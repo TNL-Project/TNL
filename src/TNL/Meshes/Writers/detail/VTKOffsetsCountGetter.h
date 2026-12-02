@@ -7,10 +7,10 @@
 
 namespace TNL::Meshes::Writers::detail {
 
-template< typename Mesh, int EntityDimension, typename EntityType = typename Mesh::template EntityType< EntityDimension > >
+template< typename Mesh, int EntityDimension, typename EntityType = Mesh::template EntityType< EntityDimension > >
 struct VTKOffsetsCountGetter
 {
-   using IndexType = typename Mesh::GlobalIndexType;
+   using IndexType = Mesh::GlobalIndexType;
 
    static IndexType
    getOffsetsCount( const Mesh& mesh )
@@ -27,7 +27,7 @@ struct VTKOffsetsCountGetter<
    EntityDimension,
    MeshEntity< typename Mesh::Config, typename Mesh::DeviceType, Topologies::Polygon > >
 {
-   using IndexType = typename Mesh::GlobalIndexType;
+   using IndexType = Mesh::GlobalIndexType;
 
    static IndexType
    getOffsetsCount( const Mesh& mesh )
@@ -46,7 +46,7 @@ struct VTKOffsetsCountGetter<
    EntityDimension,
    MeshEntity< typename Mesh::Config, typename Mesh::DeviceType, Topologies::Polyhedron > >
 {
-   using IndexType = typename Mesh::GlobalIndexType;
+   using IndexType = Mesh::GlobalIndexType;
 
    static IndexType
    getOffsetsCount( const Mesh& mesh )

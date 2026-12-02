@@ -56,7 +56,7 @@ reduceSegments_CSR_Uniform(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = begin + Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx < end );
@@ -151,7 +151,7 @@ reduceSegments_CSR_Uniform_MultipleWarps(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment + begin;
    const bool active = ( segmentIdx < end );
@@ -232,7 +232,7 @@ reduceSegments_CSR_Uniform_WithIndexes(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx_idx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );
@@ -304,7 +304,7 @@ reduceSegments_CSR_Uniform_MultipleWarps_WithIndexes(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx_idx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );
@@ -391,7 +391,7 @@ reduceSegments_CSR_Uniform_WithArgument(
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
 
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = begin + Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx < end );
@@ -459,7 +459,7 @@ reduceSegments_CSR_Uniform_MultipleWarps_WithArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment + begin;
    const bool active = ( segmentIdx < end );
@@ -551,7 +551,7 @@ reduceSegments_CSR_Uniform_WithIndexesAndArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx_idx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );
@@ -619,7 +619,7 @@ reduceSegments_CSR_Uniform_MultipleWarps_WithIndexesAndArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx_idx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );

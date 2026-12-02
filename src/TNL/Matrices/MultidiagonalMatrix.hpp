@@ -359,11 +359,11 @@ MultidiagonalMatrix< Real, Device, Index, Organization, RealAllocator, IndexAllo
    const MultidiagonalMatrix< Real_, Device_, Index_, Organization_, RealAllocator_, IndexAllocator_ >& matrix )
 {
    using RHSMatrix = MultidiagonalMatrix< Real_, Device_, Index_, Organization_, RealAllocator_, IndexAllocator_ >;
-   using RHSIndexType = typename RHSMatrix::IndexType;
-   using RHSRealType = typename RHSMatrix::RealType;
-   using RHSDeviceType = typename RHSMatrix::DeviceType;
-   using RHSRealAllocatorType = typename RHSMatrix::RealAllocatorType;
-   using RHSIndexAllocatorType = typename RHSMatrix::IndexAllocatorType;
+   using RHSIndexType = RHSMatrix::IndexType;
+   using RHSRealType = RHSMatrix::RealType;
+   using RHSDeviceType = RHSMatrix::DeviceType;
+   using RHSRealAllocatorType = RHSMatrix::RealAllocatorType;
+   using RHSIndexAllocatorType = RHSMatrix::IndexAllocatorType;
 
    this->setLike( matrix );
    if( Organization == Organization_ ) {

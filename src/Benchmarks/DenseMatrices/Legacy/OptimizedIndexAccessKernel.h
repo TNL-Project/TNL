@@ -27,8 +27,8 @@ MultiplicationKernel2(
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    // Here we compute product C = A * B. To profit from the fast
    // shared memory we do it by tiles.
-   using IndexType = typename ResultMatrix::IndexType;
-   using RealType = typename ResultMatrix::RealType;
+   using IndexType = ResultMatrix::IndexType;
+   using RealType = ResultMatrix::RealType;
 
    __shared__ RealType tileA[ tileDim * tileDim ];
    __shared__ RealType tileB[ tileDim * tileDim ];

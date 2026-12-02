@@ -118,7 +118,7 @@ struct make_inverse_permutation< Permutation, std::index_sequence< Is... > >
 
 // Alias template for inverse permutation
 template< typename Permutation >
-using inverse_permutation = typename make_inverse_permutation< Permutation >::type;
+using inverse_permutation = make_inverse_permutation< Permutation >::type;
 
 /*
  * Generic function to concatenate an arbitrary number of std::integer_sequence instances.

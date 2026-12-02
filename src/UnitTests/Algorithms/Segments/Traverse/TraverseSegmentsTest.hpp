@@ -17,8 +17,8 @@ template< typename Segments >
 void
 test_forElements_EmptySegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 50;
    const IndexType segmentSize = 0;
@@ -63,8 +63,8 @@ template< typename Segments >
 void
 test_forElements_EqualSizes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -129,8 +129,8 @@ template< typename Segments >
 void
 test_forElements()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -253,8 +253,8 @@ template< typename Segments >
 void
 test_forElements_LongSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -307,8 +307,8 @@ template< typename Segments >
 void
 test_forElementsIf()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -423,8 +423,8 @@ template< typename Segments >
 void
 test_forElementsWithSegmentIndexes_EmptySegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
    const IndexType segmentsCount = 260;
@@ -487,8 +487,8 @@ template< typename Segments >
 void
 test_forElementsWithSegmentIndexes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -596,9 +596,9 @@ template< typename Segments >
 void
 test_forSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
-   using SegmentView = typename Segments::SegmentViewType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
+   using SegmentView = Segments::SegmentViewType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -660,9 +660,9 @@ template< typename Segments >
 void
 test_forSegmentsWithIndexes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
-   using SegmentView = typename Segments::SegmentViewType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
+   using SegmentView = Segments::SegmentViewType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -720,9 +720,9 @@ template< typename Segments >
 void
 test_forSegmentsIf()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
-   using SegmentView = typename Segments::SegmentViewType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
+   using SegmentView = Segments::SegmentViewType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -761,9 +761,9 @@ template< typename Segments >
 void
 test_forSegmentsSequential()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
-   using SegmentView = typename Segments::SegmentViewType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
+   using SegmentView = Segments::SegmentViewType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 

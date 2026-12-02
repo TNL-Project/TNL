@@ -40,7 +40,7 @@ reduceSegments_BiEllpack_WithAllParameters_impl(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    const Index segmentIdx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x + begin;
    const bool active = ( segmentIdx < end );
 
@@ -111,7 +111,7 @@ reduceSegments_BiEllpack_impl(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    Index segmentIdx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x + begin;
 
    const Index strip = segmentIdx >> SegmentsView::getLogWarpSize();
@@ -284,7 +284,7 @@ reduceSegments_BiEllpack_WithIndexes(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    const Index segmentIdx_idx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );
 
@@ -355,7 +355,7 @@ reduceSegments_BiEllpack_WithAllParameters_WithArgument_impl(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    const Index segmentIdx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x + begin;
    const bool active = ( segmentIdx < end );
 
@@ -463,7 +463,7 @@ reduceSegments_BiEllpack_WithIndexesAndArgument(
    Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    const Index segmentIdx_idx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x;
    const bool active = ( segmentIdx_idx < segmentIndexes.getSize() );
 

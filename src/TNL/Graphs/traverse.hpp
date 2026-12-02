@@ -38,7 +38,7 @@ template< typename Graph, typename Function >
 void
 forAllEdges( Graph& graph, Function&& function, TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    auto graph_view = graph.getView();
    detail::TraversingOperations< typename Graph::ViewType >::forEdges(
       graph_view, static_cast< IndexType >( 0 ), graph.getVertexCount(), std::forward< Function >( function ), launchConfig );
@@ -48,7 +48,7 @@ template< typename Graph, typename Function >
 void
 forAllEdges( const Graph& graph, Function&& function, TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    detail::TraversingOperations< typename Graph::ConstViewType >::forEdges(
       graph.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -94,7 +94,7 @@ forEdges(
    Function&& function,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    auto graph_view = graph.getView();
    detail::TraversingOperations< typename Graph::ViewType >::forEdges(
       graph_view,
@@ -113,7 +113,7 @@ forEdges(
    Function&& function,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    detail::TraversingOperations< typename Graph::ConstViewType >::forEdges(
       graph.getConstView(),
       vertexIndexes,
@@ -165,7 +165,7 @@ forAllEdgesIf(
    Function&& function,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    auto graph_view = graph.getView();
    detail::TraversingOperations< typename Graph::ViewType >::forEdgesIf(
       graph_view,
@@ -184,7 +184,7 @@ forAllEdgesIf(
    Function&& function,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    detail::TraversingOperations< typename Graph::ConstViewType >::forEdgesIf(
       graph.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -225,7 +225,7 @@ template< typename Graph, typename Function >
 void
 forAllVertices( Graph& graph, Function&& function, TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    auto graph_view = graph.getView();
    forVertices(
       graph_view, static_cast< IndexType >( 0 ), graph.getVertexCount(), std::forward< Function >( function ), launchConfig );
@@ -235,7 +235,7 @@ template< typename Graph, typename Function >
 void
 forAllVertices( const Graph& graph, Function&& function, TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    forVertices(
       graph.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -281,7 +281,7 @@ forVertices(
    Function&& function,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    auto graph_view = graph.getView();
    forVertices(
       graph_view,
@@ -300,7 +300,7 @@ forVertices(
    Function&& function,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
    forVertices(
       graph,
       vertexIndexes,
@@ -359,7 +359,7 @@ forAllVerticesIf(
 {
    forVerticesIf(
       graph,
-      static_cast< typename Graph::IndexType >( 0 ),
+      static_cast< Graph::IndexType >( 0 ),
       graph.getVertexCount(),
       std::forward< VertexCondition >( vertexCondition ),
       std::forward< Function >( function ),
@@ -376,7 +376,7 @@ forAllVerticesIf(
 {
    forVerticesIf(
       graph,
-      static_cast< typename Graph::IndexType >( 0 ),
+      static_cast< Graph::IndexType >( 0 ),
       graph.getVertexCount(),
       std::forward< VertexCondition >( vertexCondition ),
       std::forward< Function >( function ),

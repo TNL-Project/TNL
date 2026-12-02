@@ -24,8 +24,8 @@ class DistributedArraySynchronizer
    MPI::Comm communicator;
 
 public:
-   using ByteArrayView = typename Base::ByteArrayView;
-   using RequestsVector = typename Base::RequestsVector;
+   using ByteArrayView = Base::ByteArrayView;
+   using RequestsVector = Base::RequestsVector;
 
    ~DistributedArraySynchronizer() override
    {

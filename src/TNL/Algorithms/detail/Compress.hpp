@@ -35,14 +35,13 @@ compress_impl( MarksVector&& marksVector, OutputVector& outputVector, Index shif
 
 template< typename BeginIndex, typename EndIndex, typename MarksFunction, typename OutputVector >
 auto
-compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction, OutputVector& outputVector ) ->
-   typename OutputVector::IndexType
+compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction, OutputVector& outputVector ) -> OutputVector::IndexType
 {
    TNL_ASSERT_GE( begin, 0, "" );
    TNL_ASSERT_GE( end, begin, "" );
 
-   using Device = typename OutputVector::DeviceType;
-   using Index = typename OutputVector::IndexType;
+   using Device = OutputVector::DeviceType;
+   using Index = OutputVector::IndexType;
    OutputVector marksVector( end - begin );
    auto marksView = marksVector.getView();
    Algorithms::parallelFor< Device >(
@@ -69,8 +68,8 @@ compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction )
 
 template< typename MarksVector, typename OutputVector, typename BeginIndex, typename EndIndex >
 auto
-compressVector( MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin, EndIndex end ) ->
-   typename OutputVector::IndexType
+compressVector( MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin, EndIndex end )
+   -> OutputVector::IndexType
 {
    TNL_ASSERT_GE( begin, 0, "" );
    TNL_ASSERT_GE( end, begin, "" );

@@ -28,10 +28,10 @@ class DistributedMeshSynchronizer
       Containers::ByteArraySynchronizer< typename DistributedMesh::DeviceType, typename DistributedMesh::GlobalIndexType >;
 
 public:
-   using DeviceType = typename DistributedMesh::DeviceType;
-   using GlobalIndexType = typename DistributedMesh::GlobalIndexType;
-   using ByteArrayView = typename Base::ByteArrayView;
-   using RequestsVector = typename Base::RequestsVector;
+   using DeviceType = DistributedMesh::DeviceType;
+   using GlobalIndexType = DistributedMesh::GlobalIndexType;
+   using ByteArrayView = Base::ByteArrayView;
+   using RequestsVector = Base::RequestsVector;
 
    ~DistributedMeshSynchronizer() override
    {
@@ -193,7 +193,7 @@ public:
    synchronizeArray( Array& array, int valuesPerElement = 1 )
    {
       static_assert( std::is_same_v< typename Array::DeviceType, DeviceType >, "mismatched DeviceType of the array" );
-      using ValueType = typename Array::ValueType;
+      using ValueType = Array::ValueType;
 
       ByteArrayView view;
       view.bind( reinterpret_cast< std::uint8_t* >( array.getData() ), sizeof( ValueType ) * array.getSize() );

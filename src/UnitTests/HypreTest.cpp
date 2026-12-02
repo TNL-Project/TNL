@@ -194,7 +194,7 @@ getDistributedArray(
 {
    DistributedArray array;
 
-   using LocalRangeType = typename DistributedArray::LocalRangeType;
+   using LocalRangeType = DistributedArray::LocalRangeType;
    const LocalRangeType localRange = Containers::splitRange( globalSize, communicator );
    array.setDistribution( localRange, ghosts, globalSize, communicator );
 
@@ -434,7 +434,7 @@ getGlobalMatrix( int size )
    capacities.setElement( size - 1, 2 );
    matrix.setRowCapacities( capacities );
 
-   auto f = [ = ] __cuda_callable__( typename MatrixType::ViewType::RowView& row ) mutable
+   auto f = [ = ] __cuda_callable__( MatrixType::ViewType::RowView& row ) mutable
    {
       const int rowIdx = row.getRowIndex();
       if( rowIdx == 0 ) {
@@ -474,7 +474,7 @@ getLocalBlock(
       capacities.setElement( local_row_range.getSize() - 1, 2 );
    matrix.setRowCapacities( capacities );
 
-   auto f = [ = ] __cuda_callable__( typename MatrixType::ViewType::RowView& row ) mutable
+   auto f = [ = ] __cuda_callable__( MatrixType::ViewType::RowView& row ) mutable
    {
       const int rowIdx = row.getRowIndex();
       const int colIdx = local_row_range.getBegin() + rowIdx;

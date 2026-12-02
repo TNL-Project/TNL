@@ -102,16 +102,16 @@ template<
    typename InGraph,
    typename OutGraph = InGraph,
    typename RootsVector = Containers::Vector< typename InGraph::IndexType >,
-   typename Real = typename InGraph::ValueType,
-   typename Index = typename InGraph::IndexType >
+   typename Real = InGraph::ValueType,
+   typename Index = InGraph::IndexType >
 void
 kruskal( const InGraph& graph, OutGraph& minimum_spanning_tree, RootsVector& roots )
 {
    static_assert( InGraph::isUndirected(), "Both input and output graph must be undirected." );
    static_assert( OutGraph::isUndirected(), "Both input and output graph must be undirected." );
 
-   using DeviceType = typename InGraph::DeviceType;
-   using IndexType = typename InGraph::IndexType;
+   using DeviceType = InGraph::DeviceType;
+   using IndexType = InGraph::IndexType;
    using IndexVector = Containers::Vector< IndexType, DeviceType, IndexType >;
 
    Index n = graph.getVertexCount();
@@ -153,22 +153,18 @@ kruskal( const InGraph& graph, OutGraph& minimum_spanning_tree, RootsVector& roo
    roots = RootsVector( roots_ );
 }
 
-template<
-   typename InGraph,
-   typename OutGraph = InGraph,
-   typename Real = typename InGraph::ValueType,
-   typename Index = typename InGraph::IndexType >
+template< typename InGraph, typename OutGraph = InGraph, typename Real = InGraph::ValueType, typename Index = InGraph::IndexType >
 void
 parallelMST( const InGraph& graph, OutGraph& tree )
 {
    using RealType = Real;
-   using DeviceType = typename InGraph::DeviceType;
+   using DeviceType = InGraph::DeviceType;
    using IndexType = Index;
    using IndexVector = Containers::Vector< IndexType, DeviceType, IndexType >;
    using RealVector = Containers::Vector< RealType, DeviceType, IndexType >;
-   using InAdjacencyMatrixType = typename InGraph::AdjacencyMatrixType;
-   using RowView = typename InAdjacencyMatrixType::ConstRowView;
-   using SegmentsType = typename InAdjacencyMatrixType::SegmentsType;
+   using InAdjacencyMatrixType = InGraph::AdjacencyMatrixType;
+   using RowView = InAdjacencyMatrixType::ConstRowView;
+   using SegmentsType = InAdjacencyMatrixType::SegmentsType;
    using GrowingSegmentsType = TNL::Algorithms::Segments::GrowingSegments< SegmentsType >;
 
    Index n = graph.getVertexCount();

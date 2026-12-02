@@ -157,7 +157,7 @@ public:
       auto& localMesh = mesh.getLocalMesh();
       localReader.loadMesh( localMesh );
 
-      using Index = typename MeshType::GlobalIndexType;
+      using Index = MeshType::GlobalIndexType;
       const Index pointsCount = mesh.getLocalMesh().template getEntitiesCount< 0 >();
       const Index cellsCount = mesh.getLocalMesh().template getEntitiesCount< MeshType::getMeshDimension() >();
 

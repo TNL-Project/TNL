@@ -39,9 +39,9 @@ template< typename Matrix >
 void
 test_diagonalMatrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    /*
@@ -79,9 +79,9 @@ template< typename Matrix >
 void
 test_upperTriangularMatrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    /*
@@ -120,9 +120,9 @@ template< typename Matrix >
 void
 test_smallMatrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    const IndexType size = 4;
@@ -151,9 +151,9 @@ template< typename Matrix >
 void
 test_largeMatrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    const IndexType size = 16;
@@ -195,9 +195,9 @@ template< typename Matrix >
 void
 test_Cage3Matrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    const IndexType size = 5;
@@ -227,9 +227,9 @@ template< typename Matrix >
 void
 test_Cage4Matrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    const IndexType size = 9;
@@ -263,9 +263,9 @@ template< typename Matrix >
 void
 test_Ex5Matrix()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    const IndexType size = 27;
@@ -363,49 +363,49 @@ TYPED_TEST_SUITE( GEMSolverTest, MatrixTypes );
 
 TYPED_TEST( GEMSolverTest, diagonalMatrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_diagonalMatrix< MatrixType >();
 }
 
 TYPED_TEST( GEMSolverTest, upperTriangularMatrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_upperTriangularMatrix< MatrixType >();
 }
 
 TYPED_TEST( GEMSolverTest, smallMatrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_smallMatrix< MatrixType >();
 }
 
 TYPED_TEST( GEMSolverTest, largeMatrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_largeMatrix< MatrixType >();
 }
 
 TYPED_TEST( GEMSolverTest, Cage3Matrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Cage3Matrix< MatrixType >();
 }
 
 TYPED_TEST( GEMSolverTest, Cage4Matrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Cage4Matrix< MatrixType >();
 }
 
 TYPED_TEST( GEMSolverTest, Ex5Matrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    test_Ex5Matrix< MatrixType >();
 }

@@ -135,8 +135,8 @@ struct MyMeshFunction
 {
    using MeshType = LocalMesh;
    using RealType = Real;
-   using DeviceType = typename LocalMesh::DeviceType;
-   using IndexType = typename LocalMesh::GlobalIndexType;
+   using DeviceType = LocalMesh::DeviceType;
+   using IndexType = LocalMesh::GlobalIndexType;
    using VectorType = Containers::Vector< RealType, DeviceType, IndexType >;
 
    [[nodiscard]] static constexpr int
@@ -174,10 +174,10 @@ private:
 
 template< typename Mesh >
 __cuda_callable__
-typename Mesh::LocalIndexType
+Mesh::LocalIndexType
 getCellsForFace( const Mesh& mesh, const typename Mesh::GlobalIndexType E, typename Mesh::GlobalIndexType* cellIndexes )
 {
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
    const LocalIndexType numCells =
       mesh.template getSuperentitiesCount< Mesh::getMeshDimension() - 1, Mesh::getMeshDimension() >( E );
    for( LocalIndexType i = 0; i < numCells; i++ )
@@ -194,8 +194,8 @@ testSynchronizerOnDevice( const MeshType& mesh )
 {
    using LocalMesh = TNL::Meshes::Mesh< typename MeshType::Config, Device >;
    using DeviceMesh = TNL::Meshes::DistributedMeshes::DistributedMesh< LocalMesh >;
-   using IndexType = typename MeshType::GlobalIndexType;
-   using PointType = typename MeshType::PointType;
+   using IndexType = MeshType::GlobalIndexType;
+   using PointType = MeshType::PointType;
    using Array = TNL::Containers::Array< typename LocalMesh::RealType, typename LocalMesh::DeviceType, IndexType >;
    using Synchronizer =
       TNL::Meshes::DistributedMeshes::DistributedMeshSynchronizer< DeviceMesh, EntityType::getEntityDimension() >;
@@ -266,8 +266,8 @@ template< typename Mesh >
 bool
 testPropagationOverFaces( const Mesh& mesh, int max_iterations )
 {
-   using LocalMesh = typename Mesh::MeshType;
-   using Index = typename Mesh::GlobalIndexType;
+   using LocalMesh = Mesh::MeshType;
+   using Index = Mesh::GlobalIndexType;
 
    const LocalMesh& localMesh = mesh.getLocalMesh();
 

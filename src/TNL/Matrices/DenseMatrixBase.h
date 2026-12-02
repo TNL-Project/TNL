@@ -54,10 +54,10 @@ public:
       Ellpack< Device, Index, typename Allocators::Default< Device >::template Allocator< Index >, Organization, 1 >;
 
    //! \brief View type of the segments used for indexing in the dense matrix.
-   using SegmentsViewType = typename SegmentsType::ViewType;
+   using SegmentsViewType = SegmentsType::ViewType;
 
    //! \brief Type of segment view used for accessing matrix rows.
-   using SegmentViewType = typename SegmentsType::SegmentViewType;
+   using SegmentViewType = SegmentsType::SegmentViewType;
 
    /**
     * \brief Type for accessing matrix row.
@@ -67,7 +67,7 @@ public:
    /**
     * \brief Type for accessing immutable matrix row.
     */
-   using ConstRowView = typename RowView::ConstRowView;
+   using ConstRowView = RowView::ConstRowView;
 
    /**
     * \brief Constructor without parameters.
@@ -83,7 +83,7 @@ public:
     * \param values is vector view with matrix elements values.
     */
    __cuda_callable__
-   DenseMatrixBase( IndexType rows, IndexType columns, typename Base::ValuesViewType values );
+   DenseMatrixBase( IndexType rows, IndexType columns, Base::ValuesViewType values );
 
    /**
     * \brief Copy constructor.
@@ -1035,7 +1035,7 @@ protected:
     */
    __cuda_callable__
    void
-   bind( IndexType rows, IndexType columns, typename Base::ValuesViewType values, SegmentsViewType segments );
+   bind( IndexType rows, IndexType columns, Base::ValuesViewType values, SegmentsViewType segments );
 };
 
 /**

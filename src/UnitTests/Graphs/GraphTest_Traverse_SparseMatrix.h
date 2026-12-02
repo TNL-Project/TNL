@@ -16,9 +16,9 @@ class GraphTraversalTest : public ::testing::Test
 {
 protected:
    using AdjacencyMatrixType = Matrix;
-   using ValueType = typename AdjacencyMatrixType::RealType;
-   using DeviceType = typename AdjacencyMatrixType::DeviceType;
-   using IndexType = typename AdjacencyMatrixType::IndexType;
+   using ValueType = AdjacencyMatrixType::RealType;
+   using DeviceType = AdjacencyMatrixType::DeviceType;
+   using IndexType = AdjacencyMatrixType::IndexType;
 
    using DirectedGraphType = TNL::Graphs::Graph< ValueType, DeviceType, IndexType, TNL::Graphs::DirectedGraph >;
    using UndirectedGraphType = TNL::Graphs::Graph< ValueType, DeviceType, IndexType, TNL::Graphs::UndirectedGraph >;
@@ -49,9 +49,9 @@ template< typename GraphType >
 void
 createSimpleDirectedGraph( GraphType& graph )
 {
-   using ValueType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
-   using DeviceType = typename GraphType::DeviceType;
+   using ValueType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
+   using DeviceType = GraphType::DeviceType;
    using IndexVector = TNL::Containers::Vector< IndexType, DeviceType >;
 
    graph.setVertexCount( 5 );
@@ -220,10 +220,10 @@ struct DoubleWeightFunctor
 
 TYPED_TEST( GraphTraversalTest, forAllEdges )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -253,10 +253,10 @@ TYPED_TEST( GraphTraversalTest, forAllEdges )
 
 TYPED_TEST( GraphTraversalTest, forEdges_Range )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -285,10 +285,10 @@ TYPED_TEST( GraphTraversalTest, forEdges_Range )
 
 TYPED_TEST( GraphTraversalTest, forEdges_Array )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -319,10 +319,10 @@ TYPED_TEST( GraphTraversalTest, forEdges_Array )
 
 TYPED_TEST( GraphTraversalTest, forAllEdgesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -356,10 +356,10 @@ TYPED_TEST( GraphTraversalTest, forAllEdgesIf )
 
 TYPED_TEST( GraphTraversalTest, forEdgesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -394,9 +394,9 @@ TYPED_TEST( GraphTraversalTest, forEdgesIf )
 
 TYPED_TEST( GraphTraversalTest, forAllVertices )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -427,9 +427,9 @@ TYPED_TEST( GraphTraversalTest, forAllVertices )
 
 TYPED_TEST( GraphTraversalTest, forVertices_Range )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -459,9 +459,9 @@ TYPED_TEST( GraphTraversalTest, forVertices_Range )
 
 TYPED_TEST( GraphTraversalTest, forVertices_Array )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -494,9 +494,9 @@ TYPED_TEST( GraphTraversalTest, forVertices_Array )
 
 TYPED_TEST( GraphTraversalTest, forAllVerticesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -531,9 +531,9 @@ TYPED_TEST( GraphTraversalTest, forAllVerticesIf )
 
 TYPED_TEST( GraphTraversalTest, forVerticesIf )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using DeviceType = typename TestFixture::DeviceType;
-   using IndexType = typename TestFixture::IndexType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using DeviceType = TestFixture::DeviceType;
+   using IndexType = TestFixture::IndexType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );
@@ -568,9 +568,9 @@ TYPED_TEST( GraphTraversalTest, forVerticesIf )
 
 TYPED_TEST( GraphTraversalTest, EdgeWeightModification )
 {
-   using GraphType = typename TestFixture::DirectedGraphType;
-   using ValueType = typename TestFixture::ValueType;
-   using DeviceType = typename TestFixture::DeviceType;
+   using GraphType = TestFixture::DirectedGraphType;
+   using ValueType = TestFixture::ValueType;
+   using DeviceType = TestFixture::DeviceType;
 
    GraphType graph;
    createSimpleDirectedGraph( graph );

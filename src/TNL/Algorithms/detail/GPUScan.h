@@ -249,11 +249,11 @@ struct GPUScanKernelLauncher
    perform(
       const InputArray& input,
       OutputArray& output,
-      typename InputArray::IndexType begin,
-      typename InputArray::IndexType end,
-      typename OutputArray::IndexType outputBegin,
+      InputArray::IndexType begin,
+      InputArray::IndexType end,
+      OutputArray::IndexType outputBegin,
       Reduction&& reduction,
-      typename OutputArray::ValueType identity,
+      OutputArray::ValueType identity,
       const Backend::LaunchConfiguration& launch_config = {} )
    {
       if( end - begin <= blockSize * valuesPerThread ) {
@@ -263,7 +263,7 @@ struct GPUScanKernelLauncher
          return;
       }
 
-      using Index = typename InputArray::IndexType;
+      using Index = InputArray::IndexType;
       constexpr int maxElementsInBlock = blockSize * valuesPerThread;
       const Index numberOfBlocks = Backend::getNumberOfBlocks( end - begin, maxElementsInBlock );
       const Index numberOfGrids = Backend::getNumberOfGrids( numberOfBlocks, Backend::getMaxGridXSize( blockSize ) );
@@ -289,14 +289,14 @@ struct GPUScanKernelLauncher
    performLookback(
       const InputArray& input,
       OutputArray& output,
-      typename InputArray::IndexType begin,
-      typename InputArray::IndexType end,
-      typename OutputArray::IndexType outputBegin,
+      InputArray::IndexType begin,
+      InputArray::IndexType end,
+      OutputArray::IndexType outputBegin,
       Reduction&& reduction,
-      typename OutputArray::ValueType identity,
+      OutputArray::ValueType identity,
       const Backend::LaunchConfiguration& launch_config = {} )
    {
-      using Index = typename InputArray::IndexType;
+      using Index = InputArray::IndexType;
       static_assert(
          lookbackStrategy == LookbackStrategy::Thread || lookbackBlockSize >= Backend::getMaxWarpSize(),
          "the warp lookback needs at least one full warp in the block" );
@@ -403,12 +403,12 @@ struct GPUScanKernelLauncher
    performSingleBlock(
       const InputArray& input,
       OutputArray& output,
-      typename InputArray::IndexType begin,
-      typename InputArray::IndexType end,
-      typename OutputArray::IndexType outputBegin,
+      InputArray::IndexType begin,
+      InputArray::IndexType end,
+      OutputArray::IndexType outputBegin,
       Reduction&& reduction,
-      typename OutputArray::ValueType identity,
-      typename OutputArray::ValueType* blockResults,
+      OutputArray::ValueType identity,
+      OutputArray::ValueType* blockResults,
       const Backend::LaunchConfiguration& launch_config = {} )
    {
       if( end - begin <= blockSize )
@@ -430,12 +430,12 @@ struct GPUScanKernelLauncher
    performSingleBlockImpl(
       const InputArray& input,
       OutputArray& output,
-      typename InputArray::IndexType begin,
-      typename InputArray::IndexType end,
-      typename OutputArray::IndexType outputBegin,
+      InputArray::IndexType begin,
+      InputArray::IndexType end,
+      OutputArray::IndexType outputBegin,
       Reduction&& reduction,
-      typename OutputArray::ValueType identity,
-      typename OutputArray::ValueType* blockResults,
+      OutputArray::ValueType identity,
+      OutputArray::ValueType* blockResults,
       const Backend::LaunchConfiguration& launch_config )
    {
       constexpr auto kernel = GPUScanKernelIndependentTiles<
@@ -484,15 +484,15 @@ struct GPUScanKernelLauncher
    performFirstPhase(
       const InputArray& input,
       OutputArray& output,
-      typename InputArray::IndexType begin,
-      typename InputArray::IndexType end,
-      typename OutputArray::IndexType outputBegin,
+      InputArray::IndexType begin,
+      InputArray::IndexType end,
+      OutputArray::IndexType outputBegin,
       Reduction&& reduction,
-      typename OutputArray::ValueType identity,
+      OutputArray::ValueType identity,
       const Backend::LaunchConfiguration& launch_config = {} )
    {
       static_assert( std::is_same_v< ValueType, typename OutputArray::ValueType >, "invalid configuration of ValueType" );
-      using Index = typename InputArray::IndexType;
+      using Index = InputArray::IndexType;
 
       if( end <= begin ) {
          // The reduction of an empty range is the identity. The block shifts
@@ -692,16 +692,16 @@ struct GPUScanKernelLauncher
       const InputArray& input,
       OutputArray& output,
       const BlockShifts& blockShifts,
-      typename InputArray::IndexType begin,
-      typename InputArray::IndexType end,
-      typename OutputArray::IndexType outputBegin,
+      InputArray::IndexType begin,
+      InputArray::IndexType end,
+      OutputArray::IndexType outputBegin,
       Reduction&& reduction,
-      typename OutputArray::ValueType identity,
-      typename OutputArray::ValueType shift,
+      OutputArray::ValueType identity,
+      OutputArray::ValueType shift,
       const Backend::LaunchConfiguration& launch_config = {} )
    {
       static_assert( std::is_same_v< ValueType, typename OutputArray::ValueType >, "invalid configuration of ValueType" );
-      using Index = typename InputArray::IndexType;
+      using Index = InputArray::IndexType;
 
       // if the input was already scanned with just one block in the first phase,
       // it must be shifted uniformly in the second phase

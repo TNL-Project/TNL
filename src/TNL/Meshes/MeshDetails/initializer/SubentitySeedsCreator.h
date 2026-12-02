@@ -13,12 +13,11 @@ namespace TNL::Meshes {
 template< typename Mesh, typename EntityTopology, typename SubentityDimensionTag >
 class SubentitySeedsCreator
 {
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
-   using EntityTraitsType = typename Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
-   using SubentityTraits =
-      typename Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, SubentityDimensionTag::value >;
-   using SubentityTopology = typename SubentityTraits::SubentityTopology;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
+   using EntityTraitsType = Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
+   using SubentityTraits = Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, SubentityDimensionTag::value >;
+   using SubentityTopology = SubentityTraits::SubentityTopology;
 
 public:
    using SubentitySeed = EntitySeed< typename Mesh::Config, SubentityTopology >;
@@ -88,11 +87,11 @@ public:
 template< typename Mesh, typename EntityTopology >
 class SubentitySeedsCreator< Mesh, EntityTopology, DimensionTag< 0 > >
 {
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
-   using EntityTraitsType = typename Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
-   using SubentityTraits = typename Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
-   using SubentityTopology = typename SubentityTraits::SubentityTopology;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
+   using EntityTraitsType = Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
+   using SubentityTraits = Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
+   using SubentityTopology = SubentityTraits::SubentityTopology;
 
 public:
    using SubentitySeed = EntitySeed< typename Mesh::Config, SubentityTopology >;
@@ -131,13 +130,13 @@ public:
 template< typename Mesh >
 class SubentitySeedsCreator< Mesh, Topologies::Polygon, DimensionTag< 1 > >
 {
-   using DeviceType = typename Mesh::DeviceType;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using DeviceType = Mesh::DeviceType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
    using EntityTopology = Topologies::Polygon;
-   using EntityTraitsType = typename Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
-   using SubentityTraits = typename Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 1 >;
-   using SubentityTopology = typename SubentityTraits::SubentityTopology;
+   using EntityTraitsType = Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
+   using SubentityTraits = Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 1 >;
+   using SubentityTopology = SubentityTraits::SubentityTopology;
 
 public:
    using SubentitySeed = EntitySeed< typename Mesh::Config, SubentityTopology >;
@@ -167,13 +166,13 @@ public:
 template< typename Mesh >
 class SubentitySeedsCreator< Mesh, Topologies::Polygon, DimensionTag< 0 > >
 {
-   using DeviceType = typename Mesh::DeviceType;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using DeviceType = Mesh::DeviceType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
    using EntityTopology = Topologies::Polygon;
-   using EntityTraitsType = typename Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
-   using SubentityTraits = typename Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
-   using SubentityTopology = typename SubentityTraits::SubentityTopology;
+   using EntityTraitsType = Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
+   using SubentityTraits = Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
+   using SubentityTopology = SubentityTraits::SubentityTopology;
 
 public:
    using SubentitySeed = EntitySeed< typename Mesh::Config, SubentityTopology >;
@@ -202,8 +201,8 @@ public:
 template< typename Mesh >
 class SubentitySeedsCreator< Mesh, Topologies::Polyhedron, DimensionTag< 2 > >
 {
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
 
 public:
    template< typename FunctorType >
@@ -223,14 +222,14 @@ public:
 template< typename Mesh >
 class SubentitySeedsCreator< Mesh, Topologies::Polyhedron, DimensionTag< 1 > >
 {
-   using DeviceType = typename Mesh::DeviceType;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using DeviceType = Mesh::DeviceType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
    using EntityTopology = Topologies::Polyhedron;
-   using EntityTraitsType = typename Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
-   using SubentityTraits = typename Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 1 >;
-   using SubentityTopology = typename SubentityTraits::SubentityTopology;
-   using SeedSet = typename Mesh::MeshTraitsType::template EntityTraits< 1 >::SeedSetType;
+   using EntityTraitsType = Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
+   using SubentityTraits = Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 1 >;
+   using SubentityTopology = SubentityTraits::SubentityTopology;
+   using SeedSet = Mesh::MeshTraitsType::template EntityTraits< 1 >::SeedSetType;
    using FaceSubentitySeedsCreator = SubentitySeedsCreator< Mesh, Topologies::Polygon, DimensionTag< 1 > >;
 
 public:
@@ -282,14 +281,14 @@ public:
 template< typename Mesh >
 class SubentitySeedsCreator< Mesh, Topologies::Polyhedron, DimensionTag< 0 > >
 {
-   using DeviceType = typename Mesh::DeviceType;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using DeviceType = Mesh::DeviceType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
    using EntityTopology = Topologies::Polyhedron;
-   using EntityTraitsType = typename Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
-   using SubentityTraits = typename Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
-   using SubentityTopology = typename SubentityTraits::SubentityTopology;
-   using SeedSet = typename Mesh::MeshTraitsType::template EntityTraits< 0 >::SeedSetType;
+   using EntityTraitsType = Mesh::MeshTraitsType::template EntityTraits< EntityTopology::dimension >;
+   using SubentityTraits = Mesh::MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
+   using SubentityTopology = SubentityTraits::SubentityTopology;
+   using SeedSet = Mesh::MeshTraitsType::template EntityTraits< 0 >::SeedSetType;
    using FaceSubentitySeedsCreator = SubentitySeedsCreator< Mesh, Topologies::Polygon, DimensionTag< 0 > >;
 
 public:

@@ -320,6 +320,6 @@ struct make_sizes_holder_impl< Index, dimension, value, std::index_sequence< Ind
  */
 template< typename Index, std::size_t dimension, Index value = 0 >
 using make_sizes_holder =
-   typename detail::make_sizes_holder_impl< Index, dimension, value, std::make_index_sequence< dimension > >::type;
+   detail::make_sizes_holder_impl< Index, dimension, value, std::make_index_sequence< dimension > >::type;
 
 }  // namespace TNL::Containers

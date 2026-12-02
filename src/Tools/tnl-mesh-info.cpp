@@ -109,9 +109,9 @@ bool
 printInfo( Mesh< MeshConfig, Devices::Host >& mesh, const std::string& fileName )
 {
    using MeshType = Mesh< MeshConfig, Devices::Host >;
-   using CellType = typename MeshType::Cell;
-   using RealType = typename MeshType::RealType;
-   using GlobalIndexType = typename MeshType::GlobalIndexType;
+   using CellType = MeshType::Cell;
+   using RealType = MeshType::RealType;
+   using GlobalIndexType = MeshType::GlobalIndexType;
    using VectorType = TNL::Containers::Vector< RealType, TNL::Devices::Host, GlobalIndexType >;
 
    const auto verticesCount = mesh.template getEntitiesCount< 0 >();

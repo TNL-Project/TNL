@@ -57,8 +57,8 @@ testIteration(
    const HostArray& host_array_interior,
    const HostArray& host_array_all )
 {
-   using MeshType = typename DeviceMeshPointer::ObjectType;
-   using DeviceType = typename MeshType::DeviceType;
+   using MeshType = DeviceMeshPointer::ObjectType;
+   using DeviceType = MeshType::DeviceType;
    static_assert( std::is_same_v< DeviceType, typename DeviceMeshPointer::DeviceType >, "devices must be the same" );
 
    Containers::Array< int, DeviceType > array_boundary( deviceMeshPointer->template getEntitiesCount< EntityType >() );
@@ -74,15 +74,15 @@ testIteration(
    auto view_interior = array_interior.getView();
    auto view_all = array_all.getView();
 
-   auto f_boundary = [ view_boundary ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_boundary = [ view_boundary ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_boundary[ i ] += 1;
    };
-   auto f_interior = [ view_interior ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_interior = [ view_interior ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_interior[ i ] += 1;
    };
-   auto f_all = [ view_all ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_all = [ view_all ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_all[ i ] += 1;
    };

@@ -52,7 +52,7 @@ template< typename Segments >
 [[nodiscard]] LaunchConfiguration
 uniformLaunchConfigurationBySegmentSize( const Segments& segments, int minThreadsPerSegment, int maxThreadsPerSegment )
 {
-   using Index = typename Segments::IndexType;
+   using Index = Segments::IndexType;
 
    // The constructor checks that the bounds are powers of two.
    LaunchConfiguration launchConfig( ThreadsToSegmentsMapping::Uniform, minThreadsPerSegment, 256 );

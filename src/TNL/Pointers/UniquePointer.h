@@ -42,7 +42,7 @@ namespace TNL::Pointers {
  * \par Output
  * \include UniquePointerExample.out
  */
-template< typename Object, typename Device = typename Object::DeviceType >
+template< typename Object, typename Device = Object::DeviceType >
 class UniquePointer
 {};
 
@@ -297,7 +297,7 @@ public:
    /**
     * \brief Type of the allocator for \e DeviceType.
     */
-   using AllocatorType = typename Allocators::Default< DeviceType >::Allocator< std::remove_const_t< ObjectType > >;
+   using AllocatorType = Allocators::Default< DeviceType >::Allocator< std::remove_const_t< ObjectType > >;
 
    /**
     * \brief Constructor of empty pointer.

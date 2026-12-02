@@ -22,32 +22,31 @@ class SparseMatrixOperationsTest : public ::testing::Test
 {
 protected:
    using MatrixType = Matrix;
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
-   using SymmetricMatrixType =
-      typename Matrix::template Self< RealType, DeviceType, IndexType, TNL::Matrices::SymmetricMatrix >;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
+   using SymmetricMatrixType = Matrix::template Self< RealType, DeviceType, IndexType, TNL::Matrices::SymmetricMatrix >;
 };
 
 TYPED_TEST_SUITE( SparseMatrixOperationsTest, MatrixTypes );
 
 TYPED_TEST( SparseMatrixOperationsTest, copySparseToSparseMatrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using SymmetricMatrixType = typename TestFixture::SymmetricMatrixType;
+   using MatrixType = TestFixture::MatrixType;
+   using SymmetricMatrixType = TestFixture::SymmetricMatrixType;
 
    copySparseToSparseMatrix_test< MatrixType, SymmetricMatrixType >();
 }
 
 TYPED_TEST( SparseMatrixOperationsTest, copySparseToSparseMatrixWithDifferentDevice )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using SymmetricMatrixType = typename TestFixture::SymmetricMatrixType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using MatrixType = TestFixture::MatrixType;
+   using SymmetricMatrixType = TestFixture::SymmetricMatrixType;
+   using DeviceType = MatrixType::DeviceType;
 
-   using HostMatrixType = typename MatrixType::template Self< typename MatrixType::RealType, TNL::Devices::Host >;
+   using HostMatrixType = MatrixType::template Self< typename MatrixType::RealType, TNL::Devices::Host >;
    using HostSymmetricMatrixType =
-      typename SymmetricMatrixType::template Self< typename SymmetricMatrixType::RealType, TNL::Devices::Host >;
+      SymmetricMatrixType::template Self< typename SymmetricMatrixType::RealType, TNL::Devices::Host >;
 
    if constexpr( ! std::is_same_v< DeviceType, TNL::Devices::Host >
                  && ! std::is_same_v< DeviceType, TNL::Devices::Sequential > )
@@ -67,16 +66,16 @@ TYPED_TEST( SparseMatrixOperationsTest, copySparseToSparseMatrixWithDifferentDev
 
 TYPED_TEST( SparseMatrixOperationsTest, copySparseMatrixElementsAcrossDevicesInChunks )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using SymmetricMatrixType = typename TestFixture::SymmetricMatrixType;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using MatrixType = TestFixture::MatrixType;
+   using SymmetricMatrixType = TestFixture::SymmetricMatrixType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
 
    // In host builds, Sequential serves as the other device, so the copy across devices is tested as well
    using OtherDeviceType =
       std::conditional_t< std::is_same_v< DeviceType, TNL::Devices::Host >, TNL::Devices::Sequential, TNL::Devices::Host >;
-   using OtherMatrixType = typename MatrixType::template Self< RealType, OtherDeviceType >;
-   using OtherSymmetricMatrixType = typename SymmetricMatrixType::template Self< RealType, OtherDeviceType >;
+   using OtherMatrixType = MatrixType::template Self< RealType, OtherDeviceType >;
+   using OtherSymmetricMatrixType = SymmetricMatrixType::template Self< RealType, OtherDeviceType >;
 
    copySparseMatrixElementsAcrossDevicesInChunks_test< OtherMatrixType, MatrixType, OtherSymmetricMatrixType >();
    copySparseMatrixElementsAcrossDevicesInChunks_test< MatrixType, OtherMatrixType, SymmetricMatrixType >();
@@ -84,8 +83,8 @@ TYPED_TEST( SparseMatrixOperationsTest, copySparseMatrixElementsAcrossDevicesInC
 
 TYPED_TEST( SparseMatrixOperationsTest, assignmentOperator )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using SymmetricMatrixType = typename TestFixture::SymmetricMatrixType;
+   using MatrixType = TestFixture::MatrixType;
+   using SymmetricMatrixType = TestFixture::SymmetricMatrixType;
 
    if constexpr( ! std::is_same_v< typename MatrixType::RealType, long > ) {
       assignmentOperator_test< MatrixType, SymmetricMatrixType >();
@@ -94,13 +93,13 @@ TYPED_TEST( SparseMatrixOperationsTest, assignmentOperator )
 
 TYPED_TEST( SparseMatrixOperationsTest, assignmentOperatorWithDifferentDevice )
 {
-   using MatrixType = typename TestFixture::MatrixType;
-   using SymmetricMatrixType = typename TestFixture::SymmetricMatrixType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using MatrixType = TestFixture::MatrixType;
+   using SymmetricMatrixType = TestFixture::SymmetricMatrixType;
+   using DeviceType = MatrixType::DeviceType;
 
-   using HostMatrixType = typename MatrixType::template Self< typename MatrixType::RealType, TNL::Devices::Host >;
+   using HostMatrixType = MatrixType::template Self< typename MatrixType::RealType, TNL::Devices::Host >;
    using HostSymmetricMatrixType =
-      typename SymmetricMatrixType::template Self< typename SymmetricMatrixType::RealType, TNL::Devices::Host >;
+      SymmetricMatrixType::template Self< typename SymmetricMatrixType::RealType, TNL::Devices::Host >;
 
    if constexpr( ! std::is_same_v< DeviceType, TNL::Devices::Host >
                  && ! std::is_same_v< DeviceType, TNL::Devices::Sequential > )
@@ -122,7 +121,7 @@ TYPED_TEST( SparseMatrixOperationsTest, assignmentOperatorWithDifferentDevice )
 
 TYPED_TEST( SparseMatrixOperationsTest, compressSparseMatrix )
 {
-   using MatrixType = typename TestFixture::MatrixType;
+   using MatrixType = TestFixture::MatrixType;
 
    compressSparseMatrix_test< MatrixType >();
 }

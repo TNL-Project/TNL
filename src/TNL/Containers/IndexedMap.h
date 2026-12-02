@@ -67,8 +67,8 @@ protected:
    };
 
    using STDMapType = std::map< Key, DataWithIndex >;
-   using STDMapValueType = typename STDMapType::value_type;
-   using STDMapIteratorType = typename STDMapType::const_iterator;
+   using STDMapValueType = STDMapType::value_type;
+   using STDMapIteratorType = STDMapType::const_iterator;
 
    STDMapType map;
 };

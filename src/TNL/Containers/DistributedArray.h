@@ -20,7 +20,7 @@ template<
    typename Value,
    typename Device = Devices::Host,
    typename Index = int,
-   typename Allocator = typename Allocators::Default< Device >::template Allocator< Value > >
+   typename Allocator = Allocators::Default< Device >::template Allocator< Value > >
 class DistributedArray
 {
    using LocalArrayType = Containers::Array< Value, Device, Index, Allocator >;
@@ -35,7 +35,7 @@ public:
    using ConstLocalViewType = Containers::ArrayView< std::add_const_t< Value >, Device, Index >;
    using ViewType = DistributedArrayView< Value, Device, Index >;
    using ConstViewType = DistributedArrayView< std::add_const_t< Value >, Device, Index >;
-   using SynchronizerType = typename ViewType::SynchronizerType;
+   using SynchronizerType = ViewType::SynchronizerType;
 
    /**
     * \brief A template which allows to quickly obtain a
@@ -46,7 +46,7 @@ public:
       typename _Value,
       typename _Device = Device,
       typename _Index = Index,
-      typename _Allocator = typename Allocators::Default< _Device >::template Allocator< _Value > >
+      typename _Allocator = Allocators::Default< _Device >::template Allocator< _Value > >
    using Self = DistributedArray< _Value, _Device, _Index, _Allocator >;
 
    ~DistributedArray();

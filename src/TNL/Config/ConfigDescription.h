@@ -28,7 +28,7 @@ public:
    void
    addEntry( const std::string& name, const std::string& description )
    {
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       entries.push_back( std::make_unique< ConfigEntry< CoercedEntryType > >( name, description, false ) );
       currentEntry = entries.back().get();
       isCurrentEntryList = false;
@@ -45,7 +45,7 @@ public:
    void
    addRequiredEntry( const std::string& name, const std::string& description )
    {
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       entries.push_back( std::make_unique< ConfigEntry< CoercedEntryType > >( name, description, true ) );
       currentEntry = entries.back().get();
       isCurrentEntryList = false;
@@ -63,7 +63,7 @@ public:
    void
    addEntry( const std::string& name, const std::string& description, const EntryType& defaultValue )
    {
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       const auto convertedDefaultValue = ParameterTypeCoercion< EntryType >::convert( defaultValue );
       entries.push_back(
          std::make_unique< ConfigEntry< CoercedEntryType > >( name, description, false, convertedDefaultValue ) );
@@ -82,7 +82,7 @@ public:
    void
    addList( const std::string& name, const std::string& description )
    {
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       entries.push_back( std::make_unique< ConfigEntryList< CoercedEntryType > >( name, description, false ) );
       currentEntry = entries.back().get();
       isCurrentEntryList = true;
@@ -99,7 +99,7 @@ public:
    void
    addRequiredList( const std::string& name, const std::string& description )
    {
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       entries.push_back( std::make_unique< ConfigEntryList< CoercedEntryType > >( name, description, true ) );
       currentEntry = entries.back().get();
       isCurrentEntryList = true;
@@ -117,7 +117,7 @@ public:
    void
    addList( const std::string& name, const std::string& description, const std::vector< EntryType >& defaultValue )
    {
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       const auto convertedDefaultValue = ParameterTypeCoercion< std::vector< EntryType > >::convert( defaultValue );
       entries.push_back(
          std::make_unique< ConfigEntryList< CoercedEntryType > >( name, description, false, convertedDefaultValue ) );
@@ -141,7 +141,7 @@ public:
       if( this->currentEntry == nullptr )
          throw Exceptions::ConfigError( "there is no current entry" );
 
-      using CoercedEntryType = typename ParameterTypeCoercion< EntryType >::type;
+      using CoercedEntryType = ParameterTypeCoercion< EntryType >::type;
       if( isCurrentEntryList ) {
          auto& entry = dynamic_cast< ConfigEntryList< CoercedEntryType >& >( *currentEntry );
          entry.getEnumValues().push_back( ParameterTypeCoercion< EntryType >::convert( entryEnum ) );

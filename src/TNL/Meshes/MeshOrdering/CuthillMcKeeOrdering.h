@@ -52,7 +52,7 @@ private:
    static void
    reorderCells( const Mesh& mesh, PermutationArray& perm, PermutationArray& iperm )
    {
-      using IndexType = typename Mesh::GlobalIndexType;
+      using IndexType = Mesh::GlobalIndexType;
       const IndexType numberOfCells = mesh.template getEntitiesCount< typename Mesh::Cell >();
 
       if( numberOfCells == 0 )
@@ -127,7 +127,7 @@ private:
    static void
    reorderEntities( const Mesh& mesh, PermutationArray& perm, PermutationArray& iperm )
    {
-      using IndexType = typename Mesh::GlobalIndexType;
+      using IndexType = Mesh::GlobalIndexType;
       const IndexType numberOfEntities = mesh.template getEntitiesCount< MeshEntity >();
       const IndexType numberOfCells = mesh.template getEntitiesCount< typename Mesh::Cell >();
 

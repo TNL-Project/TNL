@@ -151,9 +151,9 @@ public:
       using MeshFunctionType = MeshFunctionView< MeshType >;
       using DofType = Vector< double, Host, int >;
 
-      using PointType = typename MeshType::PointType;
-      using CoordinatesType = typename MeshType::CoordinatesType;
-      using Cell = typename MeshType::Cell;
+      using PointType = MeshType::PointType;
+      using CoordinatesType = MeshType::CoordinatesType;
+      using Cell = MeshType::Cell;
 
       PointType origin;
       PointType proportions;

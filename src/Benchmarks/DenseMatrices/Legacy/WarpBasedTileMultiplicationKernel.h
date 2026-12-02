@@ -23,8 +23,8 @@ MultiplicationKernel4(
    const typename ResultMatrix::RealType matrixMultiplicator )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using IndexType = typename ResultMatrix::IndexType;
-   using RealType = typename ResultMatrix::RealType;
+   using IndexType = ResultMatrix::IndexType;
+   using RealType = ResultMatrix::RealType;
 
    // Define shared memory tiles
    __shared__ RealType tileA[ tileDim ][ tileDim ];

@@ -20,10 +20,10 @@ template< int MeshDimension, typename Index, typename Device, typename GridReal 
 class DistributedMeshSynchronizer< DistributedMesh< Grid< MeshDimension, GridReal, Device, Index > >, MeshDimension >
 {
 public:
-   using Cell = typename Grid< MeshDimension, GridReal, Device, Index >::Cell;
+   using Cell = Grid< MeshDimension, GridReal, Device, Index >::Cell;
    using DistributedGridType = DistributedMesh< Grid< MeshDimension, GridReal, Device, Index > >;
-   using CoordinatesType = typename DistributedGridType::CoordinatesType;
-   using SubdomainOverlapsType = typename DistributedGridType::SubdomainOverlapsType;
+   using CoordinatesType = DistributedGridType::CoordinatesType;
+   using SubdomainOverlapsType = DistributedGridType::SubdomainOverlapsType;
 
    [[nodiscard]] static constexpr int
    getMeshDimension()
@@ -115,7 +115,7 @@ public:
       bool periodicBoundaries = false,
       const PeriodicBoundariesMaskPointer& mask = PeriodicBoundariesMaskPointer( nullptr ) )
    {
-      using RealType = typename MeshFunctionType::RealType;
+      using RealType = MeshFunctionType::RealType;
 
       static_assert(
          MeshFunctionType::getEntitiesDimension() == MeshFunctionType::getMeshDimension(),
@@ -207,7 +207,7 @@ private:
       bool periodicBoundaries,
       const PeriodicBoundariesMaskPointer& mask )
    {
-      using RealType = typename MeshFunctionType::RealType;
+      using RealType = MeshFunctionType::RealType;
       using Helper =
          BufferEntitiesHelper< MeshFunctionType, PeriodicBoundariesMaskPointer, getMeshDimension(), RealType, Device >;
 

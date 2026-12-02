@@ -16,10 +16,10 @@ struct ReductionOperations< DenseMatrixView< Real, Device, Index, Organization >
 : public ReductionOperationsBase< DenseMatrixView< Real, Device, Index, Organization > >
 {
    using MatrixView = DenseMatrixView< Real, Device, Index, Organization >;
-   using ConstMatrixView = typename MatrixView::ConstViewType;
-   using ValueType = typename MatrixView::RealType;
-   using DeviceType = typename MatrixView::DeviceType;
-   using IndexType = typename MatrixView::IndexType;
+   using ConstMatrixView = MatrixView::ConstViewType;
+   using ValueType = MatrixView::RealType;
+   using DeviceType = MatrixView::DeviceType;
+   using IndexType = MatrixView::IndexType;
 
    template< typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store, typename FetchValue >
    static void

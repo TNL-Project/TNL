@@ -58,8 +58,8 @@ template<
    typename Device = Devices::Host,
    typename Index = int,
    ElementsOrganization Organization = Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization(),
-   typename RealAllocator = typename Allocators::Default< Device >::template Allocator< Real >,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+   typename RealAllocator = Allocators::Default< Device >::template Allocator< Real >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 class MultidiagonalMatrix : public MultidiagonalMatrixBase< Real, Device, Index, Organization >
 {
    using Base = MultidiagonalMatrixBase< Real, Device, Index, Organization >;
@@ -106,8 +106,8 @@ public:
       typename _Device = Device,
       typename _Index = Index,
       ElementsOrganization _Organization = Organization,
-      typename _RealAllocator = typename Allocators::Default< _Device >::template Allocator< _Real >,
-      typename _IndexAllocator = typename Allocators::Default< _Device >::template Allocator< _Index > >
+      typename _RealAllocator = Allocators::Default< _Device >::template Allocator< _Real >,
+      typename _IndexAllocator = Allocators::Default< _Device >::template Allocator< _Index > >
    using Self = MultidiagonalMatrix< _Real, _Device, _Index, _Organization, _RealAllocator, _IndexAllocator >;
 
    /**

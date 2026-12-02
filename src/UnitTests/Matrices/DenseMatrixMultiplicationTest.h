@@ -42,7 +42,7 @@ TYPED_TEST_SUITE( DenseMatrixMultiplicationTest, MatrixTypes );
 
 TYPED_TEST( DenseMatrixMultiplicationTest, IdentityProduct )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 1, 4, 5, 6, 3 }, { 8, 1, 0, 4, 5 }, { 5, 0, 1, 0, 5 }, { 4, 5, 2, 1, 7 }, { 7, 8, 0, 9, 9 } };
 
@@ -58,7 +58,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, IdentityProduct )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, ZeroMatrixProduct )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 7, 3 }, { 6, 5, 2, 3 }, { 6, 7, 1, 9 } };
 
@@ -81,7 +81,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, ZeroMatrixProduct )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, EmptyMatrices )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    // Both matrices are empty
    DenseMatrixType matrix1{};
@@ -99,7 +99,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, EmptyMatrices )
 }
 TYPED_TEST( DenseMatrixMultiplicationTest, SingleElementMatrices )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5 } };
    DenseMatrixType matrix2{ { 4 } };
@@ -116,7 +116,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, SingleElementMatrices )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, VectorMatrixMultiplication )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    // Vector treated as 1xN matrix
    DenseMatrixType vector{ { 1, 2 } };
@@ -135,7 +135,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, VectorMatrixMultiplication )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, VectorDotProduct )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    // Both vectors treated as 1xN and Nx1 matrices
    DenseMatrixType vector1{ { 1, 2, 3 } };
@@ -154,7 +154,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, VectorDotProduct )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, NormalProduct1 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 7, 3 }, { 6, 5, 2, 3 }, { 6, 7, 1, 9 } };
 
@@ -181,7 +181,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, NormalProduct1 )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, NormalProduct2 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{
       { 167, 209, 343 }, { 765, 332, 424 }, { 542, 52, 51 },   { 214, 211, 78 },  { 421, 12, 87 },
@@ -221,7 +221,7 @@ TYPED_TEST( DenseMatrixMultiplicationTest, NormalProduct2 )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, NormalProductWrong )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 7, 3 }, { 6, 5, 2, 3 }, { 6, 7, 1, 9 } };
 
@@ -248,9 +248,9 @@ TYPED_TEST( DenseMatrixMultiplicationTest, NormalProductWrong )
 
 TYPED_TEST( DenseMatrixMultiplicationTest, LargeMatrices )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   using RealType = typename DenseMatrixType::RealType;
-   using IndexType = typename DenseMatrixType::IndexType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
+   using RealType = DenseMatrixType::RealType;
+   using IndexType = DenseMatrixType::IndexType;
    using HostMatrixType =
       TNL::Matrices::DenseMatrix< RealType, TNL::Devices::Host, IndexType, DenseMatrixType::getOrganization() >;
 

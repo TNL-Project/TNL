@@ -19,7 +19,7 @@ public:
    using IndexType = Index;
    using GlobalIndexType = Index;
    using GridType = Grid< Dimension, Real, Device, IndexType >;
-   using PointType = typename GridType::PointType;
+   using PointType = GridType::PointType;
    using CoordinatesType = Containers::StaticVector< Dimension, IndexType >;
    using SubdomainOverlapsType = Containers::StaticVector< Dimension, IndexType >;
 

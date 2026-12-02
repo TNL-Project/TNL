@@ -45,8 +45,8 @@ reduceSegments_SlicedEllpack_Uniform_RowMajor_impl(
    const Value& identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename Segments::IndexType;
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using Index = Segments::IndexType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr Index SliceSize = Segments::getSliceSize();
 
    const Index segmentIdx =
@@ -133,8 +133,8 @@ reduceSegments_SlicedEllpack_Uniform_ColumnMajor_impl(
    const Value& identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Index = typename Segments::IndexType;
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using Index = Segments::IndexType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr Index SliceSize = Segments::getSliceSize();
 
    static_assert(

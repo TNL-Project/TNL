@@ -31,13 +31,13 @@ struct EntityTopologyGetter
    static_assert(
       DimensionTag::value <= MeshConfig::meshDimension,
       "There are no entities with dimension higher than the mesh dimension." );
-   using Topology = typename Topologies::Subtopology< typename MeshConfig::CellTopology, DimensionTag::value >::Topology;
+   using Topology = Topologies::Subtopology< typename MeshConfig::CellTopology, DimensionTag::value >::Topology;
 };
 
 template< typename MeshConfig >
 struct EntityTopologyGetter< MeshConfig, DimensionTag< MeshConfig::CellTopology::dimension > >
 {
-   using Topology = typename MeshConfig::CellTopology;
+   using Topology = MeshConfig::CellTopology;
 };
 
 template< typename MeshConfig, typename Device, int Dimension >
@@ -68,11 +68,11 @@ public:
    static constexpr int spaceDimension = MeshConfig::spaceDimension;
 
    using DeviceType = Device;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
 
-   using CellTopology = typename MeshConfig::CellTopology;
-   using FaceTopology = typename Topologies::Subtopology< CellTopology, meshDimension - 1 >::Topology;
+   using CellTopology = MeshConfig::CellTopology;
+   using FaceTopology = Topologies::Subtopology< CellTopology, meshDimension - 1 >::Topology;
    using CellType = MeshEntity< MeshConfig, Device, CellTopology >;
    using VertexType = MeshEntity< MeshConfig, Device, Topologies::Vertex >;
    using PointType = Containers::StaticVector< spaceDimension, typename MeshConfig::RealType >;
@@ -100,7 +100,7 @@ public:
 
    // container for storing the subentity indices
    template< int Dimension >
-   using SubentityMatrixType = typename EntityTraits< Dimension >::SubentityMatrixType;
+   using SubentityMatrixType = EntityTraits< Dimension >::SubentityMatrixType;
 
    // container for storing the superentity indices
    using SuperentityMatrixType =

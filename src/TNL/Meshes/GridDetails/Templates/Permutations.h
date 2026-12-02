@@ -68,7 +68,7 @@ struct Merge< LHS, RHS... > : Merge< LHS, typename Merge< RHS... >::type >
 {};
 
 template< class... types >
-using merge = typename Merge< types... >::type;
+using merge = Merge< types... >::type;
 
 /**
  * Prepends a type to a parameter pack
@@ -85,7 +85,7 @@ struct Prepend< Type, pack< Types... > >
 };
 
 template< typename Type, class Pack >
-using prepend = typename Prepend< Type, Pack >::type;
+using prepend = Prepend< Type, Pack >::type;
 
 /**
  * Pushes type to the CountedTypes pack.
@@ -108,7 +108,7 @@ public:
 };
 
 template< class Type, class CountedTypes >
-using push = typename Push< Type, CountedTypes >::type;
+using push = Push< Type, CountedTypes >::type;
 
 /**
  * Removes first occurrence of type in the pack
@@ -125,7 +125,7 @@ public:
 };
 
 template< class Type, class CountedType >
-using remove_first = typename RemoveFirst< Type, CountedType >::type;
+using remove_first = RemoveFirst< Type, CountedType >::type;
 
 template< class Type, class Head, class... Tail >
 struct RemoveFirst< Type, pack< Head, Tail... > >
@@ -152,7 +152,7 @@ struct Pop< T, pack< counted_pack< Types, Indices >... > >
 };
 
 template< class Type, class CountedType >
-using pop = typename Pop< Type, CountedType >::type;
+using pop = Pop< Type, CountedType >::type;
 
 /*
  * Builds CountedTypes pack by counting the occurrences of the types in input.
@@ -174,7 +174,7 @@ struct CountTypes< int_pack< Head, Tail... >, CountedTypes >
 {};
 
 template< class Pack >
-using count_types = typename CountTypes< Pack >::type;
+using count_types = CountTypes< Pack >::type;
 
 /*
  * An identity type
@@ -215,14 +215,14 @@ struct MakePermutations< N, pack< counted_pack< Types, Counts >... >, pack< Curr
 {
    // Note that we don't attempt to evaluate MakePermutationsImpl<...>::type
    // until we are sure that N > 0
-   using type = typename std::conditional_t<
+   using type = std::conditional_t<
       N == 0,
       identity< pack< pack< Current... > > >,
       MakePermutationsImpl< N, pack< counted_pack< Types, Counts >... >, pack< Current... > > >::type;
 };
 
 template< std::size_t N, typename Pack >
-using make_permutations = typename MakePermutations< N, count_types< Pack > >::type;
+using make_permutations = MakePermutations< N, count_types< Pack > >::type;
 
 /*
  * Recursively goes through pack tree and merges specified level.
@@ -245,7 +245,7 @@ struct GroupLevel< 0, pack< Types... > >
 };
 
 template< std::size_t N, class... Types >
-using group_level = typename GroupLevel< N, Types... >::type;
+using group_level = GroupLevel< N, Types... >::type;
 
 /*
  * A support for the int_pack permutations.
@@ -276,7 +276,7 @@ public:
 };
 
 template< int OnesCount, int Size >
-using build_ones_pack = typename BuildOnesPack< OnesCount, Size >::type;
+using build_ones_pack = BuildOnesPack< OnesCount, Size >::type;
 
 /*
  * Gets specific element from the parameter pack
@@ -296,6 +296,6 @@ public:
 };
 
 template< int N, class Pack >
-using get = typename Get< N, Pack >::type;
+using get = Get< N, Pack >::type;
 
 }  // namespace TNL::Meshes::Templates

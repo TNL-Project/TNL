@@ -37,7 +37,7 @@ namespace TNL::Pointers {
  * \par Output
  * \include SharedPointerExample.out
  */
-template< typename Object, typename Device = typename Object::DeviceType >
+template< typename Object, typename Device = Object::DeviceType >
 class SharedPointer
 {
    static_assert(

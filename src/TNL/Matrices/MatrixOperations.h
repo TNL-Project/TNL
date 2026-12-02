@@ -431,8 +431,8 @@ getSymmetricPart( const InMatrix& inMatrix )
       throw std::invalid_argument( "getSymmetricPart: the input matrix must be square" );
 
    // TODO: the following needs to be optimized and it works only for sparse matrices on host
-   using RealType = typename InMatrix::RealType;
-   using IndexType = typename InMatrix::IndexType;
+   using RealType = InMatrix::RealType;
+   using IndexType = InMatrix::IndexType;
 
    OutMatrix outMatrix;
    std::map< std::pair< IndexType, IndexType >, RealType > map;
@@ -456,8 +456,8 @@ template< typename Matrix, typename Vector >
 void
 getDiagonal( const Matrix& matrix, Vector& diagonalElements )
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
    diagonalElements.setSize( matrix.getRows() );
    diagonalElements = 0;
    auto diagonalElements_view = diagonalElements.getView();

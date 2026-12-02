@@ -15,12 +15,12 @@ writeGrid()
 
    // Setup necessary type.
    using GridType = TNL::Meshes::Grid< Dimension, double, Device >;
-   using PointType = typename GridType::PointType;
+   using PointType = GridType::PointType;
    using VectorType = TNL::Containers::Vector< double, Device >;
 
    // Setup types of grid entities.
-   using GridCell = typename GridType::Cell;
-   using GridVertex = typename GridType::Vertex;
+   using GridCell = GridType::Cell;
+   using GridVertex = GridType::Vertex;
 
    // Create an instance of a grid.
    GridType grid( grid_size );

@@ -32,7 +32,7 @@ EllpackView< Device, Index, Organization, Alignment >::bind( EllpackView view )
 
 template< typename Device, typename Index, ElementsOrganization Organization, int Alignment >
 __cuda_callable__
-typename EllpackView< Device, Index, Organization, Alignment >::ViewType
+EllpackView< Device, Index, Organization, Alignment >::ViewType
 EllpackView< Device, Index, Organization, Alignment >::getView()
 {
    return { this->segmentsCount, this->segmentSize, this->alignedSize };

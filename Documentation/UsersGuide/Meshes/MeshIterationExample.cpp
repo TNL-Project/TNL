@@ -62,7 +62,7 @@ task( const Mesh& mesh )
 
    {
       //! [Parallel iteration host]
-      auto kernel = [ &mesh ]( typename Mesh::GlobalIndexType i ) mutable
+      auto kernel = [ &mesh ]( Mesh::GlobalIndexType i ) mutable
       {
          typename Mesh::Cell elem = mesh.template getEntity< Mesh::getMeshDimension() >( i );
          // [Do some work with the current cell `elem`...]

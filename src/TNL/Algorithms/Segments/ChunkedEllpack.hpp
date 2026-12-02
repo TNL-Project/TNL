@@ -125,7 +125,7 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=(
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
-typename ChunkedEllpack< Device, Index, IndexAllocator, Organization >::ViewType
+ChunkedEllpack< Device, Index, IndexAllocator, Organization >::ViewType
 ChunkedEllpack< Device, Index, IndexAllocator, Organization >::getView()
 {
    return {

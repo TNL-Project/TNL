@@ -207,7 +207,7 @@ public:
     * \param element Key-value pair to set
     */
    void
-   setMetadataElement( const typename MetadataColumns::value_type& element );
+   setMetadataElement( const MetadataColumns::value_type& element );
 
    /**
     * \brief Sets dataset size for derived metrics.

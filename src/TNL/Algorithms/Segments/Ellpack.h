@@ -35,7 +35,7 @@ namespace TNL::Algorithms::Segments {
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    ElementsOrganization Organization = Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization(),
    int Alignment = 32 >
 class Ellpack : public EllpackBase< Device, Index, Organization, Alignment >
@@ -49,7 +49,7 @@ public:
    using ViewType = EllpackView< Device, Index, Organization, Alignment >;
 
    //! \brief Type of constant segments view.
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    /**
     * \brief Templated type for creating Ellpack segments with different template parameters.
@@ -61,7 +61,7 @@ public:
    template<
       typename Device_ = Device,
       typename Index_ = Index,
-      typename IndexAllocator_ = typename Allocators::Default< Device_ >::template Allocator< Index_ >,
+      typename IndexAllocator_ = Allocators::Default< Device_ >::template Allocator< Index_ >,
       ElementsOrganization Organization_ = Organization,
       int Alignment_ = Alignment >
    using Self = Ellpack< Device_, Index_, IndexAllocator_, Organization_, Alignment_ >;
@@ -230,7 +230,7 @@ public:
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int Alignment = 32 >
 using RowMajorEllpack = Ellpack< Device, Index, IndexAllocator, RowMajorOrder, Alignment >;
 
@@ -248,7 +248,7 @@ using RowMajorEllpack = Ellpack< Device, Index, IndexAllocator, RowMajorOrder, A
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int Alignment = 32 >
 using ColumnMajorEllpack = Ellpack< Device, Index, IndexAllocator, ColumnMajorOrder, Alignment >;
 
@@ -264,7 +264,7 @@ using ColumnMajorEllpack = Ellpack< Device, Index, IndexAllocator, ColumnMajorOr
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    ElementsOrganization Organization = TNL::Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization(),
    int Alignment = 32 >
 using SortedEllpack = SortedSegments< Ellpack< Device, Index, IndexAllocator, Organization, Alignment > >;
@@ -281,7 +281,7 @@ using SortedEllpack = SortedSegments< Ellpack< Device, Index, IndexAllocator, Or
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int Alignment = 32 >
 using SortedRowMajorEllpack = SortedSegments< RowMajorEllpack< Device, Index, IndexAllocator, Alignment > >;
 
@@ -297,7 +297,7 @@ using SortedRowMajorEllpack = SortedSegments< RowMajorEllpack< Device, Index, In
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int Alignment = 32 >
 using SortedColumnMajorEllpack = SortedSegments< ColumnMajorEllpack< Device, Index, IndexAllocator, Alignment > >;
 

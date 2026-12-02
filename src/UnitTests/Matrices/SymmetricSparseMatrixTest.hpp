@@ -11,7 +11,7 @@ template< typename Matrix >
 void
 test_SetDimensions()
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    const IndexType rows = 9;
    const IndexType cols = 8;
@@ -27,7 +27,7 @@ template< typename Matrix >
 void
 test_SetRowCapacities()
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /*
     /  1  2  4  7                       \
@@ -115,7 +115,7 @@ template< typename Matrix1, typename Matrix2 >
 void
 test_SetLike()
 {
-   using IndexType = typename Matrix1::IndexType;
+   using IndexType = Matrix1::IndexType;
 
    const IndexType rows = 8;
    const IndexType cols = 7;
@@ -133,7 +133,7 @@ template< typename Matrix >
 void
 test_GetNonzeroElementsCount()
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /*
     * Sets up the following 10x10 sparse matrix:
@@ -173,8 +173,8 @@ template< typename Matrix >
 void
 test_SetElements()
 {
-   using Index = typename Matrix::IndexType;
-   using Real = typename Matrix::RealType;
+   using Index = Matrix::IndexType;
+   using Real = Matrix::RealType;
 
    std::map< std::pair< Index, Index >, Real > map_complete{
       { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 0, 2 }, 3 }, { { 0, 3 }, 5 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 },
@@ -223,7 +223,7 @@ template< typename Matrix >
 void
 test_Reset()
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /*
     * Sets up the following 5x4 sparse matrix:
@@ -249,9 +249,9 @@ template< typename Matrix >
 void
 test_GetRow()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    /*
     * Sets up the following 11x11 sparse matrix:
     *
@@ -468,8 +468,8 @@ template< typename Matrix >
 void
 test_SetElement()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
 
    /*
     * Sets up the following 10x10 sparse matrix:
@@ -619,8 +619,8 @@ template< typename Matrix >
 void
 test_AddElement()
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
 
    /*
     * Sets up the following 6x5 sparse matrix:
@@ -749,9 +749,9 @@ template< typename Matrix >
 void
 test_VectorProduct()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    /**
@@ -931,9 +931,9 @@ template< typename Matrix >
 void
 test_reduceRows()
 {
-   using RealType = typename Matrix::RealType;
-   using DeviceType = typename Matrix::DeviceType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using DeviceType = Matrix::DeviceType;
+   using IndexType = Matrix::IndexType;
 
    /*
     * Sets up the following 8x8 sparse matrix:
@@ -1016,7 +1016,7 @@ template< typename Matrix >
 void
 test_SaveAndLoad( const char* filename )
 {
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
 
    /*
     * Sets up the following 6x5 sparse matrix:

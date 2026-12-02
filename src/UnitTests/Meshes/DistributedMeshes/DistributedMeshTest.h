@@ -37,7 +37,7 @@ template< typename Real, typename Device, typename Index >
 struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
 {
    using GridType = TNL::Meshes::Grid< 2, Real, Device, Index >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
    using CellTopology = TNL::Meshes::Topologies::Quadrangle;
    using MeshConfig = TNL::Meshes::DefaultConfig<
       CellTopology,
@@ -364,8 +364,8 @@ template< typename Mesh, typename Distributor >
 void
 validateMesh( const Mesh& mesh, const Distributor& distributor, int ghostLevels )
 {
-   using Index = typename Mesh::GlobalIndexType;
-   using Device = typename Mesh::DeviceType;
+   using Index = Mesh::GlobalIndexType;
+   using Device = Mesh::DeviceType;
 
    // check basic interface
    EXPECT_EQ( mesh.getCommunicator(), MPI_COMM_WORLD );
@@ -506,23 +506,23 @@ testIterationOnDevice(
    auto view_ghost = array_ghost.getView();
    auto view_local = array_local.getView();
 
-   auto f_boundary = [ view_boundary ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_boundary = [ view_boundary ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_boundary[ i ] += 1;
    };
-   auto f_interior = [ view_interior ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_interior = [ view_interior ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_interior[ i ] += 1;
    };
-   auto f_all = [ view_all ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_all = [ view_all ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_all[ i ] += 1;
    };
-   auto f_ghost = [ view_ghost ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_ghost = [ view_ghost ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_ghost[ i ] += 1;
    };
-   auto f_local = [ view_local ] __cuda_callable__( typename MeshType::GlobalIndexType i ) mutable
+   auto f_local = [ view_local ] __cuda_callable__( MeshType::GlobalIndexType i ) mutable
    {
       view_local[ i ] += 1;
    };
@@ -639,7 +639,7 @@ testSynchronizerOnDevice_global_indices( const MeshType& mesh )
 {
    using LocalMesh = Mesh< typename MeshType::Config, Device >;
    using DeviceMesh = DistributedMesh< LocalMesh >;
-   using IndexType = typename MeshType::GlobalIndexType;
+   using IndexType = MeshType::GlobalIndexType;
    using MeshFunction = TNL::Functions::experimental::MeshFunction< LocalMesh, EntityType::getEntityDimension(), IndexType >;
    using Synchronizer = DistributedMeshes::DistributedMeshSynchronizer< DeviceMesh, EntityType::getEntityDimension() >;
 
@@ -667,10 +667,10 @@ testSynchronizerOnDevice_global_indices( const MeshType& mesh )
 
 template< typename Mesh >
 __cuda_callable__
-typename Mesh::LocalIndexType
+Mesh::LocalIndexType
 getCellsForFace( const Mesh& mesh, const typename Mesh::GlobalIndexType E, typename Mesh::GlobalIndexType* cellIndexes )
 {
-   using LocalIndexType = typename Mesh::LocalIndexType;
+   using LocalIndexType = Mesh::LocalIndexType;
    const LocalIndexType numCells =
       mesh.template getSuperentitiesCount< Mesh::getMeshDimension() - 1, Mesh::getMeshDimension() >( E );
    for( LocalIndexType i = 0; i < numCells; i++ )
@@ -686,8 +686,8 @@ testSynchronizerOnDevice_entity_centers( const MeshType& mesh )
 {
    using LocalMesh = TNL::Meshes::Mesh< typename MeshType::Config, Device >;
    using DeviceMesh = TNL::Meshes::DistributedMeshes::DistributedMesh< LocalMesh >;
-   using IndexType = typename MeshType::GlobalIndexType;
-   using PointType = typename MeshType::PointType;
+   using IndexType = MeshType::GlobalIndexType;
+   using PointType = MeshType::PointType;
    using Array = TNL::Containers::Array< typename LocalMesh::RealType, typename LocalMesh::DeviceType, IndexType >;
    using Synchronizer =
       TNL::Meshes::DistributedMeshes::DistributedMeshSynchronizer< DeviceMesh, EntityType::getEntityDimension() >;

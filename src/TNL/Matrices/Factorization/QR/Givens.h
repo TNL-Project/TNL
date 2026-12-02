@@ -18,8 +18,8 @@ Givens( const MatrixType& A, MatrixType& Q, MatrixType& R )
          "The input matrix must be square or have more rows than columns. It has " + std::to_string( A.getRows() )
          + " rows and " + std::to_string( A.getColumns() ) + " columns." );
 
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
 
    // initialize Q to the identity matrix
    Q.setDimensions( A.getRows(), A.getColumns() );

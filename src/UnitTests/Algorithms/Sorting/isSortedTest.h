@@ -113,9 +113,9 @@ template< typename ArrayType >
 void
 test_isSorted_powersOfTwoSizes()
 {
-   using ValueType = typename ArrayType::ValueType;
-   using DeviceType = typename ArrayType::DeviceType;
-   using IndexType = typename ArrayType::IndexType;
+   using ValueType = ArrayType::ValueType;
+   using DeviceType = ArrayType::DeviceType;
+   using IndexType = ArrayType::IndexType;
 
    // For GPU devices, size will be max 2^32 + 1 for 64-bit IndexType and 2^16 + 1 for 32-bit IndexType.
    // For host and sequential, it is just 2^16 + 1 to keep the test reasonably fast.

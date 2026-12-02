@@ -178,9 +178,9 @@ quick( Type* indata, Type* buffer, Partition< Type >* partition, Block< Type >* 
    union Shared
    {
       Type data[ 1024 ];
-      typename BlockScan::Storage blockScanStorage;
-      typename BlockReduceMax::Storage blockReduceMaxStorage;
-      typename BlockReduceMin::Storage blockReduceMinStorage;
+      BlockScan::Storage blockScanStorage;
+      BlockReduceMax::Storage blockReduceMaxStorage;
+      BlockReduceMin::Storage blockReduceMinStorage;
 
       // initialization is not allowed for __shared__ variables, so we need to
       // disable initialization in the implicit default constructor
@@ -613,7 +613,7 @@ struct MancaQuicksort
    static void
    sort( Array& array )
    {
-      using DeviceType = typename Array::DeviceType;
+      using DeviceType = Array::DeviceType;
 
       static_assert( std::is_same_v< DeviceType, TNL::Devices::Cuda >, "MancaQuicksort requires Devices::Cuda" );
 

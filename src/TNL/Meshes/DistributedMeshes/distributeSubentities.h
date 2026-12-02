@@ -120,10 +120,10 @@ template< int Dimension, typename DistributedMesh >
 void
 distributeSubentities( DistributedMesh& mesh, bool preferHighRanks = true )
 {
-   using DeviceType = typename DistributedMesh::DeviceType;
-   using GlobalIndexType = typename DistributedMesh::GlobalIndexType;
-   using LocalIndexType = typename DistributedMesh::LocalIndexType;
-   using LocalMesh = typename DistributedMesh::MeshType;
+   using DeviceType = DistributedMesh::DeviceType;
+   using GlobalIndexType = DistributedMesh::GlobalIndexType;
+   using LocalIndexType = DistributedMesh::LocalIndexType;
+   using LocalMesh = DistributedMesh::MeshType;
 
    static_assert( ! std::is_same_v< DeviceType, Devices::Cuda >, "this method can be called only for host meshes" );
    static_assert(

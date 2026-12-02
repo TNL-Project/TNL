@@ -73,14 +73,14 @@ public:
    struct View
    {
       View(
-         typename Container< Index >::ViewType calls,
-         typename Container< Index >::ViewType indices,
-         typename Container< Index >::ViewType coordinates,
-         typename Container< Index >::ViewType normals,
-         typename Container< Index >::ViewType orientations,
-         typename Container< Index >::ViewType isBoundary,
-         typename Container< Real >::ViewType center,
-         typename Container< Real >::ViewType measure )
+         Container< Index >::ViewType calls,
+         Container< Index >::ViewType indices,
+         Container< Index >::ViewType coordinates,
+         Container< Index >::ViewType normals,
+         Container< Index >::ViewType orientations,
+         Container< Index >::ViewType isBoundary,
+         Container< Real >::ViewType center,
+         Container< Real >::ViewType measure )
       : calls( std::move( calls ) ),
         indices( std::move( indices ) ),
         coordinates( std::move( coordinates ) ),
@@ -174,8 +174,8 @@ public:
       }
 
    protected:
-      typename Container< Index >::ViewType calls, indices, coordinates, normals, orientations, isBoundary;
-      typename Container< Real >::ViewType center, measure;
+      Container< Index >::ViewType calls, indices, coordinates, normals, orientations, isBoundary;
+      Container< Real >::ViewType center, measure;
    };
 
    EntityDataStore( const Index& entitiesCount )
@@ -253,7 +253,7 @@ public:
       return newContainer;
    }
 
-   [[nodiscard]] typename Container< Index >::ViewType
+   [[nodiscard]] Container< Index >::ViewType
    getCallsView()
    {
       return calls.getView();

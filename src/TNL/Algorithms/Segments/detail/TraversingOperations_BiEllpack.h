@@ -15,10 +15,10 @@ struct TraversingOperations< BiEllpackView< Device, Index, Organization, WarpSiz
 : public TraversingOperationsBase< BiEllpackView< Device, Index, Organization, WarpSize > >
 {
    using ViewType = BiEllpackView< Device, Index, Organization, WarpSize >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename ViewType::ConstOffsetsView;
+   using ConstOffsetsView = ViewType::ConstOffsetsView;
 
    [[nodiscard]] static constexpr int
    getWarpSize()

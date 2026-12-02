@@ -37,9 +37,9 @@ public:
    // The points and cellSeeds arrays will be reset when not needed to save memory.
    void
    init(
-      typename MeshTraitsType::PointArrayType& points,
-      typename MeshTraitsType::FaceSeedMatrixType& faceSeeds,
-      typename MeshTraitsType::CellSeedMatrixType& cellSeeds );
+      MeshTraitsType::PointArrayType& points,
+      MeshTraitsType::FaceSeedMatrixType& faceSeeds,
+      MeshTraitsType::CellSeedMatrixType& cellSeeds );
 };
 
 // The mesh cannot be initialized on CUDA GPU, so this specialization is empty.
@@ -59,18 +59,18 @@ class Mesh : public ConfigValidator< MeshConfig >,
 public:
    using Config = MeshConfig;
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
-   using DeviceType = typename MeshTraitsType::DeviceType;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
-   using PointType = typename MeshTraitsType::PointType;
-   using RealType = typename PointType::RealType;
+   using DeviceType = MeshTraitsType::DeviceType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
+   using PointType = MeshTraitsType::PointType;
+   using RealType = PointType::RealType;
    using GlobalIndexArray = Containers::Array< GlobalIndexType, DeviceType, GlobalIndexType >;
 
    template< int Dimension >
-   using EntityTraits = typename MeshTraitsType::template EntityTraits< Dimension >;
+   using EntityTraits = MeshTraitsType::template EntityTraits< Dimension >;
 
    template< int Dimension >
-   using EntityType = typename EntityTraits< Dimension >::EntityType;
+   using EntityType = EntityTraits< Dimension >::EntityType;
 
    // constructors
    Mesh() = default;
@@ -138,10 +138,10 @@ public:
    /**
     * \brief Returns the spatial coordinates of the vertex with given index.
     */
-   [[nodiscard]] const typename MeshTraitsType::PointArrayType&
+   [[nodiscard]] const MeshTraitsType::PointArrayType&
    getPoints() const;
 
-   typename MeshTraitsType::PointArrayType&
+   MeshTraitsType::PointArrayType&
    getPoints();
 
    [[nodiscard]] __cuda_callable__
@@ -288,7 +288,7 @@ public:
    writeProlog( Logger& logger ) const;
 
 protected:
-   typename MeshTraitsType::PointArrayType points;
+   MeshTraitsType::PointArrayType points;
 
    friend Initializer< MeshConfig >;
 
@@ -297,11 +297,11 @@ protected:
 
    template< int EntityDimension, int SubentityDimension >
    void
-   setSubentitiesCounts( const typename MeshTraitsType::NeighborCountsArray& counts );
+   setSubentitiesCounts( const MeshTraitsType::NeighborCountsArray& counts );
 
    template< int EntityDimension, int SubentityDimension >
    void
-   setSubentitiesCounts( typename MeshTraitsType::NeighborCountsArray&& counts );
+   setSubentitiesCounts( MeshTraitsType::NeighborCountsArray&& counts );
 };
 
 template< typename MeshConfig, typename Device >

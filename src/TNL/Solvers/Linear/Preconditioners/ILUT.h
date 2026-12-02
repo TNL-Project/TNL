@@ -33,7 +33,7 @@ public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
 
    /**
     * \brief Device where the preconditioner will run on and auxiliary data will alloacted on.
@@ -43,7 +43,7 @@ public:
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    /**
     * \brief Type for vector view.

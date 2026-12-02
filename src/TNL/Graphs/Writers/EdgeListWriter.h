@@ -18,11 +18,11 @@ template< typename Graph >
 struct EdgeListWriter
 {
    using GraphType = Graph;
-   using AdjacencyMatrixType = typename GraphType::AdjacencyMatrixType;
-   using ValueType = typename GraphType::ValueType;
-   using DeviceType = typename GraphType::DeviceType;
-   using IndexType = typename GraphType::IndexType;
-   using HostAdjacencyMatrixType = typename AdjacencyMatrixType::template Self< ValueType, Devices::Host >;
+   using AdjacencyMatrixType = GraphType::AdjacencyMatrixType;
+   using ValueType = GraphType::ValueType;
+   using DeviceType = GraphType::DeviceType;
+   using IndexType = GraphType::IndexType;
+   using HostAdjacencyMatrixType = AdjacencyMatrixType::template Self< ValueType, Devices::Host >;
 
    /**
     * \brief Writes a graph to an output stream in edge list format.

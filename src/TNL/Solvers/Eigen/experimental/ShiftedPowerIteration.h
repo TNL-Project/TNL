@@ -59,9 +59,9 @@ shiftedPowerIteration(
       throw std::invalid_argument( "Zero-sized matrices are not allowed" );
    if( matrix.getRows() != initialVec.getSize() )
       throw std::invalid_argument( "The initial vector must have the same size as the matrix" );
-   using IndexType = typename MatrixType::IndexType;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
    IndexType vecSize = matrix.getColumns();
    TNL::Containers::Vector< RealType, DeviceType > eigenVecOut( vecSize );
    eigenVecOut.setValue( 0 );
@@ -145,9 +145,9 @@ shiftedPowerIteration(
       throw std::invalid_argument( "Shifted power iteration is possible only for square matrices" );
    if( matrix.getRows() == 0 )
       throw std::invalid_argument( "Zero-sized matrices are not allowed" );
-   using IndexType = typename MatrixType::IndexType;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
    IndexType vecSize = matrix.getRows();
    TNL::Containers::Vector< RealType, DeviceType > initialVec( vecSize );
    initialVec.resize( vecSize );

@@ -41,12 +41,12 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename ValuesView::RealType;
+   using RealType = ValuesView::RealType;
 
    /**
     * \brief The type used for matrix elements indexing.
     */
-   using IndexType = typename ColumnsIndexesView::IndexType;
+   using IndexType = ColumnsIndexesView::IndexType;
 
    /**
     * \brief Type representing matrix row format.
@@ -66,12 +66,12 @@ public:
    /**
     * \brief Type of constant container view used for storing the matrix elements values.
     */
-   using ConstValuesViewType = typename ValuesViewType::ConstViewType;
+   using ConstValuesViewType = ValuesViewType::ConstViewType;
 
    /**
     * \brief Type of constant container view used for storing the column indexes of the matrix elements.
     */
-   using ConstColumnsIndexesViewType = typename ColumnsIndexesViewType::ConstViewType;
+   using ConstColumnsIndexesViewType = ColumnsIndexesViewType::ConstViewType;
 
    /**
     * \brief Type of sparse matrix row view.
@@ -137,7 +137,7 @@ public:
     * \return constant reference to the matrix element column index.
     */
    [[nodiscard]] __cuda_callable__
-   const typename ColumnsIndexesViewType::ValueType&
+   const ColumnsIndexesViewType::ValueType&
    getColumnIndex( IndexType localIdx ) const;
 
    /**
@@ -148,7 +148,7 @@ public:
     * \return non-constant reference to the matrix element column index.
     */
    [[nodiscard]] __cuda_callable__
-   typename ColumnsIndexesViewType::ValueType&
+   ColumnsIndexesViewType::ValueType&
    getColumnIndex( IndexType localIdx );
 
    /**

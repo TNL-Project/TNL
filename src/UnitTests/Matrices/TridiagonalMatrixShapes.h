@@ -40,7 +40,7 @@ template< typename Matrix >
 void
 setupTridiagonalTestMatrix( Matrix& matrix )
 {
-   using RealType = typename Matrix::RealType;
+   using RealType = Matrix::RealType;
    for( int rowIdx = 0; rowIdx < matrix.getRows(); rowIdx++ )
       for( int localIdx = 0; localIdx < 3; localIdx++ ) {
          const int columnIdx = getTridiagonalColumnIndex( rowIdx, localIdx, matrix.getColumns() );

@@ -34,7 +34,7 @@ template< typename Segments >
 Segments
 makeSegments()
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    Containers::Vector< IndexType, Device, IndexType > segmentsSizes( 100 );
    segmentsSizes = 5;
    return Segments( segmentsSizes );
@@ -48,7 +48,7 @@ expectTraversalRejects( const Segments& segments, const LaunchConfiguration& lau
    SCOPED_TRACE(
       "mapping " + std::to_string( static_cast< int >( launchConfig.getThreadsToSegmentsMapping() ) ) + ", "
       + std::to_string( launchConfig.getThreadsPerSegmentCount() ) + " TPS" );
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    Containers::Vector< IndexType, Device, IndexType > v( segments.getStorageSize(), 0 );
    auto v_view = v.getView();
    auto function =
@@ -75,7 +75,7 @@ expectReductionRejects( const Segments& segments, const LaunchConfiguration& lau
    SCOPED_TRACE(
       "mapping " + std::to_string( static_cast< int >( launchConfig.getThreadsToSegmentsMapping() ) ) + ", "
       + std::to_string( launchConfig.getThreadsPerSegmentCount() ) + " TPS" );
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    Containers::Vector< IndexType, Device, IndexType > result( segments.getSegmentCount() );
    auto result_view = result.getView();
    auto fetch = [] __cuda_callable__( IndexType segmentIdx, IndexType localIdx, IndexType globalIdx ) -> IndexType
@@ -249,7 +249,7 @@ template< typename Segments >
 void
 test_SlicedEllpack_UnsupportedThreadsPerSegmentCounts()
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    const Segments segments = makeSegments< Segments >();
    // the row-major reduction supports at most 64 threads per segment
    // (the reductions with segment indexes or with an argument have a single kernel which ignores the count)

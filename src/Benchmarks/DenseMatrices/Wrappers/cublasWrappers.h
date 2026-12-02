@@ -22,9 +22,9 @@ matrixMultiplicationCuBLAS(
    TNL::Matrices::TransposeState transposeA,
    TNL::Matrices::TransposeState transposeB )
 {
-   using RealType = typename DenseMatrix::RealType;
-   using IndexType = typename DenseMatrix::IndexType;
-   using Device = typename DenseMatrix::DeviceType;
+   using RealType = DenseMatrix::RealType;
+   using IndexType = DenseMatrix::IndexType;
+   using Device = DenseMatrix::DeviceType;
 
    static_assert( std::is_same_v< Device, TNL::Devices::GPU >, "This function is specialized for GPU device only." );
 
@@ -90,9 +90,9 @@ template< typename DenseMatrix, typename Vector >
 void
 matrixVectorProductCuBLAS( const DenseMatrix& matrix, const Vector& inVector, Vector& outVector )
 {
-   using RealType = typename DenseMatrix::RealType;
-   using IndexType = typename DenseMatrix::IndexType;
-   using Device = typename DenseMatrix::DeviceType;
+   using RealType = DenseMatrix::RealType;
+   using IndexType = DenseMatrix::IndexType;
+   using Device = DenseMatrix::DeviceType;
 
    static_assert( std::is_same_v< Device, TNL::Devices::GPU >, "This function is specialized for GPU device only." );
 

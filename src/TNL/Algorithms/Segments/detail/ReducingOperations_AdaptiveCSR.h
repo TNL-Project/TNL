@@ -17,10 +17,10 @@ template< typename Device, typename Index >
 struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingOperations< CSRView< Device, Index > >
 {
    using SegmentsViewType = AdaptiveCSRView< Device, Index >;
-   using ConstViewType = typename SegmentsViewType::ConstViewType;
+   using ConstViewType = SegmentsViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename SegmentsViewType::ConstOffsetsView;
+   using ConstOffsetsView = SegmentsViewType::ConstOffsetsView;
    using CSRViewType = CSRView< Device, Index >;
    using ReducingOperationsCSR = ReducingOperations< CSRViewType >;
 
@@ -30,7 +30,7 @@ struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingO
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -53,7 +53,7 @@ struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingO
             return;
          }
 
-         using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+         using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
          Backend::LaunchConfiguration launch_config;
          launch_config.blockSize.x = detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::BlockSize();
          const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
@@ -68,8 +68,8 @@ struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingO
          for( std::size_t blockOffset = 0; blockOffset < blocksCount; blockOffset += maxGridSize ) {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
 
-            using OffsetsView = typename SegmentsViewType::ConstOffsetsView;
-            using BlocksView = typename SegmentsViewType::BlocksView;
+            using OffsetsView = SegmentsViewType::ConstOffsetsView;
+            using BlocksView = SegmentsViewType::BlocksView;
 
             constexpr auto kernel = reduceSegments_AdaptiveCSR<
                BlocksView,
@@ -95,7 +95,7 @@ struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingO
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< IndexType, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -119,7 +119,7 @@ struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingO
             return;
          }
 
-         using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+         using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
          Backend::LaunchConfiguration launch_config;
          launch_config.blockSize.x = detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::BlockSize();
          const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
@@ -134,8 +134,8 @@ struct ReducingOperations< AdaptiveCSRView< Device, Index > > : public ReducingO
          for( std::size_t blockOffset = 0; blockOffset < blocksCount; blockOffset += maxGridSize ) {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
 
-            using OffsetsView = typename SegmentsViewType::ConstOffsetsView;
-            using BlocksView = typename SegmentsViewType::BlocksView;
+            using OffsetsView = SegmentsViewType::ConstOffsetsView;
+            using BlocksView = SegmentsViewType::BlocksView;
 
             constexpr auto kernel = reduceSegments_AdaptiveCSR_WithArgument<
                BlocksView,

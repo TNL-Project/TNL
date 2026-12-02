@@ -509,9 +509,9 @@ template< typename TargetMatrix, typename SourceMatrix >
 void
 copySparseMatrixElementsAcrossDevicesInChunks_check( const SourceMatrix& source, bool symmetricToGeneral )
 {
-   using IndexType = typename SourceMatrix::IndexType;
-   using SourceDeviceType = typename SourceMatrix::DeviceType;
-   using ExpectedMatrix = typename TargetMatrix::template Self< typename TargetMatrix::RealType, SourceDeviceType >;
+   using IndexType = SourceMatrix::IndexType;
+   using SourceDeviceType = SourceMatrix::DeviceType;
+   using ExpectedMatrix = TargetMatrix::template Self< typename TargetMatrix::RealType, SourceDeviceType >;
 
    // The copy on the same device serves as the reference
    ExpectedMatrix expected;

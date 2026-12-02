@@ -34,7 +34,7 @@ struct HeatEquationSolverBenchmarkGrid : public HeatEquationSolverBenchmark< Rea
          auto uxView = this->ux.getView();
          auto auxView = this->aux.getView();
          auto width = grid.getDimensions().x();
-         auto next = [ = ] __cuda_callable__( const typename Grid2D::template EntityType< 2 >& entity ) mutable
+         auto next = [ = ] __cuda_callable__( const Grid2D::template EntityType< 2 >& entity ) mutable
          {
             auto index = entity.getIndex();
             auto element = uxView[ index ];

@@ -98,8 +98,8 @@ struct StaticBinaryExpressionTemplate< T1, T2, Operation, VectorExpressionVariab
    }
 
 protected:
-   typename OperandMemberType< T1 >::type op1;
-   typename OperandMemberType< T2 >::type op2;
+   OperandMemberType< T1 >::type op1;
+   OperandMemberType< T2 >::type op2;
 };
 
 template< typename T1, typename T2, typename Operation >
@@ -154,8 +154,8 @@ struct StaticBinaryExpressionTemplate< T1, T2, Operation, VectorExpressionVariab
    }
 
 protected:
-   typename OperandMemberType< T1 >::type op1;
-   typename OperandMemberType< T2 >::type op2;
+   OperandMemberType< T1 >::type op1;
+   OperandMemberType< T2 >::type op2;
 };
 
 template< typename T1, typename T2, typename Operation >
@@ -210,8 +210,8 @@ struct StaticBinaryExpressionTemplate< T1, T2, Operation, ArithmeticVariable, Ve
    }
 
 protected:
-   typename OperandMemberType< T1 >::type op1;
-   typename OperandMemberType< T2 >::type op2;
+   OperandMemberType< T1 >::type op1;
+   OperandMemberType< T2 >::type op2;
 };
 
 ////
@@ -268,7 +268,7 @@ struct StaticUnaryExpressionTemplate
    }
 
 protected:
-   typename OperandMemberType< T1 >::type operand;
+   OperandMemberType< T1 >::type operand;
 };
 
 #ifndef DOXYGEN_ONLY
@@ -357,7 +357,7 @@ template< typename ResultType, typename ET1, typename..., EnableIfStaticUnaryExp
 constexpr auto
 cast( const ET1& a )
 {
-   using CastOperation = typename Cast< ResultType >::Operation;
+   using CastOperation = Cast< ResultType >::Operation;
    return StaticUnaryExpressionTemplate< ET1, CastOperation >( a );
 }
 

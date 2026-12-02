@@ -38,7 +38,7 @@ namespace TNL::Algorithms::Segments {
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    ElementsOrganization Organization = DefaultElementsOrganization< Device >::getOrganization(),
    int WarpSize = 32 >
 class BiEllpack : public BiEllpackBase< Device, Index, Organization, WarpSize >
@@ -50,7 +50,7 @@ public:
    using ViewType = BiEllpackView< Device, Index, Organization, WarpSize >;
 
    //! \brief Type of constant segments view.
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    /**
     * \brief Templated type for creating BiEllpack segments with different template parameters.
@@ -62,7 +62,7 @@ public:
    template<
       typename Device_ = Device,
       typename Index_ = Index,
-      typename IndexAllocator_ = typename Allocators::Default< Device_ >::template Allocator< Index_ >,
+      typename IndexAllocator_ = Allocators::Default< Device_ >::template Allocator< Index_ >,
       ElementsOrganization Organization_ = Organization,
       int WarpSize_ = WarpSize >
    using Self = BiEllpack< Device_, Index_, IndexAllocator_, Organization_, WarpSize_ >;
@@ -234,7 +234,7 @@ protected:
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int WarpSize = 32 >
 using RowMajorBiEllpack = BiEllpack< Device, Index, IndexAllocator, RowMajorOrder, WarpSize >;
 
@@ -252,7 +252,7 @@ using RowMajorBiEllpack = BiEllpack< Device, Index, IndexAllocator, RowMajorOrde
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int WarpSize = 32 >
 using ColumnMajorBiEllpack = BiEllpack< Device, Index, IndexAllocator, ColumnMajorOrder, WarpSize >;
 
@@ -266,7 +266,7 @@ using ColumnMajorBiEllpack = BiEllpack< Device, Index, IndexAllocator, ColumnMaj
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    ElementsOrganization Organization = TNL::Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization(),
    int WarpSize = 32 >
 using SortedBiEllpack = SortedSegments< BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize > >;
@@ -281,7 +281,7 @@ using SortedBiEllpack = SortedSegments< BiEllpack< Device, Index, IndexAllocator
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int WarpSize = 32 >
 using SortedRowMajorBiEllpack = SortedSegments< RowMajorBiEllpack< Device, Index, IndexAllocator, WarpSize > >;
 
@@ -295,7 +295,7 @@ using SortedRowMajorBiEllpack = SortedSegments< RowMajorBiEllpack< Device, Index
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    int WarpSize = 32 >
 using SortedColumnMajorBiEllpack = SortedSegments< ColumnMajorBiEllpack< Device, Index, IndexAllocator, WarpSize > >;
 

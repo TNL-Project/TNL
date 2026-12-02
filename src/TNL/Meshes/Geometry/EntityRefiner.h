@@ -28,7 +28,7 @@ struct EntityRefiner< MeshConfig, Topologies::Triangle, EntityRefinerVersion::Ed
    using Device = Devices::Host;
    using Topology = Topologies::Triangle;
    using MeshEntityType = MeshEntity< MeshConfig, Device, Topology >;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
 
    // returns: number of *new* points, number of *all* refined entities
    static std::pair< GlobalIndexType, GlobalIndexType >
@@ -69,7 +69,7 @@ struct EntityRefiner< MeshConfig, Topologies::Quadrangle, EntityRefinerVersion::
    using Device = Devices::Host;
    using Topology = Topologies::Quadrangle;
    using MeshEntityType = MeshEntity< MeshConfig, Device, Topology >;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
 
    // returns: number of *new* points, number of *all* refined entities
    static std::pair< GlobalIndexType, GlobalIndexType >
@@ -114,7 +114,7 @@ struct EntityRefiner< MeshConfig, Topologies::Tetrahedron, EntityRefinerVersion:
    using Device = Devices::Host;
    using Topology = Topologies::Tetrahedron;
    using MeshEntityType = MeshEntity< MeshConfig, Device, Topology >;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
 
    // returns: number of *new* points, number of *all* refined entities
    static std::pair< GlobalIndexType, GlobalIndexType >
@@ -165,7 +165,7 @@ struct EntityRefiner< MeshConfig, Topologies::Hexahedron, EntityRefinerVersion::
    using Device = Devices::Host;
    using Topology = Topologies::Hexahedron;
    using MeshEntityType = MeshEntity< MeshConfig, Device, Topology >;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
 
    // returns: number of *new* points, number of *all* refined entities
    static std::pair< GlobalIndexType, GlobalIndexType >

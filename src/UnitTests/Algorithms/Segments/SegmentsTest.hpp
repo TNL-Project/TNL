@@ -39,8 +39,8 @@ template< typename Segments >
 void
 test_setSegmentsSizes_EqualSizes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    // Test default-initialized segment acts the same as an empty segment
    Segments defaultSegments;
@@ -103,7 +103,7 @@ test_setSegmentsSizes_EqualSizes()
       // Some formats may use padding zeros and allocate more slots than the segment size
       EXPECT_GE( segments3.getSegmentSize( i ), segmentSize );
 
-   using SegmentsView = typename Segments::ViewType;
+   using SegmentsView = Segments::ViewType;
 
    SegmentsView segmentsView = segments.getView();
    EXPECT_EQ( segmentsView.getSegmentCount(), segmentsCount );
@@ -119,8 +119,8 @@ template< typename Segments >
 void
 test_setSegmentsSizes_Overflow()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    constexpr IndexType maxIndex = std::numeric_limits< IndexType >::max();
 
    // A few huge segments, the storage size of each slice or group overflows
@@ -141,7 +141,7 @@ template< typename Segments >
 void
 test_setSegmentsSizes_EqualSizes_EllpackOnly()
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 20;
    const IndexType segmentSize = 5;
@@ -173,7 +173,7 @@ test_setSegmentsSizes_EqualSizes_EllpackOnly()
    for( IndexType i = 0; i < segmentsCount; i++ )
       EXPECT_EQ( segments3.getSegmentSize( i ), segmentSize );
 
-   using SegmentsView = typename Segments::ViewType;
+   using SegmentsView = Segments::ViewType;
 
    SegmentsView segmentsView = segments.getView();
    EXPECT_EQ( segmentsView.getSegmentCount(), segmentsCount );
@@ -188,8 +188,8 @@ template< typename Segments >
 void
 test_findInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 10;
    const IndexType maxSegmentSize = 7;
@@ -275,8 +275,8 @@ template< typename Segments >
 void
 test_findInSegmentsWithIndexes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 10;
    const IndexType maxSegmentSize = 7;
@@ -369,8 +369,8 @@ template< typename Segments >
 void
 test_findInSegmentsIf()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 10;
    const IndexType maxSegmentSize = 7;
@@ -460,8 +460,8 @@ template< typename Segments >
 void
 test_sortSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 10;
    const IndexType maxSegmentSize = 7;
@@ -546,8 +546,8 @@ template< typename Segments >
 void
 test_sortSegmentsWithSegmentIndexes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 10;
    const IndexType maxSegmentSize = 7;
@@ -649,8 +649,8 @@ template< typename Segments >
 void
 test_sortSegmentsIf()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    const IndexType segmentsCount = 10;
    const IndexType maxSegmentSize = 7;
@@ -750,10 +750,10 @@ template< typename Segments >
 void
 test_scanSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using ValueType = double;
-   using HostSegments = typename HostSegmentsGetter< Segments >::type;
+   using HostSegments = HostSegmentsGetter< Segments >::type;
 
    // Setup segments with varying sizes
    TNL::Containers::Vector< IndexType, DeviceType, IndexType > segmentsSizes{ 1, 2, 3, 4, 5 };
@@ -836,10 +836,10 @@ template< typename Segments >
 void
 test_scanSegmentsWithSegmentIndexes()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using ValueType = double;
-   using HostSegments = typename HostSegmentsGetter< Segments >::type;
+   using HostSegments = HostSegmentsGetter< Segments >::type;
 
    // Setup segments with varying sizes
    TNL::Containers::Vector< IndexType, DeviceType, IndexType > segmentsSizes{ 1, 2, 3, 4, 5 };
@@ -929,10 +929,10 @@ template< typename Segments >
 void
 test_scanSegmentsIf()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using ValueType = double;
-   using HostSegments = typename HostSegmentsGetter< Segments >::type;
+   using HostSegments = HostSegmentsGetter< Segments >::type;
 
    // Setup segments with varying sizes
    TNL::Containers::Vector< IndexType, DeviceType, IndexType > segmentsSizes{ 1, 2, 3, 4, 5 };

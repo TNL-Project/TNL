@@ -179,7 +179,7 @@ public:
       TNL::Benchmarks::Benchmark& benchmark,
       const TNL::String& segments )
    {
-      using Device = typename std::remove_reference_t< decltype( digraph ) >::DeviceType;
+      using Device = std::remove_reference_t< decltype( digraph ) >::DeviceType;
       using RealVector = TNL::Containers::Vector< Real, Device, Index >;
 
       // Benchmarking single-source shortest paths with directed graph

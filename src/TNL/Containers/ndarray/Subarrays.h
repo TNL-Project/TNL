@@ -98,7 +98,7 @@ public:
 template< typename Permutation, std::size_t... Dimensions >
 struct SubarrayGetter
 {
-   using Subpermutation = typename SubpermutationGetter< std::index_sequence< Dimensions... >, Permutation >::Subpermutation;
+   using Subpermutation = SubpermutationGetter< std::index_sequence< Dimensions... >, Permutation >::Subpermutation;
 
    template< typename SizesHolder, typename... IndexTypes >
    [[nodiscard]] __cuda_callable__
@@ -115,7 +115,7 @@ struct SubarrayGetter
    getStrides( const StridesHolder& strides )
    {
       using Filter = SizesFilter< std::index_sequence< Dimensions... >, StridesHolder >;
-      using Strides = typename Filter::Sizes;
+      using Strides = Filter::Sizes;
       Strides subarray_strides;
 
       // set dynamic strides

@@ -12,7 +12,7 @@ namespace TNL::Functions::experimental {
 // Currently, it is only a wrap around common MeshFunction so that we can introduce
 // boundary mesh functions in the rest of the code.
 // TODO: Implement it.
-template< typename Mesh, int MeshEntityDimension = Mesh::getMeshDimension(), typename Real = typename Mesh::RealType >
+template< typename Mesh, int MeshEntityDimension = Mesh::getMeshDimension(), typename Real = Mesh::RealType >
 class BoundaryMeshFunction : public MeshFunction< Mesh, MeshEntityDimension, Real >
 {
 public:

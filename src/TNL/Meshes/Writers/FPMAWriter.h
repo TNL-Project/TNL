@@ -30,7 +30,7 @@ class FPMAWriter
    using EntitiesWriter = details::MeshEntitiesFPMAWriter< Mesh, EntityDimension, SubDimension >;
 
 public:
-   using IndexType = typename Mesh::GlobalIndexType;
+   using IndexType = Mesh::GlobalIndexType;
 
    FPMAWriter() = delete;
 

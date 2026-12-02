@@ -95,28 +95,28 @@ DistributedArray< Value, Device, Index, Allocator >::getAllocator() const
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedArray< Value, Device, Index, Allocator >::LocalViewType
+DistributedArray< Value, Device, Index, Allocator >::LocalViewType
 DistributedArray< Value, Device, Index, Allocator >::getLocalView()
 {
    return view.getLocalView();
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedArray< Value, Device, Index, Allocator >::ConstLocalViewType
+DistributedArray< Value, Device, Index, Allocator >::ConstLocalViewType
 DistributedArray< Value, Device, Index, Allocator >::getConstLocalView() const
 {
    return view.getConstLocalView();
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedArray< Value, Device, Index, Allocator >::LocalViewType
+DistributedArray< Value, Device, Index, Allocator >::LocalViewType
 DistributedArray< Value, Device, Index, Allocator >::getLocalViewWithGhosts()
 {
    return view.getLocalViewWithGhosts();
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedArray< Value, Device, Index, Allocator >::ConstLocalViewType
+DistributedArray< Value, Device, Index, Allocator >::ConstLocalViewType
 DistributedArray< Value, Device, Index, Allocator >::getConstLocalViewWithGhosts() const
 {
    return view.getConstLocalViewWithGhosts();
@@ -171,14 +171,14 @@ DistributedArray< Value, Device, Index, Allocator >::waitForSynchronization() co
  */
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedArray< Value, Device, Index, Allocator >::ViewType
+DistributedArray< Value, Device, Index, Allocator >::ViewType
 DistributedArray< Value, Device, Index, Allocator >::getView()
 {
    return view;
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedArray< Value, Device, Index, Allocator >::ConstViewType
+DistributedArray< Value, Device, Index, Allocator >::ConstViewType
 DistributedArray< Value, Device, Index, Allocator >::getConstView() const
 {
    return view.getConstView();

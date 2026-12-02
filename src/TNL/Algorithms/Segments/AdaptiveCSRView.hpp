@@ -106,7 +106,7 @@ template< typename Device, typename Index >
 auto
 AdaptiveCSRView< Device, Index >::getConstView() const -> ConstViewType
 {
-   using BaseConstViewType = typename Base::ConstViewType;
+   using BaseConstViewType = Base::ConstViewType;
    return ConstViewType( BaseConstViewType( this->getOffsets().getConstView() ), this->blocksArray );
 }
 

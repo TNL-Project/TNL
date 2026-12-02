@@ -224,7 +224,7 @@ public:
     */
    virtual void
    setMetadataElement(
-      const typename MetadataColumns::value_type& element,
+      const MetadataColumns::value_type& element,
       int insertPosition = -1 /* negative values insert from the end */ )
    {
       bool found = false;

@@ -27,7 +27,7 @@ public:
    /**
     * \brief The type used for matrix elements indexing.
     */
-   using IndexType = typename SegmentViewType::IndexType;
+   using IndexType = SegmentViewType::IndexType;
 
    /**
     * \brief The type of related matrix element.

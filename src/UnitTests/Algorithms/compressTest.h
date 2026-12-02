@@ -56,7 +56,7 @@ template< typename VectorType >
 void
 CompressTest_compressVector()
 {
-   using IndexType = typename VectorType::IndexType;
+   using IndexType = VectorType::IndexType;
 
    //clang-format off
    //            0  1  2  3  4  5  6  7  8  9 10

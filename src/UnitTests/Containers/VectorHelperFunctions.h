@@ -11,7 +11,7 @@ setLinearSequence( Vector& deviceVector )
 #ifdef STATIC_VECTOR
    Vector a;
 #else
-   using HostVector = typename Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
+   using HostVector = Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
    HostVector a;
    a.setLike( deviceVector );
 #endif
@@ -48,7 +48,7 @@ template< typename Vector >
 void
 setOscillatingLinearSequence( Vector& deviceVector )
 {
-   using HostVector = typename Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
+   using HostVector = Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
    HostVector a;
    a.setLike( deviceVector );
    for( int i = 0; i < a.getSize(); i++ )
@@ -60,7 +60,7 @@ template< typename Vector >
 void
 setOscillatingConstantSequence( Vector& deviceVector )
 {
-   using HostVector = typename Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
+   using HostVector = Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
    HostVector a;
    a.setLike( deviceVector );
    for( int i = 0; i < a.getSize(); i++ )
@@ -72,7 +72,7 @@ template< typename Vector >
 void
 setNegativeLinearSequence( Vector& deviceVector )
 {
-   using HostVector = typename Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
+   using HostVector = Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
    HostVector a;
    a.setLike( deviceVector );
 #ifdef DISTRIBUTED_VECTOR
@@ -96,7 +96,7 @@ setOscillatingSequence( Vector& deviceVector, Value v )
 #ifdef STATIC_VECTOR
    Vector a;
 #else
-   using HostVector = typename Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
+   using HostVector = Vector::template Self< typename Vector::ValueType, TNL::Devices::Host >;
    HostVector a;
    a.setLike( deviceVector );
 #endif

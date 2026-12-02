@@ -60,11 +60,11 @@ public:
       Index numberOfSlices,
       Index chunksInSlice,
       Index desiredChunkSize,
-      typename Base::OffsetsView segmentToChunkMapping,
-      typename Base::OffsetsView segmentToSliceMapping,
-      typename Base::OffsetsView chunksToSegmentsMapping,
-      typename Base::OffsetsView segmentPointers,
-      typename Base::SliceInfoContainerView slices );
+      Base::OffsetsView segmentToChunkMapping,
+      Base::OffsetsView segmentToSliceMapping,
+      Base::OffsetsView chunksToSegmentsMapping,
+      Base::OffsetsView segmentPointers,
+      Base::SliceInfoContainerView slices );
 
    //! \brief Copy-assignment operator.
    ChunkedEllpackView&

@@ -33,7 +33,7 @@ namespace TNL::Algorithms {
  * \include SortingExample.out
  *
  */
-template< typename Array, typename Sorter = typename Sorting::DefaultSorter< typename Array::DeviceType >::SorterType >
+template< typename Array, typename Sorter = Sorting::DefaultSorter< typename Array::DeviceType >::SorterType >
 void
 ascendingSort( Array& array, const Sorter& sorter = Sorter{} )
 {
@@ -64,7 +64,7 @@ ascendingSort( Array& array, const Sorter& sorter = Sorter{} )
  * \include SortingExample.out
  *
  */
-template< typename Array, typename Sorter = typename Sorting::DefaultSorter< typename Array::DeviceType >::SorterType >
+template< typename Array, typename Sorter = Sorting::DefaultSorter< typename Array::DeviceType >::SorterType >
 void
 descendingSort( Array& array, const Sorter& sorter = Sorter{} )
 {
@@ -103,10 +103,7 @@ descendingSort( Array& array, const Sorter& sorter = Sorter{} )
  * \include SortingExample2.out
  *
  */
-template<
-   typename Array,
-   typename Compare,
-   typename Sorter = typename Sorting::DefaultSorter< typename Array::DeviceType >::SorterType >
+template< typename Array, typename Compare, typename Sorter = Sorting::DefaultSorter< typename Array::DeviceType >::SorterType >
 void
 sort( Array& array, const Compare& compare, const Sorter& sorter = Sorter{} )
 {
@@ -155,7 +152,7 @@ template<
    typename Index,
    typename Compare,
    typename Swap,
-   typename Sorter = typename Sorting::DefaultInplaceSorter< Device >::SorterType >
+   typename Sorter = Sorting::DefaultInplaceSorter< Device >::SorterType >
 void
 sort( const Index begin, const Index end, Compare&& compare, Swap&& swap, const Sorter& sorter = Sorter{} )
 {
@@ -190,8 +187,8 @@ template< typename Array, typename Compare >
 bool
 isSorted( const Array& arr, const Compare& compare )
 {
-   using Device = typename Array::DeviceType;
-   using Index = typename Array::IndexType;
+   using Device = Array::DeviceType;
+   using Index = Array::IndexType;
 
    if( arr.getSize() <= 1 )
       return true;

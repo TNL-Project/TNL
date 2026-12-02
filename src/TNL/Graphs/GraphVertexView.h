@@ -87,16 +87,16 @@ public:
    //! \brief Type of the sparse matrix view.
    using MatrixView = Matrices::SparseMatrixView< Real, Device, Index, MatrixType_, SegmentsView, ComputeRealType >;
    //! \brief Type of constant sparse matrix view.
-   using ConstMatrixView = typename MatrixView::ConstViewType;
+   using ConstMatrixView = MatrixView::ConstViewType;
 
    using MatrixRowView = Matrices::SparseMatrixRowView<
       typename MatrixView::SegmentsViewType::SegmentViewType,
       typename MatrixView::ValuesViewType,
       typename MatrixView::ColumnIndexesViewType >;
 
-   using ConstMatrixRowView = typename MatrixRowView::ConstRowView;
+   using ConstMatrixRowView = MatrixRowView::ConstRowView;
 
-   using ColumnIndexesViewType = typename Base::ColumnsIndexesViewType;  // TODO: Rename ColumnsIndexesViewType in Base
+   using ColumnIndexesViewType = Base::ColumnsIndexesViewType;  // TODO: Rename ColumnsIndexesViewType in Base
 
    using typename Base::IndexType;
    using typename Base::RealType;
@@ -280,12 +280,12 @@ struct GraphVertexView< Matrices::DenseMatrixView< Real, Device, Index, Organiza
    using MatrixView = Matrices::DenseMatrixView< Real, Device, Index, Organization >;
 
    //! \brief Type of constant dense matrix view.
-   using ConstMatrixView = typename MatrixView::ConstViewType;
+   using ConstMatrixView = MatrixView::ConstViewType;
 
    using MatrixRowView =
       Matrices::DenseMatrixRowView< typename MatrixView::SegmentViewType, typename MatrixView::ValuesViewType >;
 
-   using ConstMatrixRowView = typename MatrixRowView::ConstRowView;
+   using ConstMatrixRowView = MatrixRowView::ConstRowView;
 
    //! \brief Base type.
    using Base = Matrices::DenseMatrixRowView< typename MatrixView::SegmentViewType, typename MatrixView::ValuesViewType >;

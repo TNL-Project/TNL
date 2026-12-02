@@ -53,10 +53,10 @@ VTIWriter< Mesh >::writeMetadata( int cycle, double time )
 template< typename Mesh >
 void
 VTIWriter< Mesh >::writeImageData(
-   const typename Mesh::PointType& gridOrigin,
-   const typename Mesh::CoordinatesType& begin,
-   const typename Mesh::CoordinatesType& end,
-   const typename Mesh::PointType& spaceSteps )
+   const Mesh::PointType& gridOrigin,
+   const Mesh::CoordinatesType& begin,
+   const Mesh::CoordinatesType& end,
+   const Mesh::PointType& spaceSteps )
 {
    if( ! vtkfileOpen )
       writeHeader();

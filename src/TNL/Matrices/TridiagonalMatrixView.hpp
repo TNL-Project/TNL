@@ -10,8 +10,8 @@ namespace TNL::Matrices {
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
 TridiagonalMatrixView< Real, Device, Index, Organization >::TridiagonalMatrixView(
-   typename Base::ValuesViewType values,
-   typename Base::IndexerType indexer )
+   Base::ValuesViewType values,
+   Base::IndexerType indexer )
 : Base( std::move( values ), std::move( indexer ) )
 {}
 

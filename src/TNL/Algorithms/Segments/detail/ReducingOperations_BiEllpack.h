@@ -17,10 +17,10 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
 : public ReducingOperationsBase< BiEllpackView< Device, Index, Organization, WarpSize > >
 {
    using SegmentsViewType = BiEllpackView< Device, Index, Organization, WarpSize >;
-   using ConstViewType = typename SegmentsViewType::ConstViewType;
+   using ConstViewType = SegmentsViewType::ConstViewType;
    using DeviceType = Device;
    using IndexType = std::remove_const_t< Index >;
-   using ConstOffsetsView = typename SegmentsViewType::ConstOffsetsView;
+   using ConstOffsetsView = SegmentsViewType::ConstOffsetsView;
 
    template<
       typename IndexBegin,
@@ -28,7 +28,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegments(
       const ConstViewType& segments,
@@ -43,7 +43,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "BiEllpack" );
       if( end <= begin )
          return;
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx = begin; segmentIdx < end; segmentIdx++ ) {
             const IndexType stripIdx = segmentIdx / SegmentsViewType::getWarpSize();
@@ -97,7 +97,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_BiEllpack<
                ConstSegmentsView,
                IndexType,
@@ -118,7 +118,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexes(
       const ConstViewType& segments,
@@ -130,8 +130,8 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       const LaunchConfiguration& launchConfig )
    {
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "BiEllpack" );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-      using ArrayView = typename Array::ConstViewType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ArrayView = Array::ConstViewType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx_idx = 0; segmentIdx_idx < segmentIndexes.getSize(); segmentIdx_idx++ ) {
             TNL_ASSERT_LT( segmentIdx_idx, segmentIndexes.getSize(), "" );
@@ -187,7 +187,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_BiEllpack_WithIndexes<
                ConstSegmentsView,
                ArrayView,
@@ -218,7 +218,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithArgument(
       const ConstViewType& segments,
@@ -233,7 +233,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "BiEllpack" );
       if( end <= begin )
          return;
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx = begin; segmentIdx < end; segmentIdx++ ) {
             const IndexType stripIdx = segmentIdx / SegmentsViewType::getWarpSize();
@@ -293,7 +293,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_BiEllpack_WithArgument<
                ConstSegmentsView,
                IndexType,
@@ -314,7 +314,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    static void
    reduceSegmentsWithSegmentIndexesAndArgument(
       const ConstViewType& segments,
@@ -326,8 +326,8 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
       const LaunchConfiguration& launchConfig )
    {
       detail::checkDefaultThreadsToSegmentsMapping< DeviceType >( launchConfig, "BiEllpack" );
-      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-      using ArrayView = typename Array::ConstViewType;
+      using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ArrayView = Array::ConstViewType;
       if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > ) {
          for( IndexType segmentIdx_idx = 0; segmentIdx_idx < segmentIndexes.getSize(); segmentIdx_idx++ ) {
             TNL_ASSERT_LT( segmentIdx_idx, segmentIndexes.getSize(), "" );
@@ -389,7 +389,7 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
          for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( blocksCount ); blockOffset += maxGridSize )
          {
             launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
-            using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+            using ConstSegmentsView = SegmentsViewType::ConstViewType;
             constexpr auto kernel = reduceSegments_BiEllpack_WithIndexesAndArgument<
                ConstSegmentsView,
                ArrayView,

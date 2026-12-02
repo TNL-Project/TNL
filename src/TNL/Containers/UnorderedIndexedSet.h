@@ -23,10 +23,10 @@ protected:
 public:
    using key_type = Key;
    using index_type = Index;
-   using value_type = typename map_type::value_type;
-   using size_type = typename map_type::size_type;
-   using iterator = typename map_type::iterator;
-   using const_iterator = typename map_type::const_iterator;
+   using value_type = map_type::value_type;
+   using size_type = map_type::size_type;
+   using iterator = map_type::iterator;
+   using const_iterator = map_type::const_iterator;
    using hasher = Hash;
    using key_equal = KeyEqual;
 

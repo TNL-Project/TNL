@@ -12,7 +12,7 @@ class GridAccessorsTestCaseInterface
 public:
    template< typename Grid >
    void
-   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& coordinates ) const
+   verifyDimensionGetters( const Grid& grid, const Grid::CoordinatesType& coordinates ) const
    {
       FAIL() << "Expect to be specialized";
    }
@@ -28,21 +28,21 @@ public:
 
    template< typename Grid >
    void
-   verifyOriginGetters( const Grid& grid, const typename Grid::Point& coordinates ) const
+   verifyOriginGetters( const Grid& grid, const Grid::Point& coordinates ) const
    {
       FAIL() << "Expect to be specialized";
    }
 
    template< typename Grid >
    void
-   verifySpaceStepsGetter( const Grid& grid, const typename Grid::Point& spaceSteps ) const
+   verifySpaceStepsGetter( const Grid& grid, const Grid::Point& spaceSteps ) const
    {
       FAIL() << "Expect to be specialized";
    }
 
    template< typename Grid >
    void
-   verifyDimensionByCoordinateGetter( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
+   verifyDimensionByCoordinateGetter( const Grid& grid, const Grid::CoordinatesType& dimensions ) const
    {
       FAIL() << "Expect to be specialized";
    }
@@ -76,10 +76,10 @@ public:
 
    template< typename Grid >
    void
-   verifySpaceStepsValues( const Grid& grid, const int spaceStepsSize, const typename Grid::PointType& spaceSteps )
+   verifySpaceStepsValues( const Grid& grid, const int spaceStepsSize, const Grid::PointType& spaceSteps )
    {
-      using Real = typename Grid::RealType;
-      using CoordinatesType = typename Grid::CoordinatesType;
+      using Real = Grid::RealType;
+      using CoordinatesType = Grid::CoordinatesType;
 
       CoordinatesType start;
       CoordinatesType end;
@@ -125,7 +125,7 @@ class GridAccessorsTestCase< TNL::Devices::Host > : public GridAccessorsTestCase
 public:
    template< typename Grid >
    void
-   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
+   verifyDimensionGetters( const Grid& grid, const Grid::CoordinatesType& dimensions ) const
    {
       this->verifyDimensionByCoordinateGetter< Grid >( grid, dimensions );
    }
@@ -143,7 +143,7 @@ public:
 
    template< typename Grid >
    void
-   verifyOriginGetter( const Grid& grid, const typename Grid::PointType& coordinates ) const
+   verifyOriginGetter( const Grid& grid, const Grid::PointType& coordinates ) const
    {
       const auto& result = grid.getOrigin();
 
@@ -152,7 +152,7 @@ public:
 
    template< typename Grid >
    void
-   verifySpaceStepsGetter( const Grid& grid, const typename Grid::PointType& spaceSteps ) const
+   verifySpaceStepsGetter( const Grid& grid, const Grid::PointType& spaceSteps ) const
    {
       const auto& result = grid.getSpaceSteps();
 
@@ -161,7 +161,7 @@ public:
 
    template< typename Grid >
    void
-   verifyDimensionByCoordinateGetter( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
+   verifyDimensionByCoordinateGetter( const Grid& grid, const Grid::CoordinatesType& dimensions ) const
    {
       const auto& result = grid.getDimensions();
 
@@ -213,7 +213,7 @@ class GridAccessorsTestCase< TNL::Devices::Cuda > : public GridAccessorsTestCase
 public:
    template< typename Grid >
    void
-   verifyDimensionGetters( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
+   verifyDimensionGetters( const Grid& grid, const Grid::CoordinatesType& dimensions ) const
    {
       this->verifyDimensionByCoordinateGetter< Grid >( grid, dimensions );
    }
@@ -231,16 +231,16 @@ public:
 
    template< typename Grid >
    void
-   verifyOriginGetter( const Grid& grid, const typename Grid::PointType& coordinates ) const
+   verifyOriginGetter( const Grid& grid, const Grid::PointType& coordinates ) const
    {
       auto gridDimension = grid.getMeshDimension();
 
-      auto update = [ = ] __device__( const int index, typename Grid::RealType& reference ) mutable
+      auto update = [ = ] __device__( const int index, Grid::RealType& reference ) mutable
       {
          reference = grid.getOrigin()[ index % gridDimension ];
       };
 
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::RealType& reference ) mutable
+      auto verify = [ = ] __cuda_callable__( const int index, const Grid::RealType& reference ) mutable
       {
          EXPECT_EQ( reference, coordinates[ index % gridDimension ] );
       };
@@ -250,16 +250,16 @@ public:
 
    template< typename Grid >
    void
-   verifySpaceStepsGetter( const Grid& grid, const typename Grid::PointType& spaceSteps ) const
+   verifySpaceStepsGetter( const Grid& grid, const Grid::PointType& spaceSteps ) const
    {
       auto gridDimension = grid.getMeshDimension();
 
-      auto update = [ = ] __device__( const int index, typename Grid::RealType& reference ) mutable
+      auto update = [ = ] __device__( const int index, Grid::RealType& reference ) mutable
       {
          reference = grid.getSpaceSteps()[ index % gridDimension ];
       };
 
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::RealType& reference ) mutable
+      auto verify = [ = ] __cuda_callable__( const int index, const Grid::RealType& reference ) mutable
       {
          EXPECT_EQ( reference, spaceSteps[ index % gridDimension ] );
       };
@@ -282,16 +282,16 @@ public:
 
    template< typename Grid >
    void
-   verifyDimensionByCoordinateGetter( const Grid& grid, const typename Grid::CoordinatesType& dimensions ) const
+   verifyDimensionByCoordinateGetter( const Grid& grid, const Grid::CoordinatesType& dimensions ) const
    {
       auto gridDimension = grid.getMeshDimension();
 
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
+      auto update = [ = ] __device__( const int index, Grid::IndexType& reference ) mutable
       {
          reference = grid.getDimensions()[ index % gridDimension ];
       };
 
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
+      auto verify = [ = ] __cuda_callable__( const int index, const Grid::IndexType& reference ) mutable
       {
          EXPECT_EQ( reference, dimensions[ index % gridDimension ] );
       };
@@ -307,12 +307,12 @@ public:
    {
       auto size = entitiesCounts.getSize();
 
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
+      auto update = [ = ] __device__( const int index, Grid::IndexType& reference ) mutable
       {
          reference = grid.getEntitiesCounts()[ index % size ];
       };
 
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
+      auto verify = [ = ] __cuda_callable__( const int index, const Grid::IndexType& reference ) mutable
       {
          EXPECT_EQ( reference, entitiesCounts[ index % size ] );
       };
@@ -328,12 +328,12 @@ public:
    {
       auto size = entitiesCounts.getSize();
 
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
+      auto update = [ = ] __device__( const int index, Grid::IndexType& reference ) mutable
       {
          reference = grid.getEntitiesCount( index % size );
       };
 
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
+      auto verify = [ = ] __cuda_callable__( const int index, const Grid::IndexType& reference ) mutable
       {
          EXPECT_EQ( reference, entitiesCounts[ index % size ] );
       };
@@ -349,12 +349,12 @@ public:
    {
       auto size = entitiesCounts.getSize();
 
-      auto update = [ = ] __device__( const int index, typename Grid::IndexType& reference ) mutable
+      auto update = [ = ] __device__( const int index, Grid::IndexType& reference ) mutable
       {
          reference = grid.getEntitiesCounts( index % size )[ 0 ];
       };
 
-      auto verify = [ = ] __cuda_callable__( const int index, const typename Grid::IndexType& reference ) mutable
+      auto verify = [ = ] __cuda_callable__( const int index, const Grid::IndexType& reference ) mutable
       {
          EXPECT_EQ( reference, entitiesCounts[ index % size ] );
       };

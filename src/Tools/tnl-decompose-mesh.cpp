@@ -356,7 +356,7 @@ decompose_and_save(
    const unsigned ghost_levels,
    const std::string& pvtuFileName )
 {
-   using Index = typename Mesh::GlobalIndexType;
+   using Index = Mesh::GlobalIndexType;
    using IndexArray = Containers::Array< Index, Devices::Sequential, Index >;
 
    constexpr bool is_polyhedral = std::is_same_v< typename Mesh::Config::CellTopology, Meshes::Topologies::Polyhedron >;
@@ -387,7 +387,7 @@ decompose_and_save(
       }
    }
 
-   auto is_ghost_neighbor = [ & ]( const typename Mesh::Cell& cell )
+   auto is_ghost_neighbor = [ & ]( const Mesh::Cell& cell )
    {
       const Index neighbors_start = dual_xadj.get()[ cell.getIndex() ];
       const Index neighbors_end = dual_xadj.get()[ cell.getIndex() + 1 ];
@@ -507,13 +507,13 @@ decompose_and_save(
       std::map< Index, Index > face_global_to_local;
 
       // Cell seeds refer usually to vertices, except for polyhedral meshes where they refer to faces
-      using CellSeed = typename Mesh::MeshTraitsType::CellSeedType;
+      using CellSeed = Mesh::MeshTraitsType::CellSeedType;
       std::vector< CellSeed > cell_seeds;
       std::vector< Index > cell_seeds_global_indices;
       std::set< Index > cell_global_indices;
 
       // Face seeds are needed only for polyhedral meshes
-      using FaceSeed = typename Mesh::MeshTraitsType::FaceSeedType;
+      using FaceSeed = Mesh::MeshTraitsType::FaceSeedType;
       std::vector< FaceSeed > face_seeds;
 
       auto add_face = [ & ]( const auto& face )
@@ -625,7 +625,7 @@ decompose_and_save(
       face_global_to_local.clear();
 
       // set points needed for the subdomain
-      using PointArrayType = typename Mesh::MeshTraitsType::PointArrayType;
+      using PointArrayType = Mesh::MeshTraitsType::PointArrayType;
       PointArrayType points( vertex_global_to_local.size() );
       // create "GlobalIndex" PointData array
       IndexArray pointsGlobalIndices( vertex_global_to_local.size() );
@@ -770,7 +770,7 @@ template< typename Mesh >
 void
 run( const Mesh& mesh, const Config::ParameterContainer& parameters )
 {
-   using Index = typename Mesh::GlobalIndexType;
+   using Index = Mesh::GlobalIndexType;
 
    // warn if input mesh has 64-bit indices, but METIS uses only 32-bit indices
    if( IDXTYPEWIDTH == 32 && sizeof( Index ) > 4 )

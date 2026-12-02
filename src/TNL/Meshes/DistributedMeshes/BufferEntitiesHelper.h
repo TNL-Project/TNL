@@ -12,9 +12,9 @@ template<
    typename MeshFunctionType,
    typename PeriodicBoundariesMaskPointer,
    int dim,
-   typename RealType = typename MeshFunctionType::MeshType::RealType,
-   typename Device = typename MeshFunctionType::MeshType::DeviceType,
-   typename Index = typename MeshFunctionType::MeshType::GlobalIndexType >
+   typename RealType = MeshFunctionType::MeshType::RealType,
+   typename Device = MeshFunctionType::MeshType::DeviceType,
+   typename Index = MeshFunctionType::MeshType::GlobalIndexType >
 class BufferEntitiesHelper;
 
 template< typename MeshFunctionType, typename MaskPointer, typename RealType, typename Device, typename Index >

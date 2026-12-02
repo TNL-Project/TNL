@@ -29,7 +29,7 @@ template< typename Segments >
 static auto
 traversingLaunchConfigurations( const Segments& segments ) -> std::list< std::pair< LaunchConfiguration, std::string > >
 {
-   using Device = typename Segments::DeviceType;
+   using Device = Segments::DeviceType;
 
    if constexpr( isSortedSegments_v< Segments > ) {
       return traversingLaunchConfigurations( segments.getEmbeddedSegmentsView() );

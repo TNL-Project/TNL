@@ -56,14 +56,14 @@ copySparseMatrixElementsAcrossDevices(
    bool symmetricToGeneral,
    typename SourceMatrix::IndexType chunkSize = 1 << 22 )
 {
-   using Index = typename TargetMatrix::IndexType;
-   using Real = typename TargetMatrix::RealType;
-   using Device = typename TargetMatrix::DeviceType;
-   using RealAllocatorType = typename TargetMatrix::RealAllocatorType;
-   using SourceIndexType = typename SourceMatrix::IndexType;
-   using SourceRealType = typename SourceMatrix::RealType;
-   using SourceDeviceType = typename SourceMatrix::DeviceType;
-   using SourceRealAllocatorType = typename SourceMatrix::RealAllocatorType;
+   using Index = TargetMatrix::IndexType;
+   using Real = TargetMatrix::RealType;
+   using Device = TargetMatrix::DeviceType;
+   using RealAllocatorType = TargetMatrix::RealAllocatorType;
+   using SourceIndexType = SourceMatrix::IndexType;
+   using SourceRealType = SourceMatrix::RealType;
+   using SourceDeviceType = SourceMatrix::DeviceType;
+   using SourceRealAllocatorType = SourceMatrix::RealAllocatorType;
 
    const SourceIndexType rowsCount = B.getRows();
    if( rowsCount == 0 )
@@ -195,11 +195,11 @@ template< typename TargetMatrix, typename SourceMatrix >
 void
 copySparseToSparseMatrix( TargetMatrix& A, const SourceMatrix& B )
 {
-   using Index = typename TargetMatrix::IndexType;
-   using Device = typename TargetMatrix::DeviceType;
-   using SourceIndexType = typename SourceMatrix::IndexType;
-   using SourceRealType = typename SourceMatrix::RealType;
-   using SourceDeviceType = typename SourceMatrix::DeviceType;
+   using Index = TargetMatrix::IndexType;
+   using Device = TargetMatrix::DeviceType;
+   using SourceIndexType = SourceMatrix::IndexType;
+   using SourceRealType = SourceMatrix::RealType;
+   using SourceDeviceType = SourceMatrix::DeviceType;
 
    if constexpr( ! TargetMatrix::MatrixType::isSymmetric() && SourceMatrix::MatrixType::isSymmetric() ) {
       copySymmetricSparseToGeneralSparseMatrix( A, B );
@@ -282,11 +282,11 @@ copySymmetricSparseToGeneralSparseMatrix( TargetMatrix& A, const SourceMatrix& B
    static_assert( SourceMatrix::isSymmetric(), "SourceMatrix must be symmetric." );
    static_assert( ! TargetMatrix::isSymmetric(), "TargetMatrix must be general (not symmetric)." );
 
-   using Index = typename TargetMatrix::IndexType;
-   using Device = typename TargetMatrix::DeviceType;
-   using SourceIndexType = typename SourceMatrix::IndexType;
-   using SourceRealType = typename SourceMatrix::RealType;
-   using SourceDeviceType = typename SourceMatrix::DeviceType;
+   using Index = TargetMatrix::IndexType;
+   using Device = TargetMatrix::DeviceType;
+   using SourceIndexType = SourceMatrix::IndexType;
+   using SourceRealType = SourceMatrix::RealType;
+   using SourceDeviceType = SourceMatrix::DeviceType;
 
    // Set row capacities for matrix A
    Containers::Vector< SourceIndexType, SourceDeviceType, SourceIndexType > rowCapacities( B.getRows(), 0 );
@@ -317,7 +317,7 @@ copySymmetricSparseToGeneralSparseMatrix( TargetMatrix& A, const SourceMatrix& B
       Containers::Vector< Index, Device, Index > aLocalIndexes( A.getRows(), 0 );
       auto aLocalIndexes_view = aLocalIndexes.getView();
 
-      auto f = [ = ] __cuda_callable__( typename SourceMatrix::ConstRowView row ) mutable
+      auto f = [ = ] __cuda_callable__( SourceMatrix::ConstRowView row ) mutable
       {
          const SourceIndexType rowIdx = row.getRowIndex();
          for( SourceIndexType bLocalIdx = 0; bLocalIdx < row.getSize(); bLocalIdx++ ) {
@@ -368,7 +368,7 @@ SparseMatrixSetRowLengthsVectorKernel(
    typename Matrix::IndexType cols )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
 
    IndexType rowIdx = blockIdx.x * blockDim.x + threadIdx.x;
    const IndexType gridSize = blockDim.x * gridDim.x;
@@ -397,7 +397,7 @@ SparseMatrixCopyKernel(
    typename Matrix2::IndexType rows )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using IndexType = typename Matrix2::IndexType;
+   using IndexType = Matrix2::IndexType;
 
    IndexType rowIdx = blockIdx.x * blockDim.x + threadIdx.x;
    const IndexType gridSize = blockDim.x * gridDim.x;
@@ -427,8 +427,8 @@ copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
       std::is_same_v< typename Matrix1::IndexType, typename Matrix2::IndexType >,
       "The matrices must have the same IndexType." );
 
-   using DeviceType = typename Matrix1::DeviceType;
-   using IndexType = typename Matrix1::IndexType;
+   using DeviceType = Matrix1::DeviceType;
+   using IndexType = Matrix1::IndexType;
 
    const IndexType rows = B.getRows();
    const IndexType cols = B.getColumns();
@@ -511,7 +511,7 @@ std::enable_if_t<
    && std::is_same_v< typename Matrix2::DeviceType, Devices::Host > >
 copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 {
-   using CudaMatrix2 = typename Matrix2::template Self< typename Matrix2::RealType, Devices::Cuda >;
+   using CudaMatrix2 = Matrix2::template Self< typename Matrix2::RealType, Devices::Cuda >;
    CudaMatrix2 B_tmp;
    B_tmp = B;
    copySparseMatrix_impl( A, B_tmp );
@@ -524,7 +524,7 @@ std::enable_if_t<
    && std::is_same_v< typename Matrix2::DeviceType, Devices::Cuda > >
 copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 {
-   using CudaMatrix1 = typename Matrix1::template Self< typename Matrix1::RealType, Devices::Cuda >;
+   using CudaMatrix1 = Matrix1::template Self< typename Matrix1::RealType, Devices::Cuda >;
    CudaMatrix1 A_tmp;
    copySparseMatrix_impl( A_tmp, B );
    A = A_tmp;
@@ -554,8 +554,8 @@ copyAdjacencyStructure( const Matrix& A, AdjacencyMatrix& B, bool has_symmetric_
    //static_assert( std::is_same_v< typename AdjacencyMatrix::RealType, bool >,
    //               "The RealType of the adjacency matrix must be bool." );
 
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
 
    if( A.getRows() != A.getColumns() ) {
       throw std::logic_error(
@@ -623,7 +623,7 @@ reorderSparseMatrix( const Matrix1& matrix1, Matrix2& matrix2, const Permutation
          || std::is_same_v< typename PermutationArray::DeviceType, Devices::Sequential >,
       "matrix reordering is implemented only for host" );
 
-   using IndexType = typename Matrix1::IndexType;
+   using IndexType = Matrix1::IndexType;
 
    matrix2.setDimensions( matrix1.getRows(), matrix1.getColumns() );
 
@@ -648,8 +648,8 @@ reorderSparseMatrix( const Matrix1& matrix1, Matrix2& matrix2, const Permutation
       const auto row1 = matrix1.getRow( perm[ i ] );
 
       // permute
-      std::unique_ptr< typename Matrix2::IndexType[] > columns{ new typename Matrix2::IndexType[ rowLength ] };
-      std::unique_ptr< typename Matrix2::RealType[] > values{ new typename Matrix2::RealType[ rowLength ] };
+      std::unique_ptr< typename Matrix2::IndexType[] > columns{ new Matrix2::IndexType[ rowLength ] };
+      std::unique_ptr< typename Matrix2::RealType[] > values{ new Matrix2::RealType[ rowLength ] };
       for( IndexType j = 0; j < rowLength; j++ ) {
          columns[ j ] = iperm[ row1.getColumnIndex( j ) ];
          values[ j ] = row1.getValue( j );
@@ -676,10 +676,10 @@ template< typename Matrix >
 void
 compressSparseMatrix( Matrix& A )
 {
-   using Real = typename Matrix::RealType;
-   using Device = typename Matrix::DeviceType;
-   using Index = typename Matrix::IndexType;
-   using RowView = typename Matrix::RowView;
+   using Real = Matrix::RealType;
+   using Device = Matrix::DeviceType;
+   using Index = Matrix::IndexType;
+   using RowView = Matrix::RowView;
 
    if( all( notEqualTo( A.getValues(), Real{ 0 } ) ) )
       return;
@@ -726,14 +726,12 @@ reorderArray( const Array1& src, Array2& dest, const PermutationArray& perm )
    if( dest.getSize() != perm.getSize() )
       throw std::invalid_argument( "reorderArray: destination array and permutation must have the same size." );
 
-   using DeviceType = typename Array1::DeviceType;
-   using IndexType = typename Array1::IndexType;
+   using DeviceType = Array1::DeviceType;
+   using IndexType = Array1::IndexType;
 
-   auto kernel = [] __cuda_callable__(
-                    IndexType i,
-                    const typename Array1::ValueType* src,
-                    typename Array2::ValueType* dest,
-                    const typename PermutationArray::ValueType* perm )
+   auto kernel =
+      [] __cuda_callable__(
+         IndexType i, const Array1::ValueType* src, Array2::ValueType* dest, const PermutationArray::ValueType* perm )
    {
       dest[ i ] = src[ perm[ i ] ];
    };

@@ -114,9 +114,9 @@ powerIteration( const MatrixType& matrix, const typename MatrixType::RealType& e
 {
    if( matrix.getRows() == 0 )
       throw std::invalid_argument( "Zero-sized matrices are not allowed" );
-   using IndexType = typename MatrixType::IndexType;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
    IndexType vecSize = matrix.getRows();
    TNL::Containers::Vector< RealType, DeviceType > initialVec( vecSize );
    initialVec.resize( vecSize );

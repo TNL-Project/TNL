@@ -10,10 +10,10 @@ namespace TNL::Matrices {
 template< typename Real, typename Device, typename Index, ElementsOrganization Organization >
 __cuda_callable__
 MultidiagonalMatrixView< Real, Device, Index, Organization >::MultidiagonalMatrixView(
-   typename Base::ValuesViewType values,
-   typename Base::DiagonalOffsetsView diagonalOffsets,
-   typename Base::HostDiagonalOffsetsView hostDiagonalOffsets,
-   typename Base::IndexerType indexer )
+   Base::ValuesViewType values,
+   Base::DiagonalOffsetsView diagonalOffsets,
+   Base::HostDiagonalOffsetsView hostDiagonalOffsets,
+   Base::IndexerType indexer )
 : Base( std::move( values ), std::move( diagonalOffsets ), std::move( hostDiagonalOffsets ), std::move( indexer ) )
 {}
 

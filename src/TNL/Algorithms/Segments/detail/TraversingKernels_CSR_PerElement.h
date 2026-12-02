@@ -122,7 +122,7 @@ forElements_CSR_PerElement_WithIndexes(
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    using GPUScan = Algorithms::detail::GPUBlockScanShfl< Algorithms::detail::ScanType::Exclusive, BlockSize, Plus, Index >;
-   using ScanStorage = typename GPUScan::Storage;
+   using ScanStorage = GPUScan::Storage;
 
    __shared__ ScanStorage scan_storage;
    __shared__ Index shared_offsets[ SegmentsPerBlock + 1 ];
@@ -231,7 +231,7 @@ forElements_CSR_PerElement_If(
       Algorithms::detail::GPUBlockScanShfl< Algorithms::detail::ScanType::Inclusive, BlockSize, Plus, Index >;
    using ExclusiveGPUScan =
       Algorithms::detail::GPUBlockScanShfl< Algorithms::detail::ScanType::Exclusive, BlockSize, Plus, Index >;
-   using ScanStorage = typename InclusiveGPUScan::Storage;  // TODO: Storage should not depend on the scan type
+   using ScanStorage = InclusiveGPUScan::Storage;  // TODO: Storage should not depend on the scan type
 
    __shared__ ScanStorage scan_storage;
    __shared__ Index conditions[ SegmentsPerBlock ];

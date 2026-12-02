@@ -20,16 +20,16 @@ public:
    using MeshType = Mesh< MeshConfig, Device >;
    using DeviceType = Device;
    using EntityTopology = EntityTopology_;
-   using GlobalIndexType = typename MeshType::GlobalIndexType;
-   using LocalIndexType = typename MeshType::LocalIndexType;
-   using PointType = typename MeshType::PointType;
-   using TagType = typename MeshType::MeshTraitsType::EntityTagType;
+   using GlobalIndexType = MeshType::GlobalIndexType;
+   using LocalIndexType = MeshType::LocalIndexType;
+   using PointType = MeshType::PointType;
+   using TagType = MeshType::MeshTraitsType::EntityTagType;
 
    template< int Subdimension >
-   using SubentityTraits = typename MeshType::MeshTraitsType::template SubentityTraits< EntityTopology, Subdimension >;
+   using SubentityTraits = MeshType::MeshTraitsType::template SubentityTraits< EntityTopology, Subdimension >;
 
    template< int Superdimension >
-   using SuperentityTraits = typename MeshType::MeshTraitsType::template SuperentityTraits< EntityTopology, Superdimension >;
+   using SuperentityTraits = MeshType::MeshTraitsType::template SuperentityTraits< EntityTopology, Superdimension >;
 
    // constructors
    MeshEntity() = delete;

@@ -26,8 +26,8 @@ TYPED_TEST_SUITE( ComplexTest, ComplexTypes );
 
 TYPED_TEST( ComplexTest, constructor )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    ComplexType c;
 
@@ -37,8 +37,8 @@ TYPED_TEST( ComplexTest, constructor )
 
 TYPED_TEST( ComplexTest, constructorWithRealValue )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    ComplexType c{ static_cast< RealType >( 1.0 ) };
 
@@ -48,8 +48,8 @@ TYPED_TEST( ComplexTest, constructorWithRealValue )
 
 TYPED_TEST( ComplexTest, constructorWithBothValues )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    ComplexType c{ static_cast< RealType >( 1.0 ), static_cast< RealType >( 2.0 ) };
 
@@ -59,8 +59,8 @@ TYPED_TEST( ComplexTest, constructorWithBothValues )
 
 TYPED_TEST( ComplexTest, copyConstructors )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const ComplexType u{ 1.0, 2.0 };
    const ComplexType c{ u };
@@ -77,8 +77,8 @@ TYPED_TEST( ComplexTest, copyConstructors )
 
 TYPED_TEST( ComplexTest, constructorsFromSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    std::complex< RealType > std_c( 1.0, 2.0 );
    ComplexType c1( std_c );
@@ -95,8 +95,8 @@ TYPED_TEST( ComplexTest, constructorsFromSTLComplex )
 
 TYPED_TEST( ComplexTest, assignmentWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    ComplexType c1 = static_cast< RealType >( 1.0 );
 
@@ -111,8 +111,8 @@ TYPED_TEST( ComplexTest, assignmentWithReal )
 
 TYPED_TEST( ComplexTest, assignmentWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    ComplexType c1( 1.0, 2.0 );
    ComplexType c2;
@@ -132,8 +132,8 @@ TYPED_TEST( ComplexTest, assignmentWithComplex )
 
 TYPED_TEST( ComplexTest, assignmentWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    std::complex< RealType > std_c( 1.0, 2.0 );
    ComplexType c1;
@@ -154,8 +154,8 @@ TYPED_TEST( ComplexTest, assignmentWithSTLComplex )
 // Add assignment operator tests
 TYPED_TEST( ComplexTest, addAssignmentOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -175,8 +175,8 @@ TYPED_TEST( ComplexTest, addAssignmentOperatorWithReal )
 
 TYPED_TEST( ComplexTest, addAssignmentOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -196,8 +196,8 @@ TYPED_TEST( ComplexTest, addAssignmentOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, addAssignmentOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -219,8 +219,8 @@ TYPED_TEST( ComplexTest, addAssignmentOperatorWithSTLComplex )
 // Subtract assignment operator tests
 TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -240,8 +240,8 @@ TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithReal )
 
 TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -261,8 +261,8 @@ TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -284,8 +284,8 @@ TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithSTLComplex )
 // Multiply assignment operator tests
 TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -305,8 +305,8 @@ TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithReal )
 
 TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -326,8 +326,8 @@ TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -349,8 +349,8 @@ TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithSTLComplex )
 // Divide assignment operator tests
 TYPED_TEST( ComplexTest, divideAssignmentOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -370,8 +370,8 @@ TYPED_TEST( ComplexTest, divideAssignmentOperatorWithReal )
 
 TYPED_TEST( ComplexTest, divideAssignmentOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -391,8 +391,8 @@ TYPED_TEST( ComplexTest, divideAssignmentOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, divideAssignmentOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -414,8 +414,8 @@ TYPED_TEST( ComplexTest, divideAssignmentOperatorWithSTLComplex )
 // Comparison operator tests
 TYPED_TEST( ComplexTest, comparisonOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
@@ -431,8 +431,8 @@ TYPED_TEST( ComplexTest, comparisonOperatorWithReal )
 
 TYPED_TEST( ComplexTest, comparisonOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
@@ -451,8 +451,8 @@ TYPED_TEST( ComplexTest, comparisonOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, comparisonOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
@@ -473,8 +473,8 @@ TYPED_TEST( ComplexTest, comparisonOperatorWithSTLComplex )
 // Add operator tests
 TYPED_TEST( ComplexTest, addOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -494,8 +494,8 @@ TYPED_TEST( ComplexTest, addOperatorWithReal )
 
 TYPED_TEST( ComplexTest, addOperatorWithReal2 )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -515,8 +515,8 @@ TYPED_TEST( ComplexTest, addOperatorWithReal2 )
 
 TYPED_TEST( ComplexTest, addOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -536,8 +536,8 @@ TYPED_TEST( ComplexTest, addOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, addOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -559,8 +559,8 @@ TYPED_TEST( ComplexTest, addOperatorWithSTLComplex )
 // Subtract operator tests
 TYPED_TEST( ComplexTest, subtractOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -580,8 +580,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithReal )
 
 TYPED_TEST( ComplexTest, subtractOperatorWithReal2 )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -601,8 +601,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithReal2 )
 
 TYPED_TEST( ComplexTest, subtractOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -622,8 +622,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, subtractOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -645,8 +645,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithSTLComplex )
 // Multiply assignment operator tests
 TYPED_TEST( ComplexTest, multiplyOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -666,8 +666,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithReal )
 
 TYPED_TEST( ComplexTest, multiplyOperatorWithReal2 )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -687,8 +687,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithReal2 )
 
 TYPED_TEST( ComplexTest, multiplyOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -708,8 +708,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, multiplyOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -731,8 +731,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithSTLComplex )
 // Divide operator tests
 TYPED_TEST( ComplexTest, divideOperatorWithReal )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -752,8 +752,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithReal )
 
 TYPED_TEST( ComplexTest, divideOperatorWithReal2 )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -773,8 +773,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithReal2 )
 
 TYPED_TEST( ComplexTest, divideOperatorWithComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -794,8 +794,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithComplex )
 
 TYPED_TEST( ComplexTest, divideOperatorWithSTLComplex )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
@@ -815,8 +815,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithSTLComplex )
 
 TYPED_TEST( ComplexTest, norm )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
@@ -830,8 +830,8 @@ TYPED_TEST( ComplexTest, norm )
 
 TYPED_TEST( ComplexTest, abs )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
@@ -845,8 +845,8 @@ TYPED_TEST( ComplexTest, abs )
 
 TYPED_TEST( ComplexTest, arg )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
@@ -860,8 +860,8 @@ TYPED_TEST( ComplexTest, arg )
 
 TYPED_TEST( ComplexTest, conj )
 {
-   using ComplexType = typename TestFixture::ComplexType;
-   using RealType = typename ComplexType::ValueType;
+   using ComplexType = TestFixture::ComplexType;
+   using RealType = ComplexType::ValueType;
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {

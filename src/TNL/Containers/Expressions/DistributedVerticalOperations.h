@@ -34,7 +34,7 @@ DistributedExpressionArgMin( const Expression& expression )
    -> std::pair< std::decay_t< decltype( expression[ 0 ] ) >, typename Expression::IndexType >
 {
    using RealType = std::decay_t< decltype( expression[ 0 ] ) >;
-   using IndexType = typename Expression::IndexType;
+   using IndexType = Expression::IndexType;
    using ResultType = std::pair< RealType, IndexType >;
 
    static_assert(
@@ -95,7 +95,7 @@ DistributedExpressionArgMax( const Expression& expression )
    -> std::pair< std::decay_t< decltype( expression[ 0 ] ) >, typename Expression::IndexType >
 {
    using RealType = std::decay_t< decltype( expression[ 0 ] ) >;
-   using IndexType = typename Expression::IndexType;
+   using IndexType = Expression::IndexType;
    using ResultType = std::pair< RealType, IndexType >;
 
    static_assert(
@@ -198,7 +198,7 @@ DistributedExpressionArgAny( const Expression& expression )
    -> std::pair< std::decay_t< decltype( expression[ 0 ] ) >, typename Expression::IndexType >
 {
    using RealType = std::decay_t< decltype( expression[ 0 ] ) >;
-   using IndexType = typename Expression::IndexType;
+   using IndexType = Expression::IndexType;
    using ResultType = std::pair< RealType, IndexType >;
 
    ResultType result( -1, false );

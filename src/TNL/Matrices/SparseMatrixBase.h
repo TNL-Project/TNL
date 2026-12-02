@@ -67,12 +67,12 @@ public:
     * initialized by the user and the object must be passed to the
     * vectorProduct or reduceRows method.
     */
-   using DefaultSegmentsReductionKernel = typename Algorithms::SegmentsReductionKernels::DefaultKernel< SegmentsView >::type;
+   using DefaultSegmentsReductionKernel = Algorithms::SegmentsReductionKernels::DefaultKernel< SegmentsView >::type;
 
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    using ComputeRealType = ComputeReal;
 
@@ -105,7 +105,7 @@ public:
    /**
     * \brief Type for accessing constant matrix rows.
     */
-   using ConstRowView = typename RowView::ConstRowView;
+   using ConstRowView = RowView::ConstRowView;
 
    /**
     * \brief Constructor with no parameters.
@@ -126,7 +126,7 @@ public:
    SparseMatrixBase(
       IndexType rows,
       IndexType columns,
-      typename Base::ValuesViewType values,
+      Base::ValuesViewType values,
       ColumnIndexesViewType columnIndexes,
       SegmentsViewType segments );
 
@@ -1209,7 +1209,7 @@ protected:
    bind(
       IndexType rows,
       IndexType columns,
-      typename Base::ValuesViewType values,
+      Base::ValuesViewType values,
       ColumnIndexesViewType columnIndexes,
       SegmentsViewType segments );
 };

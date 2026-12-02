@@ -41,19 +41,19 @@ public:
    /**
     * \brief Type of floating-point arithemtics.
     */
-   using RealType = typename Vector::RealType;
+   using RealType = Vector::RealType;
 
    using ValueType = RealType;
 
    /**
     * \brief Device where the solver is supposed to be executed.
     */
-   using DeviceType = typename Vector::DeviceType;
+   using DeviceType = Vector::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    /**
     * \brief Type of unknown variable \f$ \vec x \f$.

@@ -14,9 +14,9 @@ class GraphTest : public ::testing::Test
 {
 protected:
    using MatrixType = Matrix;
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
    using GraphType = TNL::Graphs::Graph< RealType, DeviceType, IndexType, TNL::Graphs::UndirectedGraph >;
 };
 
@@ -36,8 +36,8 @@ TYPED_TEST_SUITE( GraphTest, GraphTestTypes );
 
 TYPED_TEST( GraphTest, test_MST_small )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using IndexType = GraphType::IndexType;
 
    // Create a sample graph.
    // clang-format off
@@ -63,8 +63,8 @@ TYPED_TEST( GraphTest, test_MST_small )
 
 TYPED_TEST( GraphTest, test_MST_medium )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using IndexType = GraphType::IndexType;
 
    // Create a sample graph.
    // clang-format off
@@ -105,9 +105,9 @@ TYPED_TEST( GraphTest, test_MST_medium )
 
 TYPED_TEST( GraphTest, test_MST_large )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using RealType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using RealType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
 
    // Create a sample graph.
    std::map< std::pair< IndexType, IndexType >, RealType > map{
@@ -140,8 +140,8 @@ TYPED_TEST( GraphTest, test_MST_large )
 
 TYPED_TEST( GraphTest, test_MST_large_2 )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using IndexType = GraphType::IndexType;
 
    GraphType graph(
       10,
@@ -162,9 +162,9 @@ TYPED_TEST( GraphTest, test_MST_large_2 )
 
 TYPED_TEST( GraphTest, test_MST_large_3 )
 {
-   using GraphType = typename TestFixture::GraphType;
-   using RealType = typename GraphType::ValueType;
-   using IndexType = typename GraphType::IndexType;
+   using GraphType = TestFixture::GraphType;
+   using RealType = GraphType::ValueType;
+   using IndexType = GraphType::IndexType;
 
    // Create a TNL::Matrices::SparseMatrix for a sample graph.
    std::map< std::pair< IndexType, IndexType >, RealType > map{

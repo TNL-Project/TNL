@@ -50,8 +50,8 @@ template< typename Matrix >
 void
 setupMultidiagonalTestMatrix( Matrix& matrix, int rows, int columns )
 {
-   using RealType = typename Matrix::RealType;
-   using IndexType = typename Matrix::IndexType;
+   using RealType = Matrix::RealType;
+   using IndexType = Matrix::IndexType;
    const std::vector< int > offsets = getMultidiagonalTestOffsets();
    TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType > diagonalOffsets( offsets.size() );
    for( std::size_t i = 0; i < offsets.size(); i++ )

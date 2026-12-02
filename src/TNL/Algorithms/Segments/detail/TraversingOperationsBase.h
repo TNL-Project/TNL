@@ -15,10 +15,10 @@ struct TraversingOperations;
 template< typename Segments >
 struct TraversingOperationsBase
 {
-   using ViewType = typename Segments::ViewType;
-   using ConstViewType = typename ViewType::ConstViewType;
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using ViewType = Segments::ViewType;
+   using ConstViewType = ViewType::ConstViewType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
 
    /**
     * \brief Traverses elements for which the condition is true with materialized condition results.
@@ -74,8 +74,8 @@ struct TraversingOperationsBase
    static void
    forSegments( const Segments& segments, const Array& segmentIndexes, Function&& function, LaunchConfiguration launchConfig )
    {
-      using IndexType = typename Segments::IndexType;
-      using DeviceType = typename Segments::DeviceType;
+      using IndexType = Segments::IndexType;
+      using DeviceType = Segments::DeviceType;
       auto segments_view = segments.getConstView();
       auto segmentIndexes_view = segmentIndexes.getConstView();
       auto f = [ = ] __cuda_callable__( IndexType segmentIdx_idx ) mutable
@@ -99,8 +99,8 @@ struct TraversingOperationsBase
       Function&& function,
       LaunchConfiguration launchConfig )
    {
-      using IndexType = typename Segments::IndexType;
-      using DeviceType = typename Segments::DeviceType;
+      using IndexType = Segments::IndexType;
+      using DeviceType = Segments::DeviceType;
       auto segments_view = segments.getConstView();
       auto f = [ = ] __cuda_callable__( IndexType segmentIdx ) mutable
       {

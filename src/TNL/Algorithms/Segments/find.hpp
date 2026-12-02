@@ -14,7 +14,7 @@ findInAllSegments( const Segments& segments, Condition&& condition, ResultStorer
 {
    findInSegments(
       segments,
-      static_cast< typename Segments::IndexType >( 0 ),
+      static_cast< Segments::IndexType >( 0 ),
       segments.getSegmentCount(),
       std::forward< Condition >( condition ),
       std::forward< ResultStorer >( storer ),
@@ -31,7 +31,7 @@ findInSegments(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    auto store_ = [ = ] __cuda_callable__( IndexType segmentIdx, IndexType localIdx, bool found, bool emptySegment ) mutable
    {
       storer( segmentIdx, localIdx, found );
@@ -49,7 +49,7 @@ findInSegments(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    auto store_ = [ = ] __cuda_callable__(
                     IndexType segmentIdx_idx, IndexType segmentIdx, IndexType localIdx, bool found, bool emptySegment ) mutable
    {
@@ -70,7 +70,7 @@ findInAllSegmentsIf(
 {
    findInSegmentsIf(
       segments,
-      static_cast< typename Segments::IndexType >( 0 ),
+      static_cast< Segments::IndexType >( 0 ),
       segments.getSegmentCount(),
       std::forward< SegmentCondition >( segmentCondition ),
       std::forward< Condition >( condition ),
@@ -96,7 +96,7 @@ findInSegmentsIf(
    ResultStorer&& storer,
    LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    auto store_ = [ = ] __cuda_callable__(
                     IndexType segmentIdx_idx, IndexType segmentIdx, IndexType localIdx, bool found, bool emptySegment ) mutable
    {

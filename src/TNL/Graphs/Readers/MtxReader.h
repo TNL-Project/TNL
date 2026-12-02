@@ -18,10 +18,10 @@ namespace TNL::Graphs::Readers {
 template< typename Graph >
 struct MtxReader
 {
-   using ValueType = typename Graph::ValueType;
-   using DeviceType = typename Graph::DeviceType;
-   using IndexType = typename Graph::IndexType;
-   using MatrixType = typename Graph::AdjacencyMatrixType;
+   using ValueType = Graph::ValueType;
+   using DeviceType = Graph::DeviceType;
+   using IndexType = Graph::IndexType;
+   using MatrixType = Graph::AdjacencyMatrixType;
 
    /**
     * \brief Reads a graph from a Matrix Market file.

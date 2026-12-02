@@ -12,7 +12,7 @@ template< typename Segments, typename Function >
 void
 forAllElements( const Segments& segments, Function&& function, LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    forElements(
       segments, static_cast< IndexType >( 0 ), segments.getSegmentCount(), std::forward< Function >( function ), launchConfig );
 }
@@ -37,7 +37,7 @@ template< typename Segments, typename Condition, typename Function >
 void
 forAllElementsIf( const Segments& segments, Condition condition, Function function, LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    detail::TraversingOperations< typename Segments::ConstViewType >::forElementsIf(
       segments.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -70,7 +70,7 @@ template< typename Segments, typename Function >
 void
 forAllSegments( const Segments& segments, Function&& function, LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    forSegments(
       segments.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -105,7 +105,7 @@ forAllSegmentsIf(
 {
    forSegmentsIf(
       segments.getConstView(),
-      static_cast< typename Segments::IndexType >( 0 ),
+      static_cast< Segments::IndexType >( 0 ),
       segments.getSegmentCount(),
       std::forward< SegmentCondition >( segmentCondition ),
       std::forward< Function >( function ),
@@ -135,7 +135,7 @@ template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fu
 void
 sequentialForSegments( const Segments& segments, IndexBegin begin, IndexEnd end, Function&& function )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
    for( IndexType i = begin; i < end; i++ )
       forSegments( segments, i, i + 1, std::forward< Function >( function ) );
 }

@@ -25,8 +25,8 @@ setupGrid( const Config::ParameterContainer& parameters )
       IndexType sizeX = parameters.getParameter< int >( "size-x" );
 
       using GridType = Meshes::Grid< 1, RealType, Devices::Host, IndexType >;
-      using PointType = typename GridType::PointType;
-      using CoordinatesType = typename GridType::CoordinatesType;
+      using PointType = GridType::PointType;
+      using CoordinatesType = GridType::CoordinatesType;
       GridType grid;
       grid.setDomain( PointType( originX ), PointType( proportionsX ) );
       grid.setDimensions( CoordinatesType( sizeX ) );
@@ -49,8 +49,8 @@ setupGrid( const Config::ParameterContainer& parameters )
       IndexType sizeX = parameters.getParameter< int >( "size-x" );
       IndexType sizeY = parameters.getParameter< int >( "size-y" );
       using GridType = Meshes::Grid< 2, RealType, Devices::Host, IndexType >;
-      using PointType = typename GridType::PointType;
-      using CoordinatesType = typename GridType::CoordinatesType;
+      using PointType = GridType::PointType;
+      using CoordinatesType = GridType::CoordinatesType;
       GridType grid;
       grid.setDomain( PointType( originX, originY ), PointType( proportionsX, proportionsY ) );
       grid.setDimensions( CoordinatesType( sizeX, sizeY ) );
@@ -85,8 +85,8 @@ setupGrid( const Config::ParameterContainer& parameters )
       IndexType sizeZ = parameters.getParameter< int >( "size-z" );
 
       using GridType = Meshes::Grid< 3, RealType, Devices::Host, IndexType >;
-      using PointType = typename GridType::PointType;
-      using CoordinatesType = typename GridType::CoordinatesType;
+      using PointType = GridType::PointType;
+      using CoordinatesType = GridType::CoordinatesType;
       GridType grid;
       grid.setDomain( PointType( originX, originY, originZ ), PointType( proportionsX, proportionsY, proportionsZ ) );
       grid.setDimensions( CoordinatesType( sizeX, sizeY, sizeZ ) );

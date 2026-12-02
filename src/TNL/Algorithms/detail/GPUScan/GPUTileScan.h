@@ -115,9 +115,9 @@ struct GPUTileScan
    scan(
       const InputView input,
       OutputView output,
-      typename InputView::IndexType begin,
-      typename InputView::IndexType end,
-      typename OutputView::IndexType outputBegin,
+      InputView::IndexType begin,
+      InputView::IndexType end,
+      OutputView::IndexType outputBegin,
       const Reduction& reduction,
       ValueType identity,
       ValueType shift,
@@ -128,7 +128,7 @@ struct GPUTileScan
 
       // the offset is computed in the index type, since one grid may cover
       // more elements than int can represent
-      using InputIndex = typename InputView::IndexType;
+      using InputIndex = InputView::IndexType;
       const InputIndex tileOffset = static_cast< InputIndex >( blockIdx.x ) * maxElementsInTile;
       const int elementsInTile =
          static_cast< int >( TNL::min( end - begin - tileOffset, static_cast< InputIndex >( maxElementsInTile ) ) );
@@ -167,12 +167,7 @@ struct GPUTileScan
    template< typename InputView >
    __device__
    static void
-   loadTile(
-      const InputView& input,
-      typename InputView::IndexType tileBegin,
-      int elementsInTile,
-      ValueType identity,
-      Storage& storage )
+   loadTile( const InputView& input, InputView::IndexType tileBegin, int elementsInTile, ValueType identity, Storage& storage )
    {
       // range of the tile accessed via TileVector
       int vecBegin = elementsInTile;
@@ -205,7 +200,7 @@ struct GPUTileScan
    template< typename OutputView >
    __device__
    static void
-   storeTile( OutputView& output, typename OutputView::IndexType tileBegin, int elementsInTile, const Storage& storage )
+   storeTile( OutputView& output, OutputView::IndexType tileBegin, int elementsInTile, const Storage& storage )
    {
       // range of the tile accessed via TileVector
       int vecBegin = elementsInTile;

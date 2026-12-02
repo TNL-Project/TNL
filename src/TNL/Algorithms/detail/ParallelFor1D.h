@@ -19,7 +19,7 @@ struct ParallelFor1D
 {
    template< typename Index, typename Function, typename... FunctionArgs >
    static void
-   exec( Index begin, Index end, typename Device::LaunchConfiguration launch_config, Function f, FunctionArgs... args )
+   exec( Index begin, Index end, Device::LaunchConfiguration launch_config, Function f, FunctionArgs... args )
    {
       for( Index i = begin; i < end; i++ )
          f( i, args... );

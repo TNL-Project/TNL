@@ -76,7 +76,7 @@ reduceSegments_CSR_Tiered(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr Index warpSize = Backend::getWarpSize();
    constexpr Index warpsPerBlock = BlockSize / warpSize;
    constexpr Index none_scheduled = std::numeric_limits< Index >::max();
@@ -249,7 +249,7 @@ reduceSegments_CSR_Tiered_WithIndexes(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr Index warpSize = Backend::getWarpSize();
    constexpr Index warpsPerBlock = BlockSize / warpSize;
    constexpr Index none_scheduled = std::numeric_limits< Index >::max();
@@ -428,7 +428,7 @@ reduceSegments_CSR_Tiered_WithArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr Index warpSize = Backend::getWarpSize();
    constexpr Index warpsPerBlock = BlockSize / warpSize;
    constexpr Index none_scheduled = std::numeric_limits< Index >::max();
@@ -601,7 +601,7 @@ reduceSegments_CSR_Tiered_WithIndexesAndArgument(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    constexpr Index warpSize = Backend::getWarpSize();
    constexpr Index warpsPerBlock = BlockSize / warpSize;
    constexpr Index none_scheduled = std::numeric_limits< Index >::max();

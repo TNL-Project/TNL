@@ -9,16 +9,16 @@
 
 namespace TNL::Algorithms::Segments {
 
-template< typename Segments, typename SegmentsView_ = typename Segments::ViewType >
+template< typename Segments, typename SegmentsView_ = Segments::ViewType >
 struct GrowingSegmentsView : public SegmentsView_
 {
    using SegmentsType = Segments;
-   using SegmentsView = typename SegmentsType::ViewType;
-   using SegmentsConstView = typename SegmentsType::ConstViewType;
-   using IndexType = typename SegmentsType::IndexType;
-   using DeviceType = typename SegmentsType::DeviceType;
+   using SegmentsView = SegmentsType::ViewType;
+   using SegmentsConstView = SegmentsType::ConstViewType;
+   using IndexType = SegmentsType::IndexType;
+   using DeviceType = SegmentsType::DeviceType;
    using FillingVector = Containers::Vector< IndexType, DeviceType, IndexType >;
-   using FillingVectorView = typename FillingVector::ViewType;
+   using FillingVectorView = FillingVector::ViewType;
 
    GrowingSegmentsView( SegmentsView&& segmentsView, FillingVectorView&& fillingView )
    : SegmentsView_( segmentsView ),

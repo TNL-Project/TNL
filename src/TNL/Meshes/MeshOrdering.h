@@ -30,10 +30,10 @@ struct MeshOrdering< TNL::Meshes::Mesh< MeshConfig, Device >, Ordering >
          {
             // make sure to reorder cells first
             constexpr int dim = Mesh::getMeshDimension() - i;
-            using PermutationArray = typename Mesh::GlobalIndexArray;
+            using PermutationArray = Mesh::GlobalIndexArray;
             PermutationArray perm;
             PermutationArray iperm;
-            using EntityType = typename Mesh::template EntityType< dim >;
+            using EntityType = Mesh::template EntityType< dim >;
             Ordering::template getPermutations< EntityType >( mesh, perm, iperm );
             mesh.template reorderEntities< dim >( perm, iperm );
          } );

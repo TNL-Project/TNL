@@ -25,7 +25,7 @@ public:
    using AdjacencyMatrixView = AdjacencyMatrixView_;
 
    //! \brief Type of constant view of the adjacency matrix.
-   using ConstAdjacencyMatrixView = typename AdjacencyMatrixView_::ConstViewType;
+   using ConstAdjacencyMatrixView = AdjacencyMatrixView_::ConstViewType;
 
    //! \brief Type for indexing of the graph nodes.
    using IndexType = Index;
@@ -49,7 +49,7 @@ public:
    using VertexView = GraphVertexView< AdjacencyMatrixView, Orientation >;
 
    //! \brief Type of constant graph nodes view.
-   using ConstVertexView = typename VertexView::ConstVertexView;
+   using ConstVertexView = VertexView::ConstVertexView;
 
    template<
       typename Value_ = Value,

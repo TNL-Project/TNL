@@ -13,8 +13,8 @@ SlicedEllpackView< Device, Index, Organization, SliceSize >::SlicedEllpackView(
    Index size,
    Index alignedSize,
    Index segmentsCount,
-   typename Base::OffsetsView sliceOffsets,
-   typename Base::OffsetsView sliceSegmentSizes )
+   Base::OffsetsView sliceOffsets,
+   Base::OffsetsView sliceSegmentSizes )
 : Base( size, alignedSize, segmentsCount, std::move( sliceOffsets ), std::move( sliceSegmentSizes ) )
 {}
 
@@ -33,7 +33,7 @@ SlicedEllpackView< Device, Index, Organization, SliceSize >::bind( SlicedEllpack
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
 __cuda_callable__
-typename SlicedEllpackView< Device, Index, Organization, SliceSize >::ViewType
+SlicedEllpackView< Device, Index, Organization, SliceSize >::ViewType
 SlicedEllpackView< Device, Index, Organization, SliceSize >::getView()
 {
    return {

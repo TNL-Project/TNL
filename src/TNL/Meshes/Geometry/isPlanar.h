@@ -16,8 +16,8 @@ isPlanar(
    const MeshEntity< MeshConfig, Device, Topologies::Polygon >& entity,
    const typename MeshConfig::RealType precision )
 {
-   using Real = typename MeshConfig::RealType;
-   using Index = typename MeshConfig::LocalIndexType;
+   using Real = MeshConfig::RealType;
+   using Index = MeshConfig::LocalIndexType;
    const auto& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );
    const auto& v1 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 1 ) );
    const Index verticesCount = entity.template getSubentitiesCount< 0 >();

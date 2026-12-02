@@ -15,7 +15,7 @@ IndexedSet< Key, Index, Compare, Allocator >::clear()
 }
 
 template< class Key, class Index, class Compare, class Allocator >
-typename IndexedSet< Key, Index, Compare, Allocator >::size_type
+IndexedSet< Key, Index, Compare, Allocator >::size_type
 IndexedSet< Key, Index, Compare, Allocator >::size() const
 {
    return map.size();
@@ -41,14 +41,14 @@ IndexedSet< Key, Index, Compare, Allocator >::find( const Key& key, Index& index
 }
 
 template< class Key, class Index, class Compare, class Allocator >
-typename IndexedSet< Key, Index, Compare, Allocator >::size_type
+IndexedSet< Key, Index, Compare, Allocator >::size_type
 IndexedSet< Key, Index, Compare, Allocator >::count( const Key& key ) const
 {
    return map.count( key );
 }
 
 template< class Key, class Index, class Compare, class Allocator >
-typename IndexedSet< Key, Index, Compare, Allocator >::size_type
+IndexedSet< Key, Index, Compare, Allocator >::size_type
 IndexedSet< Key, Index, Compare, Allocator >::erase( const Key& key )
 {
    return map.erase( key );

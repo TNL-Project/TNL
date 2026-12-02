@@ -16,7 +16,7 @@ namespace TNL::Algorithms::Segments::detail {
 // own template parameter, since callers may pass begin and end with different (but convertible)
 // types, e.g. a literal 0 and segments.getSegmentCount().
 template< typename OffsetsView >
-typename OffsetsView::IndexType
+OffsetsView::IndexType
 getBalancedPartitionBoundary(
    const OffsetsView& offsets,
    typename OffsetsView::IndexType begin,
@@ -24,7 +24,7 @@ getBalancedPartitionBoundary(
    int part,
    int parts )
 {
-   using IndexType = typename OffsetsView::IndexType;
+   using IndexType = OffsetsView::IndexType;
    const auto weight = [ &offsets ]( IndexType i )
    {
       return static_cast< std::int64_t >( offsets[ i ] ) + static_cast< std::int64_t >( i );
@@ -56,7 +56,7 @@ forSegmentsHost(
    typename OffsetsView::IndexType end,
    Function& f )
 {
-   using IndexType = typename OffsetsView::IndexType;
+   using IndexType = OffsetsView::IndexType;
 #ifdef HAVE_OPENMP
    // Small problems are not worth the overhead of the parallel region.
    const std::int64_t work = static_cast< std::int64_t >( offsets[ end ] ) - offsets[ begin ] + end - begin;

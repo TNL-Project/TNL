@@ -76,8 +76,8 @@ template< typename Vector >
 void
 set_random_vector( Vector& v, typename Vector::RealType a, typename Vector::RealType b )
 {
-   using RealType = typename Vector::RealType;
-   using IndexType = typename Vector::IndexType;
+   using RealType = Vector::RealType;
+   using IndexType = Vector::IndexType;
    // random device will be used to obtain a seed for the random number engine
    std::random_device rd;
    // initialize the standard mersenne_twister_engine with rd() as the seed
@@ -110,8 +110,8 @@ benchmarkIterativeSolvers(
    const Vector& b )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using CudaMatrix = typename Matrix::template Self< typename Matrix::RealType, TNL::Devices::GPU >;
-   using CudaVector = typename Vector::template Self< typename Vector::RealType, TNL::Devices::GPU >;
+   using CudaMatrix = Matrix::template Self< typename Matrix::RealType, TNL::Devices::GPU >;
+   using CudaVector = Vector::template Self< typename Vector::RealType, TNL::Devices::GPU >;
 
    CudaVector cuda_x0;
    cuda_x0 = x0;
@@ -335,8 +335,8 @@ benchmarkDirectSolvers(
 #endif
 
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using CudaCSR = typename CSR::template Self< typename Matrix::RealType, TNL::Devices::GPU >;
-   using CudaVector = typename Vector::template Self< typename Vector::RealType, TNL::Devices::GPU >;
+   using CudaCSR = CSR::template Self< typename Matrix::RealType, TNL::Devices::GPU >;
+   using CudaVector = Vector::template Self< typename Vector::RealType, TNL::Devices::GPU >;
 
    CudaVector cuda_x0;
    cuda_x0 = x0;
@@ -393,14 +393,14 @@ benchmarkDirectSolvers(
 template< typename MatrixType >
 struct LinearSolversBenchmark
 {
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    using DistributedMatrix = TNL::Matrices::DistributedMatrix< MatrixType >;
    using DistributedVector = TNL::Containers::DistributedVector< RealType, DeviceType, IndexType >;
-   using DistributedRowLengths = typename DistributedMatrix::RowCapacitiesType;
+   using DistributedRowLengths = DistributedMatrix::RowCapacitiesType;
 
    static bool
    run( TNL::Benchmarks::Benchmark& benchmark, const TNL::Config::ParameterContainer& parameters )

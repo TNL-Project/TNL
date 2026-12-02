@@ -37,9 +37,9 @@ struct EntityDecomposer<
    using Device = Devices::Host;
    using Topology = Topologies::Polygon;
    using MeshEntityType = MeshEntity< MeshConfig, Device, Topology >;
-   using VertexMeshEntityType = typename MeshEntityType::template SubentityTraits< 0 >::SubentityType;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using VertexMeshEntityType = MeshEntityType::template SubentityTraits< 0 >::SubentityType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
 
    static std::pair< GlobalIndexType, GlobalIndexType >
    getExtraPointsAndEntitiesCount( const MeshEntityType& entity )
@@ -90,9 +90,9 @@ struct EntityDecomposer<
    using Device = Devices::Host;
    using Topology = Topologies::Polygon;
    using MeshEntityType = MeshEntity< MeshConfig, Device, Topology >;
-   using VertexMeshEntityType = typename MeshEntityType::template SubentityTraits< 0 >::SubentityType;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using VertexMeshEntityType = MeshEntityType::template SubentityTraits< 0 >::SubentityType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
 
    static std::pair< GlobalIndexType, GlobalIndexType >
    getExtraPointsAndEntitiesCount( const MeshEntityType& entity )
@@ -131,9 +131,9 @@ struct EntityDecomposer<
    using CellTopology = Topologies::Polyhedron;
    using FaceTopology = Topologies::Polygon;
    using MeshEntityType = MeshEntity< MeshConfig, Device, CellTopology >;
-   using VertexMeshEntityType = typename MeshEntityType::template SubentityTraits< 0 >::SubentityType;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using VertexMeshEntityType = MeshEntityType::template SubentityTraits< 0 >::SubentityType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
    using SubentityDecomposer = EntityDecomposer< MeshConfig, FaceTopology, SubentityDecomposerVersion >;
 
    static std::pair< GlobalIndexType, GlobalIndexType >
@@ -188,9 +188,9 @@ struct EntityDecomposer<
    using FaceTopology = Topologies::Polygon;
    using MeshEntityType = MeshEntity< MeshConfig, Device, CellTopology >;
    using MeshSubentityType = MeshEntity< MeshConfig, Device, FaceTopology >;
-   using VertexMeshEntityType = typename MeshEntityType::template SubentityTraits< 0 >::SubentityType;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using VertexMeshEntityType = MeshEntityType::template SubentityTraits< 0 >::SubentityType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
    using SubentityDecomposer = EntityDecomposer< MeshConfig, FaceTopology, SubentityDecomposerVersion >;
 
    static std::pair< GlobalIndexType, GlobalIndexType >

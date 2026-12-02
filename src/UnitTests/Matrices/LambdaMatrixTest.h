@@ -55,49 +55,49 @@ TYPED_TEST_SUITE( LambdaMatrixTest, LambdaMatrixTypes );
 
 TYPED_TEST( LambdaMatrixTest, Constructors )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_Constructors< LambdaMatrixParametersType >();
 }
 
 TYPED_TEST( LambdaMatrixTest, setDimensionsTest )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_SetDimensions< LambdaMatrixParametersType >();
 }
 
 TYPED_TEST( LambdaMatrixTest, getCompressedRowLengthsTest )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_GetCompressedRowLengths< LambdaMatrixParametersType >();
 }
 
 TYPED_TEST( LambdaMatrixTest, getElementTest )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_GetElement< LambdaMatrixParametersType >();
 }
 
 TYPED_TEST( LambdaMatrixTest, forRowsTest )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_ForRows< LambdaMatrixParametersType >();
 }
 
 TYPED_TEST( LambdaMatrixTest, vectorProductTest )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_VectorProduct< LambdaMatrixParametersType >();
 }
 
 TYPED_TEST( LambdaMatrixTest, reduceRows )
 {
-   using LambdaMatrixParametersType = typename TestFixture::LambdaMatrixType;
+   using LambdaMatrixParametersType = TestFixture::LambdaMatrixType;
 
    test_reduceRows< LambdaMatrixParametersType >();
 }

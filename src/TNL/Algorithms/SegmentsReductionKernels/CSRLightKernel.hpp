@@ -33,7 +33,7 @@ CSRVectorReduction(
    const std::size_t blockOffset )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index warpID = begin + Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
    if( warpID >= end )
@@ -79,7 +79,7 @@ reduceSegmentsCSRLightMultivectorKernel(
    const Value identity )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
    const Index segmentIdx = Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment + begin;
    if( segmentIdx >= end )
@@ -239,7 +239,7 @@ CSRLightKernel< Index, Device >::reduceSegments(
       const std::size_t blocksCount = Backend::getNumberOfBlocks( neededThreads, launch_config.blockSize.x );
       const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
 
-      using OffsetsView = typename SegmentsView::ConstOffsetsView;
+      using OffsetsView = SegmentsView::ConstOffsetsView;
       OffsetsView offsets = segments.getOffsets();
 
       for( std::size_t blockOffset = 0; blockOffset < blocksCount; blockOffset += maxGridSize ) {

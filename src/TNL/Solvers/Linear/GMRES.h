@@ -42,27 +42,27 @@ public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    /**
     * \brief Device where the solver will run on and auxiliary data will alloacted on.
     */
-   using DeviceType = typename Base::DeviceType;
+   using DeviceType = Base::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Base::IndexType;
+   using IndexType = Base::IndexType;
 
    /**
     * \brief Type for vector view.
     */
-   using VectorViewType = typename Base::VectorViewType;
+   using VectorViewType = Base::VectorViewType;
 
    /**
     * \brief Type for constant vector view.
     */
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
 
    /**
     * \brief This is method defines configuration entries for setup of the linear iterative solver.
@@ -111,13 +111,13 @@ public:
    solve( ConstVectorViewType b, VectorViewType x ) override;
 
 protected:
-   using VectorType = typename Traits::VectorType;
+   using VectorType = Traits::VectorType;
    // local vectors/views
-   using ConstDeviceView = typename Traits::ConstLocalViewType;
-   using DeviceView = typename Traits::LocalViewType;
-   using DeviceVector = typename Traits::LocalVectorType;
-   using HostView = typename DeviceView::template Self< RealType, Devices::Host >;
-   using HostVector = typename DeviceVector::template Self< RealType, Devices::Host >;
+   using ConstDeviceView = Traits::ConstLocalViewType;
+   using DeviceView = Traits::LocalViewType;
+   using DeviceVector = Traits::LocalVectorType;
+   using HostView = DeviceView::template Self< RealType, Devices::Host >;
+   using HostVector = DeviceVector::template Self< RealType, Devices::Host >;
 
    enum class Variant : std::uint8_t
    {

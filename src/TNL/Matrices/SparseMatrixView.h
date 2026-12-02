@@ -134,9 +134,9 @@ public:
    SparseMatrixView(
       Index rows,
       Index columns,
-      typename Base::ValuesViewType values,
-      typename Base::ColumnIndexesViewType columnIndexes,
-      typename Base::SegmentsViewType segments );
+      Base::ValuesViewType values,
+      Base::ColumnIndexesViewType columnIndexes,
+      Base::SegmentsViewType segments );
 
    /**
     * \brief Copy constructor.

@@ -68,7 +68,7 @@ CoordinatesType
 getRankCoordinates( typename CoordinatesType::ValueType rank, CoordinatesType decomposition )
 {
    CoordinatesType coordinates;
-   using Index = typename CoordinatesType::ValueType;
+   using Index = CoordinatesType::ValueType;
    Index size = TNL::product( decomposition );
    for( int i = decomposition.getSize() - 1; i >= 0; i-- ) {
       size = size / decomposition[ i ];
@@ -82,7 +82,7 @@ template< typename GridType >
 void
 run( const GridType& globalGrid, const Config::ParameterContainer& parameters )
 {
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    // prepare the grid decomposition
    CoordinatesType decomposition;

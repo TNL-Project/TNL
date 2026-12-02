@@ -60,7 +60,7 @@ GPUScanKernelUpsweep(
    union Shared
    {
       ValueType data[ blockSize * valuesPerThread ];
-      typename BlockReduce::Storage blockReduceStorage;
+      BlockReduce::Storage blockReduceStorage;
 
       // initialization is not allowed for __shared__ variables, so we need to
       // disable initialization in the implicit default constructor
@@ -71,7 +71,7 @@ GPUScanKernelUpsweep(
 
    // calculate indices (the offset is computed in the index type, since one
    // grid may cover more elements than int can represent)
-   using InputIndex = typename InputView::IndexType;
+   using InputIndex = InputView::IndexType;
    constexpr int maxElementsInBlock = blockSize * valuesPerThread;
    const InputIndex blockOffset = static_cast< InputIndex >( blockIdx.x ) * maxElementsInBlock;
    const int elementsInBlock =

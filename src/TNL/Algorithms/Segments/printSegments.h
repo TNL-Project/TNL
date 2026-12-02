@@ -26,7 +26,7 @@ template< typename Segments >
 [[deprecated( "Use `operator <<` instead." )]] std::ostream&
 printSegments( std::ostream& str, const Segments& segments )
 {
-   using IndexType = typename Segments::IndexType;
+   using IndexType = Segments::IndexType;
 
    auto segmentsCount = segments.getSegmentCount();
    str << " [";
@@ -44,8 +44,8 @@ template< typename Segments, typename Fetch >
 [[deprecated( "Use `std::ostream << TNL::Algorithms::Segments::print( segments, fetch)` instead." )]] std::ostream&
 printSegments( std::ostream& str, const Segments& segments, Fetch&& fetch )
 {
-   using IndexType = typename Segments::IndexType;
-   using DeviceType = typename Segments::DeviceType;
+   using IndexType = Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
    using ValueType = decltype( fetch( IndexType() ) );
 
    TNL::Containers::Array< ValueType, DeviceType > aux( 1 );

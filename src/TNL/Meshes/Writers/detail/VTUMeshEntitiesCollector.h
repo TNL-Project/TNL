@@ -20,8 +20,8 @@ struct MeshEntitiesVTUCollector
       std::vector< typename Mesh::GlobalIndexType >& offsets,
       std::vector< std::uint8_t >& types )
    {
-      using EntityType = typename Mesh::template EntityType< EntityDimension >;
-      using Index = typename Mesh::GlobalIndexType;
+      using EntityType = Mesh::template EntityType< EntityDimension >;
+      using Index = Mesh::GlobalIndexType;
 
       const Index entitiesCount = mesh.template getEntitiesCount< EntityType >();
       for( Index i = 0; i < entitiesCount; i++ ) {
@@ -48,8 +48,8 @@ struct MeshEntitiesVTUCollector< Mesh, 0 >
       std::vector< typename Mesh::GlobalIndexType >& offsets,
       std::vector< std::uint8_t >& types )
    {
-      using EntityType = typename Mesh::template EntityType< 0 >;
-      using Index = typename Mesh::GlobalIndexType;
+      using EntityType = Mesh::template EntityType< 0 >;
+      using Index = Mesh::GlobalIndexType;
 
       const Index entitiesCount = mesh.template getEntitiesCount< EntityType >();
       for( Index i = 0; i < entitiesCount; i++ ) {
@@ -67,7 +67,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 1, MeshReal, Device, MeshIndex >, 1 >
 {
    using Mesh = Meshes::Grid< 1, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 1 >;
+   using Entity = Mesh::template EntityType< 1 >;
 
    static void
    exec(
@@ -90,7 +90,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 1, MeshReal, Device, MeshIndex >, 0 >
 {
    using Mesh = Meshes::Grid< 1, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 0 >;
+   using Entity = Mesh::template EntityType< 0 >;
 
    static void
    exec(
@@ -112,7 +112,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 2, MeshReal, Device, MeshIndex >, 2 >
 {
    using Mesh = Meshes::Grid< 2, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 2 >;
+   using Entity = Mesh::template EntityType< 2 >;
 
    static void
    exec(
@@ -138,7 +138,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 2, MeshReal, Device, MeshIndex >, 1 >
 {
    using Mesh = Meshes::Grid< 2, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 1 >;
+   using Entity = Mesh::template EntityType< 1 >;
 
    static void
    exec(
@@ -170,7 +170,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 2, MeshReal, Device, MeshIndex >, 0 >
 {
    using Mesh = Meshes::Grid< 2, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 0 >;
+   using Entity = Mesh::template EntityType< 0 >;
 
    static void
    exec(
@@ -193,7 +193,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 3, MeshReal, Device, MeshIndex >, 3 >
 {
    using Mesh = Meshes::Grid< 3, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 3 >;
+   using Entity = Mesh::template EntityType< 3 >;
 
    static void
    exec(
@@ -240,7 +240,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 3, MeshReal, Device, MeshIndex >, 2 >
 {
    using Mesh = Meshes::Grid< 3, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 2 >;
+   using Entity = Mesh::template EntityType< 2 >;
 
    static void
    exec(
@@ -313,7 +313,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 3, MeshReal, Device, MeshIndex >, 1 >
 {
    using Mesh = Meshes::Grid< 3, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 1 >;
+   using Entity = Mesh::template EntityType< 1 >;
 
    static void
    exec(
@@ -368,7 +368,7 @@ template< typename MeshReal, typename Device, typename MeshIndex >
 struct MeshEntitiesVTUCollector< Meshes::Grid< 3, MeshReal, Device, MeshIndex >, 0 >
 {
    using Mesh = Meshes::Grid< 3, MeshReal, Device, MeshIndex >;
-   using Entity = typename Mesh::template EntityType< 0 >;
+   using Entity = Mesh::template EntityType< 0 >;
 
    static void
    exec(

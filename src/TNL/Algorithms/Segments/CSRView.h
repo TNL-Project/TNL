@@ -50,7 +50,7 @@ public:
 
    //! \brief Binds a new CSR view to an offsets vector.
    __cuda_callable__
-   CSRView( typename Base::OffsetsView offsets );
+   CSRView( Base::OffsetsView offsets );
 
    //! \brief Copy-assignment operator.
    CSRView&

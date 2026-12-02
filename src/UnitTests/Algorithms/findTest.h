@@ -48,7 +48,7 @@ TYPED_TEST_SUITE( FindTest, ContainerTypes );
 
 TYPED_TEST( FindTest, find )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
    EXPECT_EQ( find( u, 0 ).first, true );
@@ -62,9 +62,9 @@ TYPED_TEST( FindTest, find )
 
 TYPED_TEST( FindTest, upperBound )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ValueType = typename ArrayType::ValueType;
-   using DeviceType = typename ArrayType::DeviceType;
+   using ArrayType = TestFixture::ArrayType;
+   using ValueType = ArrayType::ValueType;
+   using DeviceType = ArrayType::DeviceType;
 
    if constexpr( std::is_same_v< DeviceType, Devices::Sequential > ) {
       ArrayType u{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };

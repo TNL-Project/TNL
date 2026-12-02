@@ -38,8 +38,8 @@ decomposeMesh( const Mesh< MeshConfig, Devices::Host >& inMesh )
    using TriangleMeshConfig = TriangleConfig< MeshConfig >;
    using TriangleMesh = Mesh< TriangleMeshConfig, Devices::Host >;
    using MeshBuilder = MeshBuilder< TriangleMesh >;
-   using GlobalIndexType = typename TriangleMesh::GlobalIndexType;
-   using PointType = typename TriangleMesh::PointType;
+   using GlobalIndexType = TriangleMesh::GlobalIndexType;
+   using PointType = TriangleMesh::PointType;
    using EntityDecomposer = EntityDecomposer< MeshConfig, Topologies::Polygon, DecomposerVersion >;
    constexpr int CellDimension = TriangleMesh::getMeshDimension();
 
@@ -150,8 +150,8 @@ decomposeMesh( const Mesh< MeshConfig, Devices::Host >& inMesh )
    using TetrahedronMeshConfig = TetrahedronConfig< MeshConfig >;
    using TetrahedronMesh = Mesh< TetrahedronMeshConfig, Devices::Host >;
    using MeshBuilder = MeshBuilder< TetrahedronMesh >;
-   using GlobalIndexType = typename TetrahedronMesh::GlobalIndexType;
-   using PointType = typename TetrahedronMesh::PointType;
+   using GlobalIndexType = TetrahedronMesh::GlobalIndexType;
+   using PointType = TetrahedronMesh::PointType;
    using EntityDecomposer = EntityDecomposer< MeshConfig, Topologies::Polyhedron, DecomposerVersion, SubdecomposerVersion >;
    constexpr int CellDimension = TetrahedronMesh::getMeshDimension();
 

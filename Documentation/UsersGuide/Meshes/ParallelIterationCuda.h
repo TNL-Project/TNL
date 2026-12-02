@@ -40,7 +40,7 @@ task( const HostMesh& hostMesh )
    const DeviceMesh* meshPointer = &meshDevicePointer.template getData< typename DeviceMesh::DeviceType >();
 
    // Define and execute the kernel on the device
-   auto kernel = [ meshPointer ] __cuda_callable__( typename DeviceMesh::GlobalIndexType i ) mutable
+   auto kernel = [ meshPointer ] __cuda_callable__( DeviceMesh::GlobalIndexType i ) mutable
    {
       typename DeviceMesh::Cell elem = meshPointer->template getEntity< DeviceMesh::getMeshDimension() >( i );
       // [Do some work with the current cell `elem`...]

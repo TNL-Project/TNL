@@ -189,7 +189,7 @@ bool
 convertGrid( Grid& grid, const std::string& outputFileName, const std::string& outputFormat )
 {
    using MeshCreator = MeshCreator< Grid >;
-   using Mesh = typename MeshCreator::MeshType;
+   using Mesh = MeshCreator::MeshType;
 
    Mesh mesh;
    MeshCreator::run( grid, mesh );

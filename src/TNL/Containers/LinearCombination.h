@@ -32,11 +32,10 @@ namespace TNL::Containers {
  */
 template< class Coefficients, typename Vector >
 constexpr auto
-linearCombination( const std::array< Vector, Coefficients::getSize() >& vectors ) ->
-   typename detail::LinearCombinationReturnType<
-      Coefficients,
-      detail::ConstantVectorTypesWrapper< Vector >,
-      std::integral_constant< std::size_t, 0 > >::type
+linearCombination( const std::array< Vector, Coefficients::getSize() >& vectors ) -> detail::LinearCombinationReturnType<
+   Coefficients,
+   detail::ConstantVectorTypesWrapper< Vector >,
+   std::integral_constant< std::size_t, 0 > >::type
 {
    return detail::LinearCombinationEvaluation<
       Coefficients,
@@ -74,7 +73,7 @@ template<
       IsArrayType< decltype( Containers::detail::get_from_pack< 0 >( std::declval< Vectors >()... ) ) >::value,
       bool > = true >
 constexpr auto
-linearCombination( const Vectors&... vectors ) -> typename detail::LinearCombinationReturnType<
+linearCombination( const Vectors&... vectors ) -> detail::LinearCombinationReturnType<
    Coefficients,
    detail::VectorTypesWrapper< Vectors... >,
    std::integral_constant< std::size_t, 0 > >::type

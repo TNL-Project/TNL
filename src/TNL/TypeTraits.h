@@ -228,7 +228,7 @@ private:
       using type = std::false_type;
    };
 
-   using type = typename impl<>::type;
+   using type = impl<>::type;
 
 public:
    static constexpr bool value = type::value;
@@ -396,15 +396,15 @@ private:
    template< typename TT >
    struct impl< TT, false >
    {
-      using type = typename GetValueType< typename T::ValueType >::type;
+      using type = GetValueType< typename T::ValueType >::type;
    };
 
 public:
-   using type = typename impl< T >::type;
+   using type = impl< T >::type;
 };
 
 template< typename T >
-using GetValueType_t = typename GetValueType< T >::type;
+using GetValueType_t = GetValueType< T >::type;
 
 /**
  * \brief Returns number of arguments of a callable object.

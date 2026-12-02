@@ -53,7 +53,7 @@ VTKWriter< Mesh >::writeEntities( const Mesh& mesh )
       writeHeader();
    writePoints( mesh );
 
-   using EntityType = typename Mesh::template EntityType< EntityDimension >;
+   using EntityType = Mesh::template EntityType< EntityDimension >;
    cellsCount = mesh.template getEntitiesCount< EntityType >();
    const std::uint64_t offsetsCount = detail::VTKOffsetsCountGetter< Mesh, EntityDimension >::getOffsetsCount( mesh );
 
@@ -180,7 +180,7 @@ VTKWriter< Mesh >::writePoints( const Mesh& mesh )
          writeValue( format, str, point[ j ] );
       // VTK needs zeros for unused dimensions
       for( int j = point.getSize(); j < 3; j++ )
-         writeValue( format, str, static_cast< typename Mesh::PointType::RealType >( 0 ) );
+         writeValue( format, str, static_cast< Mesh::PointType::RealType >( 0 ) );
       if( format == VTK::FileFormat::ascii )
          str << "\n";
    }

@@ -21,7 +21,7 @@ Vector< Real, Device, Index, Allocator >::Vector( const VectorExpression& expres
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-typename Vector< Real, Device, Index, Allocator >::ViewType
+Vector< Real, Device, Index, Allocator >::ViewType
 Vector< Real, Device, Index, Allocator >::getView( IndexType begin, IndexType end )
 {
    if( end == 0 )
@@ -36,7 +36,7 @@ Vector< Real, Device, Index, Allocator >::getView( IndexType begin, IndexType en
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-typename Vector< Real, Device, Index, Allocator >::ConstViewType
+Vector< Real, Device, Index, Allocator >::ConstViewType
 Vector< Real, Device, Index, Allocator >::getConstView( IndexType begin, IndexType end ) const
 {
    if( end == 0 )

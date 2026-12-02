@@ -30,7 +30,7 @@ namespace TNL::Algorithms::Segments {
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    ElementsOrganization Organization = DefaultElementsOrganization< Device >::getOrganization() >
 class ChunkedEllpack : public ChunkedEllpackBase< Device, Index, Organization >
 {
@@ -41,7 +41,7 @@ public:
    using ViewType = ChunkedEllpackView< Device, Index, Organization >;
 
    //! \brief Type of constant segments view.
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    /**
     * \brief Templated type for creating ChunkedEllpack segments with different template parameters.
@@ -53,7 +53,7 @@ public:
    template<
       typename Device_ = Device,
       typename Index_ = Index,
-      typename IndexAllocator_ = typename Allocators::Default< Device_ >::template Allocator< Index_ >,
+      typename IndexAllocator_ = Allocators::Default< Device_ >::template Allocator< Index_ >,
       ElementsOrganization Organization_ = Organization >
    using Self = ChunkedEllpack< Device_, Index_, IndexAllocator_, Organization_ >;
 
@@ -71,7 +71,7 @@ public:
 
    using IndexAllocatorType = IndexAllocator;
 
-   using SliceInfoAllocator = typename Allocators::Default< Device >::template Allocator< typename Base::SliceInfoType >;
+   using SliceInfoAllocator = Allocators::Default< Device >::template Allocator< typename Base::SliceInfoType >;
    using SliceInfoContainer = Containers::Array<
       typename TNL::copy_const< typename Base::SliceInfoType >::template from< Index >::type,
       Device,
@@ -227,10 +227,7 @@ protected:
  * \tparam Alignment The alignment of the number of segments (to optimize data
  * alignment, particularly on GPUs).
  */
-template<
-   typename Device,
-   typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+template< typename Device, typename Index, typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 using RowMajorChunkedEllpack = ChunkedEllpack< Device, Index, IndexAllocator, RowMajorOrder >;
 
 /**
@@ -244,10 +241,7 @@ using RowMajorChunkedEllpack = ChunkedEllpack< Device, Index, IndexAllocator, Ro
  * \tparam Alignment The alignment of the number of segments (to optimize data
  * alignment, particularly on GPUs).
  */
-template<
-   typename Device,
-   typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+template< typename Device, typename Index, typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 using ColumnMajorChunkedEllpack = ChunkedEllpack< Device, Index, IndexAllocator, ColumnMajorOrder >;
 
 /**
@@ -260,7 +254,7 @@ using ColumnMajorChunkedEllpack = ChunkedEllpack< Device, Index, IndexAllocator,
 template<
    typename Device,
    typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index >,
    ElementsOrganization Organization = TNL::Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization() >
 using SortedChunkedEllpack = SortedSegments< ChunkedEllpack< Device, Index, IndexAllocator, Organization > >;
 
@@ -271,10 +265,7 @@ using SortedChunkedEllpack = SortedSegments< ChunkedEllpack< Device, Index, Inde
  * \tparam Index The type used for indexing elements managed by the segments.
  * \tparam IndexAllocator The allocator used for managing index containers.
  */
-template<
-   typename Device,
-   typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+template< typename Device, typename Index, typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 using SortedRowMajorChunkedEllpack = SortedSegments< RowMajorChunkedEllpack< Device, Index, IndexAllocator > >;
 
 /**
@@ -284,10 +275,7 @@ using SortedRowMajorChunkedEllpack = SortedSegments< RowMajorChunkedEllpack< Dev
  * \tparam Index The type used for indexing elements managed by the segments.
  * \tparam IndexAllocator The allocator used for managing index containers.
  */
-template<
-   typename Device,
-   typename Index,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+template< typename Device, typename Index, typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 using SortedColumnMajorChunkedEllpack = SortedSegments< ColumnMajorChunkedEllpack< Device, Index, IndexAllocator > >;
 
 template< typename Segments >

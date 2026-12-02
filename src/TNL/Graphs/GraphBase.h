@@ -28,7 +28,7 @@ struct GraphBase
    using AdjacencyMatrixView = AdjacencyMatrixView_;
 
    //! \brief Type of constant view of the adjacency matrix.
-   using ConstAdjacencyMatrixView = typename AdjacencyMatrixView::ConstViewType;
+   using ConstAdjacencyMatrixView = AdjacencyMatrixView::ConstViewType;
 
    //! \brief Type for indexing of the graph nodes.
    using IndexType = Index;
@@ -44,7 +44,7 @@ struct GraphBase
 
    using VertexView = GraphVertexView< AdjacencyMatrixView, Orientation >;
 
-   using ConstVertexView = typename VertexView::ConstVertexView;
+   using ConstVertexView = VertexView::ConstVertexView;
 
    //! \brief Checks if the graph is directed.
    static constexpr bool

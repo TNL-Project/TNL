@@ -23,18 +23,18 @@ class StorageLayerFamily : public StorageLayer< MeshConfig, Device, DimensionTag
                            public DualGraphLayer< MeshConfig, Device >
 {
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
    using BaseType = StorageLayer< MeshConfig, Device, DimensionTag< 0 > >;
    template< int Dimension >
-   using EntityTraits = typename MeshTraitsType::template EntityTraits< Dimension >;
+   using EntityTraits = MeshTraitsType::template EntityTraits< Dimension >;
 
    template< int Dimension, int Subdimension >
    using SubentityTraits =
-      typename MeshTraitsType::template SubentityTraits< typename EntityTraits< Dimension >::EntityTopology, Subdimension >;
+      MeshTraitsType::template SubentityTraits< typename EntityTraits< Dimension >::EntityTopology, Subdimension >;
 
    template< int Dimension, int Superdimension >
    using SuperentityTraits =
-      typename MeshTraitsType::template SuperentityTraits< typename EntityTraits< Dimension >::EntityTopology, Superdimension >;
+      MeshTraitsType::template SuperentityTraits< typename EntityTraits< Dimension >::EntityTopology, Superdimension >;
 
 public:
    StorageLayerFamily() = default;
@@ -72,7 +72,7 @@ public:
 
    template< int Dimension, int Subdimension >
    void
-   setSubentitiesCounts( const typename MeshTraitsType::NeighborCountsArray& counts )
+   setSubentitiesCounts( const MeshTraitsType::NeighborCountsArray& counts )
    {
       static_assert( Dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
       static_assert(
@@ -85,7 +85,7 @@ public:
 
    template< int Dimension, int Subdimension >
    void
-   setSubentitiesCounts( typename MeshTraitsType::NeighborCountsArray&& counts )
+   setSubentitiesCounts( MeshTraitsType::NeighborCountsArray&& counts )
    {
       static_assert( Dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
       static_assert(
@@ -98,7 +98,7 @@ public:
 
    template< int Dimension, int Subdimension >
    [[nodiscard]] __cuda_callable__
-   typename MeshTraitsType::LocalIndexType
+   MeshTraitsType::LocalIndexType
    getSubentitiesCount( const GlobalIndexType entityIndex ) const
    {
       static_assert( Dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
@@ -111,7 +111,7 @@ public:
 
    template< int Dimension, int Subdimension >
    [[nodiscard]] __cuda_callable__
-   typename MeshTraitsType::template SubentityMatrixType< Dimension >&
+   MeshTraitsType::template SubentityMatrixType< Dimension >&
    getSubentitiesMatrix()
    {
       static_assert( Dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
@@ -124,7 +124,7 @@ public:
 
    template< int Dimension, int Subdimension >
    [[nodiscard]] __cuda_callable__
-   const typename MeshTraitsType::template SubentityMatrixType< Dimension >&
+   const MeshTraitsType::template SubentityMatrixType< Dimension >&
    getSubentitiesMatrix() const
    {
       static_assert( Dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
@@ -137,7 +137,7 @@ public:
 
    template< int Dimension, int Superdimension >
    [[nodiscard]] __cuda_callable__
-   typename MeshTraitsType::NeighborCountsArray&
+   MeshTraitsType::NeighborCountsArray&
    getSuperentitiesCountsArray()
    {
       static_assert( Dimension < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -150,7 +150,7 @@ public:
 
    template< int Dimension, int Superdimension >
    [[nodiscard]] __cuda_callable__
-   const typename MeshTraitsType::NeighborCountsArray&
+   const MeshTraitsType::NeighborCountsArray&
    getSuperentitiesCountsArray() const
    {
       static_assert( Dimension < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -163,7 +163,7 @@ public:
 
    template< int Dimension, int Superdimension >
    [[nodiscard]] __cuda_callable__
-   typename MeshTraitsType::SuperentityMatrixType&
+   MeshTraitsType::SuperentityMatrixType&
    getSuperentitiesMatrix()
    {
       static_assert( Dimension < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -176,7 +176,7 @@ public:
 
    template< int Dimension, int Superdimension >
    [[nodiscard]] __cuda_callable__
-   const typename MeshTraitsType::SuperentityMatrixType&
+   const MeshTraitsType::SuperentityMatrixType&
    getSuperentitiesMatrix() const
    {
       static_assert( Dimension < Superdimension, "Invalid combination of Dimension and Superdimension." );
@@ -200,10 +200,10 @@ class StorageLayer< MeshConfig, Device, DimensionTag, true >
 public:
    using BaseType = StorageLayer< MeshConfig, Device, typename DimensionTag::Increment >;
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using EntityTraitsType = typename MeshTraitsType::template EntityTraits< DimensionTag::value >;
-   using EntityType = typename EntityTraitsType::EntityType;
-   using EntityTopology = typename EntityTraitsType::EntityTopology;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using EntityTraitsType = MeshTraitsType::template EntityTraits< DimensionTag::value >;
+   using EntityType = EntityTraitsType::EntityType;
+   using EntityTopology = EntityTraitsType::EntityTopology;
    using SubentityStorageBaseType = SubentityStorageLayerFamily< MeshConfig, Device, EntityTopology >;
    using SuperentityStorageBaseType = SuperentityStorageLayerFamily< MeshConfig, Device, DimensionTag >;
 
@@ -281,7 +281,7 @@ class StorageLayer< MeshConfig, Device, DimensionTag< MeshConfig::meshDimension 
 {
 protected:
    using DimensionTag = Meshes::DimensionTag< MeshConfig::meshDimension >;
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
 
    StorageLayer() = default;
 

@@ -36,31 +36,31 @@ namespace TNL::Containers {
  *
  * See also the \ref ug_NDArrays "Users' Guide".
  */
-template< typename Array, typename Indexer, typename Permutation, typename Device = typename Array::DeviceType >
+template< typename Array, typename Indexer, typename Permutation, typename Device = Array::DeviceType >
 class NDArrayStorage : public Indexer
 {
 public:
    //! \brief Type of the values stored in the array.
-   using ValueType = typename Array::ValueType;
+   using ValueType = Array::ValueType;
 
    //! \brief Type of the \ref TNL::Devices "device" used for running operations on the array.
    using DeviceType = Device;
 
    //! \brief Type of indices used for addressing the array elements.
-   using IndexType = typename Indexer::IndexType;
+   using IndexType = Indexer::IndexType;
 
    //! \brief Type of the underlying object which represents the sizes of the N-dimensional array.
-   using SizesHolderType = typename Indexer::SizesHolderType;
+   using SizesHolderType = Indexer::SizesHolderType;
 
    //! \brief Type of the underlying object which represents the strides of the N-dimensional array.
-   using StridesHolderType = typename Indexer::StridesHolderType;
+   using StridesHolderType = Indexer::StridesHolderType;
 
    //! \brief Permutation that determines the internal memory layout of the N-dimensional array.
    using PermutationType = Permutation;
 
    //! \brief Sequence of integers representing the overlaps in each dimension
    //! of a distributed N-dimensional array.
-   using OverlapsType = typename Indexer::OverlapsType;
+   using OverlapsType = Indexer::OverlapsType;
 
    //! \brief Type of the N-dimensional indexer, \ref NDArrayIndexer.
    using IndexerType = Indexer;
@@ -72,10 +72,10 @@ public:
    using ConstViewType = NDArrayView< std::add_const_t< ValueType >, DeviceType, IndexerType, PermutationType >;
 
    //! \brief View type of the underlying one-dimensional array storing the elements.
-   using StorageArrayViewType = typename ViewType::StorageArrayViewType;
+   using StorageArrayViewType = ViewType::StorageArrayViewType;
 
    //! \brief Constant view type of the underlying one-dimensional array storing the elements.
-   using ConstStorageArrayViewType = typename ViewType::ConstStorageArrayViewType;
+   using ConstStorageArrayViewType = ViewType::ConstStorageArrayViewType;
 
    //! \brief Constructs an empty storage with zero size.
    NDArrayStorage() = default;
@@ -348,8 +348,7 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forAll( Func f, const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
-      const
+   forAll( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -374,14 +373,13 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forInterior(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forInterior( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
+      const
    {
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 1 >;
       // subtract static sizes
-      using Ends = typename detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
+      using Ends = detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
       // subtract dynamic sizes
       Ends ends;
       using NoOverlapsType = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -403,7 +401,7 @@ public:
       const Begins& begins,
       const Ends& ends,
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // TODO: assert "begins <= sizes", "ends <= sizes"
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
@@ -428,14 +426,13 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forBoundary(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forBoundary( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
+      const
    {
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
       using SkipBegins = ConstStaticSizesHolder< IndexType, getDimension(), 1 >;
       // subtract static sizes
-      using SkipEnds = typename detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
+      using SkipEnds = detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
       // subtract dynamic sizes
       SkipEnds skipEnds;
       using NoOverlapsType = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -459,7 +456,7 @@ public:
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // TODO: assert "skipBegins <= sizes", "skipEnds <= sizes"
       using Begins = ConstStaticSizesHolder< IndexType, getDimension(), 0 >;
@@ -538,9 +535,9 @@ template<
    typename SizesHolder,
    typename Permutation = std::make_index_sequence< SizesHolder::getDimension() >,  // identity by default
    typename Device = Devices::Host,
-   typename Index = typename SizesHolder::IndexType,
+   typename Index = SizesHolder::IndexType,
    typename Overlaps = ConstStaticSizesHolder< typename SizesHolder::IndexType, SizesHolder::getDimension(), 0 >,
-   typename Allocator = typename Allocators::Default< Device >::template Allocator< Value > >
+   typename Allocator = Allocators::Default< Device >::template Allocator< Value > >
 class NDArray : public NDArrayStorage<
                    Array< Value, Device, Index, Allocator >,
                    NDArrayIndexer< SizesHolder, detail::make_strides_holder< Permutation, SizesHolder >, Overlaps >,
@@ -603,7 +600,7 @@ template<
    typename Value,
    typename SizesHolder,
    typename Permutation = std::make_index_sequence< SizesHolder::getDimension() >,  // identity by default
-   typename Index = typename SizesHolder::IndexType >
+   typename Index = SizesHolder::IndexType >
 class StaticNDArray : public NDArrayStorage<
                          StaticArray< detail::getStaticStorageSize( SizesHolder{} ), Value >,
                          NDArrayIndexer< SizesHolder, detail::make_strides_holder< Permutation, SizesHolder > >,

@@ -21,9 +21,9 @@ template< typename DistributedNDArray >
 class DistributedNDArrayOverlaps_1D_test : public ::testing::Test
 {
 protected:
-   using ValueType = typename DistributedNDArray::ValueType;
-   using DeviceType = typename DistributedNDArray::DeviceType;
-   using IndexType = typename DistributedNDArray::IndexType;
+   using ValueType = DistributedNDArray::ValueType;
+   using DeviceType = DistributedNDArray::DeviceType;
+   using IndexType = DistributedNDArray::IndexType;
    using DistributedNDArrayType = DistributedNDArray;
 
    const int globalSize = 97;  // prime number to force non-uniform distribution
@@ -37,7 +37,7 @@ protected:
 
    DistributedNDArrayOverlaps_1D_test()
    {
-      using LocalRangeType = typename DistributedNDArray::LocalRangeType;
+      using LocalRangeType = DistributedNDArray::LocalRangeType;
       const LocalRangeType localRange = splitRange< IndexType >( globalSize, communicator );
       distributedNDArray.setSizes( globalSize );
       distributedNDArray.template setDistribution< 0 >( localRange.getBegin(), localRange.getEnd(), communicator );
@@ -94,7 +94,7 @@ template< typename DistributedArray >
 void
 test_helper_forLocalInterior( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlap = a.template getOverlap< 0 >();
    const auto localRange = a.template getLocalRange< 0 >();
@@ -137,7 +137,7 @@ template< typename DistributedArray >
 void
 test_helper_forLocalBoundary( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlap = a.template getOverlap< 0 >();
    const auto localRange = a.template getLocalRange< 0 >();
@@ -180,7 +180,7 @@ template< typename DistributedArray >
 void
 test_helper_forGhosts( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlap = a.template getOverlap< 0 >();
    const auto localRange = a.template getLocalRange< 0 >();
@@ -223,7 +223,7 @@ template< typename DistributedArray >
 void
 test_helper_synchronize( DistributedArray& a, const int rank, const int nproc )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const int overlap = a.template getOverlap< 0 >();
    const auto localRange = a.template getLocalRange< 0 >();

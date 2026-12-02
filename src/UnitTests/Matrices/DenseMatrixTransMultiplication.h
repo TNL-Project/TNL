@@ -39,7 +39,7 @@ TYPED_TEST_SUITE( DenseMatrixMultiplicationTransposedTest, MatrixTypes );
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesNormal1 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 6 }, { 6, 5, 7 }, { 7, 2, 1 }, { 3, 3, 9 } };
 
@@ -66,7 +66,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesNormal1 )
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesNormalWrong )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 6 }, { 6, 5, 7 }, { 7, 2, 1 }, { 3, 3, 9 } };
 
@@ -93,7 +93,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesNormalWrong 
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesNormal2 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{
       { 167, 765, 542, 214, 421, 123, 532, 525, 534, 542, 321, 324, 567 },
@@ -133,7 +133,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesNormal2 )
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, NormalTimesTransposed1 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 7, 3 }, { 6, 5, 2, 3 }, { 6, 7, 1, 9 } };
 
@@ -157,7 +157,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, NormalTimesTransposed1 )
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, NormalTimesTransposedWrong )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 7, 3 }, { 6, 5, 2, 3 }, { 6, 7, 1, 9 } };
 
@@ -181,7 +181,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, NormalTimesTransposedWrong 
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, NormalTimesTransposed2 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{
       { 167, 209, 343 }, { 765, 332, 424 }, { 542, 52, 51 },   { 214, 211, 78 },  { 421, 12, 87 },
@@ -220,7 +220,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, NormalTimesTransposed2 )
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesTransposed1 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 6 }, { 6, 5, 7 }, { 7, 2, 1 }, { 3, 3, 9 } };
 
@@ -244,7 +244,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesTransposed1 
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesTransposedWrong )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{ { 5, 6, 6 }, { 6, 5, 7 }, { 7, 2, 1 }, { 3, 3, 9 } };
 
@@ -268,7 +268,7 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesTransposedWr
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesTransposed2 )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
 
    DenseMatrixType matrix1{
       { 167, 765, 542, 214, 421, 123, 532, 525, 534, 542, 321, 324, 567 },
@@ -307,9 +307,9 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, TransposedTimesTransposed2 
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, LargeMatricesProductATrans )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   using RealType = typename DenseMatrixType::RealType;
-   using IndexType = typename DenseMatrixType::IndexType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
+   using RealType = DenseMatrixType::RealType;
+   using IndexType = DenseMatrixType::IndexType;
    using HostMatrixType =
       TNL::Matrices::DenseMatrix< RealType, TNL::Devices::Host, IndexType, DenseMatrixType::getOrganization() >;
 
@@ -390,9 +390,9 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, LargeMatricesProductATrans 
 
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, LargeMatricesProductBTrans )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   using RealType = typename DenseMatrixType::RealType;
-   using IndexType = typename DenseMatrixType::IndexType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
+   using RealType = DenseMatrixType::RealType;
+   using IndexType = DenseMatrixType::IndexType;
    using HostMatrixType =
       TNL::Matrices::DenseMatrix< RealType, TNL::Devices::Host, IndexType, DenseMatrixType::getOrganization() >;
 
@@ -472,9 +472,9 @@ TYPED_TEST( DenseMatrixMultiplicationTransposedTest, LargeMatricesProductBTrans 
 }
 TYPED_TEST( DenseMatrixMultiplicationTransposedTest, LargeMatricesProductBothTrans )
 {
-   using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   using RealType = typename DenseMatrixType::RealType;
-   using IndexType = typename DenseMatrixType::IndexType;
+   using DenseMatrixType = TestFixture::DenseMatrixType;
+   using RealType = DenseMatrixType::RealType;
+   using IndexType = DenseMatrixType::IndexType;
    using HostMatrixType =
       TNL::Matrices::DenseMatrix< RealType, TNL::Devices::Host, IndexType, DenseMatrixType::getOrganization() >;
 

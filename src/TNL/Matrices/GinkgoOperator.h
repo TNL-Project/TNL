@@ -111,9 +111,9 @@ public:
    }
 
 protected:
-   using ValueType = typename Matrix::RealType;
+   using ValueType = Matrix::RealType;
    using ViewType = Containers::VectorView< ValueType, typename Matrix::DeviceType, typename Matrix::IndexType >;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    //! \brief Applies the operator on a vector: computes the expression
    //! `x = op(b)`

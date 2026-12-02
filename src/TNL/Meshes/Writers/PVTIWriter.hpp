@@ -153,8 +153,8 @@ std::string
 PVTIWriter< Grid >::addPiece(
    const std::string& mainFileName,
    const unsigned subdomainIndex,
-   const typename Grid::CoordinatesType& globalBegin,
-   const typename Grid::CoordinatesType& globalEnd )
+   const Grid::CoordinatesType& globalBegin,
+   const Grid::CoordinatesType& globalEnd )
 {
    namespace fs = std::filesystem;
 
@@ -204,14 +204,14 @@ PVTIWriter< Grid >::addPiece(
 
    // exchange globalBegin and globalEnd among the ranks
    const int nproc = communicator.size();
-   std::unique_ptr< typename Grid::CoordinatesType[] > beginsForScatter{ new typename Grid::CoordinatesType[ nproc ] };
-   std::unique_ptr< typename Grid::CoordinatesType[] > endsForScatter{ new typename Grid::CoordinatesType[ nproc ] };
+   std::unique_ptr< typename Grid::CoordinatesType[] > beginsForScatter{ new Grid::CoordinatesType[ nproc ] };
+   std::unique_ptr< typename Grid::CoordinatesType[] > endsForScatter{ new Grid::CoordinatesType[ nproc ] };
    for( int i = 0; i < nproc; i++ ) {
       beginsForScatter[ i ] = globalBegin;
       endsForScatter[ i ] = globalEnd;
    }
-   std::unique_ptr< typename Grid::CoordinatesType[] > globalBegins{ new typename Grid::CoordinatesType[ nproc ] };
-   std::unique_ptr< typename Grid::CoordinatesType[] > globalEnds{ new typename Grid::CoordinatesType[ nproc ] };
+   std::unique_ptr< typename Grid::CoordinatesType[] > globalBegins{ new Grid::CoordinatesType[ nproc ] };
+   std::unique_ptr< typename Grid::CoordinatesType[] > globalEnds{ new Grid::CoordinatesType[ nproc ] };
    // NOTE: exchanging general data types does not work with MPI
    // MPI::Alltoall( beginsForScatter.get(), 1, globalBegins.get(), 1, communicator );
    // MPI::Alltoall( endsForScatter.get(), 1, globalEnds.get(), 1, communicator );

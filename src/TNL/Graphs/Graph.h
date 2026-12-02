@@ -62,10 +62,10 @@ public:
    using AdjacencyMatrixType = AdjacencyMatrix;
 
    //! \brief Type of the adjacency matrix view.
-   using AdjacencyMatrixView = typename AdjacencyMatrixType::ViewType;
+   using AdjacencyMatrixView = AdjacencyMatrixType::ViewType;
 
    //! \brief Type of constant view of the adjacency matrix.
-   using ConstAdjacencyMatrixView = typename AdjacencyMatrixType::ConstViewType;
+   using ConstAdjacencyMatrixView = AdjacencyMatrixType::ConstViewType;
 
    //! \brief Type for weights of the graph edges.
    using ValueType = std::remove_cv_t< Value >;
@@ -89,7 +89,7 @@ public:
    using VertexView = GraphVertexView< AdjacencyMatrixView, Orientation >;
 
    //! \brief Type of constant graph nodes view.
-   using ConstVertexView = typename VertexView::ConstVertexView;
+   using ConstVertexView = VertexView::ConstVertexView;
 
    //! \brief Helper type for getting self type or its modifications.
    template<

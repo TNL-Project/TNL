@@ -161,7 +161,7 @@ cudaPartition(
    int elementsPerBlock,
    QuicksortTask< Index >& task )
 {
-   using Offset = typename QuicksortTask< Index >::Offset;
+   using Offset = QuicksortTask< Index >::Offset;
 
    static __shared__ Offset smallerStart;
    static __shared__ Offset biggerStart;

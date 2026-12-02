@@ -25,7 +25,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 1, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 1, Real, Device, Index >;
    using Entity = GridEntity< Grid, 1 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -42,7 +42,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 1, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 1, Real, Device, Index >;
    using Entity = GridEntity< Grid, 0 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -62,7 +62,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 2, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 2, Real, Device, Index >;
    using Entity = GridEntity< Grid, 2 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -81,7 +81,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 2, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 2, Real, Device, Index >;
    using Entity = GridEntity< Grid, 1 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -100,7 +100,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 2, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 2, Real, Device, Index >;
    using Entity = GridEntity< Grid, 0 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -122,7 +122,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 3, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 3, Real, Device, Index >;
    using Entity = GridEntity< Grid, EntityDimension >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -142,7 +142,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 3, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 3, Real, Device, Index >;
    using Entity = GridEntity< Grid, 3 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point
@@ -162,7 +162,7 @@ class GridEntityCenterGetter< GridEntity< Meshes::Grid< 3, Real, Device, Index >
 public:
    using Grid = Meshes::Grid< 3, Real, Device, Index >;
    using Entity = GridEntity< Grid, 0 >;
-   using Point = typename Grid::PointType;
+   using Point = Grid::PointType;
 
    [[nodiscard]] __cuda_callable__
    static Point

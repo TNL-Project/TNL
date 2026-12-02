@@ -11,7 +11,7 @@ class StaticVectorTest : public ::testing::Test
 {
 protected:
    using VectorType = Vector;
-   using RealType = typename VectorType::RealType;
+   using RealType = VectorType::RealType;
 };
 
 // types for which VectorTest is instantiated
@@ -46,8 +46,8 @@ TYPED_TEST_SUITE( StaticVectorTest, StaticVectorTypes );
 
 TYPED_TEST( StaticVectorTest, constructors )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using RealType = typename TestFixture::RealType;
+   using VectorType = TestFixture::VectorType;
+   using RealType = TestFixture::RealType;
    constexpr int size = VectorType::getSize();
 
    RealType data[ size ];
@@ -78,7 +78,7 @@ TYPED_TEST( StaticVectorTest, constructors )
 
 TYPED_TEST( StaticVectorTest, cast )
 {
-   using VectorType = typename TestFixture::VectorType;
+   using VectorType = TestFixture::VectorType;
    constexpr int size = VectorType::getSize();
 
    VectorType u( 1 );
@@ -87,7 +87,7 @@ TYPED_TEST( StaticVectorTest, cast )
 
 TYPED_TEST( StaticVectorTest, lexicographical )
 {
-   using VectorType = typename TestFixture::VectorType;
+   using VectorType = TestFixture::VectorType;
    constexpr int size = VectorType::getSize();
 
    VectorType a;

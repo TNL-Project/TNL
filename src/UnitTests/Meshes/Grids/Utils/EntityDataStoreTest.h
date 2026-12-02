@@ -15,7 +15,7 @@ testTraverse( const Grid& grid, DataStore& dataStore, int entitiesCount )
 {
    auto view = dataStore.getView();
 
-   auto exec = [ & ]( const auto orientation, const typename Grid::CoordinatesType& normals )
+   auto exec = [ & ]( const auto orientation, const Grid::CoordinatesType& normals )
    {
       for( typename Grid::IndexType i = 0; i < entitiesCount; i++ ) {
          typename Grid::CoordinatesType coordinate;

@@ -31,8 +31,8 @@ template< typename MatrixType >
 void
 setupTestMatrix( MatrixType& matrix )
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
 
    auto view = matrix.getView();
 
@@ -62,9 +62,9 @@ template< typename MatrixType >
 void
 test_forElements_Range()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    MatrixType matrix( 5, 5 );
@@ -116,9 +116,9 @@ template< typename MatrixType >
 void
 test_forAllElements()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    MatrixType matrix( 5, 5 );
@@ -154,9 +154,9 @@ template< typename MatrixType >
 void
 test_forElements_WithIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 
@@ -207,9 +207,9 @@ template< typename MatrixType >
 void
 test_forElementsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    MatrixType matrix( 5, 5 );
@@ -266,9 +266,9 @@ template< typename MatrixType >
 void
 test_forAllElementsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 
    MatrixType matrix( 5, 5 );
@@ -320,12 +320,12 @@ template< typename MatrixType >
 void
 test_forRows()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    setupTestMatrix( matrix );
@@ -392,13 +392,13 @@ template< typename MatrixType >
 void
 test_forRows_WithIndexArray()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    setupTestMatrix( matrix );
@@ -453,12 +453,12 @@ template< typename MatrixType >
 void
 test_forRowsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using VectorType = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    setupTestMatrix( matrix );
@@ -519,11 +519,11 @@ template< typename MatrixType >
 void
 test_forAllRowsIf()
 {
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using IndexVectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
-   using RowView = typename MatrixType::RowView;
-   using ConstRowView = typename MatrixType::ConstRowView;
+   using RowView = MatrixType::RowView;
+   using ConstRowView = MatrixType::ConstRowView;
 
    MatrixType matrix( 5, 5 );
    setupTestMatrix( matrix );
@@ -574,8 +574,8 @@ checkVisitedElements(
    int columns,
    const std::vector< bool >& processedRows )
 {
-   using IndexType = typename IndexVector::ValueType;
-   using RealType = typename RealVector::ValueType;
+   using IndexType = IndexVector::ValueType;
+   using RealType = RealVector::ValueType;
    TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType > hostColumns;
    TNL::Containers::Vector< RealType, TNL::Devices::Host, IndexType > hostValues;
    hostColumns = visitedColumns;
@@ -595,9 +595,9 @@ template< typename MatrixType >
 void
 test_forElements_Shapes()
 {
-   using RealType = typename MatrixType::RealType;
-   using IndexType = typename MatrixType::IndexType;
-   using DeviceType = typename MatrixType::DeviceType;
+   using RealType = MatrixType::RealType;
+   using IndexType = MatrixType::IndexType;
+   using DeviceType = MatrixType::DeviceType;
    using IndexVector = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using RealVector = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
 

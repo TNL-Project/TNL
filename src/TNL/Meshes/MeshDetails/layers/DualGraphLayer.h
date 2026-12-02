@@ -12,10 +12,10 @@ class DualGraphLayer
 {
 public:
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
-   using DualGraph = typename MeshTraitsType::DualGraph;
-   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = MeshTraitsType::LocalIndexType;
+   using DualGraph = MeshTraitsType::DualGraph;
+   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
 
    DualGraphLayer() = default;
 

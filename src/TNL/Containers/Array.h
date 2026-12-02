@@ -60,7 +60,7 @@ template<
    typename Value,
    typename Device = Devices::Host,
    typename Index = int,
-   typename Allocator = typename Allocators::Default< Device >::template Allocator< Value > >
+   typename Allocator = Allocators::Default< Device >::template Allocator< Value > >
 class Array
 {
    static_assert(
@@ -111,7 +111,7 @@ public:
       typename _Value,
       typename _Device = Device,
       typename _Index = Index,
-      typename _Allocator = typename Allocators::Default< _Device >::template Allocator< _Value > >
+      typename _Allocator = Allocators::Default< _Device >::template Allocator< _Value > >
    using Self = Array< _Value, _Device, _Index, _Allocator >;
 
    /**

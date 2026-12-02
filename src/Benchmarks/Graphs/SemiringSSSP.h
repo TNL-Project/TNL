@@ -13,11 +13,11 @@
 
 namespace TNL::Benchmarks::Graphs {
 
-template< typename Graph, typename Vector, typename Index = typename Graph::IndexType >
+template< typename Graph, typename Vector, typename Index = Graph::IndexType >
 void
 semiringSSSP( const Graph& graph, Index start, Vector& distances )
 {
-   using Real = typename Graph::ValueType;
+   using Real = Graph::ValueType;
    const Index n = graph.getVertexCount();
    typename Graph::AdjacencyMatrixType transposedAdjacencyMatrix;
    transposedAdjacencyMatrix.getTransposition( graph.getAdjacencyMatrix() );

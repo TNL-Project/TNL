@@ -36,11 +36,11 @@ class CuSolverWrapper : public LinearSolver< Matrix >
    using Base = LinearSolver< Matrix >;
 
 public:
-   using RealType = typename Base::RealType;
-   using DeviceType = typename Base::DeviceType;
-   using IndexType = typename Base::IndexType;
-   using VectorViewType = typename Base::VectorViewType;
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
+   using RealType = Base::RealType;
+   using DeviceType = Base::DeviceType;
+   using IndexType = Base::IndexType;
+   using VectorViewType = Base::VectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
 
    CuSolverWrapper()
    {

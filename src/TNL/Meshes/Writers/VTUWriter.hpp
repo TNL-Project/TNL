@@ -46,7 +46,7 @@ VTUWriter< Mesh >::writeEntities( const Mesh& mesh )
 {
    // count points and cells before any writing
    pointsCount = mesh.template getEntitiesCount< typename Mesh::Vertex >();
-   using EntityType = typename Mesh::template EntityType< EntityDimension >;
+   using EntityType = Mesh::template EntityType< EntityDimension >;
    cellsCount = mesh.template getEntitiesCount< EntityType >();
 
    if( ! vtkfileOpen )
@@ -59,7 +59,7 @@ VTUWriter< Mesh >::writeEntities( const Mesh& mesh )
    writePoints( mesh );
 
    // collect all data before writing
-   using IndexType = typename Mesh::GlobalIndexType;
+   using IndexType = Mesh::GlobalIndexType;
    std::vector< IndexType > connectivity;
    std::vector< IndexType > offsets;
    std::vector< std::uint8_t > types;

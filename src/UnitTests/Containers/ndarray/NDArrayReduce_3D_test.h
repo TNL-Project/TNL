@@ -12,7 +12,7 @@ class NDArrayReduce3DTest : public ::testing::Test
 {
 protected:
    using Array3D = T;
-   using IndexType = typename Array3D::IndexType;
+   using IndexType = Array3D::IndexType;
    using Array2D_host = NDArray<
       typename Array3D::ValueType,  //
       SizesHolder< IndexType, 0, 0 >,

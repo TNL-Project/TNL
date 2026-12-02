@@ -22,11 +22,11 @@ struct TraversingOperations< SparseMatrixView< Real, Device, Index, MatrixType_,
 {
    using MatrixView = SparseMatrixView< Real, Device, Index, MatrixType_, SegmentsView, ComputeReal >;
    using ConstMatrixView = SparseMatrixView< const Real, Device, Index, MatrixType_, SegmentsView, ComputeReal >;
-   using ValueType = typename MatrixView::RealType;
-   using DeviceType = typename MatrixView::DeviceType;
-   using IndexType = typename MatrixView::IndexType;
-   using RowView = typename MatrixView::RowView;
-   using ConstRowView = typename ConstMatrixView::ConstRowView;
+   using ValueType = MatrixView::RealType;
+   using DeviceType = MatrixView::DeviceType;
+   using IndexType = MatrixView::IndexType;
+   using RowView = MatrixView::RowView;
+   using ConstRowView = ConstMatrixView::ConstRowView;
 
    // Bring in the array-overloads of forElementsIf from the base class: the range-overloads
    // declared below in this struct would otherwise hide ALL base-class forElementsIf overloads
@@ -245,7 +245,7 @@ struct TraversingOperations< SparseMatrixView< Real, Device, Index, MatrixType_,
    {
       auto columns_view = matrix.getColumnIndexes().getView();
       auto values_view = matrix.getValues().getView();
-      using SegmentViewType = typename MatrixView::SegmentsViewType::SegmentViewType;
+      using SegmentViewType = MatrixView::SegmentsViewType::SegmentViewType;
       auto f = [ = ] __cuda_callable__( SegmentViewType& segmentView ) mutable
       {
          auto rowView = RowView( segmentView, values_view, columns_view );
@@ -265,7 +265,7 @@ struct TraversingOperations< SparseMatrixView< Real, Device, Index, MatrixType_,
    {
       const auto columns_view = matrix.getColumnIndexes().getConstView();
       const auto values_view = matrix.getValues().getConstView();
-      using SegmentViewType = typename MatrixView::SegmentsViewType::SegmentViewType;
+      using SegmentViewType = MatrixView::SegmentsViewType::SegmentViewType;
       auto f = [ = ] __cuda_callable__( SegmentViewType& segmentView ) mutable
       {
          auto rowView = ConstRowView( segmentView, values_view, columns_view );
@@ -290,7 +290,7 @@ struct TraversingOperations< SparseMatrixView< Real, Device, Index, MatrixType_,
          end, rowIndexes.getSize(), "Parameter 'end' must be lower or equal to the size of the array of row indexes." );
       auto columns_view = matrix.getColumnIndexes().getView();
       auto values_view = matrix.getValues().getView();
-      using SegmentViewType = typename MatrixView::SegmentsViewType::SegmentViewType;
+      using SegmentViewType = MatrixView::SegmentsViewType::SegmentViewType;
       auto f = [ = ] __cuda_callable__( SegmentViewType& segmentView ) mutable
       {
          auto rowView = RowView( segmentView, values_view, columns_view );
@@ -315,7 +315,7 @@ struct TraversingOperations< SparseMatrixView< Real, Device, Index, MatrixType_,
          end, rowIndexes.getSize(), "Parameter 'end' must be lower or equal to the size of the array of row indexes." );
       const auto columns_view = matrix.getColumnIndexes().getConstView();
       const auto values_view = matrix.getValues().getConstView();
-      using SegmentViewType = typename MatrixView::SegmentsViewType::SegmentViewType;
+      using SegmentViewType = MatrixView::SegmentsViewType::SegmentViewType;
       auto f = [ = ] __cuda_callable__( SegmentViewType& segmentView ) mutable
       {
          auto rowView = ConstRowView( segmentView, values_view, columns_view );

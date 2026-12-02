@@ -13,7 +13,7 @@ __cuda_callable__
 void
 segmentInsertionSort( SegmentView segment, Fetch&& fetch, Compare&& compare, Swap&& swap )
 {
-   using IndexType = typename SegmentView::IndexType;
+   using IndexType = SegmentView::IndexType;
    for( IndexType i = 1; i < segment.getSize(); i++ ) {
       for( IndexType j = i; j > 0; j-- ) {
          IndexType globalIdx1 = segment.getGlobalIndex( j - 1 );
@@ -52,7 +52,7 @@ sortSegments(
    Swap&& swap,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
    forSegments(
       segments,
       begin,
@@ -74,7 +74,7 @@ sortSegments(
    Swap&& swap,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
    forSegments(
       segments,
       segmentIndexes,
@@ -126,7 +126,7 @@ sortSegmentsIf(
    Swap&& swap,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
    forSegmentsIf(
       segments,
       begin,

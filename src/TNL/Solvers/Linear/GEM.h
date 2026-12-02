@@ -22,16 +22,16 @@ class GEM : public LinearSolver< Matrix >
    static_assert( Matrices::is_dense_matrix_v< Matrix >, "GEM can only be used with dense matrices." );
 
    using Base = LinearSolver< Matrix >;
-   using VectorType = typename Traits< Matrix >::VectorType;
+   using VectorType = Traits< Matrix >::VectorType;
 
 public:
-   using RealType = typename Base::RealType;
-   using DeviceType = typename Base::DeviceType;
-   using IndexType = typename Base::IndexType;
-   using MatrixType = typename Base::MatrixType;
-   using MatrixPointer = typename Base::MatrixPointer;
-   using VectorViewType = typename Base::VectorViewType;
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
+   using RealType = Base::RealType;
+   using DeviceType = Base::DeviceType;
+   using IndexType = Base::IndexType;
+   using MatrixType = Base::MatrixType;
+   using MatrixPointer = Base::MatrixPointer;
+   using VectorViewType = Base::VectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
 
    //! \brief Default constructor.
    GEM() = default;

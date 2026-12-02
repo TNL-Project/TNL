@@ -104,9 +104,9 @@ TYPED_TEST_SUITE( ArrayViewTest, ViewTypes );
 
 TYPED_TEST( ArrayViewTest, constructors )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    ArrayType a( 10 );
    EXPECT_EQ( a.getSize(), 10 );
@@ -141,8 +141,8 @@ TYPED_TEST( ArrayViewTest, constructors )
 
 TYPED_TEST( ArrayViewTest, bind )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
 
    ArrayType a( 10 );
    ViewType v;
@@ -170,8 +170,8 @@ TYPED_TEST( ArrayViewTest, bind )
 
 TYPED_TEST( ArrayViewTest, swap )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
 
    ArrayType a( 10 );
    ArrayType b( 20 );
@@ -191,8 +191,8 @@ TYPED_TEST( ArrayViewTest, swap )
 
 TYPED_TEST( ArrayViewTest, reset )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
 
    ArrayType a;
    a.setSize( 100 );
@@ -279,7 +279,7 @@ testArrayViewElementwiseAccess( Array< Value, Devices::Cuda, Index >&& a )
 
 TYPED_TEST( ArrayViewTest, elementwiseAccess )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    testArrayViewElementwiseAccess( ArrayType() );
 }
@@ -288,9 +288,9 @@ template< typename ArrayType >
 void
 ArrayViewEvaluateTest( ArrayType& u )
 {
-   using ValueType = typename ArrayType::ValueType;
-   using DeviceType = typename ArrayType::DeviceType;
-   using IndexType = typename ArrayType::IndexType;
+   using ValueType = ArrayType::ValueType;
+   using DeviceType = ArrayType::DeviceType;
+   using IndexType = ArrayType::IndexType;
    using ViewType = ArrayView< ValueType, DeviceType, IndexType >;
    ViewType v( u );
 
@@ -328,7 +328,7 @@ test_setElement()
 
 TYPED_TEST( ArrayViewTest, setElement )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType a( 10 );
    auto a_view = a.getView();
@@ -343,16 +343,16 @@ TYPED_TEST( ArrayViewTest, setElement )
 
 TYPED_TEST( ArrayViewTest, evaluate )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType u( 10 );
    ArrayViewEvaluateTest( u );
 }
 
 TYPED_TEST( ArrayViewTest, comparisonOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
-   using HostArrayType = typename ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
+   using HostArrayType = ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
 
    ArrayType a( 10 );
    ArrayType b( 10 );
@@ -399,7 +399,7 @@ TYPED_TEST( ArrayViewTest, comparisonOperator )
 
 TYPED_TEST( ArrayViewTest, comparisonOperatorWithDifferentType )
 {
-   using DeviceType = typename TestFixture::ArrayType::DeviceType;
+   using DeviceType = TestFixture::ArrayType::DeviceType;
    using ArrayType1 = Array< short, DeviceType >;
    using ArrayType2 = Array< float, Devices::Host >;
    using ViewType1 = ArrayView< short, DeviceType >;
@@ -426,12 +426,12 @@ TYPED_TEST( ArrayViewTest, comparisonOperatorWithDifferentType )
 
 TYPED_TEST( ArrayViewTest, assignmentOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using ViewType = typename TestFixture::ViewType;
+   using ArrayType = TestFixture::ArrayType;
+   using ViewType = TestFixture::ViewType;
    using ConstViewType =
       VectorView< const typename ArrayType::ValueType, typename ArrayType::DeviceType, typename ArrayType::IndexType >;
-   using HostArrayType = typename ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
-   using HostViewType = typename HostArrayType::ViewType;
+   using HostArrayType = ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
+   using HostViewType = HostArrayType::ViewType;
 
    ArrayType a( 10 );
    ArrayType b( 10 );
@@ -479,7 +479,7 @@ template< typename ArrayType, typename = std::enable_if_t< std::is_arithmetic_v<
 void
 testArrayAssignmentWithDifferentType()
 {
-   using HostArrayType = typename ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
+   using HostArrayType = ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
 
    ArrayType a( 10 );
    Array< short, typename ArrayType::DeviceType, short > b( 10 );
@@ -491,7 +491,7 @@ testArrayAssignmentWithDifferentType()
    }
 
    using ViewType = ArrayView< typename ArrayType::ValueType, typename ArrayType::DeviceType, typename ArrayType::IndexType >;
-   using HostViewType = typename ViewType::template Self< typename ViewType::ValueType, Devices::Sequential >;
+   using HostViewType = ViewType::template Self< typename ViewType::ValueType, Devices::Sequential >;
    ViewType u = a.getView();
    HostViewType u_host( a_host );
    using ShortViewType = ArrayView< short, typename ArrayType::DeviceType, short >;
@@ -527,7 +527,7 @@ testArrayAssignmentWithDifferentType()
 
 TYPED_TEST( ArrayViewTest, assignmentOperatorWithDifferentType )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    testArrayAssignmentWithDifferentType< ArrayType >();
 }

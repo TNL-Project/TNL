@@ -105,14 +105,14 @@ DistributedMatrix< Matrix >::reset()
 }
 
 template< typename Matrix >
-typename Matrix::IndexType
+Matrix::IndexType
 DistributedMatrix< Matrix >::getRows() const
 {
    return rows;
 }
 
 template< typename Matrix >
-typename Matrix::IndexType
+Matrix::IndexType
 DistributedMatrix< Matrix >::getColumns() const
 {
    return localMatrix.getColumns();
@@ -148,7 +148,7 @@ DistributedMatrix< Matrix >::getCompressedRowLengths( Vector& rowLengths ) const
 }
 
 template< typename Matrix >
-typename Matrix::IndexType
+Matrix::IndexType
 DistributedMatrix< Matrix >::getRowCapacity( IndexType row ) const
 {
    const IndexType localRow = localRowRange.getLocalIndex( row );
@@ -164,7 +164,7 @@ DistributedMatrix< Matrix >::setElement( IndexType row, IndexType column, RealTy
 }
 
 template< typename Matrix >
-typename Matrix::RealType
+Matrix::RealType
 DistributedMatrix< Matrix >::getElement( IndexType row, IndexType column ) const
 {
    const IndexType localRow = localRowRange.getLocalIndex( row );
@@ -172,7 +172,7 @@ DistributedMatrix< Matrix >::getElement( IndexType row, IndexType column ) const
 }
 
 template< typename Matrix >
-typename Matrix::RealType
+Matrix::RealType
 DistributedMatrix< Matrix >::getElementFast( IndexType row, IndexType column ) const
 {
    const IndexType localRow = localRowRange.getLocalIndex( row );
@@ -180,7 +180,7 @@ DistributedMatrix< Matrix >::getElementFast( IndexType row, IndexType column ) c
 }
 
 template< typename Matrix >
-typename DistributedMatrix< Matrix >::MatrixRow
+DistributedMatrix< Matrix >::MatrixRow
 DistributedMatrix< Matrix >::getRow( IndexType row )
 {
    const IndexType localRow = localRowRange.getLocalIndex( row );
@@ -188,7 +188,7 @@ DistributedMatrix< Matrix >::getRow( IndexType row )
 }
 
 template< typename Matrix >
-typename DistributedMatrix< Matrix >::ConstMatrixRow
+DistributedMatrix< Matrix >::ConstMatrixRow
 DistributedMatrix< Matrix >::getRow( IndexType row ) const
 {
    const IndexType localRow = localRowRange.getLocalIndex( row );

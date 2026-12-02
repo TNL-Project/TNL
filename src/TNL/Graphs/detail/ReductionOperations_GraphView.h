@@ -15,16 +15,16 @@ template< typename Value, typename Device, typename Index, typename Orientation,
 struct ReductionOperations< GraphView< Value, Device, Index, Orientation, AdjacencyMatrix > >
 {
    using GraphViewType = GraphView< Value, Device, Index, Orientation, AdjacencyMatrix >;
-   using ConstGraphViewType = typename std::remove_cv_t<
-      typename std::remove_reference_t< decltype( std::declval< GraphViewType >().getConstView() ) > >;
-   using ValueType = typename GraphViewType::ValueType;
-   using DeviceType = typename GraphViewType::DeviceType;
-   using IndexType = typename GraphViewType::IndexType;
-   using VertexView = typename GraphViewType::VertexView;
-   using ConstVertexView = typename ConstGraphViewType::ConstVertexView;
+   using ConstGraphViewType =
+      std::remove_cv_t< typename std::remove_reference_t< decltype( std::declval< GraphViewType >().getConstView() ) > >;
+   using ValueType = GraphViewType::ValueType;
+   using DeviceType = GraphViewType::DeviceType;
+   using IndexType = GraphViewType::IndexType;
+   using VertexView = GraphViewType::VertexView;
+   using ConstVertexView = ConstGraphViewType::ConstVertexView;
    using AdjacencyMatrixType = AdjacencyMatrix;
-   using RowViewType = typename AdjacencyMatrix::RowView;
-   using ConstRowViewType = typename AdjacencyMatrixType::ConstRowView;
+   using RowViewType = AdjacencyMatrix::RowView;
+   using ConstRowViewType = AdjacencyMatrixType::ConstRowView;
 
    template< typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store, typename FetchValue >
    static void

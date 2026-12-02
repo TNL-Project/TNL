@@ -1,6 +1,6 @@
 #include <fstream>
 
-template< typename Vector, typename Real = typename Vector::RealType, typename Index = typename Vector::IndexType >
+template< typename Vector, typename Real = Vector::RealType, typename Index = Vector::IndexType >
 void
 write( std::fstream& file, const Vector& u, const Index n, const Real& h, const Real& time )
 {
@@ -10,7 +10,7 @@ write( std::fstream& file, const Vector& u, const Index n, const Real& h, const 
    file << '\n';
 }
 
-template< typename Vector, typename Real = typename Vector::RealType >
+template< typename Vector, typename Real = Vector::RealType >
 void
 write( std::fstream& file, const Vector& u, const Real& h, const Real& time )
 {

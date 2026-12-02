@@ -17,9 +17,9 @@ test_orthogonal( const MatrixType& matrix )
       MatrixType::getOrganization() == Algorithms::Segments::ColumnMajorOrder,
       "The input matrix must have the column-major order." );
 
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
    using VectorViewType = Containers::VectorView< std::add_const_t< RealType >, DeviceType, IndexType >;
 
    const RealType epsilon = 10 * std::numeric_limits< RealType >::epsilon();
@@ -41,7 +41,7 @@ template< typename MatrixType >
 void
 test_upper_triangular( const MatrixType& matrix )
 {
-   using IndexType = typename MatrixType::IndexType;
+   using IndexType = MatrixType::IndexType;
 
    for( IndexType i = 0; i < matrix.getRows(); i++ ) {
       for( IndexType j = 0; j < i; j++ ) {
@@ -54,7 +54,7 @@ template< typename MatrixType >
 void
 test_QR_factorization( const MatrixType& A, const MatrixType& Q, const MatrixType& R )
 {
-   using RealType = typename MatrixType::RealType;
+   using RealType = MatrixType::RealType;
 
    // check dimensions
    EXPECT_EQ( Q.getRows(), A.getRows() );

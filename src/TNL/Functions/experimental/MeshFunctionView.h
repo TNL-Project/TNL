@@ -10,15 +10,15 @@
 
 namespace TNL::Functions::experimental {
 
-template< typename Mesh, int MeshEntityDimension = Mesh::getMeshDimension(), typename Real = typename Mesh::RealType >
+template< typename Mesh, int MeshEntityDimension = Mesh::getMeshDimension(), typename Real = Mesh::RealType >
 class MeshFunctionView : public Domain< Mesh::getMeshDimension(), MeshDomain >
 {
    // static_assert( Mesh::DeviceType::DeviceType == Vector::DeviceType::DeviceType,
    //                "Both mesh and vector of a mesh function must reside on the same device.");
 public:
    using MeshType = Mesh;
-   using DeviceType = typename MeshType::DeviceType;
-   using IndexType = typename MeshType::GlobalIndexType;
+   using DeviceType = MeshType::DeviceType;
+   using IndexType = MeshType::GlobalIndexType;
    using MeshPointer = Pointers::SharedPointer< MeshType >;
    using RealType = Real;
    using VectorType = Containers::VectorView< RealType, DeviceType, IndexType >;

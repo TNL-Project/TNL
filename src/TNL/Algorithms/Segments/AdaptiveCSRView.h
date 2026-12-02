@@ -45,13 +45,13 @@ public:
    using ViewTemplate = AdaptiveCSRView< Device_, Index_ >;
 
    //! \brief View for the container holding CSR offsets.
-   using OffsetsView = typename Base::OffsetsView;
+   using OffsetsView = Base::OffsetsView;
 
    //! \brief Type for descriptor blocks of AdaptiveCSR.
    using BlocksType = TNL::Containers::Vector< detail::CSRAdaptiveKernelBlockDescriptor< IndexType >, Device, IndexType >;
 
    //! \brief View for the descriptor blocks of AdaptiveCSR.
-   using BlocksView = typename BlocksType::ViewType;
+   using BlocksView = BlocksType::ViewType;
 
    //! \brief Type for arrays of descriptor blocks of AdaptiveCSR.
    using BlocksArray = Containers::StaticArray< detail::CSRAdaptiveKernelParameters<>::MaxValueSizeLog, BlocksType >;

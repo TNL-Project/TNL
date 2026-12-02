@@ -39,7 +39,7 @@ template<
 wrapDenseMatrix( const Index& rows, const Index& columns, Real* values )
 {
    using MatrixView = DenseMatrixView< Real, Device, Index, Organization >;
-   using ValuesViewType = typename MatrixView::ValuesViewType;
+   using ValuesViewType = MatrixView::ValuesViewType;
    return MatrixView( rows, columns, ValuesViewType( values, rows * columns ) );
 }
 
@@ -74,10 +74,10 @@ template< typename Device, typename Real, typename Index >
 wrapCSRMatrix( const Index& rows, const Index& columns, Index* rowPointers, Real* values, Index* columnIndexes )
 {
    using MatrixView = SparseMatrixView< Real, Device, Index, GeneralMatrix, Algorithms::Segments::CSRView >;
-   using ValuesViewType = typename MatrixView::ValuesViewType;
-   using ColumnIndexesView = typename MatrixView::ColumnIndexesViewType;
-   using SegmentsView = typename MatrixView::SegmentsViewType;
-   using RowPointersView = typename SegmentsView::OffsetsView;
+   using ValuesViewType = MatrixView::ValuesViewType;
+   using ColumnIndexesView = MatrixView::ColumnIndexesViewType;
+   using SegmentsView = MatrixView::SegmentsViewType;
+   using RowPointersView = SegmentsView::OffsetsView;
    RowPointersView rowPointersView( rowPointers, rows + 1 );
    Index elementsCount = rowPointersView.getElement( rows );
    SegmentsView segments( rowPointersView );
@@ -98,8 +98,8 @@ struct EllpackMatrixWrapper
    [[nodiscard]] static MatrixView
    wrap( const Index& rows, const Index& columns, const Index& nonzerosPerRow, Real* values, Index* columnIndexes )
    {
-      using ValuesViewType = typename MatrixView::ValuesViewType;
-      using ColumnIndexesView = typename MatrixView::ColumnIndexesViewType;
+      using ValuesViewType = MatrixView::ValuesViewType;
+      using ColumnIndexesView = MatrixView::ColumnIndexesViewType;
       using SegmentsView = Algorithms::Segments::EllpackView< Device, Index, Organization, Alignment >;
       SegmentsView segments( rows, nonzerosPerRow );
       Index elementsCount = segments.getStorageSize();

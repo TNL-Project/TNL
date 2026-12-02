@@ -36,8 +36,8 @@ template< typename VectorType >
 VectorType
 generateVector( int size )
 {
-   using PrecisionType = typename VectorType::RealType;
-   using Device = typename VectorType::DeviceType;
+   using PrecisionType = VectorType::RealType;
+   using Device = VectorType::DeviceType;
    VectorType vector( size );
    TNL::Algorithms::fillRandom< Device >(
       vector.getData(), vector.getSize(), static_cast< PrecisionType >( -1 ), static_cast< PrecisionType >( 1 ) );
@@ -48,8 +48,8 @@ template< typename MatrixType >
 MatrixType
 generateMatrixDM( int size )
 {
-   using PrecisionType = typename MatrixType::RealType;
-   using Device = typename MatrixType::DeviceType;
+   using PrecisionType = MatrixType::RealType;
+   using Device = MatrixType::DeviceType;
    MatrixType matrix( size, size );
    TNL::Algorithms::fillRandom< Device >(
       matrix.getValues().getData(), size * size, static_cast< PrecisionType >( 0 ), static_cast< PrecisionType >( 1 ) );
@@ -65,8 +65,8 @@ template< typename MatrixType >
 MatrixType
 generateMatrixSM( int size )
 {
-   using PrecisionType = typename MatrixType::RealType;
-   using Device = typename MatrixType::DeviceType;
+   using PrecisionType = MatrixType::RealType;
+   using Device = MatrixType::DeviceType;
    TNL::Containers::Vector< int, Device > rowCapacities( size );
    MatrixType matrix( size, size );
    TNL::Algorithms::fillRandom< Device >( rowCapacities.getData(), size, 1, size / 4 );
@@ -96,7 +96,7 @@ template< typename Device, typename MatrixType, typename VectorType >
 void
 benchmark_pi( Benchmark& benchmark, MatrixType& matrix, VectorType& initialVecOrig )
 {
-   using PrecisionType = typename MatrixType::RealType;
+   using PrecisionType = MatrixType::RealType;
    constexpr int max_i = std::is_same_v< PrecisionType, float > ? 7 : 13;
    for( int i = 1; i <= max_i; i += 2 ) {
       PrecisionType epsilon = TNL::pow( 10.0, -i );
@@ -133,7 +133,7 @@ template< typename Device, typename MatrixType >
 void
 benchmark_qr( Benchmark& benchmark, MatrixType& matrix, Matrices::Factorization::QR::FactorizationMethod factorType )
 {
-   using PrecisionType = typename MatrixType::RealType;
+   using PrecisionType = MatrixType::RealType;
    constexpr int max_i = std::is_same_v< PrecisionType, float > ? 7 : 13;
    for( int i = 1; i <= max_i; i += 2 ) {
       PrecisionType epsilon = TNL::pow( 10.0, -i );
@@ -149,7 +149,7 @@ benchmark_qr( Benchmark& benchmark, MatrixType& matrix, Matrices::Factorization:
       {
          MatrixType matrixVector( matrix.getColumns(), matrix.getColumns() );
          matrixVector.getMatrixProduct( matrix, eigenvectors );
-         auto f = [] __cuda_callable__( typename MatrixType::RowView& row )
+         auto f = [] __cuda_callable__( MatrixType::RowView& row )
          {
             const int& rowIdx = row.getRowIndex();
             int size = row.getSize();

@@ -27,9 +27,9 @@ TYPED_TEST_SUITE( UmfpackWrapperTest, DofVectorTypes );
 
 TYPED_TEST( UmfpackWrapperTest, LinearFunctionTest )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
-   using Real = typename DofContainerType::RealType;
-   using Index = typename DofContainerType::IndexType;
+   using DofContainerType = TestFixture::DofContainerType;
+   using Real = DofContainerType::RealType;
+   using Index = DofContainerType::IndexType;
    using CSRMatrix = Matrices::SparseMatrix< Real, Devices::Host, Index, Matrices::GeneralMatrix, Algorithms::Segments::CSR >;
 
    // Test with the following matrix:

@@ -148,12 +148,12 @@ template< typename MeshConfig, typename Device, typename MeshType >
 class LayerFamily : public ConfigValidator< MeshConfig >, public LayerInheritor< MeshConfig, Device >
 {
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
-   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
-   using EntityTagsArrayType = typename MeshTraitsType::EntityTagsArrayType;
-   using TagType = typename MeshTraitsType::EntityTagType;
+   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using EntityTagsArrayType = MeshTraitsType::EntityTagsArrayType;
+   using TagType = MeshTraitsType::EntityTagType;
    using BaseType = LayerInheritor< MeshConfig, Device, DimensionTag< 0 > >;
    template< int Dimension >
-   using EntityTraits = typename MeshTraitsType::template EntityTraits< Dimension >;
+   using EntityTraits = MeshTraitsType::template EntityTraits< Dimension >;
    template< int Dimension >
    using WeakTrait = WeakStorageTrait< MeshConfig, Device, DimensionTag< Dimension > >;
 
@@ -166,7 +166,7 @@ public:
    using BaseType::operator=;
 
    template< int Dimension >
-   [[nodiscard]] typename EntityTagsArrayType::ViewType
+   [[nodiscard]] EntityTagsArrayType::ViewType
    getEntityTagsView()
    {
       static_assert(
@@ -175,7 +175,7 @@ public:
    }
 
    template< int Dimension >
-   [[nodiscard]] typename EntityTagsArrayType::ConstViewType
+   [[nodiscard]] EntityTagsArrayType::ConstViewType
    getEntityTagsView() const
    {
       static_assert(

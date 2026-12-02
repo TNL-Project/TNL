@@ -23,7 +23,7 @@ template< typename Matrix, typename Vector >
 void
 generateStencilMatrix( Matrix& A_local, Vector& b_local, typename Matrix::IndexType n, int myid = 0, int num_procs = 1 )
 {
-   using Index = typename Matrix::IndexType;
+   using Index = Matrix::IndexType;
 
    // Set the problem sizes
    // Preliminaries: we want at least one rank per row
@@ -95,7 +95,7 @@ generateStencilMatrix( Matrix& A_local, Vector& b_local, typename Matrix::IndexT
     */
    TNL::Matrices::forAllRows(
       A_local,
-      [ = ] __cuda_callable__( typename Matrix::RowView& row ) mutable
+      [ = ] __cuda_callable__( Matrix::RowView& row ) mutable
       {
          // The row index must be converted from local to global
          const Index i = ilower + row.getRowIndex();
@@ -244,8 +244,8 @@ template< typename Vector >
 auto
 getLambdaMatrix( Vector& b_local, typename Vector::IndexType n, int myid = 0, int num_procs = 1 )
 {
-   using Real = typename Vector::RealType;
-   using Index = typename Vector::IndexType;
+   using Real = Vector::RealType;
+   using Index = Vector::IndexType;
 
    // Set the problem sizes
    // Preliminaries: we want at least one rank per row

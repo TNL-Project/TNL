@@ -116,7 +116,7 @@ TYPED_TEST_SUITE( ArrayTest, ArrayTypes );
 
 TYPED_TEST( ArrayTest, constructors )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType empty_u;
    ArrayType empty_v( empty_u );  // NOLINT(performance-unnecessary-copy-initialization)
@@ -178,8 +178,8 @@ TYPED_TEST( ArrayTest, constructors )
 
 TYPED_TEST( ArrayTest, constructorsWithAllocators )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using AllocatorType = typename ArrayType::AllocatorType;
+   using ArrayType = TestFixture::ArrayType;
+   using AllocatorType = ArrayType::AllocatorType;
 
    AllocatorType allocator;
 
@@ -237,7 +237,7 @@ TYPED_TEST( ArrayTest, constructorsWithAllocators )
 
 TYPED_TEST( ArrayTest, resize )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u( 42 );
    ASSERT_EQ( u.getSize(), 42 );
@@ -289,7 +289,7 @@ TYPED_TEST( ArrayTest, resize )
 
 TYPED_TEST( ArrayTest, setSize )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u;
    const int maxSize = 10;
@@ -357,7 +357,7 @@ TEST( ArrayElementConstruction, noRedundantConstruction )
 
 TYPED_TEST( ArrayTest, empty )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
    ArrayType u( 10 );
 
    EXPECT_FALSE( u.empty() );
@@ -367,7 +367,7 @@ TYPED_TEST( ArrayTest, empty )
 
 TYPED_TEST( ArrayTest, setLike )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u( 10 );
    EXPECT_EQ( u.getSize(), 10 );
@@ -380,7 +380,7 @@ TYPED_TEST( ArrayTest, setLike )
 
 TYPED_TEST( ArrayTest, swap )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u( 10 );
    ArrayType v( 20 );
@@ -397,7 +397,7 @@ TYPED_TEST( ArrayTest, swap )
 
 TYPED_TEST( ArrayTest, reset )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u;
    u.setSize( 100 );
@@ -481,7 +481,7 @@ testArrayElementwiseAccess( Array< Value, Devices::Cuda, Index >&& u )
 
 TYPED_TEST( ArrayTest, elementwiseAccess )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    testArrayElementwiseAccess( ArrayType() );
 }
@@ -535,7 +535,7 @@ test_setElement_on_device( const Array< Value, Devices::Cuda, Index >& )
 
 TYPED_TEST( ArrayTest, setElement )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType a( 10 );
    for( int i = 0; i < 10; i++ )
@@ -553,8 +553,8 @@ template< typename ArrayType >
 void
 testArrayForEachElement()
 {
-   using IndexType = typename ArrayType::IndexType;
-   using ValueType = typename ArrayType::ValueType;
+   using IndexType = ArrayType::IndexType;
+   using ValueType = ArrayType::ValueType;
 
    ArrayType a( 10 );
    a.forAllElements(
@@ -573,8 +573,8 @@ TYPED_TEST( ArrayTest, forElements )
 
 TYPED_TEST( ArrayTest, comparisonOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using HostArrayType = typename ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
+   using ArrayType = TestFixture::ArrayType;
+   using HostArrayType = ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
 
    ArrayType u( 10 );
    ArrayType v( 10 );
@@ -610,7 +610,7 @@ TYPED_TEST( ArrayTest, comparisonOperator )
 
 TYPED_TEST( ArrayTest, comparisonOperatorWithDifferentType )
 {
-   using DeviceType = typename TestFixture::ArrayType::DeviceType;
+   using DeviceType = TestFixture::ArrayType::DeviceType;
    using ArrayType1 = Array< short, DeviceType >;
    using ArrayType2 = Array< float, Devices::Host >;
 
@@ -631,8 +631,8 @@ TYPED_TEST( ArrayTest, comparisonOperatorWithDifferentType )
 
 TYPED_TEST( ArrayTest, assignmentOperator )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using HostArrayType = typename ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
+   using ArrayType = TestFixture::ArrayType;
+   using HostArrayType = ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
 
    ArrayType u( 10 );
    ArrayType v( 10 );
@@ -663,7 +663,7 @@ template< typename ArrayType, typename = std::enable_if_t< std::is_arithmetic_v<
 void
 testArrayAssignmentWithDifferentType()
 {
-   using HostArrayType = typename ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
+   using HostArrayType = ArrayType::template Self< typename ArrayType::ValueType, Devices::Sequential >;
 
    ArrayType u( 10 );
    Array< short, typename ArrayType::DeviceType, short > v( 10 );
@@ -699,14 +699,14 @@ testArrayAssignmentWithDifferentType()
 
 TYPED_TEST( ArrayTest, assignmentOperatorWithDifferentType )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    testArrayAssignmentWithDifferentType< ArrayType >();
 }
 
 TYPED_TEST( ArrayTest, SaveAndLoad )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType u;
    ArrayType v;
@@ -722,9 +722,9 @@ TYPED_TEST( ArrayTest, SaveAndLoad )
 
 TYPED_TEST( ArrayTest, SaveAndLoadSubrangeWithCast )
 {
-   using ArrayType = typename TestFixture::ArrayType;
-   using Value = typename ArrayType::ValueType;
-   using Index = typename ArrayType::IndexType;
+   using ArrayType = TestFixture::ArrayType;
+   using Value = ArrayType::ValueType;
+   using Index = ArrayType::IndexType;
    using namespace TNL::Containers::detail;
 
    ArrayType v;
@@ -768,7 +768,7 @@ TYPED_TEST( ArrayTest, SaveAndLoadSubrangeWithCast )
 
 TYPED_TEST( ArrayTest, LoadViaView )
 {
-   using ArrayType = typename TestFixture::ArrayType;
+   using ArrayType = TestFixture::ArrayType;
 
    ArrayType v;
    ArrayType w;

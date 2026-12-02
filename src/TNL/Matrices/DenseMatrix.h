@@ -28,7 +28,7 @@ template<
    typename Device = Devices::Host,
    typename Index = int,
    ElementsOrganization Organization = Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization(),
-   typename RealAllocator = typename Allocators::Default< Device >::template Allocator< Real > >
+   typename RealAllocator = Allocators::Default< Device >::template Allocator< Real > >
 class DenseMatrix : public DenseMatrixBase< Real, Device, Index, Organization >
 {
    using Base = DenseMatrixBase< Real, Device, Index, Organization >;
@@ -51,7 +51,7 @@ public:
     *
     * See \ref DenseMatrixView.
     */
-   using ConstViewType = typename DenseMatrixView< Real, Device, Index, Organization >::ConstViewType;
+   using ConstViewType = DenseMatrixView< Real, Device, Index, Organization >::ConstViewType;
 
    /**
     * \brief Type of vector holding values of matrix elements.
@@ -66,7 +66,7 @@ public:
       typename _Device = Device,
       typename _Index = Index,
       ElementsOrganization _Organization = Algorithms::Segments::DefaultElementsOrganization< _Device >::getOrganization(),
-      typename _RealAllocator = typename Allocators::Default< _Device >::template Allocator< _Real > >
+      typename _RealAllocator = Allocators::Default< _Device >::template Allocator< _Real > >
    using Self = DenseMatrix< _Real, _Device, _Index, _Organization, _RealAllocator >;
 
    /**
@@ -497,7 +497,7 @@ protected:
    ValuesVectorType values;
 
    //! \brief Instance of the segments used for indexing in the dense matrix.
-   typename Base::SegmentsType segments;
+   Base::SegmentsType segments;
 };
 
 /**

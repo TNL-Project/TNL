@@ -152,7 +152,7 @@ bool
 plotOrdering( Mesh< MeshConfig, Devices::Host >& mesh, const String& fileName )
 {
    using MeshType = Mesh< MeshConfig, Devices::Host >;
-   using MeshEntity = typename MeshType::Cell;
+   using MeshEntity = MeshType::Cell;
 
    // strip the ".tnl" or ".vtk" or ".vtu" suffix
    const String baseName( fileName.getString(), 0, fileName.getSize() - 4 );

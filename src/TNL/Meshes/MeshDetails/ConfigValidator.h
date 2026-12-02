@@ -68,7 +68,7 @@ class ConfigValidatorLayerCell : public ConfigValidatorLayer< MeshConfig, MeshCo
                                     typename MeshConfig::CellTopology,
                                     DimensionTag< MeshConfig::CellTopology::dimension - 1 > >
 {
-   using CellTopology = typename MeshConfig::CellTopology;
+   using CellTopology = MeshConfig::CellTopology;
 
    static_assert( MeshConfig::subentityStorage( CellTopology::dimension, 0 ), "subvertices of cells must be stored" );
 

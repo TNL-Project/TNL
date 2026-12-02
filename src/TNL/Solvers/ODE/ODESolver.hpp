@@ -270,7 +270,7 @@ ODESolver< Method, Vector, SolverMonitor, false >::iterate( VectorType& u, RHSFu
       throw std::logic_error( "The time step for the ODE solver must be positive." );
 
    // Set up the supporting vectors views which will be passed to rhsFunction
-   using VectorView = typename Vector::ViewType;
+   using VectorView = Vector::ViewType;
    std::array< VectorView, Stages > k_views;
    for( int i = 0; i < Stages; i++ ) {
       k_views[ i ].bind( k_vectors[ i ] );

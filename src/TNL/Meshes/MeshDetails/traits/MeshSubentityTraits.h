@@ -18,8 +18,8 @@ namespace TNL::Meshes {
 template< typename MeshConfig, typename Device, typename EntityTopology, int Dimension >
 class MeshSubentityTraits< MeshConfig, Device, EntityTopology, Dimension, false >
 {
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
 
 public:
    static_assert( 0 <= Dimension && Dimension <= MeshConfig::meshDimension, "invalid dimension" );
@@ -28,8 +28,8 @@ public:
    static constexpr bool storageEnabled = MeshConfig::subentityStorage( EntityTopology::dimension, Dimension );
    static constexpr int count = Topologies::Subtopology< EntityTopology, Dimension >::count;
 
-   using SubentityTopology = typename MeshEntityTraits< MeshConfig, Device, Dimension >::EntityTopology;
-   using SubentityType = typename MeshEntityTraits< MeshConfig, Device, Dimension >::EntityType;
+   using SubentityTopology = MeshEntityTraits< MeshConfig, Device, Dimension >::EntityTopology;
+   using SubentityType = MeshEntityTraits< MeshConfig, Device, Dimension >::EntityType;
 
    template< LocalIndexType subentityIndex, LocalIndexType subentityVertexIndex >
    struct Vertex
@@ -48,8 +48,8 @@ public:
 template< typename MeshConfig, typename Device, typename EntityTopology, int Dimension >
 class MeshSubentityTraits< MeshConfig, Device, EntityTopology, Dimension, true >
 {
-   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
-   using LocalIndexType = typename MeshConfig::LocalIndexType;
+   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using LocalIndexType = MeshConfig::LocalIndexType;
 
 public:
    static_assert( 0 <= Dimension && Dimension <= MeshConfig::meshDimension, "invalid dimension" );
@@ -57,8 +57,8 @@ public:
 
    static constexpr bool storageEnabled = MeshConfig::subentityStorage( EntityTopology::dimension, Dimension );
 
-   using SubentityTopology = typename MeshEntityTraits< MeshConfig, Device, Dimension >::EntityTopology;
-   using SubentityType = typename MeshEntityTraits< MeshConfig, Device, Dimension >::EntityType;
+   using SubentityTopology = MeshEntityTraits< MeshConfig, Device, Dimension >::EntityTopology;
+   using SubentityType = MeshEntityTraits< MeshConfig, Device, Dimension >::EntityType;
 };
 
 }  // namespace TNL::Meshes

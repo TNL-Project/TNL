@@ -22,7 +22,7 @@ reduceAllRows(
    const FetchValue& identity,
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    reduceRows(
       matrix,
       static_cast< IndexType >( 0 ),
@@ -44,7 +44,7 @@ reduceAllRows(
    const FetchValue& identity,
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    reduceRows(
       matrix,
       static_cast< IndexType >( 0 ),
@@ -65,7 +65,7 @@ reduceAllRows(
    Store&& store,
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    using FetchValue =
       decltype( fetch( typename Matrix::IndexType(), typename Matrix::IndexType(), typename Matrix::RealType() ) );
    reduceRows(
@@ -88,7 +88,7 @@ reduceAllRows(
    Store&& store,
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    using FetchValue =
       decltype( fetch( typename Matrix::IndexType(), typename Matrix::IndexType(), typename Matrix::RealType() ) );
    reduceRows(
@@ -347,7 +347,7 @@ reduceRows(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    // The index passed to the store function is the position within the whole array of row indexes.
    const IndexType offset = begin;
    auto storeWithOffset = [ = ] __cuda_callable__( IndexType indexOfRowIdx, IndexType rowIdx, const FetchValue& value ) mutable
@@ -387,7 +387,7 @@ reduceRows(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    // The index passed to the store function is the position within the whole array of row indexes.
    const IndexType offset = begin;
    auto storeWithOffset = [ = ] __cuda_callable__( IndexType indexOfRowIdx, IndexType rowIdx, const FetchValue& value ) mutable
@@ -475,7 +475,7 @@ reduceRows(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    Matrix& matrix,
    Condition&& condition,
@@ -498,7 +498,7 @@ reduceAllRowsIf(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -521,7 +521,7 @@ reduceAllRowsIf(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    Matrix& matrix,
    Condition&& condition,
@@ -545,7 +545,7 @@ reduceAllRowsIf(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -578,7 +578,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -616,7 +616,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -652,7 +652,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -686,7 +686,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -722,7 +722,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -761,7 +761,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -798,7 +798,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -836,7 +836,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -873,7 +873,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -888,7 +888,7 @@ reduceRowsIf(
    return reduceRowsIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Fetch >( fetch ),
@@ -907,7 +907,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -922,7 +922,7 @@ reduceRowsIf(
    return reduceRowsIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Fetch >( fetch ),
@@ -933,7 +933,7 @@ reduceRowsIf(
 }
 
 template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store, typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -958,7 +958,7 @@ reduceRowsIf(
 }
 
 template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store, typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -994,7 +994,7 @@ reduceAllRowsWithArgument(
 {
    reduceRowsWithArgument(
       matrix,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       matrix.getRows(),
       std::forward< Fetch >( fetch ),
       reduction,
@@ -1015,7 +1015,7 @@ reduceAllRowsWithArgument(
 {
    reduceRowsWithArgument(
       matrix,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       matrix.getRows(),
       std::forward< Fetch >( fetch ),
       reduction,
@@ -1037,7 +1037,7 @@ reduceAllRowsWithArgument(
       decltype( fetch( typename Matrix::IndexType(), typename Matrix::IndexType(), typename Matrix::RealType() ) );
    reduceRowsWithArgument(
       matrix,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       matrix.getRows(),
       std::forward< Fetch >( fetch ),
       reduction,
@@ -1059,7 +1059,7 @@ reduceAllRowsWithArgument(
       decltype( fetch( typename Matrix::IndexType(), typename Matrix::IndexType(), typename Matrix::RealType() ) );
    reduceRowsWithArgument(
       matrix,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       matrix.getRows(),
       std::forward< Fetch >( fetch ),
       reduction,
@@ -1313,7 +1313,7 @@ reduceRowsWithArgument(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    // The index passed to the store function is the position within the whole array of row indexes.
    const IndexType offset = begin;
    auto storeWithOffset = [ = ] __cuda_callable__(
@@ -1359,7 +1359,7 @@ reduceRowsWithArgument(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    // The index passed to the store function is the position within the whole array of row indexes.
    const IndexType offset = begin;
    auto storeWithOffset = [ = ] __cuda_callable__(
@@ -1453,7 +1453,7 @@ reduceRowsWithArgument(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    Matrix& matrix,
    Condition&& condition,
@@ -1476,7 +1476,7 @@ reduceAllRowsWithArgumentIf(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store, typename FetchValue >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -1499,7 +1499,7 @@ reduceAllRowsWithArgumentIf(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    Matrix& matrix,
    Condition&& condition,
@@ -1523,7 +1523,7 @@ reduceAllRowsWithArgumentIf(
 }
 
 template< typename Matrix, typename Condition, typename Fetch, typename Reduction, typename Store >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceAllRowsWithArgumentIf(
    const Matrix& matrix,
    Condition&& condition,
@@ -1556,7 +1556,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -1594,7 +1594,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -1630,7 +1630,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    IndexBegin begin,
@@ -1664,7 +1664,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    IndexBegin begin,
@@ -1700,7 +1700,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1739,7 +1739,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1776,7 +1776,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1814,7 +1814,7 @@ template<
    typename Reduction,
    typename Store,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1851,7 +1851,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1866,7 +1866,7 @@ reduceRowsWithArgumentIf(
    return reduceRowsWithArgumentIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Fetch >( fetch ),
@@ -1885,7 +1885,7 @@ template<
    typename Store,
    typename FetchValue,
    typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,
@@ -1900,7 +1900,7 @@ reduceRowsWithArgumentIf(
    return reduceRowsWithArgumentIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Fetch >( fetch ),
@@ -1911,7 +1911,7 @@ reduceRowsWithArgumentIf(
 }
 
 template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store, typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
    const Array& rowIndexes,
@@ -1936,7 +1936,7 @@ reduceRowsWithArgumentIf(
 }
 
 template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store, typename T >
-typename Matrix::IndexType
+Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
    const Array& rowIndexes,

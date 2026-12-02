@@ -15,8 +15,8 @@ template< typename Segments >
 void
 test_reduceSegments_MaximumInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -94,8 +94,8 @@ template< typename Segments >
 void
 test_reduceSegments_LongSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
@@ -230,8 +230,8 @@ template< typename Segments >
 void
 test_reduceSegments_StoreOncePerSegment()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
    using CountsType = TNL::Containers::Vector< int, DeviceType, IndexType >;
@@ -333,8 +333,8 @@ template< typename Segments >
 void
 test_reduceSegments_MaximumInTriangularSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -412,8 +412,8 @@ test_reduceSegments_MaximumInSegments_short_fetch()
 {
    // This test calls the fetch function only with the globalIdx parameter.
    // It can be used only for segments without padding zeros.
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -479,8 +479,8 @@ template< typename Segments >
 void
 test_reduceSegmentsWithArgument_MaximumInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -568,8 +568,8 @@ template< typename Segments >
 void
 test_reduceSegmentsWithSegmentIndexes_MaximumInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -677,8 +677,8 @@ template< typename Segments >
 void
 test_reduceSegmentsWithSegmentIndexesAndArgument_MaximumInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -802,8 +802,8 @@ template< typename Segments >
 void
 test_reduceSegmentsWithSegmentIndexes_IdentityOfOtherType()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
    using HostResultVectorType = TNL::Containers::Vector< double, TNL::Devices::Host, IndexType >;
 
@@ -881,8 +881,8 @@ template< typename Segments >
 void
 test_reduceSegmentsIf_MaximumInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -972,8 +972,8 @@ template< typename Segments >
 void
 test_reduceSegmentsWithArgumentIf_MaximumInSegments()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
 
    const IndexType segmentsCount = 270;
@@ -1080,8 +1080,8 @@ template< typename Segments >
 void
 test_reduce_SumOfMaximums()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using ValueType = double;
 
    const IndexType segmentsCount = 270;
@@ -1151,8 +1151,8 @@ template< typename Segments >
 void
 test_reduce_ProductOfSums()
 {
-   using DeviceType = typename Segments::DeviceType;
-   using IndexType = typename Segments::IndexType;
+   using DeviceType = Segments::DeviceType;
+   using IndexType = Segments::IndexType;
    using ValueType = double;
 
    const IndexType segmentsCount = 10;  // Using smaller numbers to avoid overflow

@@ -6,7 +6,7 @@ constexpr int VECTOR_TEST_SIZE = 100;
 
 TYPED_TEST( VectorTest, constructors )
 {
-   using VectorType = typename TestFixture::VectorType;
+   using VectorType = TestFixture::VectorType;
    const int size = VECTOR_TEST_SIZE;
 
    VectorType empty_u;

@@ -17,19 +17,19 @@ constexpr int VECTOR_TEST_SIZE = 500;
 // error #3049-D: The enclosing parent function ("TestBody") for an extended __host__ __device__ lambda cannot have private or
 // protected access within its class
 template< typename VectorView >
-typename VectorView::RealType
+VectorView::RealType
 performEvaluateAndReduce( VectorView& u, VectorView& v, VectorView& w )
 {
-   using RealType = typename VectorView::RealType;
+   using RealType = VectorView::RealType;
 
    return evaluateAndReduce( w, u * v, std::plus<>{}, static_cast< RealType >( 0.0 ) );
 }
 
 TYPED_TEST( VectorTest, evaluateAndReduce )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using ViewType = typename TestFixture::ViewType;
-   using RealType = typename VectorType::RealType;
+   using VectorType = TestFixture::VectorType;
+   using ViewType = TestFixture::ViewType;
+   using RealType = VectorType::RealType;
    const int size = VECTOR_TEST_SIZE;
 
    VectorType _u( size );
@@ -55,28 +55,28 @@ TYPED_TEST( VectorTest, evaluateAndReduce )
 // error #3049-D: The enclosing parent function ("TestBody") for an extended __host__ __device__ lambda cannot have private or
 // protected access within its class
 template< typename VectorView >
-typename VectorView::RealType
+VectorView::RealType
 performAddAndReduce1( VectorView& u, VectorView& v, VectorView& w )
 {
-   using RealType = typename VectorView::RealType;
+   using RealType = VectorView::RealType;
 
    return addAndReduce( w, u * v, std::plus<>{}, static_cast< RealType >( 0.0 ) );
 }
 
 template< typename VectorView >
-typename VectorView::RealType
+VectorView::RealType
 performAddAndReduce2( VectorView& v, VectorView& w )
 {
-   using RealType = typename VectorView::RealType;
+   using RealType = VectorView::RealType;
 
    return addAndReduce( w, 5.0 * v, std::plus<>{}, static_cast< RealType >( 0.0 ) );
 }
 
 TYPED_TEST( VectorTest, addAndReduce )
 {
-   using VectorType = typename TestFixture::VectorType;
-   using ViewType = typename TestFixture::ViewType;
-   using RealType = typename VectorType::RealType;
+   using VectorType = TestFixture::VectorType;
+   using ViewType = TestFixture::ViewType;
+   using RealType = VectorType::RealType;
    const int size = VECTOR_TEST_SIZE;
 
    VectorType _u( size );

@@ -17,10 +17,10 @@ struct ReductionOperations< MultidiagonalMatrixView< Real, Device, Index, Organi
 : public ReductionOperationsBase< MultidiagonalMatrixView< Real, Device, Index, Organization > >
 {
    using MatrixView = MultidiagonalMatrixView< Real, Device, Index, Organization >;
-   using ConstMatrixView = typename MatrixView::ConstViewType;
-   using ValueType = typename MatrixView::RealType;
-   using DeviceType = typename MatrixView::DeviceType;
-   using IndexType = typename MatrixView::IndexType;
+   using ConstMatrixView = MatrixView::ConstViewType;
+   using ValueType = MatrixView::RealType;
+   using DeviceType = MatrixView::DeviceType;
+   using IndexType = MatrixView::IndexType;
 
    // TODO: `launchConfig` is accepted below only for consistency with the other matrix types and it is
    // not used. Most of it describes how threads are mapped to segments, but the rows of this matrix type

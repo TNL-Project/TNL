@@ -97,7 +97,7 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::operato
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
-typename SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::ViewType
+SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::ViewType
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::getView()
 {
    return {

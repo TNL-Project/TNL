@@ -15,42 +15,42 @@ DistributedVector< Real, Device, Index, Allocator >::DistributedVector(
 {}
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-typename DistributedVector< Real, Device, Index, Allocator >::LocalViewType
+DistributedVector< Real, Device, Index, Allocator >::LocalViewType
 DistributedVector< Real, Device, Index, Allocator >::getLocalView()
 {
    return BaseType::getLocalView();
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-typename DistributedVector< Real, Device, Index, Allocator >::ConstLocalViewType
+DistributedVector< Real, Device, Index, Allocator >::ConstLocalViewType
 DistributedVector< Real, Device, Index, Allocator >::getConstLocalView() const
 {
    return BaseType::getConstLocalView();
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-typename DistributedVector< Real, Device, Index, Allocator >::LocalViewType
+DistributedVector< Real, Device, Index, Allocator >::LocalViewType
 DistributedVector< Real, Device, Index, Allocator >::getLocalViewWithGhosts()
 {
    return BaseType::getLocalViewWithGhosts();
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-typename DistributedVector< Real, Device, Index, Allocator >::ConstLocalViewType
+DistributedVector< Real, Device, Index, Allocator >::ConstLocalViewType
 DistributedVector< Real, Device, Index, Allocator >::getConstLocalViewWithGhosts() const
 {
    return BaseType::getConstLocalViewWithGhosts();
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedVector< Value, Device, Index, Allocator >::ViewType
+DistributedVector< Value, Device, Index, Allocator >::ViewType
 DistributedVector< Value, Device, Index, Allocator >::getView()
 {
    return BaseType::getView();
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-typename DistributedVector< Value, Device, Index, Allocator >::ConstViewType
+DistributedVector< Value, Device, Index, Allocator >::ConstViewType
 DistributedVector< Value, Device, Index, Allocator >::getConstView() const
 {
    return BaseType::getConstView();

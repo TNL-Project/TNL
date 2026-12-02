@@ -51,7 +51,7 @@ struct CSRLightKernel
       typename Fetch,
       typename Reduction,
       typename ResultKeeper,
-      typename Value = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    [[deprecated( "Use TNL::Algorithms::Segments::reduceSegments instead" )]] void
    reduceSegments(
       const SegmentsView& segments,
@@ -67,7 +67,7 @@ struct CSRLightKernel
       typename Fetch,
       typename Reduction,
       typename ResultKeeper,
-      typename Value = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    [[deprecated( "Use TNL::Algorithms::Segments::reduceAllSegments instead" )]] void
    reduceAllSegments(
       const SegmentsView& segments,

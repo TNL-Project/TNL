@@ -60,7 +60,7 @@ ChunkedEllpackKernel< Index, Device >::reduceSegments(
    ResultKeeper& keeper,
    const Value& identity )
 {
-   using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+   using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
    if constexpr( std::is_same_v< DeviceType, Devices::Host > ) {
       for( IndexType segmentIdx = begin; segmentIdx < end; segmentIdx++ ) {
          const IndexType sliceIndex = segments.getSegmentToSliceMappingView()[ segmentIdx ];
@@ -110,7 +110,7 @@ ChunkedEllpackKernel< Index, Device >::reduceSegments(
       const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
       for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( cudaBlocks ); blockOffset += maxGridSize ) {
          launch_config.gridSize.x = Backend::getGridSize( cudaBlocks, blockOffset, maxGridSize );
-         using ConstSegmentsView = typename SegmentsView::ConstViewType;
+         using ConstSegmentsView = SegmentsView::ConstViewType;
          constexpr auto kernel = Segments::detail::
             reduceSegments_ChunkedEllpack< ConstSegmentsView, IndexType, Fetch, Reduction, ResultKeeper, Value >;
          Backend::launchKernelAsync(

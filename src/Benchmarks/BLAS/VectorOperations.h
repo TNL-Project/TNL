@@ -22,7 +22,7 @@ struct VectorOperations< Devices::Host >
    static void
    addVector( Vector1& y, const Vector2& x, const Scalar1 alpha, const Scalar2 thisMultiplicator = 1.0 )
    {
-      using Index = typename Vector1::IndexType;
+      using Index = Vector1::IndexType;
 
       TNL_ASSERT_GT( x.getSize(), 0, "Vector size must be positive." );
       TNL_ASSERT_EQ( x.getSize(), y.getSize(), "The vector sizes must be the same." );
@@ -53,7 +53,7 @@ struct VectorOperations< Devices::Host >
       const Scalar2 multiplicator2,
       const Scalar3 thisMultiplicator = 1.0 )
    {
-      using Index = typename Vector1::IndexType;
+      using Index = Vector1::IndexType;
 
       TNL_ASSERT_GT( v.getSize(), 0, "Vector size must be positive." );
       TNL_ASSERT_EQ( v.getSize(), v1.getSize(), "The vector sizes must be the same." );
@@ -85,8 +85,8 @@ struct VectorOperations< Devices::GPU >
       TNL_ASSERT_GT( _x.getSize(), 0, "Vector size must be positive." );
       TNL_ASSERT_EQ( _x.getSize(), _y.getSize(), "The vector sizes must be the same." );
 
-      using IndexType = typename Vector1::IndexType;
-      using RealType = typename Vector1::RealType;
+      using IndexType = Vector1::IndexType;
+      using RealType = Vector1::RealType;
 
       RealType* y = _y.getData();
       const RealType* x = _x.getData();
@@ -119,8 +119,8 @@ struct VectorOperations< Devices::GPU >
       TNL_ASSERT_EQ( _v.getSize(), _v1.getSize(), "The vector sizes must be the same." );
       TNL_ASSERT_EQ( _v.getSize(), _v2.getSize(), "The vector sizes must be the same." );
 
-      using IndexType = typename Vector1::IndexType;
-      using RealType = typename Vector1::RealType;
+      using IndexType = Vector1::IndexType;
+      using RealType = Vector1::RealType;
 
       RealType* v = _v.getData();
       const RealType* v1 = _v1.getData();

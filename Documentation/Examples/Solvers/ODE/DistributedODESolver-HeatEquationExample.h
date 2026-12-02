@@ -17,10 +17,10 @@ solveHeatEquation( const char* file_name )
 {
    //! [Types definition]
    using Vector = TNL::Containers::DistributedVector< Real, Device, Index >;
-   using VectorView = typename Vector::ViewType;
-   using LocalVectorView = typename Vector::LocalViewType;
-   using ConstLocalVectorView = typename Vector::ConstLocalViewType;
-   using LocalRangeType = typename Vector::LocalRangeType;
+   using VectorView = Vector::ViewType;
+   using LocalVectorView = Vector::LocalViewType;
+   using ConstLocalVectorView = Vector::ConstLocalViewType;
+   using LocalRangeType = Vector::LocalRangeType;
    using Synchronizer = TNL::Containers::DistributedArraySynchronizer< Vector >;
    using Method = TNL::Solvers::ODE::Methods::Euler< Real >;
    using ODESolver = TNL::Solvers::ODE::ODESolver< Method, Vector >;

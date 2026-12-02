@@ -41,9 +41,9 @@ struct ReductionOperations;
 template< typename Matrix >
 struct ReductionOperationsBase
 {
-   using IndexType = typename Matrix::IndexType;
-   using DeviceType = typename Matrix::DeviceType;
-   using ConstMatrixView = typename Matrix::ConstViewType;
+   using IndexType = Matrix::IndexType;
+   using DeviceType = Matrix::DeviceType;
+   using ConstMatrixView = Matrix::ConstViewType;
 
    template<
       typename IndexBegin,

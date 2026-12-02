@@ -25,19 +25,19 @@ class DistributedNDArrayView
 {
 public:
    //! \brief Type of the values stored in the array.
-   using ValueType = typename NDArrayView::ValueType;
+   using ValueType = NDArrayView::ValueType;
 
    //! \brief Type of the \ref TNL::Devices "device" used for running operations on the array.
-   using DeviceType = typename NDArrayView::DeviceType;
+   using DeviceType = NDArrayView::DeviceType;
 
    //! \brief Type of indices used for addressing the array elements.
-   using IndexType = typename NDArrayView::IndexType;
+   using IndexType = NDArrayView::IndexType;
 
    //! \brief Type of the underlying object which represents the sizes of the N-dimensional array.
-   using SizesHolderType = typename NDArrayView::SizesHolderType;
+   using SizesHolderType = NDArrayView::SizesHolderType;
 
    //! \brief Permutation that is applied to indices when accessing the array elements.
-   using PermutationType = typename NDArrayView::PermutationType;
+   using PermutationType = NDArrayView::PermutationType;
 
    //! \brief Type which represents the position of the first local element in
    //! the global N-dimensional array. It has all static sizes set to 0.
@@ -48,7 +48,7 @@ public:
 
    //! \brief Sequence of integers representing the overlaps in each dimension
    //! of a distributed N-dimensional array.
-   using OverlapsType = typename NDArrayView::OverlapsType;
+   using OverlapsType = NDArrayView::OverlapsType;
 
    //! \brief Compatible \ref DistributedNDArrayView type.
    using ViewType = DistributedNDArrayView< NDArrayView >;
@@ -60,7 +60,7 @@ public:
    using LocalViewType = NDArrayView;
 
    //! \brief Compatible constant \ref NDArrayView of the local array.
-   using ConstLocalViewType = typename NDArrayView::ConstViewType;
+   using ConstLocalViewType = NDArrayView::ConstViewType;
 
    //! \brief Constructs an empty array view with zero size.
    DistributedNDArrayView() = default;
@@ -125,7 +125,7 @@ public:
    //! \brief Re-binds (re-initializes) the array view to the given raw pointer
    //! and changes the indexer.
    void
-   bind( ValueType* data, typename LocalViewType::IndexerType indexer )
+   bind( ValueType* data, LocalViewType::IndexerType indexer )
    {
       localView.bind( data, indexer );
    }
@@ -445,8 +445,7 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forAll( Func f, const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
-      const
+   forAll( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
       dispatch( localBegins, localEnds, launch_configuration, f );
@@ -463,9 +462,8 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forInterior(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forInterior( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
+      const
    {
       // add static sizes
       using Begins = LocalBeginsHolder< SizesHolderType, 1 >;
@@ -475,7 +473,7 @@ public:
       detail::SetSizesMaxHelper< Begins, LocalBeginsType >::max( begins, localBegins );
 
       // subtract static sizes
-      using Ends = typename detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
+      using Ends = detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
       // subtract dynamic sizes
       Ends ends;
       detail::SetSizesSubtractHelper< 1, Ends, SizesHolderType, OverlapsType >::subtract( ends, globalSizes, getOverlaps() );
@@ -499,7 +497,7 @@ public:
       const Begins& begins,
       const Ends& ends,
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // TODO: assert "localBegins <= begins <= localEnds", "localBegins <= ends <= localEnds"
       detail::ExecutorDispatcher< PermutationType, Device2 > dispatch;
@@ -517,9 +515,8 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forBoundary(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forBoundary( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} )
+      const
    {
       // add static sizes
       using SkipBegins = LocalBeginsHolder< SizesHolderType, 1 >;
@@ -530,7 +527,7 @@ public:
       detail::SetSizesMaxHelper< SkipBegins, LocalBeginsType >::max( skipBegins, localBegins );
 
       // subtract static sizes
-      using SkipEnds = typename detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
+      using SkipEnds = detail::SubtractedSizesHolder< SizesHolderType, 1 >::type;
       // subtract dynamic sizes
       SkipEnds skipEnds;
       detail::SetSizesSubtractHelper< 1, SkipEnds, SizesHolderType, OverlapsType >::subtract(
@@ -555,7 +552,7 @@ public:
       const SkipBegins& skipBegins,
       const SkipEnds& skipEnds,
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // TODO: assert "localBegins <= skipBegins <= localEnds", "localBegins <= skipEnds <= localEnds"
       detail::BoundaryExecutorDispatcher< PermutationType, Device2 > dispatch;
@@ -575,7 +572,7 @@ public:
    void
    forLocalInterior(
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // add overlaps to dynamic sizes
       LocalBeginsType begins;
@@ -604,7 +601,7 @@ public:
    void
    forLocalBoundary(
       Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+      const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // add overlaps to dynamic sizes
       LocalBeginsType skipBegins;
@@ -632,9 +629,7 @@ public:
     */
    template< typename Device2 = DeviceType, typename Func >
    void
-   forGhosts(
-      Func f,
-      const typename Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
+   forGhosts( Func f, const Device2::LaunchConfiguration& launch_configuration = typename Device2::LaunchConfiguration{} ) const
    {
       // subtract overlaps from dynamic sizes
       LocalBeginsType begins;

@@ -8,12 +8,12 @@
 namespace TNL::Graphs {
 
 template< typename Graph >
-[[nodiscard]] typename Graph::ValueType
+[[nodiscard]] Graph::ValueType
 getTotalWeight( const Graph& graph )
 {
-   using ValueType = typename Graph::ValueType;
-   using DeviceType = typename Graph::DeviceType;
-   using IndexType = typename Graph::IndexType;
+   using ValueType = Graph::ValueType;
+   using DeviceType = Graph::DeviceType;
+   using IndexType = Graph::IndexType;
 
    auto values_view = graph.getAdjacencyMatrix().getValues().getConstView();
    auto column_indexes_view = graph.getAdjacencyMatrix().getColumnIndexes().getConstView();

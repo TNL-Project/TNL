@@ -9,7 +9,7 @@ namespace TNL::Meshes {
 
 template< typename MeshConfig, typename Device, typename Topology >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityCircumradius( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topology >& entity )
 {
    return std::numeric_limits< typename MeshConfig::RealType >::quiet_NaN();
@@ -17,18 +17,18 @@ getEntityCircumradius( const Mesh< MeshConfig, Device >& mesh, const MeshEntity<
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityCircumradius(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Edge >& entity )
 {
-   using Real = typename MeshConfig::RealType;
+   using Real = MeshConfig::RealType;
    return Real( 0.5 ) * getEntityMeasure( mesh, entity );
 }
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityCircumradius(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Triangle >& entity )
@@ -48,7 +48,7 @@ getEntityCircumradius(
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityCircumradius(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Tetrahedron >& entity )

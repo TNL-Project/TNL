@@ -66,8 +66,7 @@ compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction )
  */
 template< typename BeginIndex, typename EndIndex, typename MarksFunction, typename OutputVector >
 auto
-compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction, OutputVector& outputVector ) ->
-   typename OutputVector::IndexType
+compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction, OutputVector& outputVector ) -> OutputVector::IndexType
 {
    return detail::compress( begin, end, std::forward< MarksFunction >( marksFunction ), outputVector );
 }
@@ -97,9 +96,9 @@ compress( BeginIndex begin, EndIndex end, MarksFunction&& marksFunction, OutputV
 template<
    typename MarksVector,
    typename OutputVector = MarksVector,
-   typename BeginIndex = typename OutputVector::IndexType,
+   typename BeginIndex = OutputVector::IndexType,
    typename EndIndex = BeginIndex,
-   typename std::enable_if_t<
+   std::enable_if_t<
       IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex >,
       bool > = true >
 OutputVector
@@ -138,12 +137,12 @@ compress( const MarksVector& marksVector, BeginIndex begin = 0, EndIndex end = 0
 template<
    typename MarksVector,
    typename OutputVector = MarksVector,
-   typename BeginIndex = typename OutputVector::IndexType,
+   typename BeginIndex = OutputVector::IndexType,
    typename EndIndex = BeginIndex,
-   typename std::enable_if_t< IsArrayType< MarksVector >::value, bool > = true >
+   std::enable_if_t< IsArrayType< MarksVector >::value, bool > = true >
 auto
-compress( const MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin = 0, EndIndex end = 0 ) ->
-   typename OutputVector::IndexType
+compress( const MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin = 0, EndIndex end = 0 )
+   -> OutputVector::IndexType
 {
    MarksVector aux( marksVector );
    return detail::compressVector( aux, outputVector, begin, end );
@@ -174,9 +173,9 @@ compress( const MarksVector& marksVector, OutputVector& outputVector, BeginIndex
 template<
    typename MarksVector,
    typename OutputVector = MarksVector,
-   typename BeginIndex = typename OutputVector::IndexType,
+   typename BeginIndex = OutputVector::IndexType,
    typename EndIndex = BeginIndex,
-   typename std::enable_if_t<
+   std::enable_if_t<
       IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex >,
       bool > = true >
 OutputVector
@@ -214,14 +213,14 @@ compressFast( MarksVector& marksVector, BeginIndex begin = 0, EndIndex end = 0 )
 template<
    typename MarksVector,
    typename OutputVector = MarksVector,
-   typename BeginIndex = typename OutputVector::IndexType,
+   typename BeginIndex = OutputVector::IndexType,
    typename EndIndex = BeginIndex,
-   typename std::enable_if_t<
+   std::enable_if_t<
       IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex >,
       bool > = true >
 auto
-compressFast( MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin = 0, EndIndex end = 0 ) ->
-   typename OutputVector::IndexType
+compressFast( MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin = 0, EndIndex end = 0 )
+   -> OutputVector::IndexType
 {
    return detail::compressVector( marksVector, outputVector, begin, end );
 }

@@ -42,7 +42,7 @@ SOR< Matrix >::setOmega( const RealType& omega )
 }
 
 template< typename Matrix >
-const typename SOR< Matrix >::RealType&
+const SOR< Matrix >::RealType&
 SOR< Matrix >::getOmega() const
 {
    return this->omega;

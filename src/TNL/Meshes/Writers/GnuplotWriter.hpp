@@ -26,8 +26,8 @@ template< typename Array >
 void
 GnuplotWriter< Mesh >::writePointData( const Mesh& mesh, const Array& array, const std::string& name, int numberOfComponents )
 {
-   using RealType = typename Mesh::RealType;
-   using IndexType = typename Array::IndexType;
+   using RealType = Mesh::RealType;
+   using IndexType = Array::IndexType;
    IndexType pointsCount = mesh.template getEntitiesCount< 0 >();
    if( array.getSize() / numberOfComponents != typename Array::IndexType( pointsCount ) )
       throw std::length_error(
@@ -53,8 +53,8 @@ template< typename Array >
 void
 GnuplotWriter< Mesh >::writeCellData( const Mesh& mesh, const Array& array, const std::string& name, int numberOfComponents )
 {
-   using RealType = typename Mesh::RealType;
-   using IndexType = typename Array::IndexType;
+   using RealType = Mesh::RealType;
+   using IndexType = Array::IndexType;
    IndexType cellsCount = mesh.template getEntitiesCount< Mesh::getMeshDimension() >();
    if( array.getSize() / numberOfComponents != typename Array::IndexType( cellsCount ) )
       throw std::length_error(

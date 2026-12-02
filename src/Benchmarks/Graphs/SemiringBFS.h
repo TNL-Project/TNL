@@ -16,8 +16,8 @@ template< typename Graph, typename Vector >
 void
 semiringBFS( const Graph& graph, typename Graph::IndexType start, Vector& distances )
 {
-   using Real = typename Graph::ValueType;
-   using Index = typename Graph::IndexType;
+   using Real = Graph::ValueType;
+   using Index = Graph::IndexType;
    const Index n = graph.getVertexCount();
    typename Graph::AdjacencyMatrixType transposedAdjacencyMatrix;
    transposedAdjacencyMatrix.getTransposition( graph.getAdjacencyMatrix() );

@@ -52,9 +52,9 @@ TYPED_TEST_SUITE( ODESolverTest, DofVectorTypes );
 
 TYPED_TEST( ODESolverTest, LinearFunctionTest )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
+   using DofContainerType = TestFixture::DofContainerType;
    using SolverType = ODETestSolver< DofContainerType >;
-   using Real = typename DofContainerType::RealType;
+   using Real = DofContainerType::RealType;
 
    const Real final_time = 10.0;
    SolverType solver;
@@ -79,9 +79,9 @@ TYPED_TEST( ODESolverTest, LinearFunctionTest )
 
 TYPED_TEST( ODESolverTest, LinearFunctionTest_iterate )
 {
-   using DofContainerType = typename TestFixture::DofContainerType;
+   using DofContainerType = TestFixture::DofContainerType;
    using SolverType = ODETestSolver< DofContainerType >;
-   using Real = typename DofContainerType::RealType;
+   using Real = DofContainerType::RealType;
 
    const Real final_time = 10.0;
    SolverType solver;

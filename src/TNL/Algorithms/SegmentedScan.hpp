@@ -15,13 +15,13 @@ void
 SegmentedScan< Devices::Sequential, Type >::perform(
    Vector& v,
    Flags& flags,
-   typename Vector::IndexType begin,
-   typename Vector::IndexType end,
+   Vector::IndexType begin,
+   Vector::IndexType end,
    const Reduction& reduction,
-   typename Vector::ValueType identity )
+   Vector::ValueType identity )
 {
-   using ValueType = typename Vector::ValueType;
-   using IndexType = typename Vector::IndexType;
+   using ValueType = Vector::ValueType;
+   using IndexType = Vector::IndexType;
 
    if( Type == detail::ScanType::Inclusive ) {
       for( IndexType i = begin + 1; i < end; i++ )
@@ -48,10 +48,10 @@ void
 SegmentedScan< Devices::Host, Type >::perform(
    Vector& v,
    Flags& flags,
-   typename Vector::IndexType begin,
-   typename Vector::IndexType end,
+   Vector::IndexType begin,
+   Vector::IndexType end,
    const Reduction& reduction,
-   typename Vector::ValueType identity )
+   Vector::ValueType identity )
 {
 #ifdef HAVE_OPENMP
    // TODO: parallelize with OpenMP
@@ -67,10 +67,10 @@ void
 SegmentedScan< Devices::Cuda, Type >::perform(
    Vector& v,
    Flags& flags,
-   typename Vector::IndexType begin,
-   typename Vector::IndexType end,
+   Vector::IndexType begin,
+   Vector::IndexType end,
    const Reduction& reduction,
-   typename Vector::ValueType identity )
+   Vector::ValueType identity )
 {
    throw Exceptions::NotImplementedError( "Segmented scan (prefix sum) is not implemented for CUDA." );
 }

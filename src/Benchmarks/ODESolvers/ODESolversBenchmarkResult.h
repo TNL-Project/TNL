@@ -10,24 +10,24 @@ namespace TNL::Benchmarks {
 template< typename Solver, bool isStatic = Solver::isStatic() >
 struct SolverElementType
 {
-   using type = typename Solver::ValueType;
+   using type = Solver::ValueType;
 };
 
 template< typename Solver >
 struct SolverElementType< Solver, true >
 {
-   using type = typename Solver::VectorType;
+   using type = Solver::VectorType;
 };
 
 template< typename Solver, typename Device, typename Index >
 struct ODESolversBenchmarkResult : public BenchmarkResult
 {
    using SolverType = Solver;
-   using RealType = typename SolverType::RealType;
-   using ValueType = typename SolverType::ValueType;
+   using RealType = SolverType::RealType;
+   using ValueType = SolverType::ValueType;
    using DeviceType = Device;
    using IndexType = Index;
-   using ElementType = typename SolverElementType< SolverType >::type;
+   using ElementType = SolverElementType< SolverType >::type;
    using BenchmarkVector = Containers::Vector< ElementType, DeviceType, IndexType >;
 
    ODESolversBenchmarkResult( const RealType& exactSolution, const SolverType& solver, const BenchmarkVector& benchmarkResult )

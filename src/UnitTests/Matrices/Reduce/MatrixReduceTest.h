@@ -19,9 +19,9 @@ template< typename MatrixType >
 void
 test_reduceRows()
 {
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
 
    /*
     * Sets up the following 5x5 matrix:
@@ -148,9 +148,9 @@ template< typename MatrixType >
 void
 test_reduceRowsIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
 
    /*
     * Sets up the following 5x5 matrix:
@@ -287,9 +287,9 @@ template< typename MatrixType >
 void
 test_reduceRowsWithArgument()
 {
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
 
    /*
     * Sets up the following 5x5 matrix:
@@ -468,9 +468,9 @@ template< typename MatrixType >
 void
 test_reduceRowsWithArgumentIf()
 {
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
 
    /*
     * Sets up the following 5x5 matrix:
@@ -686,9 +686,9 @@ template< typename MatrixType >
 void
 test_reduceRowsWithRowIndexes()
 {
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
    using RealVector = TNL::Containers::Vector< RealType, DeviceType, IndexType >;
    using IndexVector = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
 

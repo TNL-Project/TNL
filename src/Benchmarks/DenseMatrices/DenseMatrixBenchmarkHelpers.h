@@ -73,8 +73,8 @@ template< typename Matrix >
 void
 fillGpuMatrix( Matrix& matrix, bool linearFill, typename Matrix::RealType baseValue )
 {
-   using Real = typename Matrix::RealType;
-   using Index = typename Matrix::IndexType;
+   using Real = Matrix::RealType;
+   using Index = Matrix::IndexType;
    auto view = matrix.getView();
    const Index rows = matrix.getRows();
    const Index cols = matrix.getColumns();

@@ -99,7 +99,7 @@ void
 Copy< Devices::Cuda >::copy( DestinationElement* destination, Index destinationSize, SourceIterator begin, SourceIterator end )
 {
    TNL_ASSERT_GE( destinationSize, (Index) 0, "Array size must be non-negative." );
-   using BaseType = typename std::remove_cv_t< DestinationElement >;
+   using BaseType = std::remove_cv_t< DestinationElement >;
    std::size_t copied_elements = 0;
    auto fill = [ & ]( std::size_t offset, BaseType* buffer, std::size_t buffer_size )
    {

@@ -19,7 +19,7 @@
 
 namespace TNL::Graphs::Algorithms {
 
-template< typename Graph, typename Vector, typename Index = typename Graph::IndexType >
+template< typename Graph, typename Vector, typename Index = Graph::IndexType >
 void
 parallelSingleSourceShortestPath(
    const Graph& graph,
@@ -27,8 +27,8 @@ parallelSingleSourceShortestPath(
    Vector& distances,
    TNL::Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using Real = typename Graph::ValueType;
-   using Device = typename Graph::DeviceType;
+   using Real = Graph::ValueType;
+   using Device = Graph::DeviceType;
    const Index n = graph.getVertexCount();
    distances.setSize( n );
 
@@ -129,8 +129,8 @@ singleSourceShortestPath(
    static_assert(
       ! Graph::AdjacencyMatrixType::MatrixType::isSymmetric(), "SSSP requires general adjacency matrix, not symmetric." );
 
-   using Real = typename Graph::ValueType;
-   using Device = typename Graph::DeviceType;
+   using Real = Graph::ValueType;
+   using Device = Graph::DeviceType;
 
    if( graph.getVertexCount() == 0 )
       return;

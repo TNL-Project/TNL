@@ -63,8 +63,8 @@ struct CUBRadixSort
    static void
    sort( Array& array )
    {
-      using Value = typename Array::ValueType;
-      using Device = typename Array::DeviceType;
+      using Value = Array::ValueType;
+      using Device = Array::DeviceType;
       static_assert( std::is_arithmetic_v< Value >, "CUBRadixSort: unsupported value type" );
       static_assert( std::is_same_v< Device, Devices::GPU >, "CUBRadixSort: unsupported device type" );
 

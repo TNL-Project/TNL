@@ -38,7 +38,7 @@ bool
 performBenchmark( TNL::Benchmarks::Benchmark& benchmark, const TNL::Config::ParameterContainer& parameters )
 {
    using TestArrayType = MemoryAccessBenchmarkTestArray< ElementSize >;
-   using ElementType = typename TestArrayType::ElementType;
+   using ElementType = TestArrayType::ElementType;
 
    auto access_type = parameters.getParameter< TNL::String >( "access-type" );
    auto test_type = parameters.getParameter< TNL::String >( "test-type" );

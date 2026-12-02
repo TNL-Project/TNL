@@ -47,8 +47,8 @@ template<
    typename MatrixType = GeneralMatrix,
    template< typename Device_, typename Index_, typename IndexAllocator_ > class Segments = Algorithms::Segments::CSR,
    typename ComputeReal = std::conditional_t< std::is_same_v< Real, bool >, Index, Real >,
-   typename RealAllocator = typename Allocators::Default< Device >::template Allocator< Real >,
-   typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index > >
+   typename RealAllocator = Allocators::Default< Device >::template Allocator< Real >,
+   typename IndexAllocator = Allocators::Default< Device >::template Allocator< Index > >
 class SparseMatrix : public SparseMatrixBase<
                         Real,
                         Device,
@@ -96,7 +96,7 @@ public:
     * \brief Templated view type of segments, i.e. sparse matrix format.
     */
    template< typename Device_, typename Index_ >
-   using SegmentsViewTemplate = typename Segments< Device_, Index_, IndexAllocator >::ViewType;
+   using SegmentsViewTemplate = Segments< Device_, Index_, IndexAllocator >::ViewType;
 
    /**
     * \brief The allocator for matrix elements values.
@@ -148,8 +148,8 @@ public:
       typename _MatrixType = MatrixType,
       template< typename, typename, typename > class _Segments = SegmentsTemplate,
       typename _ComputeReal = ComputeReal,
-      typename _RealAllocator = typename Allocators::Default< _Device >::template Allocator< _Real >,
-      typename _IndexAllocator = typename Allocators::Default< _Device >::template Allocator< _Index > >
+      typename _RealAllocator = Allocators::Default< _Device >::template Allocator< _Real >,
+      typename _IndexAllocator = Allocators::Default< _Device >::template Allocator< _Index > >
    using Self = SparseMatrix< _Real, _Device, _Index, _MatrixType, _Segments, _ComputeReal, _RealAllocator, _IndexAllocator >;
 
    /**

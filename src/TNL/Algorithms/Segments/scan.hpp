@@ -14,7 +14,7 @@ __cuda_callable__
 void
 inclusiveScanSegment( SegmentView& segment, Fetch&& fetch, Reduce&& reduce, Write&& write )
 {
-   using IndexType = typename SegmentView::IndexType;
+   using IndexType = SegmentView::IndexType;
    using ValueType = decltype( fetch( std::declval< IndexType >(), std::declval< IndexType >(), std::declval< IndexType >() ) );
 
    if( segment.getSize() == 0 )
@@ -37,7 +37,7 @@ __cuda_callable__
 void
 exclusiveScanSegment( SegmentView& segment, Fetch&& fetch, Reduce&& reduce, Write&& write )
 {
-   using IndexType = typename SegmentView::IndexType;
+   using IndexType = SegmentView::IndexType;
    using ValueType = decltype( fetch( std::declval< IndexType >(), std::declval< IndexType >(), std::declval< IndexType >() ) );
 
    if( segment.getSize() == 0 )
@@ -103,7 +103,7 @@ inclusiveScanSegments(
    Write&& write,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
 
    forSegments(
       segments,
@@ -128,7 +128,7 @@ exclusiveScanSegments(
    Write&& write,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
 
    forSegments(
       segments,
@@ -152,7 +152,7 @@ inclusiveScanSegments(
    Write&& write,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
 
    forSegments(
       segments,
@@ -175,7 +175,7 @@ exclusiveScanSegments(
    Write&& write,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
 
    forSegments(
       segments,
@@ -250,7 +250,7 @@ inclusiveScanSegmentsIf(
    Write&& write,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
 
    forSegmentsIf(
       segments,
@@ -285,7 +285,7 @@ exclusiveScanSegmentsIf(
    Write&& write,
    LaunchConfiguration launchConfig )
 {
-   using SegmentView = typename Segments::SegmentViewType;
+   using SegmentView = Segments::SegmentViewType;
 
    forSegmentsIf(
       segments,

@@ -47,7 +47,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getMesh() const
 
 template< typename MeshConfig, typename Device, typename EntityTopology >
 __cuda_callable__
-typename Mesh< MeshConfig, Device >::GlobalIndexType
+Mesh< MeshConfig, Device >::GlobalIndexType
 MeshEntity< MeshConfig, Device, EntityTopology >::getIndex() const
 {
    return index;
@@ -55,7 +55,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getIndex() const
 
 template< typename MeshConfig, typename Device, typename EntityTopology >
 __cuda_callable__
-typename MeshEntity< MeshConfig, Device, EntityTopology >::PointType
+MeshEntity< MeshConfig, Device, EntityTopology >::PointType
 MeshEntity< MeshConfig, Device, EntityTopology >::getPoint() const
 {
    static_assert( getEntityDimension() == 0, "getPoint() can be used only on vertices" );
@@ -65,7 +65,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getPoint() const
 template< typename MeshConfig, typename Device, typename EntityTopology >
 template< int Subdimension >
 __cuda_callable__
-typename MeshEntity< MeshConfig, Device, EntityTopology >::LocalIndexType
+MeshEntity< MeshConfig, Device, EntityTopology >::LocalIndexType
 MeshEntity< MeshConfig, Device, EntityTopology >::getSubentitiesCount() const
 {
    TNL_ASSERT_TRUE( meshPointer, "meshPointer was not set" );
@@ -75,7 +75,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getSubentitiesCount() const
 template< typename MeshConfig, typename Device, typename EntityTopology >
 template< int Subdimension >
 __cuda_callable__
-typename MeshEntity< MeshConfig, Device, EntityTopology >::GlobalIndexType
+MeshEntity< MeshConfig, Device, EntityTopology >::GlobalIndexType
 MeshEntity< MeshConfig, Device, EntityTopology >::getSubentityIndex( LocalIndexType localIndex ) const
 {
    TNL_ASSERT_TRUE( meshPointer, "meshPointer was not set" );
@@ -85,7 +85,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getSubentityIndex( LocalIndexT
 template< typename MeshConfig, typename Device, typename EntityTopology >
 template< int Superdimension >
 __cuda_callable__
-typename MeshEntity< MeshConfig, Device, EntityTopology >::LocalIndexType
+MeshEntity< MeshConfig, Device, EntityTopology >::LocalIndexType
 MeshEntity< MeshConfig, Device, EntityTopology >::getSuperentitiesCount() const
 {
    TNL_ASSERT_TRUE( meshPointer, "meshPointer was not set" );
@@ -95,7 +95,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getSuperentitiesCount() const
 template< typename MeshConfig, typename Device, typename EntityTopology >
 template< int Superdimension >
 __cuda_callable__
-typename MeshEntity< MeshConfig, Device, EntityTopology >::GlobalIndexType
+MeshEntity< MeshConfig, Device, EntityTopology >::GlobalIndexType
 MeshEntity< MeshConfig, Device, EntityTopology >::getSuperentityIndex( LocalIndexType localIndex ) const
 {
    TNL_ASSERT_TRUE( meshPointer, "meshPointer was not set" );
@@ -104,7 +104,7 @@ MeshEntity< MeshConfig, Device, EntityTopology >::getSuperentityIndex( LocalInde
 
 template< typename MeshConfig, typename Device, typename EntityTopology >
 __cuda_callable__
-typename MeshEntity< MeshConfig, Device, EntityTopology >::TagType
+MeshEntity< MeshConfig, Device, EntityTopology >::TagType
 MeshEntity< MeshConfig, Device, EntityTopology >::getTag() const
 {
    TNL_ASSERT_TRUE( meshPointer, "meshPointer was not set" );

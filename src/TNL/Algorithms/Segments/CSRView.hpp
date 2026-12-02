@@ -9,7 +9,7 @@ namespace TNL::Algorithms::Segments {
 
 template< typename Device, typename Index >
 __cuda_callable__
-CSRView< Device, Index >::CSRView( typename Base::OffsetsView offsets )
+CSRView< Device, Index >::CSRView( Base::OffsetsView offsets )
 : Base( std::move( offsets ) )
 {}
 
@@ -37,7 +37,7 @@ CSRView< Device, Index >::load( File& file )
 
 template< typename Device, typename Index >
 __cuda_callable__
-typename CSRView< Device, Index >::ViewType
+CSRView< Device, Index >::ViewType
 CSRView< Device, Index >::getView()
 {
    return { this->offsets };

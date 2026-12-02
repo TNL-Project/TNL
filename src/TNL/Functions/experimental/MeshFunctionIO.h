@@ -77,7 +77,7 @@ readDistributedMeshFunction(
    reader->detectMesh();
 
    // load the mesh if it was not loaded yet
-   using MeshType = typename MeshFunction::MeshType;
+   using MeshType = MeshFunction::MeshType;
    using DistributedMeshType = Meshes::DistributedMeshes::DistributedMesh< MeshType >;
    if( distributedMesh == DistributedMeshType{} ) {
       if( reader->getMeshType() == "Meshes::DistributedMesh" )

@@ -20,33 +20,33 @@ template< typename Matrix >
 class SOR : public LinearSolver< Matrix >
 {
    using Base = LinearSolver< Matrix >;
-   using VectorType = typename Traits< Matrix >::VectorType;
+   using VectorType = Traits< Matrix >::VectorType;
 
 public:
    /**
     * \brief Floating point type used for computations.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    /**
     * \brief Device where the solver will run on and auxiliary data will alloacted on.
     */
-   using DeviceType = typename Base::DeviceType;
+   using DeviceType = Base::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Base::IndexType;
+   using IndexType = Base::IndexType;
 
    /**
     * \brief Type for vector view.
     */
-   using VectorViewType = typename Base::VectorViewType;
+   using VectorViewType = Base::VectorViewType;
 
    /**
     * \brief Type for constant vector view.
     */
-   using ConstVectorViewType = typename Base::ConstVectorViewType;
+   using ConstVectorViewType = Base::ConstVectorViewType;
 
    /**
     * \brief This is method defines configuration entries for setup of the linear iterative solver.

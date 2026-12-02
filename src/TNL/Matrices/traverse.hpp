@@ -47,7 +47,7 @@ template< typename Matrix, typename Function >
 void
 forAllElements( Matrix& matrix, Function&& function, Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    auto matrix_view = matrix.getView();
    detail::TraversingOperations< typename Matrix::ViewType >::forElements(
       matrix_view, static_cast< IndexType >( 0 ), matrix.getRows(), std::forward< Function >( function ), launchConfig );
@@ -57,7 +57,7 @@ template< typename Matrix, typename Function >
 void
 forAllElements( const Matrix& matrix, Function&& function, Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    detail::TraversingOperations< typename Matrix::ConstViewType >::forElements(
       matrix.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -106,7 +106,7 @@ forElements(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    auto matrix_view = matrix.getView();
    detail::TraversingOperations< typename Matrix::ViewType >::forElements(
       matrix_view,
@@ -126,7 +126,7 @@ forElements(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    detail::TraversingOperations< typename Matrix::ConstViewType >::forElements(
       matrix.getConstView(),
       rowIndexes,
@@ -184,7 +184,7 @@ forAllElementsIf(
    Function&& function,
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    auto matrix_view = matrix.getView();
    detail::TraversingOperations< typename Matrix::ViewType >::forElementsIf(
       matrix_view,
@@ -203,7 +203,7 @@ forAllElementsIf(
    Function&& function,
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    detail::TraversingOperations< typename Matrix::ConstViewType >::forElementsIf(
       matrix.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -284,7 +284,7 @@ forElementsIf(
    forElementsIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Function >( function ),
@@ -303,7 +303,7 @@ forElementsIf(
    forElementsIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Function >( function ),
@@ -347,7 +347,7 @@ template< typename Matrix, typename Function >
 void
 forAllRows( Matrix& matrix, Function&& function, Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    auto matrix_view = matrix.getView();
    forRows( matrix_view, static_cast< IndexType >( 0 ), matrix.getRows(), std::forward< Function >( function ), launchConfig );
 }
@@ -356,7 +356,7 @@ template< typename Matrix, typename Function >
 void
 forAllRows( const Matrix& matrix, Function&& function, Algorithms::Segments::LaunchConfiguration launchConfig )
 {
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    forRows(
       matrix.getConstView(),
       static_cast< IndexType >( 0 ),
@@ -401,7 +401,7 @@ void
 forRows( Matrix& matrix, const Array& rowIndexes, Function&& function, Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    auto matrix_view = matrix.getView();
    forRows(
       matrix_view,
@@ -421,7 +421,7 @@ forRows(
    Algorithms::Segments::LaunchConfiguration launchConfig )
 {
    detail::checkRowIndexesDevice< typename Matrix::DeviceType, Array >();
-   using IndexType = typename Matrix::IndexType;
+   using IndexType = Matrix::IndexType;
    forRows(
       matrix,
       rowIndexes,
@@ -481,7 +481,7 @@ forAllRowsIf(
 {
    forRowsIf(
       matrix,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       matrix.getRows(),
       std::forward< Condition >( condition ),
       std::forward< Function >( function ),
@@ -498,7 +498,7 @@ forAllRowsIf(
 {
    forRowsIf(
       matrix,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       matrix.getRows(),
       std::forward< Condition >( condition ),
       std::forward< Function >( function ),
@@ -576,7 +576,7 @@ forRowsIf(
    forRowsIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Function >( function ),
@@ -595,7 +595,7 @@ forRowsIf(
    forRowsIf(
       matrix,
       rowIndexes,
-      static_cast< typename Matrix::IndexType >( 0 ),
+      static_cast< Matrix::IndexType >( 0 ),
       rowIndexes.getSize(),
       std::forward< Condition >( condition ),
       std::forward< Function >( function ),

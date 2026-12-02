@@ -25,8 +25,8 @@ MultiplicationKernel3(
    const typename ResultMatrix::IndexType gridIdx_y )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using IndexType = typename ResultMatrix::IndexType;
-   using RealType = typename ResultMatrix::RealType;
+   using IndexType = ResultMatrix::IndexType;
+   using RealType = ResultMatrix::RealType;
 
    __shared__ RealType tileA[ tileDim ][ tileDim ];
    __shared__ RealType tileB[ tileDim ][ tileDim ];

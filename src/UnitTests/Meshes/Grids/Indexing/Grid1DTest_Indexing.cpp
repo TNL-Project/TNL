@@ -19,7 +19,7 @@ TYPED_TEST_SUITE( GridTestSuite, Implementations );
 
 TYPED_TEST( GridTestSuite, TestGetEntityFromIndex_0D_Entity )
 {
-   using GridType = typename TestFixture::GridType;
+   using GridType = TestFixture::GridType;
 
    GridType grid;
 
@@ -28,7 +28,7 @@ TYPED_TEST( GridTestSuite, TestGetEntityFromIndex_0D_Entity )
 
 TYPED_TEST( GridTestSuite, TestGetEntityFromIndex_1D_Entity )
 {
-   using GridType = typename TestFixture::GridType;
+   using GridType = TestFixture::GridType;
 
    GridType grid;
 

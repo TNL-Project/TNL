@@ -175,7 +175,7 @@ void
 createSides( const Block< 3, idx >& block, OutputIterator output )
 {
    // each block has 6 sides, we need 8 points to define them
-   using idx3d = typename Block< 3, idx >::CoordinatesType;
+   using idx3d = Block< 3, idx >::CoordinatesType;
    const idx3d point_bbb = block.begin;
    const idx3d point_eeb( block.end.x(), block.end.y(), block.begin.z() );
    const idx3d point_ebe( block.end.x(), block.begin.y(), block.end.z() );

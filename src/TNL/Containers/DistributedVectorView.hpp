@@ -8,42 +8,42 @@
 namespace TNL::Containers {
 
 template< typename Real, typename Device, typename Index >
-typename DistributedVectorView< Real, Device, Index >::LocalViewType
+DistributedVectorView< Real, Device, Index >::LocalViewType
 DistributedVectorView< Real, Device, Index >::getLocalView()
 {
    return BaseType::getLocalView();
 }
 
 template< typename Real, typename Device, typename Index >
-typename DistributedVectorView< Real, Device, Index >::ConstLocalViewType
+DistributedVectorView< Real, Device, Index >::ConstLocalViewType
 DistributedVectorView< Real, Device, Index >::getConstLocalView() const
 {
    return BaseType::getConstLocalView();
 }
 
 template< typename Real, typename Device, typename Index >
-typename DistributedVectorView< Real, Device, Index >::LocalViewType
+DistributedVectorView< Real, Device, Index >::LocalViewType
 DistributedVectorView< Real, Device, Index >::getLocalViewWithGhosts()
 {
    return BaseType::getLocalViewWithGhosts();
 }
 
 template< typename Real, typename Device, typename Index >
-typename DistributedVectorView< Real, Device, Index >::ConstLocalViewType
+DistributedVectorView< Real, Device, Index >::ConstLocalViewType
 DistributedVectorView< Real, Device, Index >::getConstLocalViewWithGhosts() const
 {
    return BaseType::getConstLocalViewWithGhosts();
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedVectorView< Value, Device, Index >::ViewType
+DistributedVectorView< Value, Device, Index >::ViewType
 DistributedVectorView< Value, Device, Index >::getView()
 {
    return *this;
 }
 
 template< typename Value, typename Device, typename Index >
-typename DistributedVectorView< Value, Device, Index >::ConstViewType
+DistributedVectorView< Value, Device, Index >::ConstViewType
 DistributedVectorView< Value, Device, Index >::getConstView() const
 {
    return *this;

@@ -74,7 +74,7 @@ public:
 
    using VectorType = Vector;
 
-   using ValueType = typename VectorType::ValueType;
+   using ValueType = VectorType::ValueType;
 
    /**
     * \brief Type for indexing.
@@ -264,17 +264,17 @@ public:
     */
    using RealType = GetValueType_t< Vector >;
 
-   using ValueType = typename Vector::ValueType;
+   using ValueType = Vector::ValueType;
 
    /**
     * \brief Device where the solver is supposed to be executed.
     */
-   using DeviceType = typename Vector::DeviceType;
+   using DeviceType = Vector::DeviceType;
 
    /**
     * \brief Type for indexing.
     */
-   using IndexType = typename Vector::IndexType;
+   using IndexType = Vector::IndexType;
 
    /**
     * \brief Type of unknown variable \f$ \vec x \f$.

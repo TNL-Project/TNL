@@ -52,7 +52,7 @@ GPUScanKernelUniformShift(
    // update the output offset for the thread (the offset is computed in the
    // index type, since one grid may cover more elements than int can represent)
    TNL_ASSERT_EQ( blockDim.x, blockSize, "unexpected block size in GPUScanKernelUniformShift" );
-   using OutputIndex = typename OutputView::IndexType;
+   using OutputIndex = OutputView::IndexType;
    constexpr int maxElementsInBlock = blockSize * valuesPerThread;
    outputBegin += static_cast< OutputIndex >( blockIdx.x ) * maxElementsInBlock + threadIdx.x;
 

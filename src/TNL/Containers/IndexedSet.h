@@ -22,8 +22,8 @@ protected:
 public:
    using key_type = Key;
    using index_type = Index;
-   using value_type = typename map_type::value_type;
-   using size_type = typename map_type::size_type;
+   using value_type = map_type::value_type;
+   using size_type = map_type::size_type;
 
    void
    clear();

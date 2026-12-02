@@ -55,14 +55,14 @@ CSRScalarKernel< Index, Device >::reduceSegments(
    ResultKeeper& keeper,
    const Value& identity )
 {
-   using OffsetsView = typename SegmentsView::ConstOffsetsView;
+   using OffsetsView = SegmentsView::ConstOffsetsView;
    OffsetsView offsets = segments.getOffsets();
 
    auto l = [ offsets, fetch, reduction, keeper, identity ] __cuda_callable__( const Index segmentIdx ) mutable
    {
       const Index begin = offsets[ segmentIdx ];
       const Index end = offsets[ segmentIdx + 1 ];
-      using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       ReturnType aux = identity;
       if constexpr( callableArgumentCount< Fetch >() == 3 ) {
          Index localIdx = 0;

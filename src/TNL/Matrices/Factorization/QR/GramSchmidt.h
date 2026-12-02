@@ -22,9 +22,9 @@ GramSchmidt( const MatrixType& A, MatrixType& Q, MatrixType& R )
          "The input matrix must be square or have more rows than columns. It has " + std::to_string( A.getRows() )
          + " rows and " + std::to_string( A.getColumns() ) + " columns." );
 
-   using RealType = typename MatrixType::RealType;
-   using DeviceType = typename MatrixType::DeviceType;
-   using IndexType = typename MatrixType::IndexType;
+   using RealType = MatrixType::RealType;
+   using DeviceType = MatrixType::DeviceType;
+   using IndexType = MatrixType::IndexType;
    using VectorViewType = Containers::VectorView< RealType, DeviceType, IndexType >;
 
    // initialize the matrices

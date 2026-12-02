@@ -93,10 +93,10 @@ struct SegmentedScan< Devices::Sequential, Type >
    perform(
       Vector& v,
       Flags& flags,
-      typename Vector::IndexType begin,
-      typename Vector::IndexType end,
+      Vector::IndexType begin,
+      Vector::IndexType end,
       const Reduction& reduction,
-      typename Vector::ValueType identity );
+      Vector::ValueType identity );
 };
 
 template< detail::ScanType Type >
@@ -137,10 +137,10 @@ struct SegmentedScan< Devices::Host, Type >
    perform(
       Vector& v,
       Flags& flags,
-      typename Vector::IndexType begin,
-      typename Vector::IndexType end,
+      Vector::IndexType begin,
+      Vector::IndexType end,
       const Reduction& reduction,
-      typename Vector::ValueType identity );
+      Vector::ValueType identity );
 };
 
 template< detail::ScanType Type >
@@ -183,10 +183,10 @@ struct SegmentedScan< Devices::Cuda, Type >
    perform(
       Vector& v,
       Flags& flags,
-      typename Vector::IndexType begin,
-      typename Vector::IndexType end,
+      Vector::IndexType begin,
+      Vector::IndexType end,
       const Reduction& reduction,
-      typename Vector::ValueType identity );
+      Vector::ValueType identity );
 };
 
 }  // namespace TNL::Algorithms

@@ -69,7 +69,7 @@ CSRAdaptiveKernelView< Index, Device >::reduceSegments(
          segments, begin, end, fetch, reduction, keeper, identity );
    }
    else {
-      using ReturnType = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ReturnType = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
       Backend::LaunchConfiguration launch_config;
       launch_config.blockSize.x = Segments::detail::CSRAdaptiveKernelParameters< sizeof( ReturnType ) >::BlockSize();
       const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
@@ -83,7 +83,7 @@ CSRAdaptiveKernelView< Index, Device >::reduceSegments(
       for( std::size_t blockOffset = 0; blockOffset < blocksCount; blockOffset += maxGridSize ) {
          launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
 
-         using OffsetsView = typename SegmentsView::ConstOffsetsView;
+         using OffsetsView = SegmentsView::ConstOffsetsView;
          OffsetsView offsets = segments.getOffsets();
 
          constexpr auto kernel = Segments::detail::

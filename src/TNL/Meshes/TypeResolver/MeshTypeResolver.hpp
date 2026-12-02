@@ -160,7 +160,7 @@ void
 MeshTypeResolver< ConfigTag, Device >::detail< Reader, Functor >::resolveMeshType( Reader& reader, Functor&& functor )
 {
    if constexpr( BuildConfigTags::MeshLocalIndexTag< ConfigTag, LocalIndex >::enabled ) {
-      using MeshConfig = typename BuildConfigTags::MeshConfigTemplateTag<
+      using MeshConfig = BuildConfigTags::MeshConfigTemplateTag<
          ConfigTag >::template MeshConfig< CellTopology, SpaceDimension, Real, GlobalIndex, LocalIndex >;
       resolveTerminate< MeshConfig >( reader, std::forward< Functor >( functor ) );
    }

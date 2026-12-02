@@ -36,7 +36,7 @@ public:
 
    //! \brief The type for representing the constant vector view with segment
    //! offsets.
-   using ConstOffsetsView = typename OffsetsView::ConstViewType;
+   using ConstOffsetsView = OffsetsView::ConstViewType;
 
    //! \brief Accessor type for one particular segment.
    using SegmentViewType = SegmentView< IndexType, Organization >;

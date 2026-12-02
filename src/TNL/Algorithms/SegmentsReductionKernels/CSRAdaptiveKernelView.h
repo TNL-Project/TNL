@@ -20,7 +20,7 @@ struct CSRAdaptiveKernelView
    using ViewType = CSRAdaptiveKernelView< Index, Device >;
    using ConstViewType = CSRAdaptiveKernelView< Index, Device >;
    using BlocksType = TNL::Containers::Vector< Segments::detail::CSRAdaptiveKernelBlockDescriptor< Index >, Device, Index >;
-   using BlocksView = typename BlocksType::ViewType;
+   using BlocksView = BlocksType::ViewType;
 
    static constexpr int MaxValueSizeLog = Segments::detail::CSRAdaptiveKernelParameters<>::MaxValueSizeLog;
 
@@ -51,7 +51,7 @@ struct CSRAdaptiveKernelView
       typename Fetch,
       typename Reduction,
       typename ResultKeeper,
-      typename Value = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    [[deprecated( "Use TNL::Algorithms::Segments::reduceSegments instead" )]] void
    reduceSegments(
       const SegmentsView& segments,
@@ -67,7 +67,7 @@ struct CSRAdaptiveKernelView
       typename Fetch,
       typename Reduction,
       typename ResultKeeper,
-      typename Value = typename Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      typename Value = Segments::detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
    [[deprecated( "Use TNL::Algorithms::Segments::reduceSegments instead" )]] void
    reduceAllSegments(
       const SegmentsView& segments,

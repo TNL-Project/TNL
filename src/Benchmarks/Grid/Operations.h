@@ -50,7 +50,7 @@ struct GetEntityIndexOperation
 public:
    template< typename Entity >
    __cuda_callable__
-   static typename Entity::IndexType
+   static Entity::IndexType
    exec( Entity& entity )
    {
       return entity.getIndex();

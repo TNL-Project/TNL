@@ -27,7 +27,7 @@ public:
 
    using GridType = Grid< 1, Real, Device, Index >;
    using EntityType = GridEntity< GridType, EntityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -51,7 +51,7 @@ public:
 
    using GridType = Grid< 2, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -72,7 +72,7 @@ public:
 
    using GridType = Grid< 2, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -99,7 +99,7 @@ public:
 
    using GridType = Grid< 2, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -126,7 +126,7 @@ public:
 
    using GridType = Grid< 3, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -150,7 +150,7 @@ public:
 
    using GridType = Grid< 3, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -182,7 +182,7 @@ public:
 
    using GridType = Grid< 3, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index
@@ -214,7 +214,7 @@ public:
 
    using GridType = Grid< 3, Real, Device, Index >;
    using EntityType = GridEntity< GridType, entityDimension >;
-   using CoordinatesType = typename GridType::CoordinatesType;
+   using CoordinatesType = GridType::CoordinatesType;
 
    [[nodiscard]] __cuda_callable__
    static Index

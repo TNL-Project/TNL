@@ -14,14 +14,14 @@ template< typename Grid, int EntityDimension, int Orientation >
 class GridCoordinateIterator : public CoordinateIterator< typename Grid::IndexType, Grid::getMeshDimension() >
 {
 public:
-   using Coordinate = typename Grid::CoordinatesType;
-   using Point = typename Grid::PointType;
-   using Index = typename Grid::IndexType;
-   using Real = typename Grid::RealType;
+   using Coordinate = Grid::CoordinatesType;
+   using Point = Grid::PointType;
+   using Index = Grid::IndexType;
+   using Real = Grid::RealType;
    using Base = CoordinateIterator< Index, Grid::getMeshDimension() >;
    using EntityNormals = TNL::Meshes::NormalsGetter< Index, EntityDimension, Grid::getMeshDimension() >;
 
-   GridCoordinateIterator( const typename Grid::CoordinatesType& end )
+   GridCoordinateIterator( const Grid::CoordinatesType& end )
    : Base( Coordinate( 0 ), end + EntityNormals::template getNormals< Orientation >() ),
      normals( EntityNormals::template getNormals< Orientation >() )
    {
@@ -140,10 +140,10 @@ template< typename Grid, int EntityDimension >
 class GridTraverseTestCase
 {
 public:
-   using Index = typename Grid::IndexType;
-   using Real = typename Grid::RealType;
-   using Coordinate = typename Grid::CoordinatesType;
-   using Point = typename Grid::PointType;
+   using Index = Grid::IndexType;
+   using Real = Grid::RealType;
+   using Coordinate = Grid::CoordinatesType;
+   using Point = Grid::PointType;
    using DataStore = EntityDataStore< Index, Real, typename Grid::DeviceType, Grid::getMeshDimension() >;
    using HostDataStore = EntityDataStore< Index, Real, TNL::Devices::Host, Grid::getMeshDimension() >;
 
@@ -160,7 +160,7 @@ public:
 
       auto view = store.getView();
 
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          view.store( entity );
       };
@@ -174,7 +174,7 @@ public:
 
       auto view = store.getView();
 
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          view.store( entity );
       };
@@ -188,7 +188,7 @@ public:
 
       auto view = store.getView();
 
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          view.store( entity );
       };
@@ -202,7 +202,7 @@ public:
 
       auto view = store.getView();
 
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          view.clear( entity );
       };
@@ -216,7 +216,7 @@ public:
 
       auto view = store.getView();
 
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          view.clear( entity );
       };
@@ -230,7 +230,7 @@ public:
 
       auto view = store.getView();
 
-      auto update = [ = ] __cuda_callable__( const typename Grid::template EntityType< EntityDimension >& entity ) mutable
+      auto update = [ = ] __cuda_callable__( const Grid::template EntityType< EntityDimension >& entity ) mutable
       {
          view.clear( entity );
       };
@@ -337,11 +337,8 @@ public:
 private:
    template< int Orientation >
    void
-   verifyEntity(
-      const Grid& grid,
-      const Iterator< Orientation >& iterator,
-      typename HostDataStore::View& dataStore,
-      bool expectCall ) const
+   verifyEntity( const Grid& grid, const Iterator< Orientation >& iterator, HostDataStore::View& dataStore, bool expectCall )
+      const
    {
       static constexpr Real precision = 9e-5;
 

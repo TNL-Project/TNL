@@ -51,7 +51,7 @@ template<
    typename Device = Devices::Host,
    typename Index = int,
    ElementsOrganization Organization = Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization(),
-   typename RealAllocator = typename Allocators::Default< Device >::template Allocator< Real > >
+   typename RealAllocator = Allocators::Default< Device >::template Allocator< Real > >
 class TridiagonalMatrix : public TridiagonalMatrixBase< Real, Device, Index, Organization >
 {
    using Base = TridiagonalMatrixBase< Real, Device, Index, Organization >;
@@ -79,7 +79,7 @@ public:
     *
     * See \ref TridiagonalMatrixView.
     */
-   using ConstViewType = typename ViewType::ConstViewType;
+   using ConstViewType = ViewType::ConstViewType;
 
    /**
     * \brief Helper type for getting self type or its modifications.
@@ -89,7 +89,7 @@ public:
       typename _Device = Device,
       typename _Index = Index,
       ElementsOrganization _Organization = Algorithms::Segments::DefaultElementsOrganization< _Device >::getOrganization(),
-      typename _RealAllocator = typename Allocators::Default< _Device >::template Allocator< _Real > >
+      typename _RealAllocator = Allocators::Default< _Device >::template Allocator< _Real > >
    using Self = TridiagonalMatrix< _Real, _Device, _Index, _Organization, _RealAllocator >;
 
    /**

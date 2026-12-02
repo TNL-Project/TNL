@@ -34,7 +34,7 @@ public:
    /**
     * \brief The type of matrix elements.
     */
-   using RealType = typename Base::RealType;
+   using RealType = Base::RealType;
 
    /**
     * \brief The device where the matrix is allocated.
@@ -82,10 +82,10 @@ public:
     */
    __cuda_callable__
    MultidiagonalMatrixView(
-      typename Base::ValuesViewType values,
-      typename Base::DiagonalOffsetsView diagonalOffsets,
-      typename Base::HostDiagonalOffsetsView hostDiagonalOffsets,
-      typename Base::IndexerType indexer );
+      Base::ValuesViewType values,
+      Base::DiagonalOffsetsView diagonalOffsets,
+      Base::HostDiagonalOffsetsView hostDiagonalOffsets,
+      Base::IndexerType indexer );
 
    /**
     * \brief Copy constructor.

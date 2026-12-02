@@ -15,8 +15,8 @@ public:
    using DeviceType = Device;
    using IndexType = Index;
    using OffsetsContainer = Containers::Vector< IndexType, DeviceType, IndexType >;
-   using OffsetsHolderView = typename OffsetsContainer::ConstViewType;
-   using ConstOffsetsHolderView = typename OffsetsHolderView::ConstViewType;
+   using OffsetsHolderView = OffsetsContainer::ConstViewType;
+   using ConstOffsetsHolderView = OffsetsHolderView::ConstViewType;
    using SegmentViewType = BiEllpackSegmentView< IndexType, Organization >;
 
    [[nodiscard]] static constexpr int
@@ -206,7 +206,7 @@ public:
       const OffsetsHolderView& groupPointers,
       const IndexType segmentIdx )
    {
-      using GroupsWidthType = typename SegmentViewType::GroupsWidthType;
+      using GroupsWidthType = SegmentViewType::GroupsWidthType;
 
       const IndexType strip = segmentIdx / getWarpSize();
       const IndexType groupIdx = strip * ( getLogWarpSize() + 1 );
@@ -230,7 +230,7 @@ public:
       const OffsetsHolderView& groupPointers,
       const IndexType segmentIdx )
    {
-      using GroupsWidthType = typename SegmentViewType::GroupsWidthType;
+      using GroupsWidthType = SegmentViewType::GroupsWidthType;
 
       const IndexType strip = segmentIdx / getWarpSize();
       const IndexType groupIdx = strip * ( getLogWarpSize() + 1 );

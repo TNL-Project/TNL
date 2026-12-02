@@ -69,10 +69,10 @@ TYPED_TEST_SUITE( MatrixTest, MatrixTypes );
 
 TYPED_TEST( MatrixTest, WrapMatrix )
 {
-   using DenseMatrix = typename TestFixture::MatrixType;
-   using RealType = typename DenseMatrix::RealType;
-   using DeviceType = typename DenseMatrix::DeviceType;
-   using IndexType = typename DenseMatrix::IndexType;
+   using DenseMatrix = TestFixture::MatrixType;
+   using RealType = DenseMatrix::RealType;
+   using DeviceType = DenseMatrix::DeviceType;
+   using IndexType = DenseMatrix::IndexType;
    using CSRMatrix = TNL::Matrices::
       SparseMatrix< RealType, DeviceType, IndexType, TNL::Matrices::GeneralMatrix, TNL::Algorithms::Segments::CSR >;
    using EllpackMatrix =

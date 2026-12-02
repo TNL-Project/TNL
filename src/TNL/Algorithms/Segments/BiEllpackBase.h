@@ -35,7 +35,7 @@ public:
    using OffsetsView = Containers::VectorView< Index, DeviceType, IndexType >;
 
    //! \brief The type for representing the constant vector view with offsets of the BiEllpack groups.
-   using ConstOffsetsView = typename OffsetsView::ConstViewType;
+   using ConstOffsetsView = OffsetsView::ConstViewType;
 
    //! \brief Accessor type for one particular segment.
    using SegmentViewType = BiEllpackSegmentView< IndexType, Organization, WarpSize >;

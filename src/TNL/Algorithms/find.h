@@ -26,7 +26,7 @@ std::pair< bool, typename Container::IndexType >
 find( const Container& container, const ValueType& value )
 {
    static_assert( HasGetSizeMethod< Container >::value && HasSubscriptOperator< Container >::value );
-   using IndexType = typename Container::IndexType;
+   using IndexType = Container::IndexType;
    auto view = container.getConstView();
    auto fetch = [ view, value ] __cuda_callable__( IndexType i ) -> bool
    {

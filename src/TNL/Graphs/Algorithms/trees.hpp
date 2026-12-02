@@ -18,7 +18,7 @@ enum class TreeType : std::uint8_t
    Forest,
 };
 
-template< typename Vector, typename Index = typename Vector::IndexType >
+template< typename Vector, typename Index = Vector::IndexType >
 bool
 visitNeighbour( const Index current, const Index neighbor, Vector& visited, Vector& parents, std::queue< Index >& q )
 {
@@ -36,11 +36,11 @@ template< typename Graph, typename Vector >
 bool
 isTree_impl( const Graph& graph, const Vector& roots, TreeType treeType = TreeType::Tree )
 {
-   using ValueType = typename Graph::ValueType;
-   using DeviceType = typename Graph::DeviceType;
-   using IndexType = typename Graph::IndexType;
+   using ValueType = Graph::ValueType;
+   using DeviceType = Graph::DeviceType;
+   using IndexType = Graph::IndexType;
    using IndexVectorType = Containers::Vector< IndexType, DeviceType, IndexType >;
-   using AdjacencyMatrixType = typename Graph::AdjacencyMatrixType;
+   using AdjacencyMatrixType = Graph::AdjacencyMatrixType;
 
    const IndexType n = graph.getVertexCount();
 
@@ -145,7 +145,7 @@ template< typename Graph >
 bool
 isTree( const Graph& graph, typename Graph::IndexType start_node )
 {
-   using IndexType = typename Graph::IndexType;
+   using IndexType = Graph::IndexType;
 
    Containers::Vector< IndexType > roots( 1, start_node );
    return isTree_impl( graph, roots, TreeType::Tree );

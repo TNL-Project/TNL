@@ -17,8 +17,8 @@ struct SynchronizerBuffers
       typename DistributedNDArray::PermutationType,
       typename DistributedNDArray::DeviceType >;
    NDArrayType send_buffer, recv_buffer;
-   typename NDArrayType::ViewType send_view, recv_view;
-   typename DistributedNDArray::LocalBeginsType send_offsets, recv_offsets;
+   NDArrayType::ViewType send_view, recv_view;
+   DistributedNDArray::LocalBeginsType send_offsets, recv_offsets;
 
    SyncDirection direction = SyncDirection::None;
 

@@ -10,7 +10,7 @@ namespace TNL::Containers {
 
 template< typename Real, typename Device, typename Index >
 __cuda_callable__
-typename VectorView< Real, Device, Index >::ViewType
+VectorView< Real, Device, Index >::ViewType
 VectorView< Real, Device, Index >::getView( IndexType begin, IndexType end )
 {
    TNL_ASSERT_GE( begin, (Index) 0, "Parameter 'begin' must be non-negative." );
@@ -26,7 +26,7 @@ VectorView< Real, Device, Index >::getView( IndexType begin, IndexType end )
 
 template< typename Real, typename Device, typename Index >
 __cuda_callable__
-typename VectorView< Real, Device, Index >::ConstViewType
+VectorView< Real, Device, Index >::ConstViewType
 VectorView< Real, Device, Index >::getConstView( const IndexType begin, IndexType end ) const
 {
    TNL_ASSERT_GE( begin, (Index) 0, "Parameter 'begin' must be non-negative." );

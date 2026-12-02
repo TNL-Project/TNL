@@ -23,7 +23,7 @@ namespace TNL::Meshes {
 
 template< typename Grid >
 __cuda_callable__
-typename Grid::RealType
+Grid::RealType
 getEntityMeasure( const Grid& grid, const GridEntity< Grid, 0 >& entity )
 {
    // entity.getMeasure() returns 0.0 !!!
@@ -32,7 +32,7 @@ getEntityMeasure( const Grid& grid, const GridEntity< Grid, 0 >& entity )
 
 template< typename Grid, int EntityDimension, typename Config >
 __cuda_callable__
-typename Grid::RealType
+Grid::RealType
 getEntityMeasure( const Grid& grid, const GridEntity< Grid, EntityDimension >& entity )
 {
    return entity.getMeasure();
@@ -41,7 +41,7 @@ getEntityMeasure( const Grid& grid, const GridEntity< Grid, EntityDimension >& e
 // Vertex
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Vertex >& entity )
 {
    return 1.0;
@@ -50,7 +50,7 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 // Edge
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Edge >& entity )
 {
    const auto& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );
@@ -61,19 +61,19 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 // Triangle
 template< typename VectorExpression, std::enable_if_t< VectorExpression::getSize() == 2, bool > = true >
 __cuda_callable__
-typename VectorExpression::RealType
+VectorExpression::RealType
 getTriangleArea( const VectorExpression& v1, const VectorExpression& v2 )
 {
-   using Real = typename VectorExpression::RealType;
+   using Real = VectorExpression::RealType;
    return Real( 0.5 ) * TNL::abs( v1.x() * v2.y() - v1.y() * v2.x() );
 }
 
 template< typename VectorExpression, std::enable_if_t< VectorExpression::getSize() == 3, bool > = true >
 __cuda_callable__
-typename VectorExpression::RealType
+VectorExpression::RealType
 getTriangleArea( const VectorExpression& v1, const VectorExpression& v2 )
 {
-   using Real = typename VectorExpression::RealType;
+   using Real = VectorExpression::RealType;
    // formula from http://math.stackexchange.com/a/128999
    const Real c1 = v1.y() * v2.z() - v1.z() * v2.y();  // first component of the cross product
    const Real c2 = v1.z() * v2.x() - v1.x() * v2.z();  // second component of the cross product
@@ -83,7 +83,7 @@ getTriangleArea( const VectorExpression& v1, const VectorExpression& v2 )
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Triangle >& entity )
 {
    const auto& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );
@@ -95,7 +95,7 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 // Quadrangle
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Quadrangle >& entity )
@@ -111,10 +111,10 @@ getEntityMeasure(
 
 template< typename VectorExpression >
 __cuda_callable__
-typename VectorExpression::RealType
+VectorExpression::RealType
 getTetrahedronVolume( const VectorExpression& v1, const VectorExpression& v2, const VectorExpression& v3 )
 {
-   using Real = typename VectorExpression::RealType;
+   using Real = VectorExpression::RealType;
    // V = (1/6) * det(v1, v2, v3)
    const Real det = v1.x() * v2.y() * v3.z() + v1.y() * v2.z() * v3.x() + v1.z() * v2.x() * v3.y()
                   - ( v1.z() * v2.y() * v3.x() + v1.y() * v2.x() * v3.z() + v1.x() * v2.z() * v3.y() );
@@ -123,7 +123,7 @@ getTetrahedronVolume( const VectorExpression& v1, const VectorExpression& v2, co
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Tetrahedron >& entity )
@@ -137,7 +137,7 @@ getEntityMeasure(
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Hexahedron >& entity )
@@ -159,7 +159,7 @@ getEntityMeasure(
 // Polygon
 template< int Coord1, int Coord2, typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getPolygon2DArea( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Polygon >& entity )
 {
    // http://geomalgorithms.com/code.html (function area2D_Polygon)
@@ -168,8 +168,8 @@ getPolygon2DArea( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
       Coord1 >= 0 && Coord1 <= 2 && Coord2 >= 0 && Coord2 <= 2 && Coord1 != Coord2,
       "Coord1 and Coord2 must be different integers with possible values {0, 1, 2}." );
 
-   using Real = typename MeshConfig::RealType;
-   using Index = typename MeshConfig::LocalIndexType;
+   using Real = MeshConfig::RealType;
+   using Index = MeshConfig::LocalIndexType;
 
    Real area = 0;
    const auto n = entity.template getSubentitiesCount< 0 >();
@@ -201,7 +201,7 @@ getPolygon2DArea( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 
 template< typename MeshConfig, typename Device, std::enable_if_t< MeshConfig::spaceDimension == 2, bool > = true >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Polygon >& entity )
 {
    const auto area = getPolygon2DArea< 0, 1 >( mesh, entity );
@@ -210,13 +210,13 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 
 template< typename MeshConfig, typename Device, std::enable_if_t< MeshConfig::spaceDimension == 3, bool > = true >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Polygon >& entity )
 
 {
    // http://geomalgorithms.com/code.html (function area3D_Polygon)
 
-   using Real = typename MeshConfig::RealType;
+   using Real = MeshConfig::RealType;
 
    // select largest abs coordinate of normal vector to ignore for projection
    auto normal = getNormalVector( mesh, entity );
@@ -251,7 +251,7 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 // Wedge
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Wedge >& entity )
 {
    const auto& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );
@@ -268,7 +268,7 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 // Pyramid
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Pyramid >& entity )
 {
    const auto& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );
@@ -319,14 +319,14 @@ outside.
 
 template< typename MeshConfig, typename Device >
 __cuda_callable__
-typename MeshConfig::RealType
+MeshConfig::RealType
 getEntityMeasure(
    const Mesh< MeshConfig, Device >& mesh,
    const MeshEntity< MeshConfig, Device, Topologies::Polyhedron >& entity )
 {
-   using Real = typename MeshConfig::RealType;
-   using Index = typename MeshConfig::LocalIndexType;
-   using Point = typename Mesh< MeshConfig, Device >::PointType;
+   using Real = MeshConfig::RealType;
+   using Index = MeshConfig::LocalIndexType;
+   using Point = Mesh< MeshConfig, Device >::PointType;
    Real volume = 0;
    const Index facesCount = entity.template getSubentitiesCount< 2 >();
    const Point& v0 = mesh.getPoint( entity.template getSubentityIndex< 0 >( 0 ) );

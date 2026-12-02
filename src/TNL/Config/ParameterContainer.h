@@ -106,7 +106,7 @@ public:
    [[nodiscard]] bool
    checkParameterType( const std::string& name ) const
    {
-      using CoercedType = typename ParameterTypeCoercion< T >::type;
+      using CoercedType = ParameterTypeCoercion< T >::type;
       auto search = parameters.find( name );
       if( search != parameters.end() ) {
          if( holds_alternative< CoercedType >( search->second ) )
@@ -126,7 +126,7 @@ public:
    void
    setParameter( const std::string& name, const T& value )
    {
-      using CoercedType = typename ParameterTypeCoercion< T >::type;
+      using CoercedType = ParameterTypeCoercion< T >::type;
       auto search = parameters.find( name );
       if( search != parameters.end() ) {
          if( holds_alternative< CoercedType >( search->second ) ) {
@@ -155,7 +155,7 @@ public:
    [[nodiscard]] T
    getParameter( const std::string& name ) const
    {
-      using CoercedType = typename ParameterTypeCoercion< T >::type;
+      using CoercedType = ParameterTypeCoercion< T >::type;
       auto search = parameters.find( name );
       if( search != parameters.end() ) {
          if( holds_alternative< CoercedType >( search->second ) )

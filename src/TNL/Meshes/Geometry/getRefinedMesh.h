@@ -31,8 +31,8 @@ refineMesh( const Mesh< MeshConfig, Devices::Host >& inMesh )
 
    using Mesh = Mesh< MeshConfig, Devices::Host >;
    using MeshBuilder = MeshBuilder< Mesh >;
-   using GlobalIndexType = typename Mesh::GlobalIndexType;
-   using PointType = typename Mesh::PointType;
+   using GlobalIndexType = Mesh::GlobalIndexType;
+   using PointType = Mesh::PointType;
    using EntityRefiner = EntityRefiner< MeshConfig, typename MeshConfig::CellTopology, RefinerVersion >;
    constexpr int CellDimension = Mesh::getMeshDimension();
 

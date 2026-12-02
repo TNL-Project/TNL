@@ -28,8 +28,8 @@ VectorColumnMajorDenseMatrixVectorMultiplicationKernel(
    typename Matrix::RealType outVectorMultiplicator )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Real = typename Matrix::RealType;
-   using Index = typename Matrix::IndexType;
+   using Real = Matrix::RealType;
+   using Index = Matrix::IndexType;
    constexpr int inVectorCacheSize = 20480 / sizeof( Real );
    __shared__ Real inVectorCache[ inVectorCacheSize ];
    __shared__ Real result_[ BlockSize ];
@@ -106,8 +106,8 @@ ColumnMajorDenseMatrixVectorMultiplicationKernel(
    typename Matrix::RealType outVectorMultiplicator )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using Real = typename Matrix::RealType;
-   using Index = typename Matrix::IndexType;
+   using Real = Matrix::RealType;
+   using Index = Matrix::IndexType;
    constexpr int inVectorCacheSize = 20480 / sizeof( Real );
    __shared__ Real inVectorCache[ inVectorCacheSize ];
 
@@ -157,7 +157,7 @@ void
 DenseMatrixBase< Real, Device, Index, Organization >::bind(
    IndexType rows,
    IndexType columns,
-   typename Base::ValuesViewType values,
+   Base::ValuesViewType values,
    SegmentsViewType segments )
 {
    Base::bind( rows, columns, std::move( values ) );
@@ -169,7 +169,7 @@ __cuda_callable__
 DenseMatrixBase< Real, Device, Index, Organization >::DenseMatrixBase(
    IndexType rows,
    IndexType columns,
-   typename Base::ValuesViewType values )
+   Base::ValuesViewType values )
 : Base( rows, columns, std::move( values ) ),
   segments( rows, columns )
 {}
@@ -517,7 +517,7 @@ void
 DenseMatrixBase< Real, Device, Index, Organization >::forRows( IndexType begin, IndexType end, Function&& function )
 {
    auto values = this->getValues().getView();
-   using SegmentViewType = typename SegmentsViewType::SegmentViewType;
+   using SegmentViewType = SegmentsViewType::SegmentViewType;
    auto f = [ = ] __cuda_callable__( SegmentViewType& segmentView ) mutable
    {
       auto rowView = RowView( segmentView, values );
@@ -532,7 +532,7 @@ void
 DenseMatrixBase< Real, Device, Index, Organization >::forRows( IndexType begin, IndexType end, Function&& function ) const
 {
    const auto values = this->getValues().getConstView();
-   using SegmentViewType = typename SegmentsViewType::SegmentViewType;
+   using SegmentViewType = SegmentsViewType::SegmentViewType;
    auto f = [ = ] __cuda_callable__( const SegmentViewType& segmentView ) mutable
    {
       const auto rowView = ConstRowView( segmentView, values );

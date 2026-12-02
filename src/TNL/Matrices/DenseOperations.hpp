@@ -18,12 +18,12 @@ template< typename Matrix1, typename Matrix2 >
 void
 copyDenseToDenseMatrix( Matrix1& A, const Matrix2& B )
 {
-   using Index = typename Matrix1::IndexType;
-   using Real = typename Matrix1::RealType;
-   using Device = typename Matrix1::DeviceType;
-   using RHSIndexType = typename Matrix2::IndexType;
+   using Index = Matrix1::IndexType;
+   using Real = Matrix1::RealType;
+   using Device = Matrix1::DeviceType;
+   using RHSIndexType = Matrix2::IndexType;
    using RHSRealType = std::remove_const_t< typename Matrix2::RealType >;
-   using RHSDeviceType = typename Matrix2::DeviceType;
+   using RHSDeviceType = Matrix2::DeviceType;
 
    A.setLike( B );
    if constexpr( Matrix1::getOrganization() == Matrix2::getOrganization() ) {
@@ -96,8 +96,8 @@ DenseMatrixProductKernel(
    const std::size_t blockOffset_y )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   using IndexType = typename ResultMatrix::IndexType;
-   using RealType = typename ResultMatrix::RealType;
+   using IndexType = ResultMatrix::IndexType;
+   using RealType = ResultMatrix::RealType;
 
    __shared__ RealType tileA[ tileDim ][ tileDim + 1 ];
    __shared__ RealType tileB[ tileDim ][ tileDim + 1 ];
@@ -172,8 +172,8 @@ getMatrixProduct(
    TransposeState transposeA,
    TransposeState transposeB )
 {
-   using Index = typename ResultMatrix::IndexType;
-   using Device = typename ResultMatrix::DeviceType;
+   using Index = ResultMatrix::IndexType;
+   using Device = ResultMatrix::DeviceType;
 
    // Determine dimensions based on transpose states
    Index aRows = ( transposeA == TransposeState::None ) ? matrix1.getRows() : matrix1.getColumns();
@@ -326,8 +326,8 @@ template< typename ResultMatrix, typename Matrix, typename Real, int tileDim >
 void
 getTransposition( ResultMatrix& resultMatrix, const Matrix& matrix, Real matrixMultiplicator )
 {
-   using Index = typename ResultMatrix::IndexType;
-   using Device = typename ResultMatrix::DeviceType;
+   using Index = ResultMatrix::IndexType;
+   using Device = ResultMatrix::DeviceType;
 
    resultMatrix.setDimensions( matrix.getColumns(), matrix.getRows() );
 
@@ -468,8 +468,8 @@ template< typename Matrix, typename Real, int tileDim >
 void
 getInPlaceTransposition( Matrix& matrix, Real matrixMultiplicator )
 {
-   using Index = typename Matrix::IndexType;
-   using Device = typename Matrix::DeviceType;
+   using Index = Matrix::IndexType;
+   using Device = Matrix::DeviceType;
 
    if( matrix.getRows() != matrix.getColumns() )
       throw std::invalid_argument( "In-place transposition on CPU only supports square matrices." );

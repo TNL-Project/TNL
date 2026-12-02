@@ -35,9 +35,9 @@ template< typename Device, typename MatrixType >
 void
 benchmark_qr( Benchmark& benchmark, MatrixType& matrix, const Matrices::Factorization::QR::FactorizationMethod& factorMethod )
 {
-   using DoubleMatrix = typename MatrixType::template Self< double >;
+   using DoubleMatrix = MatrixType::template Self< double >;
    DoubleMatrix doubleMatrix( matrix.getColumns(), matrix.getColumns() );
-   using PrecisionType = typename MatrixType::RealType;
+   using PrecisionType = MatrixType::RealType;
    if constexpr( std::is_same< PrecisionType, double >() ) {
       doubleMatrix = matrix;
    }
@@ -57,7 +57,7 @@ benchmark_qr( Benchmark& benchmark, MatrixType& matrix, const Matrices::Factoriz
          if constexpr( std::is_same< PrecisionType, double >() ) {
             MatrixType matrixVector( matrix.getColumns(), matrix.getColumns() );
             matrixVector.getMatrixProduct( matrix, eigenvectors );
-            auto f = [] __cuda_callable__( typename MatrixType::RowView& row )
+            auto f = [] __cuda_callable__( MatrixType::RowView& row )
             {
                const int& rowIdx = row.getRowIndex();
                int size = row.getSize();
@@ -78,7 +78,7 @@ benchmark_qr( Benchmark& benchmark, MatrixType& matrix, const Matrices::Factoriz
             doubleEigenvalues = eigenvalues;
             doubleEigenvectors = eigenvectors;
             matrixVector.getMatrixProduct( doubleMatrix, doubleEigenvectors );
-            auto f = [] __cuda_callable__( typename DoubleMatrix::RowView& row )
+            auto f = [] __cuda_callable__( DoubleMatrix::RowView& row )
             {
                const int& rowIdx = row.getRowIndex();
                int size = row.getSize();

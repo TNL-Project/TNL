@@ -11,7 +11,7 @@ template< typename Vector >
 void
 setLinearSequence( Vector& deviceVector, typename Vector::RealType offset = 0 )
 {
-   using HostVector = typename Vector::template Self< typename Vector::RealType, TNL::Devices::Sequential >;
+   using HostVector = Vector::template Self< typename Vector::RealType, TNL::Devices::Sequential >;
    HostVector a;
    a.setLike( deviceVector );
    for( int i = 0; i < a.getLocalView().getSize(); i++ ) {
@@ -27,8 +27,7 @@ setMatrix( Matrix& matrix, const RowCapacities& rowCapacities )
 {
    using HostMatrix = Matrices::DistributedMatrix<
       typename Matrix::MatrixType::template Self< typename Matrix::RealType, TNL::Devices::Sequential > >;
-   using HostRowCapacities =
-      typename RowCapacities::template Self< typename RowCapacities::RealType, TNL::Devices::Sequential >;
+   using HostRowCapacities = RowCapacities::template Self< typename RowCapacities::RealType, TNL::Devices::Sequential >;
 
    HostMatrix hostMatrix;
    HostRowCapacities hostRowCapacities;
@@ -57,12 +56,12 @@ template< typename DistributedMatrix >
 class DistributedMatrixTest : public ::testing::Test
 {
 protected:
-   using RealType = typename DistributedMatrix::RealType;
-   using DeviceType = typename DistributedMatrix::DeviceType;
-   using IndexType = typename DistributedMatrix::IndexType;
+   using RealType = DistributedMatrix::RealType;
+   using DeviceType = DistributedMatrix::DeviceType;
+   using IndexType = DistributedMatrix::IndexType;
    using DistributedMatrixType = DistributedMatrix;
 
-   using RowCapacitiesVector = typename DistributedMatrixType::RowCapacitiesType;
+   using RowCapacitiesVector = DistributedMatrixType::RowCapacitiesType;
    using GlobalVector = Containers::Vector< RealType, DeviceType, IndexType >;
    using DistributedVector = Containers::DistributedVector< RealType, DeviceType, IndexType >;
 
@@ -79,7 +78,7 @@ protected:
 
    DistributedMatrixTest()
    {
-      using LocalRangeType = typename DistributedMatrix::LocalRangeType;
+      using LocalRangeType = DistributedMatrix::LocalRangeType;
       const LocalRangeType localRange = Containers::splitRange< IndexType >( globalSize, communicator );
       matrix.setDistribution( localRange, globalSize, globalSize, communicator );
       rowCapacities.setDistribution( localRange, 0, globalSize, communicator );
@@ -115,7 +114,7 @@ TYPED_TEST( DistributedMatrixTest, checkSumOfLocalSizes )
 
 TYPED_TEST( DistributedMatrixTest, setLike )
 {
-   using DistributedMatrixType = typename TestFixture::DistributedMatrixType;
+   using DistributedMatrixType = TestFixture::DistributedMatrixType;
 
    EXPECT_EQ( this->matrix.getRows(), this->globalSize );
    EXPECT_EQ( this->matrix.getColumns(), this->globalSize );
@@ -155,7 +154,7 @@ TYPED_TEST( DistributedMatrixTest, setRowCapacities )
 
 TYPED_TEST( DistributedMatrixTest, getCompressedRowLengths )
 {
-   using RowCapacitiesVector = typename TestFixture::RowCapacitiesVector;
+   using RowCapacitiesVector = TestFixture::RowCapacitiesVector;
 
    this->matrix.setRowCapacities( this->rowCapacities );
    RowCapacitiesVector output;
@@ -199,8 +198,8 @@ TYPED_TEST( DistributedMatrixTest, setGetElement )
 
 TYPED_TEST( DistributedMatrixTest, vectorProduct_globalInput )
 {
-   using GlobalVector = typename TestFixture::GlobalVector;
-   using DistributedVector = typename TestFixture::DistributedVector;
+   using GlobalVector = TestFixture::GlobalVector;
+   using DistributedVector = TestFixture::DistributedVector;
 
    this->matrix.setRowCapacities( this->rowCapacities );
    setMatrix( this->matrix, this->rowCapacities );

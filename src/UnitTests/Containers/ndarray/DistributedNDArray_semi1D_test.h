@@ -21,9 +21,9 @@ template< typename DistributedNDArray >
 class DistributedNDArray_semi1D_test : public ::testing::Test
 {
 protected:
-   using ValueType = typename DistributedNDArray::ValueType;
-   using DeviceType = typename DistributedNDArray::DeviceType;
-   using IndexType = typename DistributedNDArray::IndexType;
+   using ValueType = DistributedNDArray::ValueType;
+   using DeviceType = DistributedNDArray::DeviceType;
+   using IndexType = DistributedNDArray::IndexType;
    using DistributedNDArrayType = DistributedNDArray;
 
    const int globalSize = 97;  // prime number to force non-uniform distribution
@@ -37,7 +37,7 @@ protected:
 
    DistributedNDArray_semi1D_test()
    {
-      using LocalRangeType = typename DistributedNDArray::LocalRangeType;
+      using LocalRangeType = DistributedNDArray::LocalRangeType;
       const LocalRangeType localRange = splitRange< IndexType >( globalSize, communicator );
       distributedNDArray.setSizes( 0, globalSize, globalSize / 2 );
       distributedNDArray.template setDistribution< 1 >( localRange.getBegin(), localRange.getEnd(), communicator );
@@ -86,7 +86,7 @@ TYPED_TEST( DistributedNDArray_semi1D_test, checkSumOfLocalSizes )
 
 TYPED_TEST( DistributedNDArray_semi1D_test, setLike )
 {
-   using DistributedNDArrayType = typename TestFixture::DistributedNDArrayType;
+   using DistributedNDArrayType = TestFixture::DistributedNDArrayType;
 
    const auto localRange = this->distributedNDArray.template getLocalRange< 1 >();
    EXPECT_EQ(
@@ -110,7 +110,7 @@ TYPED_TEST( DistributedNDArray_semi1D_test, reset )
 
 TYPED_TEST( DistributedNDArray_semi1D_test, elementwiseAccess )
 {
-   using IndexType = typename TestFixture::IndexType;
+   using IndexType = TestFixture::IndexType;
 
    this->distributedNDArray.setValue( 0 );
    const auto localRange = this->distributedNDArray.template getLocalRange< 1 >();
@@ -142,7 +142,7 @@ TYPED_TEST( DistributedNDArray_semi1D_test, elementwiseAccess )
 
 TYPED_TEST( DistributedNDArray_semi1D_test, copyAssignment )
 {
-   using DistributedNDArrayType = typename TestFixture::DistributedNDArrayType;
+   using DistributedNDArrayType = TestFixture::DistributedNDArrayType;
 
    this->distributedNDArray.setValue( 1 );
    DistributedNDArrayType copy;
@@ -158,8 +158,8 @@ template< typename DistributedArray >
 void
 test_helper_comparisonOperators( DistributedArray& u, DistributedArray& v, DistributedArray& w )
 {
-   using DeviceType = typename DistributedArray::DeviceType;
-   using IndexType = typename DistributedArray::IndexType;
+   using DeviceType = DistributedArray::DeviceType;
+   using IndexType = DistributedArray::IndexType;
    using MultiIndex = Containers::StaticArray< 3, IndexType >;
 
    const auto localRange = u.template getLocalRange< 1 >();
@@ -179,7 +179,7 @@ test_helper_comparisonOperators( DistributedArray& u, DistributedArray& v, Distr
 
 TYPED_TEST( DistributedNDArray_semi1D_test, comparisonOperators )
 {
-   using DistributedNDArrayType = typename TestFixture::DistributedNDArrayType;
+   using DistributedNDArrayType = TestFixture::DistributedNDArrayType;
 
    DistributedNDArrayType& u = this->distributedNDArray;
    DistributedNDArrayType v;
@@ -211,7 +211,7 @@ template< typename DistributedArray >
 void
 test_helper_forAll( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const auto localRange = a.template getLocalRange< 1 >();
    auto a_view = a.getLocalView();
@@ -249,7 +249,7 @@ template< typename DistributedArray >
 void
 test_helper_forInterior( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const auto localRange = a.template getLocalRange< 1 >();
    auto a_view = a.getLocalView();
@@ -297,7 +297,7 @@ template< typename DistributedArray >
 void
 test_helper_forLocalInterior( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const auto localRange = a.template getLocalRange< 1 >();
    auto a_view = a.getLocalView();
@@ -337,7 +337,7 @@ template< typename DistributedArray >
 void
 test_helper_forBoundary( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const auto localRange = a.template getLocalRange< 1 >();
    auto a_view = a.getLocalView();
@@ -385,7 +385,7 @@ template< typename DistributedArray >
 void
 test_helper_forLocalBoundary( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const auto localRange = a.template getLocalRange< 1 >();
    auto a_view = a.getLocalView();
@@ -425,7 +425,7 @@ template< typename DistributedArray >
 void
 test_helper_forGhosts( DistributedArray& a )
 {
-   using IndexType = typename DistributedArray::IndexType;
+   using IndexType = DistributedArray::IndexType;
 
    const auto localRange = a.template getLocalRange< 1 >();
    auto a_view = a.getLocalView();

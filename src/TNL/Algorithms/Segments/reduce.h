@@ -297,7 +297,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
 static void
 reduceAllSegments(
    const Segments& segments,
@@ -377,7 +377,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
    typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 static void
 reduceSegments(
@@ -470,8 +470,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 static void
 reduceSegments(
    const Segments& segments,
@@ -511,7 +511,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 static void
 reduceSegments(
    const Segments& segments,
@@ -556,8 +556,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
-static typename Segments::IndexType
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
+static Segments::IndexType
 reduceAllSegmentsIf(
    const Segments& segments,
    Condition&& condition,
@@ -593,7 +593,7 @@ reduceAllSegmentsIf(
  * \include SegmentsExample_reduceSegmentsIf.out
  */
 template< typename Segments, typename Condition, typename Fetch, typename Reduction, typename ResultStorer >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceAllSegmentsIf(
    const Segments& segments,
    Condition&& condition,
@@ -647,9 +647,9 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
    typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsIf(
    const Segments& segments,
    IndexBegin begin,
@@ -703,7 +703,7 @@ template<
    typename Reduction,
    typename ResultStorer,
    typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsIf(
    const Segments& segments,
    IndexBegin begin,
@@ -745,7 +745,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
 static void
 reduceAllSegmentsWithArgument(
    const Segments& segments,
@@ -828,7 +828,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
    typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
 static void
 reduceSegmentsWithArgument(
@@ -923,8 +923,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 static void
 reduceSegmentsWithArgument(
    const Segments& segments,
@@ -966,7 +966,7 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename T = typename std::enable_if_t< IsArrayType< Array >::value > >
+   typename T = std::enable_if_t< IsArrayType< Array >::value > >
 static void
 reduceSegmentsWithArgument(
    const Segments& segments,
@@ -1013,8 +1013,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
-static typename Segments::IndexType
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType >
+static Segments::IndexType
 reduceAllSegmentsWithArgumentIf(
    const Segments& segments,
    Condition&& condition,
@@ -1059,7 +1059,7 @@ reduceAllSegmentsWithArgumentIf(
  * \include SegmentsExample_reduceSegmentsWithArgumentIf.out
  */
 template< typename Segments, typename Condition, typename Fetch, typename Reduction, typename ResultStorer >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceAllSegmentsWithArgumentIf(
    const Segments& segments,
    Condition&& condition,
@@ -1114,9 +1114,9 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value = typename detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
+   typename Value = detail::FetchLambdaAdapter< typename Segments::IndexType, Fetch >::ReturnType,
    typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsWithArgumentIf(
    const Segments& segments,
    IndexBegin begin,
@@ -1171,7 +1171,7 @@ template<
    typename Reduction,
    typename ResultStorer,
    typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
-static typename Segments::IndexType
+static Segments::IndexType
 reduceSegmentsWithArgumentIf(
    const Segments& segments,
    IndexBegin begin,
@@ -1256,7 +1256,7 @@ reduceAll(
  * \return The final reduction result combining all segment reduction results.
  */
 template< typename Segments, typename SegmentFetch, typename SegmentReduction, typename FinalFetch, typename FinalReduction >
-static typename detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType
+static detail::FetchLambdaAdapter< typename Segments::IndexType, FinalFetch >::ReturnType
 reduceAll(
    const Segments& segments,
    SegmentFetch&& segmentFetch,
@@ -1371,7 +1371,7 @@ template<
    typename FinalFetch,
    typename FinalReduction,
    typename T = std::enable_if_t< isSegments_v< Segments > > >
-static typename detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType
+static detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType
 reduce(
    const Segments& segments,
    IndexBegin begin,

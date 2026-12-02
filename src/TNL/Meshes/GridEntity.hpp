@@ -87,7 +87,7 @@ GridEntity< Grid, EntityDimension >::GridEntity(
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-const typename GridEntity< Grid, EntityDimension >::CoordinatesType&
+const GridEntity< Grid, EntityDimension >::CoordinatesType&
 GridEntity< Grid, EntityDimension >::getCoordinates() const
 {
    return this->coordinates;
@@ -95,7 +95,7 @@ GridEntity< Grid, EntityDimension >::getCoordinates() const
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-typename GridEntity< Grid, EntityDimension >::CoordinatesType&
+GridEntity< Grid, EntityDimension >::CoordinatesType&
 GridEntity< Grid, EntityDimension >::getCoordinates()
 {
    return this->coordinates;
@@ -120,7 +120,7 @@ GridEntity< Grid, EntityDimension >::refresh()
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-typename GridEntity< Grid, EntityDimension >::IndexType
+GridEntity< Grid, EntityDimension >::IndexType
 GridEntity< Grid, EntityDimension >::getIndex() const
 {
    TNL_ASSERT_GE( this->index, 0, "Entity index is not non-negative." );
@@ -140,7 +140,7 @@ GridEntity< Grid, EntityDimension >::isBoundary() const
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-typename GridEntity< Grid, EntityDimension >::PointType
+GridEntity< Grid, EntityDimension >::PointType
 GridEntity< Grid, EntityDimension >::getCenter() const
 {
    return GridEntityCenterGetter< GridEntity >::getEntityCenter( *this );
@@ -148,7 +148,7 @@ GridEntity< Grid, EntityDimension >::getCenter() const
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-typename GridEntity< Grid, EntityDimension >::RealType
+GridEntity< Grid, EntityDimension >::RealType
 GridEntity< Grid, EntityDimension >::getMeasure() const
 {
    return GridEntityMeasureGetter< Grid, EntityDimension >::getMeasure( this->getMesh(), *this );
@@ -164,7 +164,7 @@ GridEntity< Grid, EntityDimension >::getMesh() const
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-const typename GridEntity< Grid, EntityDimension >::CoordinatesType&
+const GridEntity< Grid, EntityDimension >::CoordinatesType&
 GridEntity< Grid, EntityDimension >::getNormals() const
 {
    return this->normals;
@@ -188,7 +188,7 @@ GridEntity< Grid, EntityDimension >::getBasis() const -> CoordinatesType
 
 template< class Grid, int EntityDimension >
 __cuda_callable__
-typename GridEntity< Grid, EntityDimension >::IndexType
+GridEntity< Grid, EntityDimension >::IndexType
 GridEntity< Grid, EntityDimension >::getOrientation() const
 {
    return this->orientation;
