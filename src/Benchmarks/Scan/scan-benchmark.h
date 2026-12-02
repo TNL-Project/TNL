@@ -68,8 +68,7 @@ scanTypeName()
 inline bool
 isSelected( const std::vector< std::string >& list, const std::string& value )
 {
-   return std::find( list.begin(), list.end(), value ) != list.end()
-       || std::find( list.begin(), list.end(), "all" ) != list.end();
+   return std::ranges::find( list, value ) != list.end() || std::ranges::find( list, "all" ) != list.end();
 }
 
 /**
@@ -431,7 +430,7 @@ protected:
    void
    benchmarkKernels()
    {
-      if( std::find( valuesPerThread.begin(), valuesPerThread.end(), kernelValuesPerThread ) == valuesPerThread.end() )
+      if( std::ranges::find( valuesPerThread, kernelValuesPerThread ) == valuesPerThread.end() )
          return;
       const std::string valuesPerThreadString = std::to_string( kernelValuesPerThread );
       constexpr int blockSize = GPUScanDefaults< Value >::blockSize;
@@ -482,7 +481,7 @@ protected:
       constexpr bool fitsSharedMemory =
          static_cast< std::size_t >( blockSize ) * kernelValuesPerThread * sizeof( Value ) <= 40 * 1024;
       if constexpr( fitsSharedMemory && blockSize >= Backend::getMaxWarpSize() ) {
-         if( std::find( blockSizes.begin(), blockSizes.end(), blockSize ) == blockSizes.end() )
+         if( std::ranges::find( blockSizes, blockSize ) == blockSizes.end() )
             return;
          auto reset = [ this ]()
          {

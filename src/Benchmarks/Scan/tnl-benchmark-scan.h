@@ -48,7 +48,7 @@ bool
 checkCompiledValues( const Config::ParameterContainer& parameters, const std::string& name, const std::vector< int >& compiled )
 {
    for( int value : parameters.getList< int >( name ) ) {
-      if( std::find( compiled.begin(), compiled.end(), value ) == compiled.end() ) {
+      if( std::ranges::find( compiled, value ) == compiled.end() ) {
          std::cerr << "The value " << value << " of --" << name << " is not compiled into the benchmark. Compiled values:";
          for( int c : compiled )
             std::cerr << ' ' << c;

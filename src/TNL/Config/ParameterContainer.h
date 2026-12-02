@@ -88,9 +88,8 @@ public:
    [[nodiscard]] bool
    checkParameters( std::initializer_list< std::string > names ) const
    {
-      return std::all_of(
-         names.begin(),
-         names.end(),
+      return std::ranges::all_of(
+         names,
          [ this ]( const std::string& name )
          {
             return checkParameter( name );

@@ -131,9 +131,8 @@ TEST_P( SorterPowerOfTwoSizes, bitonicSort )
    const int size = GetParam();
    std::vector< int > vec( size );
    std::mt19937 rng( size );
-   std::generate(
-      vec.begin(),
-      vec.end(),
+   std::ranges::generate(
+      vec,
       [ & ]()
       {
          return rng();
@@ -182,9 +181,8 @@ TEST_P( SorterNonPowerOfTwoSizes, bitonicSort )
    const int size = GetParam();
    std::vector< int > vec( size );
    std::mt19937 rng( size + 12345 );
-   std::generate(
-      vec.begin(),
-      vec.end(),
+   std::ranges::generate(
+      vec,
       [ & ]()
       {
          return rng();
@@ -242,9 +240,8 @@ TEST( BitonicSortNonPowerOfTwo, doubleValues )
 
    std::mt19937 rng( 1234 );
    std::vector< double > vec( size );
-   std::generate(
-      vec.begin(),
-      vec.end(),
+   std::ranges::generate(
+      vec,
       [ & ]()
       {
          return static_cast< double >( rng() );
@@ -271,7 +268,7 @@ TYPED_TEST( SorterTest, permutations_size2_to_7 )
          auto view = arr.getView();
          TypeParam::sort( view );
          EXPECT_TRUE( Algorithms::isAscending( view ) ) << "failed for size " << size;
-      } while( std::next_permutation( orig.begin(), orig.end() ) );
+      } while( std::ranges::next_permutation( orig ).found );
    }
 }
 
@@ -292,7 +289,7 @@ TYPED_TEST( SorterTest, permutations_sampled_size8 )
       auto view = arr.getView();
       TypeParam::sort( view );
       EXPECT_TRUE( Algorithms::isAscending( view ) );
-   } while( std::next_permutation( orig.begin(), orig.end() ) );
+   } while( std::ranges::next_permutation( orig ).found );
 }
 
 // =============================================================================
@@ -388,7 +385,7 @@ TYPED_TEST( SorterTest, noLostElement_smallArray )
    auto view = arr.getView();
    TypeParam::sort( view );
 
-   std::sort( vec.begin(), vec.end() );
+   std::ranges::sort( vec );
    TNL::Containers::Array< int, TNL::Devices::GPU > sortedArr( vec );
    EXPECT_TRUE( view == sortedArr.getView() );
 }
@@ -411,7 +408,7 @@ TYPED_TEST( SorterTest, noLostElement_midSizedArray )
    auto view = arr.getView();
    TypeParam::sort( view );
 
-   std::sort( vec.begin(), vec.end() );
+   std::ranges::sort( vec );
    TNL::Containers::Array< int, TNL::Devices::GPU > sortedArr( vec );
    EXPECT_TRUE( view == sortedArr.getView() );
 }
@@ -434,7 +431,7 @@ TYPED_TEST( SorterTest, noLostElement_bigSizedArray )
    auto view = arr.getView();
    TypeParam::sort( view );
 
-   std::sort( vec.begin(), vec.end() );
+   std::ranges::sort( vec );
    TNL::Containers::Array< int, TNL::Devices::GPU > sortedArr( vec );
    EXPECT_TRUE( view == sortedArr.getView() );
 }
@@ -753,7 +750,7 @@ TEST( BitonicSortFetchAndSwap, smallArray )
       auto view = arr.getView();
       fetchAndSwapSorter( view );
       EXPECT_TRUE( Algorithms::isAscending( view ) );
-   } while( std::next_permutation( orig.begin(), orig.end() ) );
+   } while( std::ranges::next_permutation( orig ).found );
 }
 
 TEST( BitonicSortFetchAndSwap, typeDouble )
@@ -767,7 +764,7 @@ TEST( BitonicSortFetchAndSwap, typeDouble )
       auto view = arr.getView();
       fetchAndSwapSorter( view );
       EXPECT_TRUE( Algorithms::isAscending( view ) );
-   } while( std::next_permutation( orig.begin(), orig.end() ) );
+   } while( std::ranges::next_permutation( orig ).found );
 }
 
 TEST( BitonicSortFetchAndSwap, subrange )

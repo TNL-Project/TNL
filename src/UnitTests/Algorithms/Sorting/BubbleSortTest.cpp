@@ -45,7 +45,7 @@ TEST( fetchAndSwap, oneBlockSort )
       auto view = arr.getView();
       fetchAndSwapSorter( view );
       EXPECT_TRUE( Algorithms::isAscending( view ) ) << "result " << view << '\n';
-   } while( std::next_permutation( orig.begin(), orig.end() ) );
+   } while( std::ranges::next_permutation( orig ).found );
 }
 
 TEST( fetchAndSwap, typeDouble )
@@ -59,7 +59,7 @@ TEST( fetchAndSwap, typeDouble )
       auto view = arr.getView();
       fetchAndSwapSorter( view );
       EXPECT_TRUE( Algorithms::isAscending( view ) ) << "result " << view << '\n';
-   } while( std::next_permutation( orig.begin(), orig.end() ) );
+   } while( std::ranges::next_permutation( orig ).found );
 }
 
 void

@@ -55,11 +55,9 @@ splitMtxLine( std::string_view line, std::array< std::string_view, maxWords >& w
 [[nodiscard]] inline bool
 isMtxKeyword( std::string_view word, std::string_view keyword )
 {
-   return std::equal(
-      word.begin(),
-      word.end(),
-      keyword.begin(),
-      keyword.end(),
+   return std::ranges::equal(
+      word,
+      keyword,
       []( unsigned char a, unsigned char b )
       {
          return std::tolower( a ) == b;

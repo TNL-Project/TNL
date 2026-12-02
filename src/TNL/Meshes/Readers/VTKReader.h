@@ -484,7 +484,7 @@ protected:
          if( ! str )
             throw MeshReaderError( "VTKReader", "failed to parse a METADATA section: is it terminated by a blank line?" );
          // strip whitespace
-         line.erase( std::remove_if( line.begin(), line.end(), isspace ), line.end() );
+         line.erase( std::ranges::remove_if( line, isspace ).begin(), line.end() );
          if( line.empty() )
             break;
       }
