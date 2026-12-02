@@ -114,7 +114,7 @@ parseCPUInfo()
       std::string line;
       std::getline( file, line );
       // check if line starts with "physical id"
-      if( line.rfind( "physical id", 0 ) == 0 ) {
+      if( line.starts_with( "physical id" ) ) {
          std::size_t i = 0;
          while( i < line.size() && line[ i ] != ':' )
             i++;
@@ -123,7 +123,7 @@ parseCPUInfo()
       }
       // FIXME: the rest does not work on heterogeneous multi-socket systems
       // check if line starts with "model name"
-      if( line.rfind( "model name", 0 ) == 0 ) {
+      if( line.starts_with( "model name" ) ) {
          std::size_t i = 0;
          while( i < line.size() && line[ i ] != ':' )
             i++;
@@ -131,7 +131,7 @@ parseCPUInfo()
          continue;
       }
       // check if line starts with "cpu cores"
-      if( line.rfind( "cpu cores", 0 ) == 0 ) {
+      if( line.starts_with( "cpu cores" ) ) {
          std::size_t i = 0;
          while( i < line.size() && line[ i ] != ':' )
             i++;
@@ -139,7 +139,7 @@ parseCPUInfo()
          continue;
       }
       // check if line starts with "siblings"
-      if( line.rfind( "siblings", 0 ) == 0 ) {
+      if( line.starts_with( "siblings" ) ) {
          std::size_t i = 0;
          while( i < line.size() && line[ i ] != ':' )
             i++;

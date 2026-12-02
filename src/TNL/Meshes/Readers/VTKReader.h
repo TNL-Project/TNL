@@ -436,7 +436,7 @@ protected:
       if( line.size() < prefix.size() )
          throw MeshReaderError( "VTKReader", "failed to parse the VTK file header: unsupported VTK header '" + line + "'" );
       formatVersion = line.substr( prefix.length() );
-      if( line.substr( 0, prefix.length() ) != prefix )
+      if( ! line.starts_with( prefix ) )
          throw MeshReaderError( "VTKReader", "failed to parse the VTK file header: unsupported VTK header '" + line + "'" );
       if( formatVersion != "2.0" && formatVersion != "5.1" )
          throw MeshReaderError( "VTKReader", "unsupported VTK DataFile Version: '" + formatVersion + "'" );

@@ -5,6 +5,7 @@
 
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <sstream>
 #include <iomanip>
 #include <type_traits>
@@ -271,7 +272,7 @@ parseCommandLine(
             std::vector< double > real_list;
             std::vector< std::string > string_list;
 
-            while( i < argc && std::string( argv[ i ] ).substr( 0, 2 ) != "--" ) {
+            while( i < argc && ! std::string_view( argv[ i ] ).starts_with( "--" ) ) {
                const std::string value = argv[ i++ ];
                if( entryType == "list of bool" ) {
                   const bool v = matob( value, option );
