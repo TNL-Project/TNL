@@ -5,6 +5,7 @@
 
 #include <type_traits>
 #include <array>
+#include <utility>
 
 #include <TNL/Config/parseCommandLine.h>
 #include <TNL/Devices/Host.h>
@@ -303,10 +304,10 @@ private:
       std::array< bool, Dimension > combinationBuffer = {};
       std::size_t j = 0;
 
-      for( std::size_t i = 0; i < Dimension + 1; i++ )
+      for( std::size_t i = 0; std::cmp_less( i, Dimension + 1 ); i++ )
          cumulativeDimensionMap[ i ] = 0;
 
-      for( std::size_t i = 0; i <= Dimension; i++ ) {
+      for( std::size_t i = 0; std::cmp_less_equal( i, Dimension ); i++ ) {
          std::fill( combinationBuffer.begin(), combinationBuffer.end(), false );
          std::fill( combinationBuffer.end() - i, combinationBuffer.end(), true );
 

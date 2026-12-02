@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 #include <TNL/Backend/Macros.h>
 #include <TNL/Allocators/Cuda.h>
@@ -535,7 +536,7 @@ lqsort( element* adata, element* adata2, LQSortParams* bs, unsigned int phase )
          if( tx + from - coal < to ) {
             element d = data[ tx + from - coal ];
 
-            if( ! ( tx < coal ) ) {
+            if( std::cmp_greater_equal( tx, coal ) ) {
                // Counting elements that have a higher value than the pivot
                if( d < pivot )
                   ll++;
@@ -547,7 +548,7 @@ lqsort( element* adata, element* adata2, LQSortParams* bs, unsigned int phase )
          }
 
          // Go through the current sequence
-         for( int i = from + tx + THREADS - coal; i < to; i += THREADS ) {
+         for( int i = from + tx + THREADS - coal; std::cmp_less( i, to ); i += THREADS ) {
             element d = data[ i ];
 
             // Counting elements that have a higher value than the pivot
@@ -603,7 +604,7 @@ lqsort( element* adata, element* adata2, LQSortParams* bs, unsigned int phase )
          if( tx + from - coal < to ) {
             element d = data[ tx + from - coal ];
 
-            if( ! ( tx < coal ) ) {
+            if( std::cmp_greater_equal( tx, coal ) ) {
                if( d < pivot ) {
                   if( x > 0 )
                      data2[ x-- ] = d;

@@ -2,6 +2,7 @@
 
 #include <limits>
 #include <stdexcept>
+#include <utility>
 
 #include <TNL/Atomic.h>
 #include <TNL/Backend.h>
@@ -115,10 +116,10 @@ globalBitonicSort( Type* indata, Type* outdata, Block< Type >* bucket, bool inpu
 
    //__syncthreads();
 
-   for( int i = threadIdx.x; i < size; i += blockDim.x )
+   for( int i = threadIdx.x; std::cmp_less( i, size ); i += blockDim.x )
       shared[ i ] = data[ i + cord.begin ];
 
-   for( int i = threadIdx.x + size; i < bitonicSize; i += blockDim.x )
+   for( int i = threadIdx.x + size; std::cmp_less( i, bitonicSize ); i += blockDim.x )
       shared[ i ] = std::numeric_limits< Type >::max();
 
    __syncthreads();
@@ -148,7 +149,7 @@ globalBitonicSort( Type* indata, Type* outdata, Block< Type >* bucket, bool inpu
    __syncthreads();
 
    // Write back the sorted data to its correct position
-   for( int i = threadIdx.x; i < size; i += blockDim.x )
+   for( int i = threadIdx.x; std::cmp_less( i, size ); i += blockDim.x )
       indata[ i + cord.begin ] = shared[ i ];
 }
 
@@ -383,7 +384,7 @@ bucketAssign( Block< Type >* bucket, uint* npartitions, int nbucket, int select 
 {
    uint i = blockIdx.x * blockDim.x + threadIdx.x;
 
-   if( i < nbucket ) {
+   if( std::cmp_less( i, nbucket ) ) {
       bool is_altered = bucket[ i ].done;
       if( is_altered ) {
          //read on i node
@@ -455,7 +456,7 @@ init( Type* data, Block< Type >* bucket, uint* npartitions, int size, int nblock
 {
    uint i = blockIdx.x * blockDim.x + threadIdx.x;
 
-   if( i < nblocks ) {
+   if( std::cmp_less( i, nblocks ) ) {
       bucket[ i ].nextbegin = 0;
       bucket[ i ].begin = 0;
 

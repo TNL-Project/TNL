@@ -40,11 +40,11 @@ template<
    long long index,
    typename T,
    typename... Ts,
-   typename = std::enable_if_t< ( index < 0 ) || ( index > sizeof...( Ts ) ) > >
+   typename = std::enable_if_t< ( index < 0 ) || std::cmp_greater( index, sizeof...( Ts ) ) > >
 constexpr T
 get_from_pack( T&& arg, Ts&&... args )
 {
-   static_assert( index >= 0 && index <= sizeof...( Ts ), "invalid index passed to the get function" );
+   static_assert( index >= 0 && std::cmp_less_equal( index, sizeof...( Ts ) ), "invalid index passed to the get function" );
    return std::forward< T >( arg );
 }
 

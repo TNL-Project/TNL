@@ -4,6 +4,7 @@
 #pragma once
 
 #include <memory>
+#include <utility>
 
 #include <TNL/DiscreteMath.h>
 
@@ -135,10 +136,10 @@ MemoryAccessBenchmarkTestArray< Size >::setupRandomTestBlock( std::uintptr_t blo
    TNL::Containers::Array< std::uintptr_t > newElement( numThreads, 0 );
 
    if( blockLink[ 0 ] != nullptr )
-      for( int tid = 0; tid < numThreads && static_cast< std::uintptr_t >( tid ) < blockSize; tid++ )
+      for( int tid = 0; tid < numThreads && std::cmp_less( tid, blockSize ); tid++ )
          blockLink[ tid ]->next = &this->array[ tid ];
 
-   for( int tid = 0; tid < numThreads && static_cast< std::uintptr_t >( tid ) < blockSize; tid++ ) {
+   for( int tid = 0; tid < numThreads && std::cmp_less( tid, blockSize ); tid++ ) {
       newElement[ tid ] = previousElement[ tid ] = tid;
       usedElements[ tid ] = 1;
    }
@@ -162,7 +163,7 @@ MemoryAccessBenchmarkTestArray< Size >::setupRandomTestBlock( std::uintptr_t blo
          previousElement[ tid ] = newElement[ tid ];
       }
    }
-   for( int tid = 0; tid < numThreads && static_cast< std::uintptr_t >( tid ) < blockSize; tid++ ) {
+   for( int tid = 0; tid < numThreads && std::cmp_less( tid, blockSize ); tid++ ) {
       this->array[ newElement[ tid ] ].next = nullptr;
       if( Size > 1 ) {
          this->array[ newElement[ tid ] ][ 0 ] = newElement[ tid ];
@@ -215,7 +216,7 @@ MemoryAccessBenchmarkTestArray< Size >::setupSequentialTest( bool interleaving )
       // Each thread gets its own linked-list chain: array[tid] is the head,
       // followed by elements [numThreads, numberOfElements) split evenly.
       // Skip the setup when there are not enough elements for every thread.
-      if( numThreads > 1 && static_cast< std::uintptr_t >( numThreads ) >= this->numberOfElements )
+      if( numThreads > 1 && std::cmp_greater_equal( numThreads, this->numberOfElements ) )
          throw std::runtime_error( "Not enough elements for the requested number of threads." );
 
       const int elementsPerThread = this->numberOfElements / numThreads;

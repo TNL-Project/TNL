@@ -58,7 +58,7 @@ setupMultidiagonalTestMatrix( Matrix& matrix, int rows, int columns )
       diagonalOffsets[ i ] = offsets[ i ];
    matrix.setDimensions( rows, columns, diagonalOffsets );
    for( int rowIdx = 0; rowIdx < rows; rowIdx++ )
-      for( int localIdx = 0; localIdx < static_cast< int >( offsets.size() ); localIdx++ ) {
+      for( int localIdx = 0; std::cmp_less( localIdx, offsets.size() ); localIdx++ ) {
          const int columnIdx = getMultidiagonalColumnIndex( rowIdx, localIdx, columns );
          if( columnIdx >= 0 )
             matrix.setElement( rowIdx, columnIdx, static_cast< RealType >( getMultidiagonalTestValue( rowIdx, columnIdx ) ) );

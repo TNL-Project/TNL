@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 
 #include <TNL/Backend/DeviceInfo.h>
 #include <TNL/Containers/Array.h>
@@ -779,7 +780,7 @@ TEST( BitonicSortFetchAndSwap, subrange )
    EXPECT_TRUE( Algorithms::isAscending( view.getView( 3, 8 ) ) );
 
    for( std::size_t i = 0; i < orig.size(); i++ ) {
-      if( i < static_cast< std::size_t >( from ) || i >= static_cast< std::size_t >( to ) )
+      if( std::cmp_less( i, from ) || std::cmp_greater_equal( i, to ) )
          EXPECT_EQ( view.getElement( i ), orig[ i ] );
    }
 }

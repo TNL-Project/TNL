@@ -4,6 +4,7 @@
 #pragma once
 
 #include <filesystem>
+#include <utility>
 
 #include <TNL/MPI/Comm.h>
 #include <TNL/MPI/Utils.h>
@@ -132,7 +133,7 @@ class PVTIReader : public XMLVTK
 
       // check that the number of pieces matches the number of MPI ranks
       const int nproc = communicator.size();
-      if( static_cast< int >( pieceSources.size() ) != nproc )
+      if( std::cmp_not_equal( pieceSources.size(), nproc ) )
          throw MeshReaderError(
             "PVTIReader",
             "the number of subdomains does not match the number of MPI ranks (" + std::to_string( pieceSources.size() ) + " vs "
