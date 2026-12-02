@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <complex>
+#include <numbers>
 #include <type_traits>
 #include <algorithm>
 
@@ -14,7 +15,7 @@
 namespace TNL {
 
 //! \brief Value of the pi constant.
-inline constexpr double pi = 3.14159265358979323846;
+inline constexpr double pi = std::numbers::pi;
 
 /**
  * \brief This function returns minimum of two numbers.

@@ -1,3 +1,5 @@
+#include <numbers>
+
 #include <TNL/Allocators/Cuda.h>
 #include <TNL/Backend/Macros.h>
 #include <TNL/File.h>
@@ -64,9 +66,9 @@ TEST( FileTestCuda, WriteAndReadCUDA )
 TEST( FileTestCuda, WriteAndReadCUDAWithConversion )
 {
    const double constDoubleData[ 3 ] = {
-      3.1415926535897932384626433,
-      2.7182818284590452353602874,
-      1.6180339887498948482045868,
+      std::numbers::pi,
+      std::numbers::e,
+      std::numbers::phi,
    };
    float floatData[ 3 ];
    int intData[ 3 ];

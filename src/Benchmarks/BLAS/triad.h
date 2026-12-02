@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <numbers>
+
 #include <TNL/Benchmarks/Benchmark.h>
 
 #include <TNL/Containers/Array.h>
@@ -32,7 +34,7 @@ benchmarkTriad( Benchmark& benchmark, const long& size )
    benchmark.setOperation( "triad" );
    benchmark.setDatasetSize( 3 * datasetSize );
 
-   const Real scalar = 3.1415926535;
+   const Real scalar = std::numbers::pi;
 
    // pageable
    {

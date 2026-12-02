@@ -1,3 +1,5 @@
+#include <numbers>
+
 #include <TNL/File.h>
 
 #include <gtest/gtest.h>
@@ -47,7 +49,7 @@ TEST( FileTest, WriteAndRead )
 
 TEST( FileTest, WriteAndReadWithConversion )
 {
-   double doubleData[ 3 ] = { 3.1415926535897932384626433, 2.7182818284590452353602874, 1.6180339887498948482045868 };
+   double doubleData[ 3 ] = { std::numbers::pi, std::numbers::e, std::numbers::phi };
    float floatData[ 3 ];
    int intData[ 3 ];
    File file;

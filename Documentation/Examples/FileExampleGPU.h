@@ -1,4 +1,5 @@
 #include <iostream>
+#include <numbers>
 #include <TNL/File.h>
 #include <TNL/Allocators/Default.h>
 #include <TNL/Algorithms/copy.h>
@@ -10,7 +11,7 @@ int
 main()
 {
    const int size = 3;
-   double doubleArray[] = { 3.1415926535897932384626433, 2.7182818284590452353602874, 1.6180339887498948482045868 };
+   double doubleArray[] = { std::numbers::pi, std::numbers::e, std::numbers::phi };
 
    /***
     * Save array to file.

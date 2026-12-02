@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <numbers>
 #include <string>
 
 #ifndef NDEBUG
@@ -70,7 +71,7 @@ struct ODESolversBenchmark
       RealType tau = 0.5;
       std::size_t dofs = parameters.getParameter< int >( "size" ) * sizeof( RealType ) / sizeof( ValueType );
       VectorType u( dofs, 0.0 );
-      RealType correct_solution = exp( 1.0 ) - exp( 0.0 );
+      RealType correct_solution = std::numbers::e - exp( 0.0 );
       ODESolversBenchmarkResult< SolverType, DeviceType, IndexType > benchmarkResult( correct_solution, solver, u );
       int eoc_steps_count = adaptivity ? 1 : 5;
       for( int eoc_steps = 0; eoc_steps < eoc_steps_count; eoc_steps++ ) {

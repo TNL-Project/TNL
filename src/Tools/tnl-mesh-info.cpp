@@ -1,6 +1,8 @@
 // SPDX-FileComment: This file is part of TNL - Template Numerical Library (https://tnl-project.org/)
 // SPDX-License-Identifier: MIT
 
+#include <numbers>
+
 #include <TNL/Meshes/Mesh.h>
 #include <TNL/Meshes/Geometry/getEntityMeasure.h>
 #include <TNL/Meshes/Geometry/getEntityCircumradius.h>
@@ -129,9 +131,9 @@ printInfo( Mesh< MeshConfig, Devices::Host >& mesh, const std::string& fileName 
       {
          const auto cell = mesh.template getEntity< MeshType::getMeshDimension() >( i );
          if( MeshType::getMeshDimension() == 3 )
-            diameters[ i ] = std::cbrt( getEntityMeasure( mesh, cell ) * 6 / 3.1415926535897932384626433 );
+            diameters[ i ] = std::cbrt( getEntityMeasure( mesh, cell ) * 6 / std::numbers::pi );
          else
-            diameters[ i ] = std::sqrt( getEntityMeasure( mesh, cell ) * 4 / 3.1415926535897932384626433 );
+            diameters[ i ] = std::sqrt( getEntityMeasure( mesh, cell ) * 4 / std::numbers::pi );
          circumradii[ i ] = getEntityCircumradius( mesh, cell );
 
          cellSubvertices[ i ] = cell.template getSubentitiesCount< 0 >();

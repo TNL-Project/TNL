@@ -1,5 +1,7 @@
 #pragma once
 
+#include <numbers>
+
 #include <TNL/Containers/Vector.h>
 #include <TNL/Containers/StaticVector.h>
 #include <TNL/Algorithms/parallelFor.h>
@@ -173,10 +175,10 @@ ODEStaticSolverTest_EOCTest()
    EXPECT_TRUE( solver.solve( u2, f ) );
    EXPECT_EQ( solver.getTime(), final_time );
 
-   const RealType exact_solution = exp( 1.0 ) - exp( 0.0 );
+   const RealType exact_solution = std::numbers::e - exp( 0.0 );
    const RealType error_1 = TNL::max( TNL::abs( u1 - exact_solution ) );
    const RealType error_2 = TNL::max( TNL::abs( u2 - exact_solution ) );
-   const RealType eoc = log( error_1 / error_2 ) / log( 2.0 );
+   const RealType eoc = log( error_1 / error_2 ) / std::numbers::ln2;
    EXPECT_NEAR( eoc, expected_eoc, 0.1 ) << "exact_solution = " << exact_solution << " u1 = " << u1 << " u2 = " << u2
                                          << " error_1 = " << error_1 << " error_2 = " << error_2 << " eoc = " << eoc;
 }
@@ -225,10 +227,10 @@ ODEStaticSolverTest_EOCTest_iterate()
    }
    solver.reset();
 
-   const RealType exact_solution = exp( 1.0 ) - exp( 0.0 );
+   const RealType exact_solution = std::numbers::e - exp( 0.0 );
    const RealType error_1 = TNL::max( TNL::abs( u1 - exact_solution ) );
    const RealType error_2 = TNL::max( TNL::abs( u2 - exact_solution ) );
-   const RealType eoc = log( error_1 / error_2 ) / log( 2.0 );
+   const RealType eoc = log( error_1 / error_2 ) / std::numbers::ln2;
    EXPECT_NEAR( eoc, expected_eoc, 0.1 ) << "exact_solution = " << exact_solution << " u1 = " << u1 << " u2 = " << u2
                                          << " error_1 = " << error_1 << " error_2 = " << error_2 << " eoc = " << eoc;
 }
