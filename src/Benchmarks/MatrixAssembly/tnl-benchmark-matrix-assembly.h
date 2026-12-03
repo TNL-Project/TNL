@@ -54,6 +54,7 @@ configSetup( TNL::Config::ConfigDescription& config )
    config.addEntry< std::string >( "problem", "Problem whose matrix is assembled.", "all" );
    config.addEntryEnum( "laplace" );
    config.addEntryEnum( "graph" );
+   config.addEntryEnum( "fem" );
    config.addEntryEnum( "all" );
    config.addEntry< std::string >( "dimension", "Dimension of the numerical grid of the Laplace problem.", "all" );
    config.addEntryEnum( "1" );
@@ -67,6 +68,9 @@ configSetup( TNL::Config::ConfigDescription& config )
    config.addEntry< int >( "graph-scale", "Logarithm of the number of vertices of the R-MAT graph (base 2).", 20 );
    config.addEntry< int >( "graph-edge-factor", "Number of generated edges per vertex of the R-MAT graph.", 8 );
    config.addEntry< int >( "graph-seed", "Seed of the random generator of the R-MAT graph.", 0 );
+   config.addEntry< int >(
+      "fem-max-level", "Finest level L of the hierarchical basis on each element of the hierarchical FEM problem.", 12 );
+   config.addEntry< int >( "fem-elements", "Number of elements C of the coarse mesh of the hierarchical FEM problem.", 128 );
    config.addList< std::string >(
       "libraries", "Libraries to benchmark (TNL, Ginkgo, Hypre, PETSc, cuSPARSE, hipSPARSE, all).", { "all" } );
    config.addList< std::string >(

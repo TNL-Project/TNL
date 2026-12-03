@@ -26,6 +26,7 @@
 #include "GinkgoAssembly.h"
 #include "GPUSparseAssembly.h"
 #include "GraphProblem.h"
+#include "HierarchicalFEMProblem.h"
 #include "HypreAssembly.h"
 #include "LaplaceProblem.h"
 #include "PetscAssembly.h"
@@ -309,6 +310,12 @@ runBenchmark( Benchmark& benchmark, const Config::ParameterContainer& parameters
          parameters.getParameter< int >( "graph-scale" ),
          parameters.getParameter< int >( "graph-edge-factor" ),
          parameters.getParameter< int >( "graph-seed" ) );
+      runProblem< Real, Index >( benchmark, parameters, problem );
+   }
+
+   if( problemParameter == "fem" || problemParameter == "all" ) {
+      HierarchicalFEMProblem< Real, Index > problem(
+         parameters.getParameter< int >( "fem-max-level" ), parameters.getParameter< int >( "fem-elements" ) );
       runProblem< Real, Index >( benchmark, parameters, problem );
    }
 }

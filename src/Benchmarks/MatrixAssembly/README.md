@@ -1,13 +1,13 @@
 # Matrix Assembly Benchmark
 
 Performance benchmark of sparse matrix assembly in TNL, Ginkgo, Hypre, PETSc, cuSPARSE and hipSPARSE on CPU and GPU.
-The benchmark assembles the matrices of two kinds of problems and measures the time for the allocation
+The benchmark assembles the matrices of three kinds of problems and measures the time for the allocation
 of the matrix, for filling it with the non-zero elements and for recomputing the values of a matrix which
 has already been assembled.
 
 ## Test problems
 
-The problem is selected by `--problem` (`laplace`, `graph` or `all`).
+The problem is selected by `--problem` (`laplace`, `graph`, `fem` or `all`).
 
 ### Laplace operator
 
@@ -42,6 +42,49 @@ For example, the default graph (`--graph-scale 20 --graph-edge-factor 8`) gives 
 The graph is generated on the host before the measurement (and copied to the GPU when the GPU is benchmarked).
 Its adjacency lists are the input of the assembly, i.e. each row is assembled from the list of neighbors
 of the vertex.
+
+### Hierarchical FEM
+
+The matrix is the Galerkin matrix `A_ij = ∫ φ_i' φ_j' + ∫ φ_i φ_j` of the 1D reaction-diffusion problem
+`-u'' + u = f` in `(0, 1)` with `u(0) = u(1) = 0` in a hierarchical piecewise linear basis.
+Like the graph Laplacian, it has rows of very different lengths, but it comes from a numerical method
+for a PDE and each row is computed from its index only.
+So the matrix is assembled directly on the GPU without any input data and without generating anything
+on the host.
+
+The interval is divided into `fem-elements` (*C*) coarse elements.
+The basis consists of the nodal hat functions of the *C - 1* interior nodes of the coarse mesh and of the
+hierarchical (Faber–Schauder) functions on each element:
+on the level `l = 0, ..., L` (where *L* is `fem-max-level`), the element contains `2^l` hat functions
+with supports of the length `2^-l / C`.
+The matrix is symmetric positive definite with `N = C 2^(L+1) - 1` rows and its elements are given
+by explicit formulas:
+
+- the diagonal is `4 / h + h / 3` for a hierarchical function with the support of the length `h`
+  and `2 / H + 2 H / 3` for a nodal function (`H = 1 / C`),
+- a function and a hierarchical function `j` whose support is inside the linear part of the former
+  (a strict descendant on the same element, or any hierarchical function on the two elements
+  adjacent to a node) give `h_j / 2 * φ_i(c_j)`, where `c_j` is the center of the support of `j`,
+- neighboring nodal functions give `-1 / H + H / 6`,
+- all other elements are zero (the derivatives of the hierarchical functions are orthogonal).
+
+The functions are numbered like a binary heap with *C* roots (nodal functions first, then the hierarchical
+functions level by level), so the ancestors of a function and its descendants on each level have
+contiguous ranges of indexes.
+A hierarchical function on the level `l` has a row of the length `2^(L-l+1) - 1 + l` plus one or two
+elements of the adjacent nodal functions, i.e. the row lengths grow exponentially towards the coarse
+levels, while the number of rows with a given length decreases.
+The rows of the nodal functions have up to `2 (2^(L+1) - 1) + 3` elements.
+*L* controls the range of the row lengths and *C* the size of the matrix.
+For example, the default problem (`--fem-max-level 12 --fem-elements 128`) gives a matrix with
+1 048 575 rows and 28 279 039 non-zero elements, the row lengths are between 14 and 16 385:
+
+| Row length    | 1–9 | 10–99     | 100–999 | 1000–9999 | ≥ 10000 |
+|---------------|-----|-----------|---------|-----------|---------|
+| Number of rows | 0   | 1 032 192 | 14 336  | 1 920     | 127     |
+
+Unlike the R-MAT graph, the structure is deterministic and regular in the hierarchy, and the long rows
+are not spread over the matrix: they are at the beginning (the nodal functions and the coarse levels).
 
 ## Measured operations
 
@@ -126,7 +169,7 @@ Notes:
   `MATSEQSELLCUDA`.
 - `Ellpack` and `SortedEllpack` (and Ginkgo `Ell`) pad all rows to the length of the longest row.
   If the padded matrix does not fit into the index type, the format is skipped with an error message.
-  This is the case of the default graph problem.
+  This is the case of the default graph and hierarchical FEM problems.
 - Hypre sets the values on the host in parallel (`HYPRE_IJMatrixSetOMPFlag`) if it was built with OpenMP.
 - Hypre and PETSc run on a single MPI rank.
 - Hypre and PETSc support only the precision and the device they were built for.
@@ -188,16 +231,19 @@ Notes on building the libraries with CUDA 13:
 tnl-benchmark-matrix-assembly-cuda --device all --problem laplace --dimension 2 --x-size 2000 --y-size 2000 \
    --libraries TNL Ginkgo --formats CSR SlicedEllpack --log-file assembly.json
 tnl-benchmark-matrix-assembly-cuda --device all --problem graph --graph-scale 21 --log-file assembly.json
+tnl-benchmark-matrix-assembly-cuda --device all --problem fem --fem-max-level 14 --fem-elements 64 --log-file assembly.json
 ```
 
 Main options:
 
-- `--problem` – `laplace`, `graph` or `all`.
+- `--problem` – `laplace`, `graph`, `fem` or `all`.
 - `--dimension` – `1`, `2`, `3` or `all` (Laplace problem).
 - `--x-size`, `--y-size`, `--z-size` – numbers of grid nodes along the axes (0 means the default size).
 - `--graph-scale` – the graph has `2^graph-scale` vertices (default 20).
 - `--graph-edge-factor` – number of generated edges per vertex (default 8).
 - `--graph-seed` – seed of the random generator of the graph (default 0).
+- `--fem-max-level` – finest level *L* of the hierarchical basis on each element (default 12).
+- `--fem-elements` – number *C* of the elements of the coarse mesh (default 128).
 - `--libraries` – any of `TNL`, `Ginkgo`, `Hypre`, `PETSc`, `cuSPARSE`, `hipSPARSE` or `all`.
 - `--formats` – any of the formats listed above or `all`.
 - `--precision` – `float`, `double` or `all`.

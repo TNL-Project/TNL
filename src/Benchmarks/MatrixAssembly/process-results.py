@@ -349,7 +349,7 @@ def format_figures(df: pd.DataFrame) -> dict[str, str]:
     Assembly time of the TNL formats relative to TNL CSR for each device and precision.
 
     It shows how the formats cope with the problems with uniform (Laplace) and very
-    different (graph) row lengths.
+    different (graph, hierarchical FEM) row lengths.
     """
     figures = {}
     tnl = df[(df["performer"] == "TNL") & (df["operation"] == "assembly")]
