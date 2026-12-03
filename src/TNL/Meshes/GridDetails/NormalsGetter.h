@@ -19,6 +19,7 @@ public:
       make_int_permutations< GridDimension, Templates::build_ones_pack< GridDimension - EntityDimension, GridDimension > >;
 
    template< int Orientation >
+   // NOLINTNEXTLINE(readability-redundant-parentheses)
       requires(
          Templates::isInLeftClosedRightOpenInterval( 0, Orientation, combinationsCount( EntityDimension, GridDimension ) ) )
    [[nodiscard]] constexpr static Coordinate

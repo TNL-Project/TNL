@@ -193,6 +193,7 @@ public:
     * \return Number of grid entities with given dimension.
     */
    template< int EntityDimension >
+   // NOLINTNEXTLINE(readability-redundant-parentheses)
       requires( Templates::isInClosedInterval( 0, EntityDimension, Dimension ) )
    [[nodiscard]] __cuda_callable__
    Index
@@ -206,6 +207,7 @@ public:
     * \return Number of grid entities with given dimension.
     */
    template< typename Entity >
+   // NOLINTNEXTLINE(readability-redundant-parentheses)
       requires( Templates::isInClosedInterval( 0, Entity::getEntityDimension(), Dimension ) )
    [[nodiscard]] __cuda_callable__
    Index

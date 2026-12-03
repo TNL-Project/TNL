@@ -38,6 +38,7 @@ public:
    }
 
    template< class Grid, int Orientation >
+   // NOLINTNEXTLINE(readability-redundant-parentheses)
       requires( Templates::isInLeftClosedRightOpenInterval(
          0,
          Orientation,

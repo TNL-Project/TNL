@@ -125,6 +125,7 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCount( IndexType dimension ) 
 
 template< int Dimension, typename Real, typename Device, typename Index >
 template< int EntityDimension >
+// NOLINTNEXTLINE(readability-redundant-parentheses)
    requires( Templates::isInClosedInterval( 0, EntityDimension, Dimension ) )
 __cuda_callable__
 Index
@@ -135,6 +136,7 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCount() const noexcept
 
 template< int Dimension, typename Real, typename Device, typename Index >
 template< typename EntityType_ >
+// NOLINTNEXTLINE(readability-redundant-parentheses)
    requires( Templates::isInClosedInterval( 0, EntityType_::getEntityDimension(), Dimension ) )
 __cuda_callable__
 Index
