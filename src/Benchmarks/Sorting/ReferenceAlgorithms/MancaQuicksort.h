@@ -253,7 +253,8 @@ quick( Type* indata, Type* buffer, Partition< Type >* partition, Block< Type >* 
 
    // calculate the coordinates of its assigned item to each thread,
    // which are necessary to known in which subsequences the item must be copied
-   uint2 _result = BlockScan::scan( Uint2Plus{}, uint2{ 0, 0 }, uint2{ lo, hi }, threadIdx.x, storage.blockScanStorage );
+   uint2 _result =
+      BlockScan::scan( Uint2Plus{}, make_uint2( 0, 0 ), make_uint2( lo, hi ), threadIdx.x, storage.blockScanStorage );
    lo = _result.x;
    hi = _result.y;
 
