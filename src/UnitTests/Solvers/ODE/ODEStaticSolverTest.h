@@ -10,6 +10,16 @@
 using namespace TNL;
 using namespace TNL::Containers;
 
+// The root header of the test defines ODEMethod and expected_eoc before
+// including this file. When the header is parsed on its own (e.g. by
+// clang-tidy), fall back to a representative method.
+#if defined( __INCLUDE_LEVEL__ ) && __INCLUDE_LEVEL__ == 0
+   #include <TNL/Solvers/ODE/Methods/Euler.h>
+
+using ODEMethod = TNL::Solvers::ODE::Methods::Euler<>;
+constexpr double expected_eoc = 1.0;
+#endif
+
 template< typename DofContainer >
 class ODEStaticSolverTest : public ::testing::Test
 {

@@ -6,8 +6,6 @@
 #include <TNL/Matrices/DenseMatrix.h>
 #include <TNL/Containers/Vector.h>
 
-#include <iostream>
-
 #include <gtest/gtest.h>
 
 // test fixture for typed tests
@@ -93,7 +91,7 @@ TYPED_TEST( GraphBasicTest, ConstructorWithInitializerList )
    // clang-format off
    GraphType graph( { { 0.0, 1.0, 2.0 },
                       { 3.0, 0.0, 4.0 },
-                      { 5.0, 6.0, 0.0 } } );
+                      { 5.0, 6.0, 0.0 }, } );
    // clang-format on
 
    EXPECT_EQ( graph.getVertexCount(), 3 );
@@ -163,7 +161,7 @@ TYPED_TEST( GraphBasicTest, SetEdgesWithInitializerList )
    // clang-format off
    graph.setDenseEdges( { { 0.0, 1.5, 3.5 },
                           { 2.5, 0.0, 4.5 },
-                          { 5.5, 6.5, 0.0 } } );
+                          { 5.5, 6.5, 0.0 }, } );
    // clang-format on
 
    EXPECT_EQ( graph.getVertexCount(), 3 );
@@ -498,16 +496,18 @@ TYPED_TEST( GraphBasicTest, LargerGraph )
 
    GraphType graph(
       10,
-      { { 0, 1, 1.0 },
-        { 1, 2, 1.0 },
-        { 2, 3, 1.0 },
-        { 3, 4, 1.0 },
-        { 4, 5, 1.0 },
-        { 5, 6, 1.0 },
-        { 6, 7, 1.0 },
-        { 7, 8, 1.0 },
-        { 8, 9, 1.0 },
-        { 0, 9, 1.0 } } );
+      {
+         { 0, 1, 1.0 },
+         { 1, 2, 1.0 },
+         { 2, 3, 1.0 },
+         { 3, 4, 1.0 },
+         { 4, 5, 1.0 },
+         { 5, 6, 1.0 },
+         { 6, 7, 1.0 },
+         { 7, 8, 1.0 },
+         { 8, 9, 1.0 },
+         { 0, 9, 1.0 },
+      } );
 
    EXPECT_EQ( graph.getVertexCount(), 10 );
    EXPECT_EQ( graph.getEdgeCount(), 100 );

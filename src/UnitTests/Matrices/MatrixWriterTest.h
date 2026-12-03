@@ -1,5 +1,5 @@
-#include <filesystem>
-#include <fstream>
+#include <filesystem>  // IWYU pragma: keep
+#include <fstream>     // IWYU pragma: keep
 #include <sstream>
 #include <string>
 #include <type_traits>

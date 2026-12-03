@@ -18,12 +18,6 @@ using namespace TNL::Arithmetics::experimental;
 using namespace TNL::Algorithms;
 using namespace TNL::Algorithms::detail;
 
-// this is a workaround for an nvcc 11.7 bug: it drops the scope of enum class members in template function calls
-#ifdef __CUDACC__
-static constexpr auto Inclusive = TNL::Algorithms::detail::ScanType::Inclusive;
-static constexpr auto Exclusive = TNL::Algorithms::detail::ScanType::Exclusive;
-#endif
-
 // test fixture for typed tests
 template< typename Array >
 class ScanTest : public ::testing::Test
@@ -199,7 +193,7 @@ TYPED_TEST( ScanTest, inclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   inclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -207,7 +201,7 @@ TYPED_TEST( ScanTest, inclusiveScan_zero_array )
 
    // general overload, array view
    this->a = this->input_host;
-   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -215,7 +209,7 @@ TYPED_TEST( ScanTest, inclusiveScan_zero_array )
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus{} );
+   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus() );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -259,21 +253,21 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a_view, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a_view, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a_view, 0, this->size, TNL::Plus{} );
+   inplaceInclusiveScan( this->a_view, 0, this->size, TNL::Plus() );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -308,7 +302,7 @@ TYPED_TEST( ScanTest, inclusiveScan_constant_sequence )
 
    // general overload, array
    this->a = this->input_host;
-   inclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -316,7 +310,7 @@ TYPED_TEST( ScanTest, inclusiveScan_constant_sequence )
 
    // general overload, array view
    this->a = this->input_host;
-   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -324,7 +318,7 @@ TYPED_TEST( ScanTest, inclusiveScan_constant_sequence )
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus{} );
+   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus() );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -369,21 +363,21 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_constant_sequence )
 
    // general overload, array
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a_view, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a_view, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a_view, 0, this->size, TNL::Plus{} );
+   inplaceInclusiveScan( this->a_view, 0, this->size, TNL::Plus() );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -418,14 +412,14 @@ TYPED_TEST( ScanTest, inclusiveScan_linear_sequence )
    }
 
    this->a = this->input_host;
-   inclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 }
@@ -440,13 +434,13 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_linear_sequence )
    }
 
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a_view, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a_view, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 }
 
@@ -459,7 +453,7 @@ TYPED_TEST( ScanTest, exclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   exclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -467,7 +461,7 @@ TYPED_TEST( ScanTest, exclusiveScan_zero_array )
 
    // general overload, array view
    this->a = this->input_host;
-   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -475,7 +469,7 @@ TYPED_TEST( ScanTest, exclusiveScan_zero_array )
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus{} );
+   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus() );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -519,21 +513,21 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a_view, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a_view, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a_view, 0, this->size, TNL::Plus{} );
+   inplaceExclusiveScan( this->a_view, 0, this->size, TNL::Plus() );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -568,7 +562,7 @@ TYPED_TEST( ScanTest, exclusiveScan_constant_sequence )
 
    // general overload, array
    this->a = this->input_host;
-   exclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -576,7 +570,7 @@ TYPED_TEST( ScanTest, exclusiveScan_constant_sequence )
 
    // general overload, array view
    this->a = this->input_host;
-   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -584,7 +578,7 @@ TYPED_TEST( ScanTest, exclusiveScan_constant_sequence )
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus{} );
+   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, TNL::Plus() );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -629,21 +623,21 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_constant_sequence )
 
    // general overload, array
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a_view, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a_view, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // overload with TNL functional, array view
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a_view, 0, this->size, TNL::Plus{} );
+   inplaceExclusiveScan( this->a_view, 0, this->size, TNL::Plus() );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -678,14 +672,14 @@ TYPED_TEST( ScanTest, exclusiveScan_linear_sequence )
    }
 
    this->a = this->input_host;
-   exclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a, this->b, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a_view, this->b_view, 0, this->size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 }
@@ -700,13 +694,13 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_linear_sequence )
    }
 
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a_view, 0, this->size, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a_view, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 }
 
@@ -818,7 +812,7 @@ TYPED_TEST( ScanTest, vector_expression )
       this->expected_host[ i ] = i;
 
    this->c.setValue( 0 );
-   exclusiveScan( this->av_view - this->bv_view, this->c, 0, this->a.getSize(), 0, TNL::Plus{} );
+   exclusiveScan( this->av_view - this->bv_view, this->c, 0, this->a.getSize(), 0, TNL::Plus() );
    this->template checkResult< ScanType::Exclusive >( this->c );
 
    // inclusive scan test
@@ -826,7 +820,7 @@ TYPED_TEST( ScanTest, vector_expression )
       this->expected_host[ i ]++;
 
    this->c.setValue( 0 );
-   inclusiveScan( this->av_view - this->bv_view, this->c, 0, this->a.getSize(), 0, TNL::Plus{} );
+   inclusiveScan( this->av_view - this->bv_view, this->c, 0, this->a.getSize(), 0, TNL::Plus() );
    this->template checkResult< ScanType::Inclusive >( this->c );
 }
 
@@ -865,7 +859,7 @@ TYPED_TEST( ScanTest, lookback_kernel_linear_sequence )
    this->a = this->input_host;
 
    // Inclusive scan, array -> array (exercises vectorized load + store)
-   inclusiveScan( this->a, this->b, 0, lookbackSize, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a, this->b, 0, lookbackSize, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->b;
       for( IndexType i = 0; i < lookbackSize; i++ )
@@ -874,7 +868,7 @@ TYPED_TEST( ScanTest, lookback_kernel_linear_sequence )
 
    // In-place inclusive scan (exercises vectorized load + store on same array)
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->a;
       for( IndexType i = 0; i < lookbackSize; i++ )
@@ -883,7 +877,7 @@ TYPED_TEST( ScanTest, lookback_kernel_linear_sequence )
 
    // Exclusive scan, array -> array
    this->a = this->input_host;
-   exclusiveScan( this->a, this->b, 0, lookbackSize, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( this->a, this->b, 0, lookbackSize, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->b;
       for( IndexType i = 0; i < lookbackSize; i++ )
@@ -892,7 +886,7 @@ TYPED_TEST( ScanTest, lookback_kernel_linear_sequence )
 
    // In-place exclusive scan
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, (ValueType) 0 );
+   inplaceExclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->a;
       for( IndexType i = 0; i < lookbackSize; i++ )
@@ -938,7 +932,7 @@ TYPED_TEST( ScanTest, lookback_kernel_unaligned_begin )
    this->b.setSize( size );
    this->a = this->input_host;
 
-   inclusiveScan( this->a, this->b, begin, size, begin, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( this->a, this->b, begin, size, begin, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->b;
       for( IndexType i = 0; i < scanSize; i++ )
@@ -947,7 +941,7 @@ TYPED_TEST( ScanTest, lookback_kernel_unaligned_begin )
    }
 
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, begin, size, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( this->a, begin, size, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->a;
       for( IndexType i = 0; i < scanSize; i++ )
@@ -986,21 +980,21 @@ TYPED_TEST( ScanTest, lookback_kernel_unaligned_view )
    auto inputView = this->a.getView( inputOffset, inputOffset + scanSize );
    auto outputView = this->b.getView( outputOffset, outputOffset + scanSize );
 
-   inclusiveScan( inputView, outputView, 0, scanSize, 0, std::plus<>{}, (ValueType) 0 );
+   inclusiveScan( inputView, outputView, 0, scanSize, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->b;
       for( IndexType i = 0; i < scanSize; i++ )
          EXPECT_EQ( this->array_host[ outputOffset + i ], ( i * ( i + 1 ) ) / 2 ) << "inclusive unaligned view mismatch at i=" << i;
    }
 
-   exclusiveScan( inputView, outputView, 0, scanSize, 0, std::plus<>{}, (ValueType) 0 );
+   exclusiveScan( inputView, outputView, 0, scanSize, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->b;
       for( IndexType i = 0; i < scanSize; i++ )
          EXPECT_EQ( this->array_host[ outputOffset + i ], ( i * ( i - 1 ) ) / 2 ) << "exclusive unaligned view mismatch at i=" << i;
    }
 
-   inplaceInclusiveScan( inputView, 0, scanSize, std::plus<>{}, (ValueType) 0 );
+   inplaceInclusiveScan( inputView, 0, scanSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    {
       this->array_host = this->a;
       for( IndexType i = 0; i < scanSize; i++ )
@@ -1043,7 +1037,7 @@ TYPED_TEST( ScanTest, lookback_kernel_concurrent_host_threads )
       input.setValue( ValueType( t + 1 ) );
       for( int iter = 0; iter < iterations; iter++ ) {
          output.setValue( ValueType( 0 ) );
-         inclusiveScan( input, output, 0, size, 0, std::plus<>{}, (ValueType) 0 );
+         inclusiveScan( input, output, 0, size, 0, std::plus<>{}, static_cast< ValueType >( 0 ) );
          result = output;
          for( IndexType i = 0; i < size; i++ )
             if( result[ i ] != ValueType( ( i + 1 ) * ( t + 1 ) ) )
@@ -1092,7 +1086,7 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_nonblocking )
 
    // general overload, full-size array
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0, launch_config );
+   inplaceExclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config );
    synchronize();
    this->template checkResult< ScanType::Exclusive >( this->a );
 
@@ -1100,7 +1094,7 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_nonblocking )
 
    // overload with default reduction operation, array view
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a_view, 0, this->size, TNL::Plus{}, launch_config );
+   inplaceExclusiveScan( this->a_view, 0, this->size, TNL::Plus(), launch_config );
    synchronize();
    this->template checkResult< ScanType::Exclusive >( this->a );
 
@@ -1108,13 +1102,14 @@ TYPED_TEST( ScanTest, inplaceExclusiveScan_nonblocking )
    const int smallSize = 256;
    ArrayType small;
    small.setSize( smallSize );
-   HostArrayType small_host( smallSize ), small_expected( smallSize );
+   HostArrayType small_host( smallSize );
+   HostArrayType small_expected( smallSize );
    for( int i = 0; i < smallSize; i++ ) {
       small_host[ i ] = i;
       small_expected[ i ] = ( i * ( i - 1 ) ) / 2;
    }
    small = small_host;
-   inplaceExclusiveScan( small, 0, smallSize, std::plus<>{}, (ValueType) 0, launch_config );
+   inplaceExclusiveScan( small, 0, smallSize, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config );
    synchronize();
    this->array_host = small;
    for( int i = 0; i < smallSize; i++ )
@@ -1145,7 +1140,7 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_nonblocking )
 
    // general overload, full-size array
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0, launch_config );
+   inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config );
    synchronize();
    this->template checkResult< ScanType::Inclusive >( this->a );
 
@@ -1153,7 +1148,7 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_nonblocking )
 
    // overload with default reduction operation, array view
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a_view, 0, this->size, TNL::Plus{}, launch_config );
+   inplaceInclusiveScan( this->a_view, 0, this->size, TNL::Plus(), launch_config );
    synchronize();
    this->template checkResult< ScanType::Inclusive >( this->a );
 
@@ -1161,13 +1156,14 @@ TYPED_TEST( ScanTest, inplaceInclusiveScan_nonblocking )
    const int smallSize = 256;
    ArrayType small;
    small.setSize( smallSize );
-   HostArrayType small_host( smallSize ), small_expected( smallSize );
+   HostArrayType small_host( smallSize );
+   HostArrayType small_expected( smallSize );
    for( int i = 0; i < smallSize; i++ ) {
       small_host[ i ] = i;
       small_expected[ i ] = ( i * ( i + 1 ) ) / 2;
    }
    small = small_host;
-   inplaceInclusiveScan( small, 0, smallSize, std::plus<>{}, (ValueType) 0, launch_config );
+   inplaceInclusiveScan( small, 0, smallSize, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config );
    synchronize();
    this->array_host = small;
    for( int i = 0; i < smallSize; i++ )
@@ -1206,7 +1202,7 @@ TYPED_TEST( ScanTest, inplaceScan_lookback_nonblocking )
 
    // in-place inclusive scan
    this->a = this->input_host;
-   inplaceInclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, (ValueType) 0, launch_config );
+   inplaceInclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config );
    Backend::deviceSynchronize();
    {
       this->array_host = this->a;
@@ -1216,7 +1212,7 @@ TYPED_TEST( ScanTest, inplaceScan_lookback_nonblocking )
 
    // in-place exclusive scan
    this->a = this->input_host;
-   inplaceExclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, (ValueType) 0, launch_config );
+   inplaceExclusiveScan( this->a, 0, lookbackSize, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config );
    Backend::deviceSynchronize();
    {
       this->array_host = this->a;
@@ -1250,7 +1246,8 @@ TYPED_TEST( ScanTest, inplaceScan_multiple_streams )
 
       Backend::stream_t stream1 = Backend::streamCreateWithPriority( 0, 0 );
       Backend::stream_t stream2 = Backend::streamCreateWithPriority( 0, 0 );
-      typename DeviceType::LaunchConfiguration launch_config1, launch_config2;
+      typename DeviceType::LaunchConfiguration launch_config1;
+      typename DeviceType::LaunchConfiguration launch_config2;
       launch_config1.stream = stream1;
       launch_config1.blockHostUntilFinished = false;
       launch_config2.stream = stream2;
@@ -1259,9 +1256,9 @@ TYPED_TEST( ScanTest, inplaceScan_multiple_streams )
       this->a = this->input_host;
       this->b = this->input_host;
       this->c = this->input_host;
-      inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, (ValueType) 0, launch_config1 );
-      inplaceInclusiveScan( this->b, 0, this->size, std::plus<>{}, (ValueType) 0, launch_config2 );
-      inplaceInclusiveScan( this->c, 0, this->size, std::plus<>{}, (ValueType) 0, launch_config1 );
+      inplaceInclusiveScan( this->a, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config1 );
+      inplaceInclusiveScan( this->b, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config2 );
+      inplaceInclusiveScan( this->c, 0, this->size, std::plus<>{}, static_cast< ValueType >( 0 ), launch_config1 );
 
       Backend::streamSynchronize( stream1 );
       Backend::streamSynchronize( stream2 );
@@ -1354,7 +1351,7 @@ TEST( ScanStaticVectorTest, lookback_kernel_16_byte_value_type )
    HostArrayType inclusive_host( size );
    HostArrayType exclusive_host( size );
    for( IndexType i = 0; i < size; i++ ) {
-      input_host[ i ] = ValueType{ double( i ), -double( i ) };
+      input_host[ i ] = ValueType{ static_cast< double >( i ), -static_cast< double >( i ) };
       inclusive_host[ i ] = ValueType{ i * ( i + 1 ) / 2.0, -i * ( i + 1 ) / 2.0 };
       exclusive_host[ i ] = ValueType{ i * ( i - 1 ) / 2.0, -i * ( i - 1 ) / 2.0 };
    }

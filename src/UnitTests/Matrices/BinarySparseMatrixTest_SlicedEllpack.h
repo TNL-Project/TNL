@@ -2,7 +2,6 @@
 #include <TNL/Matrices/SparseMatrix.h>
 
 #include "BinarySparseMatrixTest.hpp"
-#include <iostream>
 
 #include <gtest/gtest.h>
 

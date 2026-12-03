@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <type_traits>
+#include <type_traits>  // IWYU pragma: keep
 
 #include <TNL/Containers/Vector.h>
 #include <TNL/Matrices/DenseMatrix.h>

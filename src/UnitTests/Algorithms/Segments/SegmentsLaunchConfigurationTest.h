@@ -1,6 +1,5 @@
 #pragma once
 
-#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -132,12 +131,12 @@ TEST( SegmentsLaunchConfigurationTest, uniformLaunchConfigurationBySegmentSize )
 {
    using SegmentsType = CSR< Device, int >;
    // 100 segments with 5 elements each
-   const SegmentsType segments = makeSegments< SegmentsType >();
+   const auto segments = makeSegments< SegmentsType >();
 
    LaunchConfiguration launchConfig = uniformLaunchConfigurationBySegmentSize( segments, 1, 32 );
    EXPECT_EQ( launchConfig.getThreadsToSegmentsMapping(), ThreadsToSegmentsMapping::Uniform );
    EXPECT_EQ( launchConfig.getThreadsPerSegmentCount(), 8 );
-   EXPECT_EQ( launchConfig.blockSize.x, 256u );
+   EXPECT_EQ( launchConfig.blockSize.x, 256U );
 
    EXPECT_EQ( uniformLaunchConfigurationBySegmentSize( segments, 8, 8 ).getThreadsPerSegmentCount(), 8 );
    EXPECT_EQ( uniformLaunchConfigurationBySegmentSize( segments, 16, 32 ).getThreadsPerSegmentCount(), 16 );
@@ -163,10 +162,13 @@ void
 test_DefaultOnly()
 {
    const Segments segments = makeSegments< Segments >();
-   for( auto mapping : { ThreadsToSegmentsMapping::Uniform,
-                         ThreadsToSegmentsMapping::PerElement,
-                         ThreadsToSegmentsMapping::Tiered,
-                         ThreadsToSegmentsMapping::Adaptive } )
+   for( auto mapping :
+        {
+           ThreadsToSegmentsMapping::Uniform,
+           ThreadsToSegmentsMapping::PerElement,
+           ThreadsToSegmentsMapping::Tiered,
+           ThreadsToSegmentsMapping::Adaptive,
+        } )
    {
       SCOPED_TRACE( static_cast< int >( mapping ) );
       const LaunchConfiguration launchConfig( mapping, 1 );

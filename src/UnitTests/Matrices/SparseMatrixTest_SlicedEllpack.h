@@ -7,5 +7,5 @@ using MatrixTypes = MatrixTypesTemplateMixed<
    TNL::Algorithms::Segments::RowMajorSlicedEllpack,
    TNL::Algorithms::Segments::ColumnMajorSlicedEllpack >;
 
-#include "SparseMatrixTest.h"
+#include "SparseMatrixTest.h"  // IWYU pragma: keep
 #include "../main.h"

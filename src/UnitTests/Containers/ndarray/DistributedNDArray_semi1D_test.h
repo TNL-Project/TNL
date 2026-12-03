@@ -123,7 +123,7 @@ TYPED_TEST( DistributedNDArray_semi1D_test, elementwiseAccess )
          }
 
    // use operator()
-   if( std::is_same< typename TestFixture::DeviceType, Devices::Host >::value ) {
+   if( std::is_same_v< typename TestFixture::DeviceType, Devices::Host > ) {
       for( int q = 0; q < Q; q++ )
          for( IndexType gi = localRange.getBegin(); gi < localRange.getEnd(); gi++ )
             for( int j = 0; j < this->distributedNDArray.template getSize< 2 >(); j++ ) {
@@ -182,7 +182,8 @@ TYPED_TEST( DistributedNDArray_semi1D_test, comparisonOperators )
    using DistributedNDArrayType = typename TestFixture::DistributedNDArrayType;
 
    DistributedNDArrayType& u = this->distributedNDArray;
-   DistributedNDArrayType v, w;
+   DistributedNDArrayType v;
+   DistributedNDArrayType w;
    v.setLike( u );
    w.setLike( u );
 

@@ -42,17 +42,17 @@ public:
 TEST( MeshTest, RegularMeshOfQuadranglesTest )
 {
    using QuadrangleMeshEntityType = MeshEntity< TestQuadrangleMeshConfig, Devices::Host, Topologies::Quadrangle >;
-   using VertexMeshEntityType = typename QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using VertexMeshEntityType = QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
    const IndexType xSize( 3 );
    const IndexType ySize( 4 );
    const RealType width( 1.0 );
    const RealType height( 1.0 );
-   const RealType hx( width / (RealType) xSize );
-   const RealType hy( height / (RealType) ySize );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
    const IndexType numberOfCells = xSize * ySize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 );
 

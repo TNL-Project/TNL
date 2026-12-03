@@ -22,7 +22,7 @@ performEvaluateAndReduce( VectorView& u, VectorView& v, VectorView& w )
 {
    using RealType = typename VectorView::RealType;
 
-   return evaluateAndReduce( w, u * v, std::plus<>{}, (RealType) 0.0 );
+   return evaluateAndReduce( w, u * v, std::plus<>{}, static_cast< RealType >( 0.0 ) );
 }
 
 TYPED_TEST( VectorTest, evaluateAndReduce )
@@ -60,7 +60,7 @@ performAddAndReduce1( VectorView& u, VectorView& v, VectorView& w )
 {
    using RealType = typename VectorView::RealType;
 
-   return addAndReduce( w, u * v, std::plus<>{}, (RealType) 0.0 );
+   return addAndReduce( w, u * v, std::plus<>{}, static_cast< RealType >( 0.0 ) );
 }
 
 template< typename VectorView >
@@ -69,7 +69,7 @@ performAddAndReduce2( VectorView& v, VectorView& w )
 {
    using RealType = typename VectorView::RealType;
 
-   return addAndReduce( w, 5.0 * v, std::plus<>{}, (RealType) 0.0 );
+   return addAndReduce( w, 5.0 * v, std::plus<>{}, static_cast< RealType >( 0.0 ) );
 }
 
 TYPED_TEST( VectorTest, addAndReduce )

@@ -59,9 +59,11 @@ run_benchmark_host( Benchmark& benchmark, const char* distribution, const std::v
 {
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "size", std::to_string( vec.size() ) },
-           { "distribution", distribution },
-           { "value type", TNL::getType< ValueType >() } } ) );
+         {
+            { "size", std::to_string( vec.size() ) },
+            { "distribution", distribution },
+            { "value type", TNL::getType< ValueType >() },
+         } ) );
    benchmark.setDatasetSize( vec.size() * sizeof( ValueType ) );
 
    Containers::Array< ValueType, Devices::Host, std::size_t > arr;
@@ -87,9 +89,11 @@ run_benchmark_gpu( Benchmark& benchmark, const char* distribution, const std::ve
 {
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
-         { { "size", std::to_string( vec.size() ) },
-           { "distribution", distribution },
-           { "value type", TNL::getType< ValueType >() } } ) );
+         {
+            { "size", std::to_string( vec.size() ) },
+            { "distribution", distribution },
+            { "value type", TNL::getType< ValueType >() },
+         } ) );
    benchmark.setDatasetSize( vec.size() * sizeof( ValueType ) );
 
    Containers::Array< ValueType, Devices::GPU, std::size_t > arr;

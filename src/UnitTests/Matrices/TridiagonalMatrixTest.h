@@ -1,7 +1,5 @@
 #include <iostream>
-#include <sstream>
 #include <string>
-#include <type_traits>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -575,8 +573,9 @@ test_SetElement()
          if( abs( i - j ) > 1 ) {
             EXPECT_THROW( m.setElement( i, j, value++ ), std::logic_error );
          }
-         else
+         else {
             m.setElement( i, j, value++ );
+         }
       }
 
    EXPECT_EQ( m.getElement( 0, 0 ), 1 );
@@ -874,7 +873,7 @@ test_AddRow()
    auto f = [ = ] __cuda_callable__( IndexType rowIdx ) mutable
    {
       RealType values[ 6 ][ 3 ]{
-         { 0, 11, 11 }, { 22, 22, 22 }, { 33, 33, 33 }, { 44, 44, 44 }, { 55, 55, 55 }, { 66, 66, 66 }
+         { 0, 11, 11 }, { 22, 22, 22 }, { 33, 33, 33 }, { 44, 44, 44 }, { 55, 55, 55 }, { 66, 66, 66 },
       };
       auto row = matrix_view.getRow( rowIdx );
       for( IndexType i = 0; i < 3; i++ ) {
@@ -1297,7 +1296,8 @@ test_AssignmentOperator()
 
    using TridiagonalHost = TNL::Matrices::TridiagonalMatrix< RealType, TNL::Devices::Host, IndexType, organization >;
 
-   const IndexType rows( 10 ), columns( 10 );
+   const IndexType rows( 10 );
+   const IndexType columns( 10 );
    TridiagonalHost hostMatrix( rows, columns );
    for( IndexType i = 0; i < rows; i++ )
       for( IndexType j = 0; j < columns; j++ )

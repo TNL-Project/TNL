@@ -3,8 +3,7 @@
 #include <TNL/Math.h>
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Algorithms/AtomicOperations.h>
-#include <iostream>
-#include <sstream>
+#include <TNL/Matrices/MatrixBase.h>
 
 #include <gtest/gtest.h>
 
@@ -157,11 +156,15 @@ test_GetNonzeroElementsCount()
    const IndexType rows = 11;
    const IndexType cols = 11;
 
-   Matrix m( rows, cols, { { 0, 0, 1 },  { 1, 0, 2 },  { 1, 1, 3 },  { 2, 0, 4 },   { 2, 1, 5 },   { 2, 2, 6 },
-                           { 3, 0, 7 },  { 3, 1, 8 },  { 3, 3, 9 },  { 4, 1, 10 },  { 4, 2, 11 },  { 4, 4, 12 },
-                           { 5, 1, 13 }, { 5, 2, 14 }, { 5, 5, 15 }, { 6, 1, 16 },  { 6, 3, 17 },  { 6, 6, 18 },
-                           { 7, 1, 19 }, { 7, 3, 20 }, { 7, 7, 21 }, { 8, 2, 22 },  { 8, 4, 23 },  { 8, 8, 24 },
-                           { 9, 2, 25 }, { 9, 4, 26 }, { 9, 9, 27 }, { 10, 2, 28 }, { 10, 4, 29 }, { 10, 10, 30 } } );
+   Matrix m(
+      rows,
+      cols,
+      {
+         { 0, 0, 1 },  { 1, 0, 2 },  { 1, 1, 3 },  { 2, 0, 4 },   { 2, 1, 5 },   { 2, 2, 6 },    { 3, 0, 7 },  { 3, 1, 8 },
+         { 3, 3, 9 },  { 4, 1, 10 }, { 4, 2, 11 }, { 4, 4, 12 },  { 5, 1, 13 },  { 5, 2, 14 },   { 5, 5, 15 }, { 6, 1, 16 },
+         { 6, 3, 17 }, { 6, 6, 18 }, { 7, 1, 19 }, { 7, 3, 20 },  { 7, 7, 21 },  { 8, 2, 22 },   { 8, 4, 23 }, { 8, 8, 24 },
+         { 9, 2, 25 }, { 9, 4, 26 }, { 9, 9, 27 }, { 10, 2, 28 }, { 10, 4, 29 }, { 10, 10, 30 },
+      } );
 
    EXPECT_EQ( m.getNonzeroElementsCount(), 49 );
 }
@@ -176,30 +179,32 @@ test_SetElements()
    std::map< std::pair< Index, Index >, Real > map_complete{
       { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 0, 2 }, 3 }, { { 0, 3 }, 5 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 },
       { { 1, 2 }, 4 }, { { 1, 3 }, 6 }, { { 2, 0 }, 3 }, { { 2, 1 }, 4 }, { { 2, 2 }, 1 }, { { 2, 3 }, 7 },
-      { { 3, 0 }, 5 }, { { 3, 1 }, 6 }, { { 3, 2 }, 7 }, { { 3, 3 }, 3 }
+      { { 3, 0 }, 5 }, { { 3, 1 }, 6 }, { { 3, 2 }, 7 }, { { 3, 3 }, 3 },
    };
 
    std::map< std::pair< Index, Index >, Real > map_complete_non_symmetric{
       { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 0, 2 }, 3 }, { { 0, 3 }, 1 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 },
       { { 1, 2 }, 4 }, { { 1, 3 }, 1 }, { { 2, 0 }, 3 }, { { 2, 1 }, 4 }, { { 2, 2 }, 1 }, { { 2, 3 }, 1 },
-      { { 3, 0 }, 5 }, { { 3, 1 }, 6 }, { { 3, 2 }, 7 }, { { 3, 3 }, 3 }
+      { { 3, 0 }, 5 }, { { 3, 1 }, 6 }, { { 3, 2 }, 7 }, { { 3, 3 }, 3 },
    };
 
-   std::map< std::pair< Index, Index >, Real > map_lower_part{ { { 0, 0 }, 1 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 },
-                                                               { { 2, 0 }, 3 }, { { 2, 1 }, 4 }, { { 2, 2 }, 1 },
-                                                               { { 3, 0 }, 5 }, { { 3, 1 }, 6 }, { { 3, 2 }, 7 },
-                                                               { { 3, 3 }, 3 } };
+   std::map< std::pair< Index, Index >, Real > map_lower_part{
+      { { 0, 0 }, 1 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 }, { { 2, 0 }, 3 }, { { 2, 1 }, 4 },
+      { { 2, 2 }, 1 }, { { 3, 0 }, 5 }, { { 3, 1 }, 6 }, { { 3, 2 }, 7 }, { { 3, 3 }, 3 },
+   };
 
-   std::map< std::pair< Index, Index >, Real > map_upper_part{ { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 0, 2 }, 3 },
-                                                               { { 0, 3 }, 5 }, { { 1, 1 }, 1 }, { { 1, 2 }, 4 },
-                                                               { { 1, 3 }, 6 }, { { 2, 2 }, 1 }, { { 2, 3 }, 7 },
-                                                               { { 3, 3 }, 3 } };
+   std::map< std::pair< Index, Index >, Real > map_upper_part{
+      { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 0, 2 }, 3 }, { { 0, 3 }, 5 }, { { 1, 1 }, 1 },
+      { { 1, 2 }, 4 }, { { 1, 3 }, 6 }, { { 2, 2 }, 1 }, { { 2, 3 }, 7 }, { { 3, 3 }, 3 },
+   };
 
-   std::map< std::pair< Index, Index >, Real > map_mixed{ { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 },
-                                                          { { 1, 2 }, 4 }, { { 1, 3 }, 6 }, { { 2, 0 }, 3 }, { { 2, 1 }, 4 },
-                                                          { { 2, 2 }, 1 }, { { 2, 3 }, 7 }, { { 3, 0 }, 5 }, { { 3, 3 }, 3 } };
+   std::map< std::pair< Index, Index >, Real > map_mixed{
+      { { 0, 0 }, 1 }, { { 0, 1 }, 2 }, { { 1, 0 }, 2 }, { { 1, 1 }, 1 }, { { 1, 2 }, 4 }, { { 1, 3 }, 6 },
+      { { 2, 0 }, 3 }, { { 2, 1 }, 4 }, { { 2, 2 }, 1 }, { { 2, 3 }, 7 }, { { 3, 0 }, 5 }, { { 3, 3 }, 3 },
+   };
 
-   Matrix m1( 4, 4, map_lower_part ), m2( 4, 4 );
+   Matrix m1( 4, 4, map_lower_part );
+   Matrix m2( 4, 4 );
    EXPECT_THROW( m2.setElements( map_complete_non_symmetric ), std::logic_error );
    EXPECT_THROW( m2.setElements( map_complete, TNL::Matrices::MatrixElementsEncoding::SymmetricLower ), std::logic_error );
    EXPECT_THROW( m2.setElements( map_complete, TNL::Matrices::MatrixElementsEncoding::SymmetricUpper ), std::logic_error );
@@ -634,16 +639,18 @@ test_AddElement()
    Matrix m(
       6,
       5,
-      { { 0, 0, 1 },
-        { 1, 0, 2 },
-        { 1, 1, 3 },
-        { 2, 1, 4 },
-        { 2, 2, 5 },
-        { 3, 2, 6 },
-        { 3, 3, 7 },
-        { 4, 3, 8 },
-        { 4, 4, 9 },
-        { 5, 4, 10 } } );
+      {
+         { 0, 0, 1 },
+         { 1, 0, 2 },
+         { 1, 1, 3 },
+         { 2, 1, 4 },
+         { 2, 2, 5 },
+         { 3, 2, 6 },
+         { 3, 3, 7 },
+         { 4, 3, 8 },
+         { 4, 4, 9 },
+         { 5, 4, 10 },
+      } );
 
    // Check the set elements
    EXPECT_EQ( m.getElement( 0, 0 ), RealType{ 1 } );
@@ -809,16 +816,18 @@ test_VectorProduct()
    Matrix m_3(
       m_rows_3,
       m_cols_3,
-      { { 0, 0, 1 },
-        { 0, 1, 2 },
-        { 0, 2, 3 },
-        { 0, 3, 4 },
-        { 1, 0, 2 },
-        { 1, 1, 5 },
-        { 2, 0, 3 },
-        { 2, 2, 6 },
-        { 3, 0, 4 },
-        { 3, 3, 7 } },
+      {
+         { 0, 0, 1 },
+         { 0, 1, 2 },
+         { 0, 2, 3 },
+         { 0, 3, 4 },
+         { 1, 0, 2 },
+         { 1, 1, 5 },
+         { 2, 0, 3 },
+         { 2, 2, 6 },
+         { 3, 0, 4 },
+         { 3, 3, 7 },
+      },
       TNL::Matrices::MatrixElementsEncoding::Complete );
 
    VectorType inVector_3( { 0, 1, 2, 3 } );
@@ -846,10 +855,14 @@ test_VectorProduct()
    const IndexType m_rows_4 = 8;
    const IndexType m_cols_4 = 8;
 
-   Matrix m_4( m_rows_4, m_cols_4, { { 0, 0, 1 },  { 1, 1, 2 },  { 2, 0, 3 },  { 2, 2, 5 },  { 3, 1, 6 },
-                                     { 3, 3, 8 },  { 4, 0, 9 },  { 4, 2, 10 }, { 4, 4, 11 }, { 5, 1, 12 },
-                                     { 5, 3, 13 }, { 5, 5, 14 }, { 6, 0, 15 }, { 6, 2, 16 }, { 6, 4, 17 },
-                                     { 6, 6, 18 }, { 7, 1, 19 }, { 7, 3, 20 }, { 7, 5, 21 }, { 7, 7, 22 } } );
+   Matrix m_4(
+      m_rows_4,
+      m_cols_4,
+      {
+         { 0, 0, 1 },  { 1, 1, 2 },  { 2, 0, 3 },  { 2, 2, 5 },  { 3, 1, 6 },  { 3, 3, 8 },  { 4, 0, 9 },
+         { 4, 2, 10 }, { 4, 4, 11 }, { 5, 1, 12 }, { 5, 3, 13 }, { 5, 5, 14 }, { 6, 0, 15 }, { 6, 2, 16 },
+         { 6, 4, 17 }, { 6, 6, 18 }, { 7, 1, 19 }, { 7, 3, 20 }, { 7, 5, 21 }, { 7, 7, 22 },
+      } );
 
    VectorType inVector_4{ 1, 2, 1, 2, 1, 2, 1, 2 };
    VectorType outVector_4( m_rows_4, 0 );
@@ -883,24 +896,22 @@ test_VectorProduct()
    Matrix m_5(
       m_rows_5,
       m_cols_5,
-      { { 0, 0, 1 },
-        {
-           1,
-           1,
-           2,
-        },
-        { 2, 2, 3 },
-        { 3, 2, 4 },
-        { 3, 3, 5 },
-        { 4, 2, 6 },
-        { 4, 3, 7 },
-        { 4, 4, 8 },
-        { 5, 2, 9 },
-        { 5, 3, 10 },
-        { 5, 4, 11 },
-        { 5, 5, 12 },
-        { 6, 6, 13 },
-        { 7, 7, 14 } } );
+      {
+         { 0, 0, 1 },
+         { 1, 1, 2 },
+         { 2, 2, 3 },
+         { 3, 2, 4 },
+         { 3, 3, 5 },
+         { 4, 2, 6 },
+         { 4, 3, 7 },
+         { 4, 4, 8 },
+         { 5, 2, 9 },
+         { 5, 3, 10 },
+         { 5, 4, 11 },
+         { 5, 5, 12 },
+         { 6, 6, 13 },
+         { 7, 7, 14 },
+      } );
 
    VectorType inVector_5( { 1, 2, 3, 4, 5, 6, 7, 8 } );
    VectorType outVector_5( m_rows_5, 0.0 );
@@ -943,24 +954,22 @@ test_reduceRows()
    Matrix m_5(
       m_rows_5,
       m_cols_5,
-      { { 0, 0, 1 },
-        {
-           1,
-           1,
-           2,
-        },
-        { 2, 2, 3 },
-        { 3, 2, 4 },
-        { 3, 3, 5 },
-        { 4, 2, 6 },
-        { 4, 3, 7 },
-        { 4, 4, 8 },
-        { 5, 2, 9 },
-        { 5, 3, 10 },
-        { 5, 4, 11 },
-        { 5, 5, 12 },
-        { 6, 6, 13 },
-        { 7, 7, 14 } } );
+      {
+         { 0, 0, 1 },
+         { 1, 1, 2 },
+         { 2, 2, 3 },
+         { 3, 2, 4 },
+         { 3, 3, 5 },
+         { 4, 2, 6 },
+         { 4, 3, 7 },
+         { 4, 4, 8 },
+         { 5, 2, 9 },
+         { 5, 3, 10 },
+         { 5, 4, 11 },
+         { 5, 5, 12 },
+         { 6, 6, 13 },
+         { 7, 7, 14 },
+      } );
 
    ////
    // Compute number of non-zero elements in rows.
@@ -971,7 +980,7 @@ test_reduceRows()
    auto fetch = [ = ] __cuda_callable__( IndexType row, IndexType column, const RealType& value ) mutable -> IndexType
    {
       if( value != RealType{ 0 } && row != column )
-         TNL::Algorithms::AtomicOperations< DeviceType >::add( rowLengths_view[ column ], (IndexType) 1 );
+         TNL::Algorithms::AtomicOperations< DeviceType >::add( rowLengths_view[ column ], static_cast< IndexType >( 1 ) );
       return value != RealType{ 0 };
    };
    auto keep = [ = ] __cuda_callable__( const IndexType rowIdx, const IndexType value ) mutable
@@ -1026,16 +1035,18 @@ test_SaveAndLoad( const char* filename )
    Matrix savedMatrix(
       6,
       5,
-      { { 0, 0, 1 },
-        { 1, 0, 2 },
-        { 1, 1, 3 },
-        { 2, 1, 4 },
-        { 2, 2, 5 },
-        { 3, 2, 6 },
-        { 3, 3, 7 },
-        { 4, 3, 8 },
-        { 4, 4, 9 },
-        { 5, 4, 10 } } );
+      {
+         { 0, 0, 1 },
+         { 1, 0, 2 },
+         { 1, 1, 3 },
+         { 2, 1, 4 },
+         { 2, 2, 5 },
+         { 3, 2, 6 },
+         { 3, 3, 7 },
+         { 4, 3, 8 },
+         { 4, 4, 9 },
+         { 5, 4, 10 },
+      } );
 
    // Check the set elements
    EXPECT_EQ( savedMatrix.getElement( 0, 0 ), RealType{ 1 } );

@@ -49,10 +49,10 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
 
    GridDistributor() = delete;
 
-   GridDistributor( CoordinatesType rank_sizes, MPI_Comm communicator )
+   GridDistributor( const CoordinatesType& rank_sizes, MPI_Comm communicator )
    : rank( TNL::MPI::GetRank( communicator ) ),
      nproc( TNL::MPI::GetSize( communicator ) ),
-     rank_sizes( std::move( rank_sizes ) ),
+     rank_sizes( rank_sizes ),
      communicator( communicator )
    {}
 
@@ -85,10 +85,10 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
       localCellsCount = product( cell_end - cell_begin );
       // set entities counts on the subdomain
       verticesCount = 0;
-      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + ( overlap > 0 ) );
+      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
            y < vert_end.y() + ( rank_coordinates.y() < rank_sizes.y() - 1 ) * overlap;
            y++ )
-         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + ( overlap > 0 ) );
+         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
               x < vert_end.x() + ( rank_coordinates.x() < rank_sizes.x() - 1 ) * overlap;
               x++ )
             verticesCount++;
@@ -156,20 +156,30 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
       //      > 0) * (overlap + (overlap>0)); x < vert_end.x() + (rank_coordinates.x() < rank_sizes.x() - 1) * overlap; x++ )
       //         add_vertex( x, y );
       // - bottom left
-      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + ( overlap > 0 ) ); y < vert_begin.y(); y++ )
-         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + ( overlap > 0 ) ); x < vert_begin.x(); x++ )
+      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
+           y < vert_begin.y();
+           y++ )
+         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
+              x < vert_begin.x();
+              x++ )
             add_vertex( x, y );
       // - bottom
-      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + ( overlap > 0 ) ); y < vert_begin.y(); y++ )
+      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
+           y < vert_begin.y();
+           y++ )
          for( Index x = vert_begin.x(); x < vert_end.x(); x++ )
             add_vertex( x, y );
       // - bottom right
-      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + ( overlap > 0 ) ); y < vert_begin.y(); y++ )
+      for( Index y = vert_begin.y() - ( rank_coordinates.y() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
+           y < vert_begin.y();
+           y++ )
          for( Index x = vert_end.x(); x < vert_end.x() + ( rank_coordinates.x() < rank_sizes.x() - 1 ) * overlap; x++ )
             add_vertex( x, y );
       // - left
       for( Index y = vert_begin.y(); y < vert_end.y(); y++ )
-         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + ( overlap > 0 ) ); x < vert_begin.x(); x++ )
+         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
+              x < vert_begin.x();
+              x++ )
             add_vertex( x, y );
       // - right
       for( Index y = vert_begin.y(); y < vert_end.y(); y++ )
@@ -177,7 +187,9 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
             add_vertex( x, y );
       // - top left
       for( Index y = vert_end.y(); y < vert_end.y() + ( rank_coordinates.y() < rank_sizes.y() - 1 ) * overlap; y++ )
-         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + ( overlap > 0 ) ); x < vert_begin.x(); x++ )
+         for( Index x = vert_begin.x() - ( rank_coordinates.x() > 0 ) * ( overlap + static_cast< int >( overlap > 0 ) );
+              x < vert_begin.x();
+              x++ )
             add_vertex( x, y );
       // - top
       for( Index y = vert_end.y(); y < vert_end.y() + ( rank_coordinates.y() < rank_sizes.y() - 1 ) * overlap; y++ )
@@ -244,7 +256,7 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
          for( Index i = 0; i < localVerticesCount; i++ )
             mesh.vtkPointGhostTypes()[ i ] = 0;
          for( Index i = localVerticesCount; i < verticesCount; i++ ) {
-            mesh.vtkPointGhostTypes()[ i ] = (std::uint8_t) VTK::PointGhostTypes::DUPLICATEPOINT;
+            mesh.vtkPointGhostTypes()[ i ] = static_cast< std::uint8_t >( VTK::PointGhostTypes::DUPLICATEPOINT );
             mesh.getLocalMesh().template addEntityTag< 0 >( i, EntityTags::GhostEntity );
          }
 
@@ -253,7 +265,7 @@ struct GridDistributor< TNL::Meshes::Grid< 2, Real, Device, Index > >
          for( Index i = 0; i < localCellsCount; i++ )
             mesh.vtkCellGhostTypes()[ i ] = 0;
          for( Index i = localCellsCount; i < cellsCount; i++ ) {
-            mesh.vtkCellGhostTypes()[ i ] = (std::uint8_t) VTK::CellGhostTypes::DUPLICATECELL;
+            mesh.vtkCellGhostTypes()[ i ] = static_cast< std::uint8_t >( VTK::CellGhostTypes::DUPLICATECELL );
             mesh.getLocalMesh().template addEntityTag< 2 >( i, EntityTags::GhostEntity );
          }
 
@@ -756,7 +768,7 @@ testSynchronizer( const Mesh& mesh )
 TEST( DistributedMeshTest, 2D_ghostLevel0 )
 {
    using GridType = TNL::Meshes::Grid< 2, float, Devices::Host, int >;
-   using LocalMesh = typename GridDistributor< GridType >::LocalMeshType;
+   using LocalMesh = GridDistributor< GridType >::LocalMeshType;
    using Mesh = DistributedMesh< LocalMesh >;
    GridType grid;
    grid.setDomain( { 0, 0 }, { 1, 1 } );
@@ -773,7 +785,7 @@ TEST( DistributedMeshTest, 2D_ghostLevel0 )
 TEST( DistributedMeshTest, 2D_ghostLevel1 )
 {
    using GridType = TNL::Meshes::Grid< 2, float, Devices::Host, int >;
-   using LocalMesh = typename GridDistributor< GridType >::LocalMeshType;
+   using LocalMesh = GridDistributor< GridType >::LocalMeshType;
    using Mesh = DistributedMesh< LocalMesh >;
    GridType grid;
    grid.setDomain( { 0, 0 }, { 1, 1 } );
@@ -791,7 +803,7 @@ TEST( DistributedMeshTest, 2D_ghostLevel1 )
 TEST( DistributedMeshTest, 2D_ghostLevel2 )
 {
    using GridType = TNL::Meshes::Grid< 2, float, Devices::Host, int >;
-   using LocalMesh = typename GridDistributor< GridType >::LocalMeshType;
+   using LocalMesh = GridDistributor< GridType >::LocalMeshType;
    using Mesh = DistributedMesh< LocalMesh >;
    GridType grid;
    grid.setDomain( { 0, 0 }, { 1, 1 } );
@@ -809,7 +821,7 @@ TEST( DistributedMeshTest, 2D_ghostLevel2 )
 TEST( DistributedMeshTest, PVTUWriterReader )
 {
    using GridType = TNL::Meshes::Grid< 2, float, Devices::Host, int >;
-   using LocalMesh = typename GridDistributor< GridType >::LocalMeshType;
+   using LocalMesh = GridDistributor< GridType >::LocalMeshType;
    using Mesh = DistributedMesh< LocalMesh >;
    GridType grid;
    grid.setDomain( { 0, 0 }, { 1, 1 } );
@@ -833,9 +845,9 @@ TEST( DistributedMeshTest, PVTUWriterReader )
       pvtu.template writeEntities< Mesh::getMeshDimension() >( mesh );
       if( mesh.getGhostLevels() > 0 ) {
          pvtu.template writePPointData< std::uint8_t >( Meshes::VTK::ghostArrayName() );
-         pvtu.template writePPointData< typename Mesh::GlobalIndexType >( "GlobalIndex" );
+         pvtu.template writePPointData< Mesh::GlobalIndexType >( "GlobalIndex" );
          pvtu.template writePCellData< std::uint8_t >( Meshes::VTK::ghostArrayName() );
-         pvtu.template writePCellData< typename Mesh::GlobalIndexType >( "GlobalIndex" );
+         pvtu.template writePCellData< Mesh::GlobalIndexType >( "GlobalIndex" );
       }
       subfilePath = pvtu.addPiece( mainFilePath, mesh.getCommunicator() );
 

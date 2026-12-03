@@ -1,8 +1,8 @@
 // SPDX-FileComment: This file is part of TNL - Template Numerical Library (https://tnl-project.org/)
 // SPDX-License-Identifier: MIT
 
-#include <iostream>
-#include <fstream>
+#include <fstream>  // IWYU pragma: keep
+
 #include <TNL/Graphs/Graph.h>
 
 #ifdef HAVE_BOOST

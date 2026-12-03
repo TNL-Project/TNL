@@ -1,9 +1,5 @@
 #pragma once
 
-#include <functional>
-#include <iostream>
-#include <sstream>
-
 #include <TNL/Matrices/SparseMatrix.h>
 #include <TNL/Containers/StaticVector.h>
 #include <TNL/Containers/Vector.h>
@@ -23,7 +19,7 @@ copySparseToSparseMatrix_test()
    Matrix source( 3, 3,
    { { 0, 0, 1 }, { 0, 1, 2 },
                   { 1, 1, 5 },  { 1, 2, 6 },
-     { 2, 0, 7 },               { 2, 2, 9 } } );
+     { 2, 0, 7 },               { 2, 2, 9 }, } );
    // clang-format on
 
    // Create sparse destination matrix
@@ -49,7 +45,7 @@ copySparseToSparseMatrix_test()
   // \  0 50  0 70 /
   Matrix source2( 2, 4,
   { { 0, 0, 10 },               { 0, 2, 20 },
-                  { 1, 1, 50 },               { 1, 3, 70 } } );
+                  { 1, 1, 50 },               { 1, 3, 70 }, } );
    // clang-format on
 
    Matrix destination2( 2, 4 );
@@ -78,7 +74,7 @@ copySparseToSparseMatrix_test()
    // clang-format off
    Matrix source4( 2, 2,
    { { 0, 0, 1 }, { 0, 1, 2 },
-     { 1, 0, 3 }, { 1, 1, 4 } } );
+     { 1, 0, 3 }, { 1, 1, 4 }, } );
    // clang-format on
 
    Matrix destination4( 2, 2 );
@@ -97,7 +93,7 @@ copySparseToSparseMatrix_test()
    Matrix source5( 3, 3,
    { { 0, 0, 1 }, { 0, 1, 2 }, { 0, 2, 7 },
      { 1, 0, 2 }, { 1, 1, 5 },
-     { 2, 0, 7 },              { 2, 2, 9 } } );
+     { 2, 0, 7 },              { 2, 2, 9 }, } );
    // clang-format on
 
    Matrix destination5( 3, 3 );
@@ -155,7 +151,7 @@ copySparseToSparseMatrix_test()
      { 1, 0, 2 }, { 1, 1, 5 }, { 1, 2, 6 },
                   { 2, 1, 6 }, { 2, 2, 9 },                { 2, 4, 10 },
      { 3, 0, 4 },                            { 3, 3, 13 },
-                               { 4, 2, 10 },               { 4, 4, 17 } } );
+                               { 4, 2, 10 },               { 4, 4, 17 }, } );
    // clang-format on
 
    Matrix destination8;
@@ -272,7 +268,7 @@ copySparseToSparseMatrixWithDifferentDevice_test()
    SourceMatrix source( 3, 3,
    { { 0, 0, 1 }, { 0, 1, 2 },
                   { 1, 1, 5 },  { 1, 2, 6 },
-     { 2, 0, 7 },               { 2, 2, 9 } } );
+     { 2, 0, 7 },               { 2, 2, 9 }, } );
    // clang-format on
 
    // Create sparse destination matrix
@@ -298,7 +294,7 @@ copySparseToSparseMatrixWithDifferentDevice_test()
   // \  0 50  0 70 /
   SourceMatrix source2( 2, 4,
   { { 0, 0, 10 },               { 0, 2, 20 },
-                  { 1, 1, 50 },               { 1, 3, 70 } } );
+                  { 1, 1, 50 },               { 1, 3, 70 }, } );
    // clang-format on
 
    TargetMatrix destination2( 2, 4 );
@@ -327,7 +323,7 @@ copySparseToSparseMatrixWithDifferentDevice_test()
    // clang-format off
    SourceMatrix source4( 2, 2,
    { { 0, 0, 1 }, { 0, 1, 2 },
-     { 1, 0, 3 }, { 1, 1, 4 } } );
+     { 1, 0, 3 }, { 1, 1, 4 }, } );
    // clang-format on
 
    TargetMatrix destination4( 2, 2 );
@@ -346,7 +342,7 @@ copySparseToSparseMatrixWithDifferentDevice_test()
    SourceMatrix source5( 3, 3,
    { { 0, 0, 1 }, { 0, 1, 2 }, { 0, 2, 7 },
      { 1, 0, 2 }, { 1, 1, 5 },
-     { 2, 0, 7 },              { 2, 2, 9 } } );
+     { 2, 0, 7 },              { 2, 2, 9 }, } );
    // clang-format on
 
    TargetMatrix destination5( 3, 3 );
@@ -404,7 +400,7 @@ copySparseToSparseMatrixWithDifferentDevice_test()
      { 1, 0, 2 }, { 1, 1, 5 }, { 1, 2, 6 },
                   { 2, 1, 6 }, { 2, 2, 9 },                { 2, 4, 10 },
      { 3, 0, 4 },                            { 3, 3, 13 },
-                               { 4, 2, 10 },               { 4, 4, 17 } } );
+                               { 4, 2, 10 },               { 4, 4, 17 }, } );
    // clang-format on
 
    TargetMatrix destination8;
@@ -560,7 +556,7 @@ copySparseMatrixElementsAcrossDevicesInChunks_test()
                                                              { 4, 4, 15 },
                                  { 6, 2, 16 },                                           { 6, 6, 17 },
                                                                                                        { 7, 7, 18 },
-                   { 8, 1, 19 },                                                                                                   { 8, 8, 20 } } );
+                   { 8, 1, 19 },                                                                                                   { 8, 8, 20 }, } );
    // clang-format on
 
    copySparseMatrixElementsAcrossDevicesInChunks_check< TargetMatrix >( source, false );
@@ -607,7 +603,7 @@ assignmentOperator_test()
    Matrix general2( 3, 3,
    { { 0, 0, 1 }, { 0, 1, 2 }, { 0, 2, 3 },
      { 1, 0, 2 }, { 1, 1, 5 },
-     { 2, 0, 3 },               { 2, 2, 9 } } );
+     { 2, 0, 3 },               { 2, 2, 9 }, } );
    // clang-format on
    SymmetricMatrix symmetric2( 3, 3 );
    symmetric2 = general2;
@@ -657,7 +653,7 @@ assignmentOperatorWithDifferentDevice_test()
    SourceMatrix generalSource( 3, 3,
    { { 0, 0, 1 }, { 0, 1, 2 }, { 0, 2, 3 },
      { 1, 0, 2 }, { 1, 1, 5 },
-     { 2, 0, 3 },               { 2, 2, 9 } } );
+     { 2, 0, 3 },               { 2, 2, 9 }, } );
    // clang-format on
    TargetSymmetricMatrix symmetricTarget( 3, 3 );
    symmetricTarget = generalSource;
@@ -688,7 +684,7 @@ compressSparseMatrix_test()
      { 1, 0, 1 }, { 1, 1, 2 }, { 1, 2, 1 }, { 1, 3, 1 }, { 1, 4, 2 },
      { 2, 0, 1 }, { 2, 1, 1 }, { 2, 2, 2 }, { 2, 3, 2 }, { 2, 4, 1 },
      { 3, 0, 2 }, { 3, 1, 2 }, { 3, 2, 1 }, { 3, 3, 1 }, { 3, 4, 1 },
-     { 4, 0, 1 }, { 4, 1, 1 }, { 4, 2, 1 }, { 4, 3, 1 }, { 4, 4, 2 } } );
+     { 4, 0, 1 }, { 4, 1, 1 }, { 4, 2, 1 }, { 4, 3, 1 }, { 4, 4, 2 }, } );
    // clang-format on
 
    EXPECT_EQ( A.getValues().getSize(), 25 );

@@ -53,12 +53,14 @@ performBenchmark( TNL::Benchmarks::Benchmark& benchmark, const TNL::Config::Para
       const long long int elementsPerTest = TNL::max( size, 1 << 26 ) / sizeof( ElementType );
       benchmark.setMetadataColumns(
          TNL::Benchmarks::Benchmark::MetadataColumns(
-            { { "threads", TNL::convertToString( threads_count ) },
-              { "access type", access_type },
-              { "test type", test_type },
-              { "central data", TNL::convertToString( central_data_access ) },
-              { "element size", TNL::convertToString( ElementSize ) },
-              { "array size", TNL::convertToString( size ) } } ) );
+            {
+               { "threads", TNL::convertToString( threads_count ) },
+               { "access type", access_type },
+               { "test type", test_type },
+               { "central data", TNL::convertToString( central_data_access ) },
+               { "element size", TNL::convertToString( ElementSize ) },
+               { "array size", TNL::convertToString( size ) },
+            } ) );
 
       TestArrayType array( size );
       array.setThreadsCount( threads_count );

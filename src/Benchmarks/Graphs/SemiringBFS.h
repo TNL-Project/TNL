@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <queue>
-
 #include <TNL/Devices/Sequential.h>
 #include <TNL/Backend/Macros.h>
 #include <TNL/Functional.h>
@@ -44,7 +42,7 @@ semiringBFS( const Graph& graph, typename Graph::IndexType start, Vector& distan
             y_view[ rowIdx ] = i;
          }
       };
-      Matrices::reduceAllRows( transposedAdjacencyMatrix, fetch, TNL::Plus{}, store );
+      Matrices::reduceAllRows( transposedAdjacencyMatrix, fetch, TNL::Plus(), store );
       if( distances == y )
          break;
       distances = y;

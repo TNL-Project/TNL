@@ -1,5 +1,10 @@
 #pragma once
 
+#include <TNL/Meshes/GridEntity.h>
+#include <TNL/String.h>
+
+#include <gtest/gtest.h>
+
 template< typename Grid, int EntityDimension >
 void
 testGetEntityFromIndex(
@@ -21,7 +26,7 @@ testGetEntityFromIndex(
    grid.template forAllEntities< EntityDimension >(
       [ = ]( TNL::Meshes::GridEntity< Grid, EntityDimension >& entity ) mutable
       {
-         auto new_entity = TNL::Meshes::GridEntity< Grid, EntityDimension >( entity.getGrid(), entity.getIndex() );
+         TNL::Meshes::GridEntity< Grid, EntityDimension > new_entity( entity.getGrid(), entity.getIndex() );
          EXPECT_EQ( new_entity.getCoordinates(), entity.getCoordinates() );
          EXPECT_EQ( new_entity.getNormals(), entity.getNormals() );
       } );

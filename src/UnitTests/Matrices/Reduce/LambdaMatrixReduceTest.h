@@ -164,7 +164,8 @@ test_reduceRows()
    };
 
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceRows( matrix, (Index) 1, (Index) 4, fetch, TNL::Plus{}, keep, (Real) 0 );
+   TNL::Matrices::reduceRows(
+      matrix, static_cast< Index >( 1 ), static_cast< Index >( 4 ), fetch, TNL::Plus(), keep, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -175,7 +176,8 @@ test_reduceRows()
    const auto constMatrix = matrix;
    rowSums = 0;
 
-   TNL::Matrices::reduceRows( constMatrix, (Index) 1, (Index) 4, fetch, TNL::Plus{}, keep, (Real) 0 );
+   TNL::Matrices::reduceRows(
+      constMatrix, static_cast< Index >( 1 ), static_cast< Index >( 4 ), fetch, TNL::Plus(), keep, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -211,7 +213,7 @@ test_reduceAllRows_explicit_identity()
 
    // Pass the identity explicitly to exercise the overload with the identity parameter,
    // even though TNL::Plus could deduce it (see test_reduceAllRows_deduced_identity).
-   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, keep, (Real) 0 );
+   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), keep, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 5 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -222,7 +224,7 @@ test_reduceAllRows_explicit_identity()
    const auto constMatrix = matrix;
    rowSums = 0;
 
-   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus{}, keep, (Real) 0 );
+   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus(), keep, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 5 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -256,7 +258,7 @@ test_reduceAllRows_deduced_identity()
       rowSumsView[ row ] = value;
    };
 
-   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, keep );
+   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), keep );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 5 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -267,7 +269,7 @@ test_reduceAllRows_deduced_identity()
    const auto constMatrix = matrix;
    rowSums = 0;
 
-   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus{}, keep );
+   TNL::Matrices::reduceAllRows( constMatrix, fetch, TNL::Plus(), keep );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 5 );
    EXPECT_EQ( rowSums.getElement( 1 ), 4 );
@@ -308,7 +310,7 @@ test_reduceRowsWithArgument()
    // reduceAllRowsWithArgument — each row has one element on the anti-diagonal
    // Row 0 -> col 4 value 5, Row 1 -> col 3 value 4, etc.
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, TNL::MaxWithArg{}, store, (Real) 0 );
+   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, TNL::MaxWithArg{}, store, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 5 );
    EXPECT_EQ( maxColumns.getElement( 0 ), 4 );
@@ -325,7 +327,14 @@ test_reduceRowsWithArgument()
    const auto constMatrix = matrix;
    maxValues = 0;
    maxColumns = -1;
-   TNL::Matrices::reduceRowsWithArgument( constMatrix, (Index) 1, (Index) 4, fetch, TNL::MaxWithArg{}, store, (Real) 0 );
+   TNL::Matrices::reduceRowsWithArgument(
+      constMatrix,
+      static_cast< Index >( 1 ),
+      static_cast< Index >( 4 ),
+      fetch,
+      TNL::MaxWithArg{},
+      store,
+      static_cast< Real >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped by range
    EXPECT_EQ( maxValues.getElement( 1 ), 4 );
@@ -368,7 +377,7 @@ test_reduceRowsIf()
 
    // reduceAllRowsIf (range-based condition)
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus{}, store, (Real) 0 );
+   TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus(), store, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 5 );  // processed
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped
@@ -379,7 +388,15 @@ test_reduceRowsIf()
    // reduceRowsIf (range)
    const auto constMatrix = matrix;
    rowSums = 0;
-   TNL::Matrices::reduceRowsIf( constMatrix, (Index) 1, (Index) 5, condition, fetch, TNL::Plus{}, store, (Real) 0 );
+   TNL::Matrices::reduceRowsIf(
+      constMatrix,
+      static_cast< Index >( 1 ),
+      static_cast< Index >( 5 ),
+      condition,
+      fetch,
+      TNL::Plus(),
+      store,
+      static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped by range
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped by condition
@@ -391,7 +408,15 @@ test_reduceRowsIf()
    rowSums = 0;
    IndexVectorType rowIndexes{ 0, 1, 2, 4 };
    TNL::Matrices::reduceRowsIf(
-      constMatrix, rowIndexes, (Index) 0, rowIndexes.getSize(), condition, fetch, TNL::Plus{}, store, (Real) 0 );
+      constMatrix,
+      rowIndexes,
+      static_cast< Index >( 0 ),
+      rowIndexes.getSize(),
+      condition,
+      fetch,
+      TNL::Plus(),
+      store,
+      static_cast< Real >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 5 );  // processed (rowIdx=0, even)
    EXPECT_EQ( rowSums.getElement( 1 ), 0 );  // skipped by condition (rowIdx=1, odd)
@@ -436,7 +461,7 @@ test_reduceRowsWithArgumentIf()
 
    // reduceAllRowsWithArgumentIf
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, TNL::MaxWithArg{}, store, (Real) 0 );
+   TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, TNL::MaxWithArg{}, store, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped by condition
    EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -455,7 +480,15 @@ test_reduceRowsWithArgumentIf()
    maxColumns = -1;
    IndexVectorType rowIndexes{ 0, 2, 4 };
    TNL::Matrices::reduceRowsWithArgumentIf(
-      constMatrix, rowIndexes, (Index) 0, rowIndexes.getSize(), condition, fetch, TNL::MaxWithArg{}, store, (Real) 0 );
+      constMatrix,
+      rowIndexes,
+      static_cast< Index >( 0 ),
+      rowIndexes.getSize(),
+      condition,
+      fetch,
+      TNL::MaxWithArg{},
+      store,
+      static_cast< Real >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped by condition (rowIdx=0)
    EXPECT_EQ( maxValues.getElement( 1 ), 0 );  // not in array
@@ -492,7 +525,7 @@ test_emptyRows()
 
    // Basic reduction: empty rows should get the identity value (0)
    // Pass the identity explicitly to exercise the overload with the identity parameter.
-   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, keep, (Real) 0 );
+   TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), keep, static_cast< Real >( 0 ) );
 
    // Row 0: cols 1,2,3,4 -> values 1,2,3,4 -> sum = 10
    EXPECT_EQ( rowSums.getElement( 0 ), 10 );
@@ -516,7 +549,7 @@ test_emptyRows()
          maxValuesView[ row ] = value;
    };
 
-   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, TNL::MaxWithArg{}, store, (Real) 0 );
+   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, TNL::MaxWithArg{}, store, static_cast< Real >( 0 ) );
 
    EXPECT_EQ( maxValues.getElement( 0 ), 4 );  // max of {1,2,3,4}
    EXPECT_EQ( maxValues.getElement( 1 ), 14 );  // max of {12,13,14}

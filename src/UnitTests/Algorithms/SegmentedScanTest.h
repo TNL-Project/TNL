@@ -27,7 +27,6 @@ protected:
 // types for which SegmentedScanTest is instantiated
 // TODO: Quad must be fixed
 using ArrayTypes = ::testing::Types<
-#ifndef __CUDACC__
    Array< int, Devices::Sequential, short >,
    Array< long, Devices::Sequential, short >,
    Array< float, Devices::Sequential, short >,
@@ -63,9 +62,8 @@ using ArrayTypes = ::testing::Types<
    Array< long, Devices::Host, long >,
    Array< float, Devices::Host, long >,
    Array< double, Devices::Host, long >
-//Array< Quad< float >,  Devices::Host, long >,
-//Array< Quad< double >, Devices::Host, long >
-#endif
+   //Array< Quad< float >,  Devices::Host, long >,
+   //Array< Quad< double >, Devices::Host, long >
    // TODO: segmented scan for CUDA is not implemented yet
    //#ifdef __CUDACC__
    //   Array< int,            Devices::Cuda, short >,
@@ -138,19 +136,19 @@ TYPED_TEST( SegmentedScanTest, inclusive )
    flags_copy = flags_view;
 
    v = 0;
-   SegmentedScan< DeviceType >::perform( v, flags_view, 0, size, TNL::Plus{}, TNL::Plus::template getIdentity< ValueType >() );
+   SegmentedScan< DeviceType >::perform( v, flags_view, 0, size, TNL::Plus(), TNL::Plus::template getIdentity< ValueType >() );
    for( int i = 0; i < size; i++ )
       EXPECT_EQ( v.getElement( i ), 0 );
    flags_view = flags_copy;
 
    v = 1;
-   SegmentedScan< DeviceType >::perform( v, flags_view, 0, size, TNL::Plus{}, TNL::Plus::template getIdentity< ValueType >() );
+   SegmentedScan< DeviceType >::perform( v, flags_view, 0, size, TNL::Plus(), TNL::Plus::template getIdentity< ValueType >() );
    for( int i = 0; i < size; i++ )
       EXPECT_EQ( v.getElement( i ), ( i % 5 ) + 1 );
    flags_view = flags_copy;
 
    setLinearSequence( v );
-   SegmentedScan< DeviceType >::perform( v, flags_view, 0, size, TNL::Plus{}, TNL::Plus::template getIdentity< ValueType >() );
+   SegmentedScan< DeviceType >::perform( v, flags_view, 0, size, TNL::Plus(), TNL::Plus::template getIdentity< ValueType >() );
    for( int i = 1; i < size; i++ ) {
       if( flags.getElement( i ) )
          EXPECT_EQ( v.getElement( i ), i );
@@ -161,21 +159,21 @@ TYPED_TEST( SegmentedScanTest, inclusive )
 
    v_view = 0;
    SegmentedScan< DeviceType >::perform(
-      v_view, flags_view, 0, size, TNL::Plus{}, TNL::Plus::template getIdentity< ValueType >() );
+      v_view, flags_view, 0, size, TNL::Plus(), TNL::Plus::template getIdentity< ValueType >() );
    for( int i = 0; i < size; i++ )
       EXPECT_EQ( v_view.getElement( i ), 0 );
    flags_view = flags_copy;
 
    v_view = 1;
    SegmentedScan< DeviceType >::perform(
-      v_view, flags_view, 0, size, TNL::Plus{}, TNL::Plus::template getIdentity< ValueType >() );
+      v_view, flags_view, 0, size, TNL::Plus(), TNL::Plus::template getIdentity< ValueType >() );
    for( int i = 0; i < size; i++ )
       EXPECT_EQ( v_view.getElement( i ), ( i % 5 ) + 1 );
    flags_view = flags_copy;
 
    setLinearSequence( v );
    SegmentedScan< DeviceType >::perform(
-      v_view, flags_view, 0, size, TNL::Plus{}, TNL::Plus::template getIdentity< ValueType >() );
+      v_view, flags_view, 0, size, TNL::Plus(), TNL::Plus::template getIdentity< ValueType >() );
    for( int i = 1; i < size; i++ ) {
       if( flags.getElement( i ) )
          EXPECT_EQ( v_view.getElement( i ), i );

@@ -3,7 +3,6 @@
 #include <TNL/Functional.h>
 
 #include "SegmentsTest.hpp"
-#include <iostream>
 
 #include <gtest/gtest.h>
 
@@ -171,7 +170,7 @@ reduceSegmentsTest()
    {
       result_view[ segmentIdx ] = value;
    };
-   segments.reduceAllSegments( fetch, TNL::Plus{}, keep, (IndexType) 0 );
+   segments.reduceAllSegments( fetch, TNL::Plus(), keep, static_cast< IndexType >( 0 ) );
    EXPECT_EQ( result, VectorType( { 1, 3, 6, 10, 15, 21, 28, 36, 45, 55 } ) );
 }
 

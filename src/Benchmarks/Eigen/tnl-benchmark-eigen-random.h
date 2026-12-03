@@ -218,11 +218,13 @@ run_benchmarks_DM( Benchmark& benchmark, const TNL::Config::ParameterContainer& 
       if( withQRHouseholder ) {
          benchmark.setMetadataColumns(
             Benchmark::MetadataColumns(
-               { { "operation", "QR" },
-                 { "precision", getType< PrecisionType >() },
-                 { "matrix type", "DM_CMO" },
-                 { "size", std::to_string( size ) },
-                 { "factorization", "Householder" } } ) );
+               {
+                  { "operation", "QR" },
+                  { "precision", getType< PrecisionType >() },
+                  { "matrix type", "DM_CMO" },
+                  { "size", std::to_string( size ) },
+                  { "factorization", "Householder" },
+               } ) );
          benchmark_qr< Device, MatrixTypeCMO >(
             benchmark, matrixCMO, Matrices::Factorization::QR::FactorizationMethod::Householder );
       }

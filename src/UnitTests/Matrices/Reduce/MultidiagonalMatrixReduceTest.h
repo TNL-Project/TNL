@@ -51,7 +51,7 @@ setupTestMatrix( MatrixType& matrix )
       for( IndexType localIdx = 0; localIdx < 5; localIdx++ ) {
          const IndexType column = row + ( localIdx - 2 );
          if( column >= 0 && column < cols )
-            matrix.setElement( row, column, (RealType) ( row * 10 + localIdx ) );
+            matrix.setElement( row, column, static_cast< RealType >( row * 10 + localIdx ) );
       }
    }
 }
@@ -80,12 +80,12 @@ test_reduceRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
       },
-      (RealType) 0 );
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 50 );
@@ -105,12 +105,12 @@ test_reduceRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
       },
-      (RealType) 0 );
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 0 );
    EXPECT_EQ( rowSums.getElement( 1 ), 50 );
@@ -144,7 +144,7 @@ test_reduceRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -168,7 +168,7 @@ test_reduceRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -204,12 +204,12 @@ test_reduceAllRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
       },
-      (RealType) 0 );
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 9 );
    EXPECT_EQ( rowSums.getElement( 1 ), 50 );
@@ -227,12 +227,12 @@ test_reduceAllRows()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
       },
-      (RealType) 0 );
+      static_cast< RealType >( 0 ) );
 
    EXPECT_EQ( rowSums.getElement( 0 ), 9 );
    EXPECT_EQ( rowSums.getElement( 1 ), 50 );
@@ -264,7 +264,7 @@ test_reduceAllRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -286,7 +286,7 @@ test_reduceAllRows_AutoIdentity()
       {
          return value;
       },
-      TNL::Plus{},
+      TNL::Plus(),
       [ = ] __cuda_callable__( IndexType rowIdx, const RealType& value ) mutable
       {
          rowSumsView[ rowIdx ] = value;
@@ -350,7 +350,7 @@ test_reduceRowsWithArgument()
    };
 
    // reduceAllRowsWithArgument
-   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, reduce, store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, reduce, store, static_cast< RealType >( 0 ) );
    EXPECT_EQ( maxValues.getElement( 0 ), 4 );
    EXPECT_EQ( maxColumns.getElement( 0 ), 2 );
    EXPECT_EQ( maxValues.getElement( 5 ), 52 );
@@ -360,7 +360,8 @@ test_reduceRowsWithArgument()
    auto view = matrix.getView();
    maxValues = 0;
    maxColumns = -1;
-   TNL::Matrices::reduceRowsWithArgument( view, (IndexType) 1, (IndexType) 4, fetch, reduce, store, (RealType) 0 );
+   TNL::Matrices::reduceRowsWithArgument(
+      view, static_cast< IndexType >( 1 ), static_cast< IndexType >( 4 ), fetch, reduce, store, static_cast< RealType >( 0 ) );
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
    EXPECT_EQ( maxValues.getElement( 1 ), 14 );
    EXPECT_EQ( maxColumns.getElement( 1 ), 3 );
@@ -372,7 +373,7 @@ test_reduceRowsWithArgument()
    IndexVectorType rowIndexes{ 0, 2, 5 };
    maxValues = 0;
    maxColumns = -1;
-   TNL::Matrices::reduceRowsWithArgument( matrix, rowIndexes, fetch, reduce, storeWithIdx, (RealType) 0 );
+   TNL::Matrices::reduceRowsWithArgument( matrix, rowIndexes, fetch, reduce, storeWithIdx, static_cast< RealType >( 0 ) );
    EXPECT_EQ( maxValues.getElement( 0 ), 4 );
    EXPECT_EQ( maxColumns.getElement( 0 ), 2 );
    EXPECT_EQ( maxValues.getElement( 1 ), 0 );  // skipped
@@ -429,7 +430,7 @@ test_reduceRowsWithArgumentIf()
    };
 
    // reduceAllRowsWithArgumentIf (range)
-   TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, reduce, store, (RealType) 0 );
+   TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, reduce, store, static_cast< RealType >( 0 ) );
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
    EXPECT_EQ( maxValues.getElement( 1 ), 0 );  // skipped
    EXPECT_EQ( maxValues.getElement( 2 ), 24 );
@@ -447,7 +448,15 @@ test_reduceRowsWithArgumentIf()
    maxValues = 0;
    maxColumns = -1;
    TNL::Matrices::reduceRowsWithArgumentIf(
-      view2, rowIndexes, (IndexType) 0, rowIndexes.getSize(), conditionArray, fetch, reduce, store, (RealType) 0 );
+      view2,
+      rowIndexes,
+      static_cast< IndexType >( 0 ),
+      rowIndexes.getSize(),
+      conditionArray,
+      fetch,
+      reduce,
+      store,
+      static_cast< RealType >( 0 ) );
    EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped by condition (rowIdx=0)
    EXPECT_EQ( maxValues.getElement( 1 ), 0 );  // not in array
    EXPECT_EQ( maxValues.getElement( 2 ), 24 );  // processed
@@ -543,11 +552,11 @@ test_reduceRows_Shapes()
       };
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, store );
+      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), store );
       checkSums();
 
       sums.setValue( -1 );
-      TNL::Matrices::reduceRows( constView, rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes );
+      TNL::Matrices::reduceRows( constView, rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes );
       checkSums();
 
       maxColumns.setValue( -2 );

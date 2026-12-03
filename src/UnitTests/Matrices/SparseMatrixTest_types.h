@@ -1,6 +1,7 @@
 #pragma once
 
-#include <complex>
+#include <complex>  // IWYU pragma: keep
+
 #include <TNL/Matrices/SparseMatrix.h>
 #include <TNL/Arithmetics/Complex.h>
 #include <TNL/Devices/Host.h>

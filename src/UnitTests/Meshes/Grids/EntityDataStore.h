@@ -168,8 +168,8 @@ public:
          }
 
          return {
-            coordinates, normals,         indices[ index ], calls[ index ], orientations[ index ], isBoundary[ index ] > 0,
-            center,      measure[ index ]
+            coordinates, normals,          indices[ index ], calls[ index ], orientations[ index ], isBoundary[ index ] > 0,
+            center,      measure[ index ],
          };
       }
 
@@ -226,8 +226,10 @@ public:
    [[nodiscard]] View
    getView()
    {
-      return { calls.getView(),        indices.getView(),    coordinates.getView(), normals.getView(),
-               orientations.getView(), isBoundary.getView(), center.getView(),      measure.getView() };
+      return {
+         calls.getView(),        indices.getView(),    coordinates.getView(), normals.getView(),
+         orientations.getView(), isBoundary.getView(), center.getView(),      measure.getView(),
+      };
    }
 
    template< typename NewDevice >

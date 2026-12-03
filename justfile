@@ -158,7 +158,8 @@ check-python:
     #just _ensure-command mypy
     #mypy
 
-# Lints all library headers and other sources with clangd-tidy (via compile_commands.json)
+# Lints all headers and sources under src (and the Documentation examples) with
+# clangd-tidy (via compile_commands.json)
 check-clangd-tidy:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -179,7 +180,7 @@ check-clangd-tidy:
     # the example code lives in *.h files while the *.cpp and *.cu files are
     # one-line include wrappers, so clangd infers the compile command from a
     # sibling file (and .clangd switches them to CUDA mode)
-    mapfile -t headers < <(python3 -c "import json, os, glob; files = {e['file'] for e in json.load(open('$build_root/compile_commands.json'))}; doc = {os.path.realpath(f) for f in glob.glob('$root/Documentation/**/*.h', recursive=True)}; print(*sorted({os.path.realpath(f) for f in files if '/src/TNL/' in f} | doc), sep='\n')")
+    mapfile -t headers < <(python3 -c "import json, os, glob; files = {e['file'] for e in json.load(open('$build_root/compile_commands.json'))}; doc = {os.path.realpath(f) for f in glob.glob('$root/Documentation/**/*.h', recursive=True)}; print(*sorted({os.path.realpath(f) for f in files if f.startswith(os.path.join('$root', 'src/')) and f.endswith(('.h', '.hpp'))} | doc), sep='\n')")
     mapfile -t sources < <(python3 -c "import json, os, glob; files = {e['file'] for e in json.load(open('$build_root/compile_commands.json'))}; doc = {os.path.realpath(f) for f in glob.glob('$root/Documentation/**/*.h', recursive=True)}; print(*sorted({os.path.realpath(f) for f in files if f.endswith(('.cu', '.cpp')) and f.startswith('$root') and not f.startswith('$build_root')} - doc), sep='\n')")
     # clangd-tidy runs a single clangd server for all given files and keeps the preamble of every
     # opened document in memory, so one invocation over the whole list grows to tens of GiB and gets
@@ -196,8 +197,12 @@ check-clangd-tidy:
         local -a files=( "$@" )
         local -a batch
         local i
+        local batch_count=$(( ( ${#files[@]} + batch_size - 1 ) / batch_size ))
+        local batch_index=0
         for(( i = 0; i < ${#files[@]}; i += batch_size )); do
             batch=( "${files[@]:i:batch_size}" )
+            batch_index=$(( batch_index + 1 ))
+            printf "clangd-tidy linting %s[%d..%d] (%d/%d)\n" "$label" "$i" "$(( i + ${#batch[@]} - 1 ))" "$batch_index" "$batch_count"
             # --fail-on-severity hint, not warn: clangd publishes clang-tidy modernize-* diagnostics as LSP Hints,
             # because it tags them Deprecated and downgrades deprecated warnings to Remarks
             # (llvm-project bb1b0e61cda6 and a59b24be47ed; intentional, see https://github.com/clangd/clangd/issues/1937),
@@ -234,7 +239,7 @@ _ensure-command +command:
 _ensure-cmake-configured:
     test -f "$BUILD_DIR"/CMakeCache.txt || just configure
 
-# Ensures that the compile_commands.json file exists
+# Ensures that the compile_commands.json file is up to date
 _ensure-compile-commands-json:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -242,9 +247,20 @@ _ensure-compile-commands-json:
     just _ensure-command cmake
     just _ensure-cmake-configured
 
-    if [[ ! -f "$BUILD_DIR"/compile_commands.json ]]; then
-        cmake -B "$BUILD_DIR" -S . -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    # cmake detects colors from its own stdout, but the output is captured below,
+    # so force colors when the recipe's stdout is a terminal
+    if [[ -t 1 || "${FORCE_COLOR:-}" == "1" ]]; then
+        export CLICOLOR_FORCE=1
     fi
+
+    # Reconfigure unconditionally: the file(GLOB_RECURSE ... CONFIGURE_DEPENDS) in
+    # src/CMakeLists.txt re-checks the glob only when the build system runs, so a
+    # header added after the initial configure would not get a compile command and
+    # would silently escape the lint. The output is printed only if it fails.
+    output=$( cmake -B "$BUILD_DIR" -S . -DCMAKE_EXPORT_COMPILE_COMMANDS=ON 2>&1 ) || {
+        printf "%s\n" "$output" >&2
+        exit 1
+    }
 
 # Gets the current version of the project from the CMakeLists.txt file
 get-current-version:

@@ -9,19 +9,13 @@
 #include <TNL/Algorithms/distributedScan.h>
 
 #define DISTRIBUTED_VECTOR
-#include "../Containers/VectorHelperFunctions.h"
+#include "../Containers/VectorHelperFunctions.h"  // IWYU pragma: keep
 
 using namespace TNL;
 using namespace TNL::Containers;
 using namespace TNL::Algorithms;
 using namespace TNL::Algorithms::detail;
 using namespace TNL::MPI;
-
-// this is a workaround for an nvcc 11.7 bug: it drops the scope of enum class members in template function calls
-#ifdef __CUDACC__
-static constexpr auto Inclusive = TNL::Algorithms::detail::ScanType::Inclusive;
-static constexpr auto Exclusive = TNL::Algorithms::detail::ScanType::Exclusive;
-#endif
 
 /*
  * Light check of DistributedArray.
@@ -94,7 +88,7 @@ protected:
 
       // reset the numbers of grids checked in checkResult
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-      if( std::is_same< DeviceType, Devices::Cuda >::value ) {
+      if( std::is_same_v< DeviceType, Devices::Cuda > ) {
          GPUScanKernelLauncher< ScanType::Inclusive, ScanPhaseType::WriteInFirstPhase, ValueType >::gridsCount() = -1;
          GPUScanKernelLauncher< ScanType::Exclusive, ScanPhaseType::WriteInFirstPhase, ValueType >::gridsCount() = -1;
          GPUScanKernelLauncher< ScanType::Inclusive, ScanPhaseType::WriteInSecondPhase, ValueType >::gridsCount() = -1;
@@ -150,7 +144,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   distributedInclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -158,7 +152,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_zero_array )
 
    // general overload, array view
    this->a = this->input_host;
-   distributedInclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -204,14 +198,14 @@ TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   distributedInplaceInclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceInclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   distributedInplaceInclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceInclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -253,7 +247,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_constant_sequence )
 
    // general overload, array
    this->a = this->input_host;
-   distributedInclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -261,7 +255,7 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_constant_sequence )
 
    // general overload, array view
    this->a = this->input_host;
-   distributedInclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -308,14 +302,14 @@ TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_constant_sequen
 
    // general overload, array
    this->a = this->input_host;
-   distributedInplaceInclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceInclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   distributedInplaceInclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceInclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -357,14 +351,14 @@ TYPED_TEST( DistributedScanTest, distributedInclusiveScan_linear_sequence )
    }
 
    this->a = this->input_host;
-   distributedInclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   distributedInclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 }
@@ -379,13 +373,13 @@ TYPED_TEST( DistributedScanTest, distributedInplaceInclusiveScan_linear_sequence
    }
 
    this->a = this->input_host;
-   distributedInplaceInclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceInclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   distributedInplaceInclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceInclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Inclusive >( this->a );
 }
 
@@ -398,7 +392,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   distributedExclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedExclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -406,7 +400,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_zero_array )
 
    // general overload, array view
    this->a = this->input_host;
-   distributedExclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedExclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -452,14 +446,14 @@ TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_zero_array )
 
    // general overload, array
    this->a = this->input_host;
-   distributedInplaceExclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceExclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   distributedInplaceExclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceExclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -501,7 +495,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_constant_sequence )
 
    // general overload, array
    this->a = this->input_host;
-   distributedExclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedExclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -509,7 +503,7 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_constant_sequence )
 
    // general overload, array view
    this->a = this->input_host;
-   distributedExclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedExclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
@@ -556,14 +550,14 @@ TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_constant_sequen
 
    // general overload, array
    this->a = this->input_host;
-   distributedInplaceExclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceExclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    // general overload, array view
    this->a = this->input_host;
-   distributedInplaceExclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceExclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
@@ -605,14 +599,14 @@ TYPED_TEST( DistributedScanTest, distributedExclusiveScan_linear_sequence )
    }
 
    this->a = this->input_host;
-   distributedExclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedExclusiveScan( this->a, this->b, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   distributedExclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedExclusiveScan( this->a_view, this->b_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->b );
    EXPECT_EQ( this->a, this->input_host );
 }
@@ -627,13 +621,13 @@ TYPED_TEST( DistributedScanTest, distributedInplaceExclusiveScan_linear_sequence
    }
 
    this->a = this->input_host;
-   distributedInplaceExclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceExclusiveScan( this->a, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 
    this->resetWorkingArrays();
 
    this->a = this->input_host;
-   distributedInplaceExclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, (ValueType) 0 );
+   distributedInplaceExclusiveScan( this->a_view, 0, this->globalSize, std::plus<>{}, static_cast< ValueType >( 0 ) );
    this->template checkResult< ScanType::Exclusive >( this->a );
 }
 

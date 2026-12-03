@@ -1,9 +1,10 @@
 // SPDX-FileComment: This file is part of TNL - Template Numerical Library (https://tnl-project.org/)
 // SPDX-License-Identifier: MIT
 
+#include <type_traits>  // IWYU pragma: keep
+
 #include <TNL/Matrices/DenseMatrix.h>
 #include <TNL/Matrices/DenseOperations.h>
-#include <type_traits>
 
 #ifdef __CUDACC__
    #ifdef HAVE_MAGMA

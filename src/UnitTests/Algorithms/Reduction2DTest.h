@@ -115,7 +115,7 @@ test_Reduction2D( const DeviceVector& V, const DeviceVector& y, HostVector& resu
       TNL_ASSERT_LT( k, n, "fetcher got invalid index k" );
       return _V[ i + k * size ] * _y[ i ];
    };
-   Reduction2D< DeviceType >::reduce( (RealType) 0, fetch, std::plus<>{}, size, n, result.getView() );
+   Reduction2D< DeviceType >::reduce( static_cast< RealType >( 0 ), fetch, std::plus<>{}, size, n, result.getView() );
 
    for( int i = 0; i < n; i++ ) {
       if( i % 2 == 0 )
@@ -143,7 +143,7 @@ testReduction2DIndexType( Index size, int n )
       TNL_ASSERT_LT( k, n, "fetcher got invalid index k" );
       return static_cast< Result >( i );
    };
-   Reduction2D< Device >::reduce( Result( 0 ), fetch, std::plus<>{}, size, n, result.getView() );
+   Reduction2D< Device >::reduce( static_cast< Result >( 0 ), fetch, std::plus<>{}, size, n, result.getView() );
    const Result expected = static_cast< Result >( size ) * ( static_cast< Result >( size ) - 1 ) / 2;
    for( int k = 0; k < n; k++ )
       EXPECT_EQ( result[ k ], expected );

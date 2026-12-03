@@ -68,7 +68,7 @@ test_reduceSegments_ReversedRange()
          result_view[ segmentIdx ] = res;
       };
       TNL::Algorithms::Segments::reduceSegments(
-         segments, (IndexType) 64, (IndexType) 10, fetch, TNL::Plus{}, keep, 0, launch_config );
+         segments, static_cast< IndexType >( 64 ), static_cast< IndexType >( 10 ), fetch, TNL::Plus(), keep, 0, launch_config );
 
       const HostVectorType hostResult( result );
       for( IndexType i = 0; i < segmentsCount; i++ )

@@ -1,7 +1,4 @@
 #include <gtest/gtest.h>
-#include <functional>
-#include <iostream>
-#include <sstream>
 #include <utility>
 #include <vector>
 #include <TNL/Algorithms/Segments/ElementsOrganization.h>
@@ -162,13 +159,17 @@ TYPED_TEST( DenseMatrixTranspositionTest, TranspositionWrong )
 TYPED_TEST( DenseMatrixTranspositionTest, Transposition2 )
 {
    using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   DenseMatrixType matrix{ { 4, 3, 1, 2 }, { 3, 4, 4, 3 }, { 2, 2, 7, 8 }, { 6, 8, 9, 0 },
-                           { 7, 6, 5, 4 }, { 8, 1, 2, 0 }, { 4, 5, 6, 7 } };
+   DenseMatrixType matrix{
+      { 4, 3, 1, 2 }, { 3, 4, 4, 3 }, { 2, 2, 7, 8 }, { 6, 8, 9, 0 }, { 7, 6, 5, 4 }, { 8, 1, 2, 0 }, { 4, 5, 6, 7 },
+   };
 
    DenseMatrixType resultMatrix;
 
    DenseMatrixType checkMatrix{
-      { 4, 3, 2, 6, 7, 8, 4 }, { 3, 4, 2, 8, 6, 1, 5 }, { 1, 4, 7, 9, 5, 2, 6 }, { 2, 3, 8, 0, 4, 0, 7 }
+      { 4, 3, 2, 6, 7, 8, 4 },
+      { 3, 4, 2, 8, 6, 1, 5 },
+      { 1, 4, 7, 9, 5, 2, 6 },
+      { 2, 3, 8, 0, 4, 0, 7 },
    };
 
    resultMatrix.getTransposition( matrix );
@@ -180,14 +181,18 @@ TYPED_TEST( DenseMatrixTranspositionTest, Transposition2 )
 TYPED_TEST( DenseMatrixTranspositionTest, Transposition3 )
 {
    using DenseMatrixType = typename TestFixture::DenseMatrixType;
-   DenseMatrixType matrix{ { 134, 567, 454, 323, 234, 342, 865, 543, 146, 642 },
-                           { 543, 589, 577, 432, 242, 643, 533, 477, 642, 123 },
-                           { 872, 876, 124, 456, 245, 634, 789, 754, 907, 345 } };
+   DenseMatrixType matrix{
+      { 134, 567, 454, 323, 234, 342, 865, 543, 146, 642 },
+      { 543, 589, 577, 432, 242, 643, 533, 477, 642, 123 },
+      { 872, 876, 124, 456, 245, 634, 789, 754, 907, 345 },
+   };
 
    DenseMatrixType resultMatrix;
 
-   DenseMatrixType checkMatrix{ { 134, 543, 872 }, { 567, 589, 876 }, { 454, 577, 124 }, { 323, 432, 456 }, { 234, 242, 245 },
-                                { 342, 643, 634 }, { 865, 533, 789 }, { 543, 477, 754 }, { 146, 642, 907 }, { 642, 123, 345 } };
+   DenseMatrixType checkMatrix{
+      { 134, 543, 872 }, { 567, 589, 876 }, { 454, 577, 124 }, { 323, 432, 456 }, { 234, 242, 245 },
+      { 342, 643, 634 }, { 865, 533, 789 }, { 543, 477, 754 }, { 146, 642, 907 }, { 642, 123, 345 },
+   };
 
    resultMatrix.getTransposition( matrix );
 

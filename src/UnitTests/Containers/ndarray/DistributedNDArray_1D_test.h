@@ -122,13 +122,13 @@ TYPED_TEST( DistributedNDArray_1D_test, elementwiseAccess )
       EXPECT_EQ( this->distributedNDArray.getElement( gi ), 0 );
       EXPECT_EQ( this->distributedNDArray.getView().getElement( gi ), 0 );
       EXPECT_EQ( this->distributedNDArray.getConstView().getElement( gi ), 0 );
-      if( std::is_same< typename TestFixture::DeviceType, Devices::Host >::value ) {
+      if( std::is_same_v< typename TestFixture::DeviceType, Devices::Host > ) {
          EXPECT_EQ( this->distributedNDArray[ gi ], 0 );
       }
    }
 
    // use operator()
-   if( std::is_same< typename TestFixture::DeviceType, Devices::Host >::value ) {
+   if( std::is_same_v< typename TestFixture::DeviceType, Devices::Host > ) {
       for( IndexType gi = localRange.getBegin(); gi < localRange.getEnd(); gi++ ) {
          this->distributedNDArray( gi ) = gi + 1;
       }
@@ -184,7 +184,8 @@ TYPED_TEST( DistributedNDArray_1D_test, comparisonOperators )
    using DistributedNDArrayType = typename TestFixture::DistributedNDArrayType;
 
    DistributedNDArrayType& u = this->distributedNDArray;
-   DistributedNDArrayType v, w;
+   DistributedNDArrayType v;
+   DistributedNDArrayType w;
    v.setLike( u );
    w.setLike( u );
 

@@ -74,7 +74,7 @@ test_reduceRows()
    for( const auto& [ launch_config, tag ] : reductionLaunchConfigurations( matrix.getSegments() ) ) {
       SCOPED_TRACE( tag );
 
-      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus{}, store, RealType( 0 ), launch_config );
+      TNL::Matrices::reduceAllRows( matrix, fetch, TNL::Plus(), store, RealType( 0 ), launch_config );
       EXPECT_EQ( rowSums.getElement( 0 ), 12 );  // 1+2+4+5
       EXPECT_EQ( rowSums.getElement( 1 ), 13 );  // 6+7
       EXPECT_EQ( rowSums.getElement( 2 ), 27 );  // 8+9+10
@@ -94,7 +94,7 @@ test_reduceRows()
       const auto constMatrix( matrix );
 
       rowSums = 0;
-      TNL::Matrices::reduceRows( constMatrix.getConstView(), 1, 4, fetch, TNL::Plus{}, store, RealType( 0 ), launch_config );
+      TNL::Matrices::reduceRows( constMatrix.getConstView(), 1, 4, fetch, TNL::Plus(), store, RealType( 0 ), launch_config );
       EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( rowSums.getElement( 1 ), 13 );  // 6+7
       EXPECT_EQ( rowSums.getElement( 2 ), 27 );  // 8+9+10
@@ -109,7 +109,7 @@ test_reduceRows()
 
       TNL::Containers::Vector< IndexType, DeviceType, IndexType > rowIndexes{ 1, 2, 4 };  // Process rows 1, 2, and 4
       rowSums = 0;
-      TNL::Matrices::reduceRows( matrix, rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes, RealType( 0 ), launch_config );
+      TNL::Matrices::reduceRows( matrix, rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes, RealType( 0 ), launch_config );
       EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( rowSums.getElement( 1 ), 13 );  // 6+7
       EXPECT_EQ( rowSums.getElement( 2 ), 27 );  // 8+9+10
@@ -118,7 +118,7 @@ test_reduceRows()
 
       rowSums = 0;
       TNL::Matrices::reduceRows(
-         matrix.getConstView(), rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes, RealType( 0 ), launch_config );
+         matrix.getConstView(), rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes, RealType( 0 ), launch_config );
       EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( rowSums.getElement( 1 ), 13 );  // 6+7
       EXPECT_EQ( rowSums.getElement( 2 ), 27 );  // 8+9+10
@@ -127,7 +127,7 @@ test_reduceRows()
 
       // The same with the identity deduced from TNL::Plus
       rowSums = 0;
-      TNL::Matrices::reduceRows( matrix, rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes, launch_config );
+      TNL::Matrices::reduceRows( matrix, rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes, launch_config );
       EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( rowSums.getElement( 1 ), 13 );  // 6+7
       EXPECT_EQ( rowSums.getElement( 2 ), 27 );  // 8+9+10
@@ -135,7 +135,7 @@ test_reduceRows()
       EXPECT_EQ( rowSums.getElement( 4 ), 58 );  // 13+14+15+16
 
       rowSums = 0;
-      TNL::Matrices::reduceRows( matrix.getConstView(), rowIndexes, fetch, TNL::Plus{}, storeWithRowIndexes, launch_config );
+      TNL::Matrices::reduceRows( matrix.getConstView(), rowIndexes, fetch, TNL::Plus(), storeWithRowIndexes, launch_config );
       EXPECT_EQ( rowSums.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( rowSums.getElement( 1 ), 13 );  // 6+7
       EXPECT_EQ( rowSums.getElement( 2 ), 27 );  // 8+9+10
@@ -209,7 +209,7 @@ test_reduceRowsIf()
       SCOPED_TRACE( tag );
 
       rowCounts = 0;
-      TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus{}, store, 0, launch_config );
+      TNL::Matrices::reduceAllRowsIf( matrix, condition, fetch, TNL::Plus(), store, 0, launch_config );
       EXPECT_EQ( rowCounts.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( rowCounts.getElement( 1 ), 0 );  // skipped
       EXPECT_EQ( rowCounts.getElement( 2 ), 3 );  // 8, 9, 10
@@ -218,7 +218,7 @@ test_reduceRowsIf()
 
       rowCounts = 0;
       const auto constMatrix( matrix );
-      TNL::Matrices::reduceRowsIf( constMatrix.getConstView(), 1, 4, condition, fetch, TNL::Plus{}, store, 0, launch_config );
+      TNL::Matrices::reduceRowsIf( constMatrix.getConstView(), 1, 4, condition, fetch, TNL::Plus(), store, 0, launch_config );
       EXPECT_EQ( rowCounts.getElement( 0 ), 0 );  // skipped by condition and range
       EXPECT_EQ( rowCounts.getElement( 1 ), 0 );  // skipped by condition
       EXPECT_EQ( rowCounts.getElement( 2 ), 3 );  // 8, 9, 10
@@ -236,7 +236,7 @@ test_reduceRowsIf()
 
       rowCounts = 0;
       TNL::Matrices::reduceRowsIf(
-         matrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, TNL::Plus{}, store, 0, launch_config );
+         matrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, TNL::Plus(), store, 0, launch_config );
       EXPECT_EQ( rowCounts.getElement( 0 ), 0 );  // not in array
       EXPECT_EQ( rowCounts.getElement( 1 ), 0 );  // skipped by condition (rowIdx=1)
       EXPECT_EQ( rowCounts.getElement( 2 ), 3 );  // 8, 9, 10
@@ -252,7 +252,7 @@ test_reduceRowsIf()
          rowIndexes.getSize(),
          conditionArray,
          fetch,
-         TNL::Plus{},
+         TNL::Plus(),
          store,
          0,
          launch_config );
@@ -265,7 +265,7 @@ test_reduceRowsIf()
       // The same with the identity deduced from TNL::Plus
       rowCounts = 0;
       TNL::Matrices::reduceRowsIf(
-         matrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, TNL::Plus{}, store, launch_config );
+         matrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, TNL::Plus(), store, launch_config );
       EXPECT_EQ( rowCounts.getElement( 0 ), 0 );  // not in array
       EXPECT_EQ( rowCounts.getElement( 1 ), 0 );  // skipped by condition (rowIdx=1)
       EXPECT_EQ( rowCounts.getElement( 2 ), 3 );  // 8, 9, 10
@@ -274,7 +274,7 @@ test_reduceRowsIf()
 
       rowCounts = 0;
       TNL::Matrices::reduceRowsIf(
-         constMatrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, TNL::Plus{}, store, launch_config );
+         constMatrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, TNL::Plus(), store, launch_config );
       EXPECT_EQ( rowCounts.getElement( 0 ), 0 );  // not in array
       EXPECT_EQ( rowCounts.getElement( 1 ), 0 );  // skipped by condition (rowIdx=1)
       EXPECT_EQ( rowCounts.getElement( 2 ), 3 );  // 8, 9, 10
@@ -381,7 +381,7 @@ test_reduceRowsWithArgument()
 
       maxValues = 0;
       maxColumns = -1;
-      TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, reduce, store, (RealType) 0, launch_config );
+      TNL::Matrices::reduceAllRowsWithArgument( matrix, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 5 );
       EXPECT_EQ( maxColumns.getElement( 0 ), 4 );
@@ -398,7 +398,7 @@ test_reduceRowsWithArgument()
       maxColumns = -1;
       const auto constMatrix( matrix );
       TNL::Matrices::reduceRowsWithArgument(
-         constMatrix.getConstView(), 2, 4, fetch, reduce, store, (RealType) 0, launch_config );
+         constMatrix.getConstView(), 2, 4, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -415,7 +415,13 @@ test_reduceRowsWithArgument()
       maxValues = 0;
       maxColumns = -1;
       TNL::Matrices::reduceRowsWithArgument(
-         constMatrix.getConstView(), rowIndexes, fetch, reduce, storeWithRowIndexes, (RealType) 0, launch_config );
+         constMatrix.getConstView(),
+         rowIndexes,
+         fetch,
+         reduce,
+         storeWithRowIndexes,
+         static_cast< RealType >( 0 ),
+         launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -549,7 +555,8 @@ test_reduceRowsWithArgumentIf()
 
       maxValues = 0;
       maxColumns = -1;
-      TNL::Matrices::reduceAllRowsWithArgumentIf( matrix, condition, fetch, reduce, store, (RealType) 0, launch_config );
+      TNL::Matrices::reduceAllRowsWithArgumentIf(
+         matrix, condition, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -566,7 +573,7 @@ test_reduceRowsWithArgumentIf()
       maxValues = 0;
       maxColumns = -1;
       TNL::Matrices::reduceRowsWithArgumentIf(
-         constMatrix.getConstView(), 1, 4, condition, fetch, reduce, store, (RealType) 0, launch_config );
+         constMatrix.getConstView(), 1, 4, condition, fetch, reduce, store, static_cast< RealType >( 0 ), launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // skipped
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -590,7 +597,16 @@ test_reduceRowsWithArgumentIf()
       maxValues = 0;
       maxColumns = -1;
       TNL::Matrices::reduceRowsWithArgumentIf(
-         matrix, rowIndexes, 0, rowIndexes.getSize(), conditionArray, fetch, reduce, store, (RealType) 0, launch_config );
+         matrix,
+         rowIndexes,
+         0,
+         rowIndexes.getSize(),
+         conditionArray,
+         fetch,
+         reduce,
+         store,
+         static_cast< RealType >( 0 ),
+         launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // not in array
       EXPECT_EQ( maxColumns.getElement( 0 ), -1 );
@@ -615,7 +631,7 @@ test_reduceRowsWithArgumentIf()
          fetch,
          reduce,
          store,
-         (RealType) 0,
+         static_cast< RealType >( 0 ),
          launch_config );
 
       EXPECT_EQ( maxValues.getElement( 0 ), 0 );  // not in array
@@ -770,10 +786,12 @@ test_reduceRowsWithRowIndexes()
       for( IndexType rowIdx = 0; rowIdx < rows; rowIdx++ ) {
          const bool processed = expectedPositions[ rowIdx ] >= 0;
          EXPECT_EQ( hostPositions[ rowIdx ], expectedPositions[ rowIdx ] ) << "row " << rowIdx;
-         if( ! processed )
+         if( ! processed ) {
             EXPECT_EQ( hostValues[ rowIdx ], -1 ) << "row " << rowIdx;
-         else if( ! withArgument )
+         }
+         else if( ! withArgument ) {
             EXPECT_EQ( hostValues[ rowIdx ], rowSums[ rowIdx ] ) << "row " << rowIdx;
+         }
          else if( rowIdx == 3 && ! TNL::Matrices::is_dense_matrix_v< MatrixType > ) {
             // Row 3 has no nonzero elements and sparse matrices report it as empty (even with padding elements)
             EXPECT_EQ( hostValues[ rowIdx ], lowest ) << "row " << rowIdx;
@@ -795,16 +813,16 @@ test_reduceRowsWithRowIndexes()
       SCOPED_TRACE( tag );
 
       reset();
-      TNL::Matrices::reduceRows( matrix, rowIndexes, 1, 4, fetch, TNL::Plus{}, store, RealType( 0 ), launch_config );
+      TNL::Matrices::reduceRows( matrix, rowIndexes, 1, 4, fetch, TNL::Plus(), store, RealType( 0 ), launch_config );
       check( intervalPositions, false );
       reset();
-      TNL::Matrices::reduceRows( constMatrix, rowIndexes, 1, 4, fetch, TNL::Plus{}, store, RealType( 0 ), launch_config );
+      TNL::Matrices::reduceRows( constMatrix, rowIndexes, 1, 4, fetch, TNL::Plus(), store, RealType( 0 ), launch_config );
       check( intervalPositions, false );
       reset();
-      TNL::Matrices::reduceRows( matrix, rowIndexes, 1, 4, fetch, TNL::Plus{}, store, launch_config );
+      TNL::Matrices::reduceRows( matrix, rowIndexes, 1, 4, fetch, TNL::Plus(), store, launch_config );
       check( intervalPositions, false );
       reset();
-      TNL::Matrices::reduceRows( constMatrix, rowIndexes, 1, 4, fetch, TNL::Plus{}, store, launch_config );
+      TNL::Matrices::reduceRows( constMatrix, rowIndexes, 1, 4, fetch, TNL::Plus(), store, launch_config );
       check( intervalPositions, false );
 
       reset();
@@ -826,21 +844,21 @@ test_reduceRowsWithRowIndexes()
 
       reset();
       EXPECT_EQ(
-         TNL::Matrices::reduceRowsIf( matrix, rowIndexes, condition, fetch, TNL::Plus{}, store, RealType( 0 ), launch_config ),
+         TNL::Matrices::reduceRowsIf( matrix, rowIndexes, condition, fetch, TNL::Plus(), store, RealType( 0 ), launch_config ),
          3 );
       check( conditionRanks, false );
       reset();
       EXPECT_EQ(
          TNL::Matrices::reduceRowsIf(
-            constMatrix, rowIndexes, condition, fetch, TNL::Plus{}, store, RealType( 0 ), launch_config ),
+            constMatrix, rowIndexes, condition, fetch, TNL::Plus(), store, RealType( 0 ), launch_config ),
          3 );
       check( conditionRanks, false );
       reset();
-      EXPECT_EQ( TNL::Matrices::reduceRowsIf( matrix, rowIndexes, condition, fetch, TNL::Plus{}, store, launch_config ), 3 );
+      EXPECT_EQ( TNL::Matrices::reduceRowsIf( matrix, rowIndexes, condition, fetch, TNL::Plus(), store, launch_config ), 3 );
       check( conditionRanks, false );
       reset();
       EXPECT_EQ(
-         TNL::Matrices::reduceRowsIf( constMatrix, rowIndexes, condition, fetch, TNL::Plus{}, store, launch_config ), 3 );
+         TNL::Matrices::reduceRowsIf( constMatrix, rowIndexes, condition, fetch, TNL::Plus(), store, launch_config ), 3 );
       check( conditionRanks, false );
 
       reset();

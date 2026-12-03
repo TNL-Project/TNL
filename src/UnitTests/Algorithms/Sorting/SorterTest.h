@@ -482,7 +482,7 @@ TYPED_TEST( SorterTest, valueType_uint8 )
 TYPED_TEST( SorterTest, valueType_float32 )
 {
    std::mt19937 rng( 8451 );
-   std::uniform_real_distribution< float > dist( -1000.0f, 1000.0f );
+   std::uniform_real_distribution< float > dist( -1000.0F, 1000.0F );
    int size = 1 << 16;
    std::vector< float > vec( size );
    std::generate(
@@ -600,7 +600,7 @@ struct TestStruct64B
 std::ostream&
 operator<<( std::ostream& out, const TestStruct64B& data )
 {
-   return out << (unsigned) data.m_data[ 0 ];
+   return out << static_cast< unsigned >( data.m_data[ 0 ] );
 }
 
 TYPED_TEST( SorterTest, struct_64b )
@@ -718,7 +718,7 @@ fetchAndSwap_trackPayload(
    TNL::Containers::ArrayView< int, TNL::Devices::GPU > keys,
    TNL::Containers::ArrayView< int, TNL::Devices::GPU > payload )
 {
-   using Index = typename decltype( keys )::IndexType;
+   using Index = decltype( keys )::IndexType;
    auto Cmp = [ = ] __cuda_callable__( Index i, Index j )
    {
       return keys[ i ] < keys[ j ];
@@ -1048,7 +1048,7 @@ TEST( BitonicSortBlock, globalMemory )
          config.blockSize.x = blockSize;
          config.gridSize.x = blockSortGridSize;
          constexpr auto kernel = blockSortInplaceKernel< std::int64_t, long >;
-         TNL::Backend::launchKernelSync( kernel, config, arr.getView(), long( tileSize ) );
+         TNL::Backend::launchKernelSync( kernel, config, arr.getView(), static_cast< long >( tileSize ) );
 
          TNL::Containers::Array< std::int64_t, TNL::Devices::GPU, long > expected(
             sortTilesOnHost( vec, tileSize, std::greater<>{} ) );

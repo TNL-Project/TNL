@@ -40,7 +40,7 @@ TYPED_TEST( ComplexTest, constructorWithRealValue )
    using ComplexType = typename TestFixture::ComplexType;
    using RealType = typename ComplexType::ValueType;
 
-   ComplexType c{ (RealType) 1.0 };
+   ComplexType c{ static_cast< RealType >( 1.0 ) };
 
    EXPECT_EQ( c.real(), (RealType) 1.0 );
    EXPECT_EQ( c.imag(), (RealType) 0.0 );
@@ -51,7 +51,7 @@ TYPED_TEST( ComplexTest, constructorWithBothValues )
    using ComplexType = typename TestFixture::ComplexType;
    using RealType = typename ComplexType::ValueType;
 
-   ComplexType c{ (RealType) 1.0, (RealType) 2.0 };
+   ComplexType c{ static_cast< RealType >( 1.0 ), static_cast< RealType >( 2.0 ) };
 
    EXPECT_EQ( c.real(), (RealType) 1.0 );
    EXPECT_EQ( c.imag(), (RealType) 2.0 );
@@ -98,7 +98,7 @@ TYPED_TEST( ComplexTest, assignmentWithReal )
    using ComplexType = typename TestFixture::ComplexType;
    using RealType = typename ComplexType::ValueType;
 
-   ComplexType c1 = (RealType) 1.0;
+   ComplexType c1 = static_cast< RealType >( 1.0 );
 
    EXPECT_EQ( c1.real(), (RealType) 1.0 );
    EXPECT_EQ( c1.imag(), (RealType) 0.0 );
@@ -160,8 +160,8 @@ TYPED_TEST( ComplexTest, addAssignmentOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -181,8 +181,8 @@ TYPED_TEST( ComplexTest, addAssignmentOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -202,8 +202,8 @@ TYPED_TEST( ComplexTest, addAssignmentOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -225,8 +225,8 @@ TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -246,8 +246,8 @@ TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -267,8 +267,8 @@ TYPED_TEST( ComplexTest, subtractAssignmentOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -290,8 +290,8 @@ TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -311,8 +311,8 @@ TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -332,8 +332,8 @@ TYPED_TEST( ComplexTest, multiplyAssignmentOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -355,8 +355,8 @@ TYPED_TEST( ComplexTest, divideAssignmentOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -376,8 +376,8 @@ TYPED_TEST( ComplexTest, divideAssignmentOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -397,8 +397,8 @@ TYPED_TEST( ComplexTest, divideAssignmentOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -419,7 +419,7 @@ TYPED_TEST( ComplexTest, comparisonOperatorWithReal )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
       ComplexType ci( TNL::cos( phase_i ), 0.0 );
       ComplexType cj( TNL::cos( phase_i ), 1.0 );
       EXPECT_TRUE( ci == TNL::cos( phase_i ) );
@@ -436,7 +436,7 @@ TYPED_TEST( ComplexTest, comparisonOperatorWithComplex )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
       ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
       ComplexType cj( TNL::cos( phase_i ), TNL::sin( phase_i ) );
       ComplexType d1( TNL::cos( phase_i ) + 1.0, TNL::sin( phase_i ) );
@@ -456,7 +456,7 @@ TYPED_TEST( ComplexTest, comparisonOperatorWithSTLComplex )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
       ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
       std::complex< RealType > cj( TNL::cos( phase_i ), TNL::sin( phase_i ) );
       std::complex< RealType > d1( TNL::cos( phase_i ) + 1.0, TNL::sin( phase_i ) );
@@ -479,8 +479,8 @@ TYPED_TEST( ComplexTest, addOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -500,8 +500,8 @@ TYPED_TEST( ComplexTest, addOperatorWithReal2 )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -521,8 +521,8 @@ TYPED_TEST( ComplexTest, addOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -542,8 +542,8 @@ TYPED_TEST( ComplexTest, addOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -565,8 +565,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -586,8 +586,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithReal2 )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -607,8 +607,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -628,8 +628,8 @@ TYPED_TEST( ComplexTest, subtractOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -651,8 +651,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -672,8 +672,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithReal2 )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -693,8 +693,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -714,8 +714,8 @@ TYPED_TEST( ComplexTest, multiplyOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -737,8 +737,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithReal )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -758,8 +758,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithReal2 )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -779,8 +779,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -800,8 +800,8 @@ TYPED_TEST( ComplexTest, divideOperatorWithSTLComplex )
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ )
       for( int j = 0; j <= size; j++ ) {
-         RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-         RealType phase_j = 2.0 * j * TNL::pi / (RealType) size;
+         RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+         RealType phase_j = 2.0 * j * TNL::pi / static_cast< RealType >( size );
          ComplexType ci( TNL::cos( phase_i ), TNL::sin( phase_i ) );
          ComplexType cj( TNL::cos( phase_j ), TNL::sin( phase_j ) );
          std::complex< RealType > std_ci( ci.real(), ci.imag() );
@@ -820,8 +820,8 @@ TYPED_TEST( ComplexTest, norm )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-      RealType amp = 0.1 * (RealType) i;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+      RealType amp = 0.1 * static_cast< RealType >( i );
       ComplexType ci( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       std::complex< RealType > cj( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       EXPECT_FLOAT_EQ( norm( ci ), norm( cj ) );
@@ -835,8 +835,8 @@ TYPED_TEST( ComplexTest, abs )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-      RealType amp = 0.1 * (RealType) i;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+      RealType amp = 0.1 * static_cast< RealType >( i );
       ComplexType ci( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       std::complex< RealType > cj( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       EXPECT_NEAR( abs( ci ), abs( cj ), 1.0e-6 );
@@ -850,8 +850,8 @@ TYPED_TEST( ComplexTest, arg )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-      RealType amp = 0.1 * (RealType) i;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+      RealType amp = 0.1 * static_cast< RealType >( i );
       ComplexType ci( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       std::complex< RealType > cj( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       EXPECT_NEAR( arg( ci ), arg( cj ), 1.0e-6 );
@@ -865,8 +865,8 @@ TYPED_TEST( ComplexTest, conj )
 
    const int size = TestFixture::testSize;
    for( int i = 0; i <= size; i++ ) {
-      RealType phase_i = 2.0 * i * TNL::pi / (RealType) size;
-      RealType amp = 0.1 * (RealType) i;
+      RealType phase_i = 2.0 * i * TNL::pi / static_cast< RealType >( size );
+      RealType amp = 0.1 * static_cast< RealType >( i );
       ComplexType ci( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       std::complex< RealType > cj( amp * TNL::cos( phase_i ), amp * TNL::sin( phase_i ) );
       EXPECT_EQ( conj( ci ).real(), conj( cj ).real() );

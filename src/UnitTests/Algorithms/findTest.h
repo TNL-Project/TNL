@@ -8,8 +8,6 @@
 using namespace TNL;
 using namespace TNL::Algorithms;
 
-constexpr int ARRAY_TEST_SIZE = 5000;
-
 // test fixture for typed tests
 template< typename Array >
 class FindTest : public ::testing::Test

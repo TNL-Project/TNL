@@ -519,18 +519,6 @@ public:
          };
          benchmark.time< Devices::Host >( reset1, "ET", computeET );
          verify( "ET", resultHost, 1.0 );
-
-#if 0
-   #ifdef HAVE_BLAS
-         auto computeBLAS = [ & ]()
-         {
-            int index = blasIgamin( size, hostVector.getData(), 1 );
-            resultHost = hostVector.getElement( index );
-         };
-         benchmark.time< Devices::Host >( reset1, "BLAS", computeBLAS );
-         verify( "BLAS", resultHost, 1.0 );
-   #endif
-#endif
       }
       if constexpr( std::is_same_v< Device, StdAlgorithmsDevice > ) {
          auto computeSTL = [ & ]()

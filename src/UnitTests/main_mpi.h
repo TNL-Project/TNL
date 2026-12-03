@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "GtestPrintToOverrides.h"
+#include "GtestPrintToOverrides.h"  // IWYU pragma: keep
 
 #if defined( HAVE_MPI )
    #include <TNL/MPI/ScopedInitializer.h>

@@ -392,7 +392,8 @@ TYPED_TEST( GraphReductionTest, reduceAllVerticesWithArgument_MaxWeight )
    MaxWeightFetch< IndexType > fetch;
    MaxReductionWithArgument< ValueType, IndexType > reduction;
    StoreIntoVectorWithArgument< decltype( maxWeightsView ), decltype( maxTargetsView ), ValueType, IndexType > store{
-      maxWeightsView, maxTargetsView
+      maxWeightsView,
+      maxTargetsView,
    };
 
    TNL::Graphs::reduceVerticesWithArgument( graph, vertexIndices.getView( 0, 3 ), fetch, reduction, store, ValueType( 0.0 ) );
@@ -435,7 +436,8 @@ TYPED_TEST( GraphReductionTest, reduceVerticesWithArgument_Range_MaxWeight )
    MaxWeightFetch< IndexType > fetch;
    MaxReductionWithArgument< ValueType, IndexType > reduction;
    StoreIntoVectorWithArgument< decltype( maxWeightsView ), decltype( maxTargetsView ), ValueType, IndexType > store{
-      maxWeightsView, maxTargetsView
+      maxWeightsView,
+      maxTargetsView,
    };
 
    TNL::Graphs::reduceVerticesWithArgument( graph, IndexType( 0 ), IndexType( 3 ), fetch, reduction, store, ValueType( 0.0 ) );
@@ -480,7 +482,8 @@ TYPED_TEST( GraphReductionTest, reduceVerticesWithArgument_Array_MaxWeight )
    MaxWeightFetch< IndexType > fetch;
    MaxReductionWithArgument< ValueType, IndexType > reduction;
    StoreIntoVectorWithArgument< decltype( maxWeightsView ), decltype( maxTargetsView ), ValueType, IndexType > store{
-      maxWeightsView, maxTargetsView
+      maxWeightsView,
+      maxTargetsView,
    };
 
    TNL::Graphs::reduceVerticesWithArgument( graph, vertexIndexes.getView( 0, 2 ), fetch, reduction, store, ValueType( 0.0 ) );
@@ -591,7 +594,8 @@ TYPED_TEST( GraphReductionTest, reduceAllVerticesWithArgumentIf_OddVertices_MaxW
    MaxWeightFetch< IndexType > fetch;
    MaxReductionWithArgument< ValueType, IndexType > reduction;
    StoreIntoVectorWithArgument< decltype( maxWeightsView ), decltype( maxTargetsView ), ValueType, IndexType > store{
-      maxWeightsView, maxTargetsView
+      maxWeightsView,
+      maxTargetsView,
    };
    OddVertexCondition< IndexType > condition;
 
@@ -635,7 +639,8 @@ TYPED_TEST( GraphReductionTest, reduceVerticesWithArgumentIf_Range_EvenVertices_
    MaxWeightFetch< IndexType > fetch;
    MaxReductionWithArgument< ValueType, IndexType > reduction;
    StoreIntoVectorWithArgument< decltype( maxWeightsView ), decltype( maxTargetsView ), ValueType, IndexType > store{
-      maxWeightsView, maxTargetsView
+      maxWeightsView,
+      maxTargetsView,
    };
    EvenVertexCondition< IndexType > condition;
 

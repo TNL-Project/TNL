@@ -118,7 +118,7 @@ test_Reduction3D( const DeviceVector& V, const DeviceVector& y, HostVector& resu
       return result_view( i * n + j );
    };
 
-   Reduction3D< DeviceType >::reduce( (RealType) 0, fetch, std::plus<>{}, size, m, n, output );
+   Reduction3D< DeviceType >::reduce( static_cast< RealType >( 0 ), fetch, std::plus<>{}, size, m, n, output );
 
    for( int i = 0; i < m; i++ ) {
       for( int j = 0; j < n; j++ ) {
@@ -154,7 +154,7 @@ testReduction3DIndexType( Index size, int m, int n )
       return result_view( i * n + j );
    };
 
-   Reduction3D< Device >::reduce( Result( 0 ), fetch, std::plus<>{}, size, m, n, output );
+   Reduction3D< Device >::reduce( static_cast< Result >( 0 ), fetch, std::plus<>{}, size, m, n, output );
    const Result expected = static_cast< Result >( size ) * ( static_cast< Result >( size ) - 1 ) / 2;
    for( int k = 0; k < m; k++ ) {
       for( int l = 0; l < n; l++ )

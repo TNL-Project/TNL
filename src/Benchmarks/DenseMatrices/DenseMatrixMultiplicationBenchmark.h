@@ -8,7 +8,7 @@
 #include "DenseMatrixBenchmarkHelpers.h"
 #include "DenseMatricesResult.h"
 #include "LegacyKernelsLauncher.h"
-#include "Wrappers/blasWrappers.h"
+#include "Wrappers/blasWrappers.h"  // IWYU pragma: keep
 
 #include <vector>
 

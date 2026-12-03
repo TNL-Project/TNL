@@ -169,7 +169,8 @@ template< typename Object1, typename Object2 >
 void
 compareStringRepresentation( const Object1& obj1, const Object2& obj2 )
 {
-   std::stringstream str1, str2;
+   std::stringstream str1;
+   std::stringstream str2;
    str1 << obj1;
    str2 << obj2;
    EXPECT_EQ( str1.str(), str2.str() );
@@ -231,7 +232,7 @@ Mesh< TestTriangleMeshConfig >
 createMeshWithTwoTriangles()
 {
    using MeshType = Mesh< TestTriangleMeshConfig >;
-   using PointType = typename MeshType::PointType;
+   using PointType = MeshType::PointType;
 
    /****
     * We set-up the following situation
@@ -252,7 +253,10 @@ createMeshWithTwoTriangles()
             point0   edge2        point1
     */
 
-   PointType point0( 0.0, 0.0 ), point1( 1.0, 0.0 ), point2( 0.0, 1.0 ), point3( 1.0, 1.0 );
+   PointType point0( 0.0, 0.0 );
+   PointType point1( 1.0, 0.0 );
+   PointType point2( 0.0, 1.0 );
+   PointType point3( 1.0, 1.0 );
 
    MeshType mesh;
    MeshBuilder< MeshType > meshBuilder;
@@ -278,8 +282,8 @@ createMeshWithTwoTriangles()
 TEST( MeshTest, TwoTrianglesTest )
 {
    using TriangleMeshEntityType = MeshEntity< TestTriangleMeshConfig, Devices::Host, Topologies::Triangle >;
-   using EdgeMeshEntityType = typename TriangleMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename TriangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using EdgeMeshEntityType = TriangleMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = TriangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
    static_assert(
       TriangleMeshEntityType::SubentityTraits< 1 >::storageEnabled,
@@ -297,7 +301,7 @@ TEST( MeshTest, TwoTrianglesTest )
    static_assert(
       VertexMeshEntityType::SuperentityTraits< 1 >::storageEnabled, "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
    using MeshType = Mesh< TestTriangleMeshConfig >;
@@ -307,7 +311,10 @@ TEST( MeshTest, TwoTrianglesTest )
    EXPECT_EQ( mesh.getEntitiesCount< 1 >(), 5 );
    EXPECT_EQ( mesh.getEntitiesCount< 0 >(), 4 );
 
-   const PointType point0( 0.0, 0.0 ), point1( 1.0, 0.0 ), point2( 0.0, 1.0 ), point3( 1.0, 1.0 );
+   const PointType point0( 0.0, 0.0 );
+   const PointType point1( 1.0, 0.0 );
+   const PointType point2( 0.0, 1.0 );
+   const PointType point3( 1.0, 1.0 );
 
    EXPECT_EQ( mesh.template getEntity< 0 >( 0 ).getPoint(), point0 );
    EXPECT_EQ( mesh.template getEntity< 0 >( 1 ).getPoint(), point1 );
@@ -368,10 +375,10 @@ TEST( MeshTest, TwoTrianglesTest )
 TEST( MeshTest, TwoTrianglesTest_ReturnedPair )
 {
    using TriangleTestMesh = Mesh< TestTriangleMeshConfig >;
-   using PointsArray = typename TriangleTestMesh::MeshTraitsType::PointArrayType;
+   using PointsArray = TriangleTestMesh::MeshTraitsType::PointArrayType;
 
-   auto create_mesh_with_two_triangles = []()
-      -> std::pair< Mesh< TestTriangleMeshConfig >, typename Mesh< TestTriangleMeshConfig >::MeshTraitsType::PointArrayType >
+   auto create_mesh_with_two_triangles =
+      []() -> std::pair< Mesh< TestTriangleMeshConfig >, Mesh< TestTriangleMeshConfig >::MeshTraitsType::PointArrayType >
    {
       using MeshType = Mesh< TestTriangleMeshConfig >;
       const MeshType mesh = createMeshWithTwoTriangles();
@@ -448,9 +455,9 @@ TEST( MeshTest, TwoTrianglesTest_ReturnedPair )
 TEST( MeshTest, TetrahedronsTest )
 {
    using TetrahedronMeshEntityType = MeshEntity< TestTetrahedronMeshConfig, Devices::Host, Topologies::Tetrahedron >;
-   using VertexMeshEntityType = typename TetrahedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using VertexMeshEntityType = TetrahedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 3, RealType > >, "unexpected PointType" );
 
    using TestTetrahedronMesh = Mesh< TestTetrahedronMeshConfig >;
@@ -613,14 +620,17 @@ TEST( MeshTest, TetrahedronsTest )
 TEST( MeshTest, RegularMeshOfTrianglesTest )
 {
    using TriangleMeshEntityType = MeshEntity< TestTriangleMeshConfig, Devices::Host, Topologies::Triangle >;
-   using VertexMeshEntityType = typename TriangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using VertexMeshEntityType = TriangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
-   const IndexType xSize( 5 ), ySize( 5 );
-   const RealType width( 1.0 ), height( 1.0 );
-   const RealType hx( width / (RealType) xSize ), hy( height / (RealType) ySize );
+   const IndexType xSize( 5 );
+   const IndexType ySize( 5 );
+   const RealType width( 1.0 );
+   const RealType height( 1.0 );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
    const IndexType numberOfCells = 2 * xSize * ySize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 );
 
@@ -707,14 +717,17 @@ TEST( MeshTest, RegularMeshOfTrianglesTest )
 TEST( MeshTest, RegularMeshOfQuadranglesTest )
 {
    using QuadrangleMeshEntityType = MeshEntity< TestQuadrangleMeshConfig, Devices::Host, Topologies::Quadrangle >;
-   using VertexMeshEntityType = typename QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using VertexMeshEntityType = QuadrangleMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
-   const IndexType xSize( 3 ), ySize( 4 );
-   const RealType width( 1.0 ), height( 1.0 );
-   const RealType hx( width / (RealType) xSize ), hy( height / (RealType) ySize );
+   const IndexType xSize( 3 );
+   const IndexType ySize( 4 );
+   const RealType width( 1.0 );
+   const RealType height( 1.0 );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
    const IndexType numberOfCells = xSize * ySize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 );
 
@@ -833,14 +846,20 @@ TEST( MeshTest, RegularMeshOfQuadranglesTest )
 TEST( MeshTest, RegularMeshOfHexahedronsTest )
 {
    using HexahedronMeshEntityType = MeshEntity< TestHexahedronMeshConfig, Devices::Host, Topologies::Hexahedron >;
-   using VertexMeshEntityType = typename HexahedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using VertexMeshEntityType = HexahedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 3, RealType > >, "unexpected PointType" );
 
-   const IndexType xSize( 3 ), ySize( 4 ), zSize( 5 );
-   const RealType width( 1.0 ), height( 1.0 ), depth( 1.0 );
-   const RealType hx( width / (RealType) xSize ), hy( height / (RealType) ySize ), hz( depth / (RealType) zSize );
+   const IndexType xSize( 3 );
+   const IndexType ySize( 4 );
+   const IndexType zSize( 5 );
+   const RealType width( 1.0 );
+   const RealType height( 1.0 );
+   const RealType depth( 1.0 );
+   const RealType hx( width / static_cast< RealType >( xSize ) );
+   const RealType hy( height / static_cast< RealType >( ySize ) );
+   const RealType hz( depth / static_cast< RealType >( zSize ) );
    const IndexType numberOfCells = xSize * ySize * zSize;
    const IndexType numberOfVertices = ( xSize + 1 ) * ( ySize + 1 ) * ( zSize + 1 );
 
@@ -1196,8 +1215,8 @@ TEST( MeshTest, TwoPolygonsTest )
 {
    using PolygonTestMesh = Mesh< TestTwoPolygonsMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestTwoPolygonsMeshConfig, Devices::Host, Topologies::Polygon >;
-   using EdgeMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using EdgeMeshEntityType = PolygonMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
    static_assert(
       PolygonMeshEntityType::SubentityTraits< 1 >::storageEnabled, "Testing polygon entity does not store edges as required." );
@@ -1214,7 +1233,7 @@ TEST( MeshTest, TwoPolygonsTest )
    static_assert(
       VertexMeshEntityType::SuperentityTraits< 1 >::storageEnabled, "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
    /****
     * We set-up the following situation
@@ -1242,7 +1261,11 @@ TEST( MeshTest, TwoPolygonsTest )
 
    */
 
-   PointType point0( 0.0, 0.0 ), point1( 1.0, 0.0 ), point2( 0.0, 0.5 ), point3( 1.0, 0.5 ), point4( 0.5, 1.0 );
+   PointType point0( 0.0, 0.0 );
+   PointType point1( 1.0, 0.0 );
+   PointType point2( 0.0, 0.5 );
+   PointType point3( 1.0, 0.5 );
+   PointType point4( 0.5, 1.0 );
 
    PolygonTestMesh mesh;
    MeshBuilder< PolygonTestMesh > meshBuilder;
@@ -1382,8 +1405,8 @@ TEST( MeshTest, SevenPolygonsTest )
 {
    using PolygonTestMesh = Mesh< TestSevenPolygonsMeshConfig >;
    using PolygonMeshEntityType = MeshEntity< TestSevenPolygonsMeshConfig, Devices::Host, Topologies::Polygon >;
-   using EdgeMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using EdgeMeshEntityType = PolygonMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = PolygonMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
    static_assert(
       PolygonMeshEntityType::SubentityTraits< 1 >::storageEnabled, "Testing polygon entity does not store edges as required." );
@@ -1400,7 +1423,7 @@ TEST( MeshTest, SevenPolygonsTest )
    static_assert(
       VertexMeshEntityType::SuperentityTraits< 1 >::storageEnabled, "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 2, RealType > >, "unexpected PointType" );
 
    PolygonTestMesh mesh;
@@ -1855,9 +1878,9 @@ TEST( MeshTest, TwoWedgesTest )
 {
    using WedgeTestMesh = Mesh< TestTwoWedgesMeshConfig >;
    using WedgeMeshEntityType = MeshEntity< TestTwoWedgesMeshConfig, Devices::Host, Topologies::Wedge >;
-   using PolygonMeshEntityType = typename WedgeMeshEntityType::SubentityTraits< 2 >::SubentityType;
-   using EdgeMeshEntityType = typename WedgeMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename WedgeMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PolygonMeshEntityType = WedgeMeshEntityType::SubentityTraits< 2 >::SubentityType;
+   using EdgeMeshEntityType = WedgeMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = WedgeMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
    static_assert(
       WedgeMeshEntityType::SubentityTraits< 2 >::storageEnabled, "Testing wedge entity does not store polygons as required." );
@@ -1891,11 +1914,17 @@ TEST( MeshTest, TwoWedgesTest )
    static_assert(
       VertexMeshEntityType::SuperentityTraits< 1 >::storageEnabled, "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 3, RealType > >, "unexpected PointType" );
 
-   PointType point0( 1.0, 0.0, 0.0 ), point1( 1.0, 0.0, 1.0 ), point2( 1.0, 1.0, 0.5 ), point3( 0.0, 0.0, 0.0 ),
-      point4( 0.0, 0.0, 1.0 ), point5( 0.0, 1.0, 0.5 ), point6( 1.0, -1.0, 0.5 ), point7( 0.0, -1.0, 0.5 );
+   PointType point0( 1.0, 0.0, 0.0 );
+   PointType point1( 1.0, 0.0, 1.0 );
+   PointType point2( 1.0, 1.0, 0.5 );
+   PointType point3( 0.0, 0.0, 0.0 );
+   PointType point4( 0.0, 0.0, 1.0 );
+   PointType point5( 0.0, 1.0, 0.5 );
+   PointType point6( 1.0, -1.0, 0.5 );
+   PointType point7( 0.0, -1.0, 0.5 );
 
    WedgeTestMesh mesh;
    MeshBuilder< WedgeTestMesh > meshBuilder;
@@ -2335,9 +2364,9 @@ TEST( MeshTest, TwoPyramidsTest )
 {
    using PyramidTestMesh = Mesh< TestTwoPyramidsMeshConfig >;
    using PyramidMeshEntityType = MeshEntity< TestTwoPyramidsMeshConfig, Devices::Host, Topologies::Pyramid >;
-   using PolygonMeshEntityType = typename PyramidMeshEntityType::SubentityTraits< 2 >::SubentityType;
-   using EdgeMeshEntityType = typename PyramidMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename PyramidMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PolygonMeshEntityType = PyramidMeshEntityType::SubentityTraits< 2 >::SubentityType;
+   using EdgeMeshEntityType = PyramidMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = PyramidMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
    static_assert(
       PyramidMeshEntityType::SubentityTraits< 2 >::storageEnabled,
@@ -2373,11 +2402,15 @@ TEST( MeshTest, TwoPyramidsTest )
    static_assert(
       VertexMeshEntityType::SuperentityTraits< 1 >::storageEnabled, "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 3, RealType > >, "unexpected PointType" );
 
-   PointType point0( 0.0, 0.0, 0.0 ), point1( 1.0, 0.0, 0.0 ), point2( 1.0, 0.0, 1.0 ), point3( 0.0, 0.0, 1.0 ),
-      point4( 0.5, 1.0, 0.5 ), point5( 0.5, -1.0, 0.5 );
+   PointType point0( 0.0, 0.0, 0.0 );
+   PointType point1( 1.0, 0.0, 0.0 );
+   PointType point2( 1.0, 0.0, 1.0 );
+   PointType point3( 0.0, 0.0, 1.0 );
+   PointType point4( 0.5, 1.0, 0.5 );
+   PointType point5( 0.5, -1.0, 0.5 );
 
    PyramidTestMesh mesh;
    MeshBuilder< PyramidTestMesh > meshBuilder;
@@ -2743,9 +2776,9 @@ TEST( MeshTest, TwoPolyhedronsTest )
 {
    using PolyhedronTestMesh = Mesh< TestTwoPolyhedronsMeshConfig >;
    using PolyhedronMeshEntityType = MeshEntity< TestTwoPolyhedronsMeshConfig, Devices::Host, Topologies::Polyhedron >;
-   using PolygonMeshEntityType = typename PolyhedronMeshEntityType::SubentityTraits< 2 >::SubentityType;
-   using EdgeMeshEntityType = typename PolyhedronMeshEntityType::SubentityTraits< 1 >::SubentityType;
-   using VertexMeshEntityType = typename PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
+   using PolygonMeshEntityType = PolyhedronMeshEntityType::SubentityTraits< 2 >::SubentityType;
+   using EdgeMeshEntityType = PolyhedronMeshEntityType::SubentityTraits< 1 >::SubentityType;
+   using VertexMeshEntityType = PolyhedronMeshEntityType::SubentityTraits< 0 >::SubentityType;
 
    static_assert(
       PolyhedronMeshEntityType::SubentityTraits< 2 >::storageEnabled,
@@ -2782,17 +2815,31 @@ TEST( MeshTest, TwoPolyhedronsTest )
    static_assert(
       VertexMeshEntityType::SuperentityTraits< 1 >::storageEnabled, "Testing vertex entity does not store edges as required." );
 
-   using PointType = typename VertexMeshEntityType::PointType;
+   using PointType = VertexMeshEntityType::PointType;
    static_assert( std::is_same_v< PointType, Containers::StaticVector< 3, RealType > >, "unexpected PointType" );
 
-   PointType point0( -1.25000, 1.16650, 1.20300 ), point1( -1.20683, 1.16951, 1.20537 ), point2( -1.16843, 1.19337, 1.17878 ),
-      point3( -1.21025, 1.21901, 1.15383 ), point4( -1.25000, 1.21280, 1.15670 ), point5( -1.20816, 1.25000, 1.16756 ),
-      point6( -1.25000, 1.25000, 1.18056 ), point7( -1.14802, 1.21553, 1.21165 ), point8( -1.16186, 1.25000, 1.21385 ),
-      point9( -1.20307, 1.17486, 1.25000 ), point10( -1.25000, 1.18056, 1.25000 ), point11( -1.15677, 1.22115, 1.25000 ),
-      point12( -1.18056, 1.25000, 1.25000 ), point13( -1.25000, 1.25000, 1.25000 ), point14( -1.09277, 1.20806, 1.19263 ),
-      point15( -1.07219, 1.22167, 1.17994 ), point16( -1.07215, 1.25000, 1.18679 ), point17( -1.05697, 1.21124, 1.19697 ),
-      point18( -1.04607, 1.21508, 1.22076 ), point19( -1.02140, 1.25000, 1.22293 ), point20( -1.06418, 1.22115, 1.25000 ),
-      point21( -1.04167, 1.25000, 1.25000 );
+   PointType point0( -1.25000, 1.16650, 1.20300 );
+   PointType point1( -1.20683, 1.16951, 1.20537 );
+   PointType point2( -1.16843, 1.19337, 1.17878 );
+   PointType point3( -1.21025, 1.21901, 1.15383 );
+   PointType point4( -1.25000, 1.21280, 1.15670 );
+   PointType point5( -1.20816, 1.25000, 1.16756 );
+   PointType point6( -1.25000, 1.25000, 1.18056 );
+   PointType point7( -1.14802, 1.21553, 1.21165 );
+   PointType point8( -1.16186, 1.25000, 1.21385 );
+   PointType point9( -1.20307, 1.17486, 1.25000 );
+   PointType point10( -1.25000, 1.18056, 1.25000 );
+   PointType point11( -1.15677, 1.22115, 1.25000 );
+   PointType point12( -1.18056, 1.25000, 1.25000 );
+   PointType point13( -1.25000, 1.25000, 1.25000 );
+   PointType point14( -1.09277, 1.20806, 1.19263 );
+   PointType point15( -1.07219, 1.22167, 1.17994 );
+   PointType point16( -1.07215, 1.25000, 1.18679 );
+   PointType point17( -1.05697, 1.21124, 1.19697 );
+   PointType point18( -1.04607, 1.21508, 1.22076 );
+   PointType point19( -1.02140, 1.25000, 1.22293 );
+   PointType point20( -1.06418, 1.22115, 1.25000 );
+   PointType point21( -1.04167, 1.25000, 1.25000 );
 
    PolyhedronTestMesh mesh;
    MeshBuilder< PolyhedronTestMesh > meshBuilder;

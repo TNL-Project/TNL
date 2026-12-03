@@ -1,7 +1,18 @@
 #include <gtest/gtest.h>
-#include <iostream>
 #include <TNL/Matrices/SparseMatrix.h>
 #include "SymmetricSparseMatrixTest.hpp"
+
+// The root header of the test defines MatrixTypes and saveAndLoadTestFileName
+// before including this file. When the header is parsed on its own (e.g. by
+// clang-tidy), fall back to a representative instantiation.
+#if defined( __INCLUDE_LEVEL__ ) && __INCLUDE_LEVEL__ == 0
+   #include <TNL/Algorithms/Segments/CSR.h>
+
+const char* saveAndLoadTestFileName = "test_SymmetricSparseMatrixTest_CSR_segments";
+using MatrixTypes = ::testing::Types<
+   TNL::Matrices::
+      SparseMatrix< double, TNL::Devices::Host, int, TNL::Matrices::SymmetricMatrix, TNL::Algorithms::Segments::CSR > >;
+#endif
 
 // test fixture for typed tests
 template< typename Matrix >

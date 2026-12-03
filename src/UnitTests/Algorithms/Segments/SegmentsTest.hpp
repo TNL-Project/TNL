@@ -8,7 +8,6 @@
 #include <TNL/Algorithms/Segments/scan.h>
 #include <TNL/Math.h>
 
-#include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <gtest/gtest.h>
@@ -793,7 +792,7 @@ test_scanSegments()
       data_view[ globalIdx ] = value;
    };
 
-   TNL::Algorithms::Segments::inclusiveScanAllSegments( segments, fetch, TNL::Plus{}, write );
+   TNL::Algorithms::Segments::inclusiveScanAllSegments( segments, fetch, TNL::Plus(), write );
 
    HostSegments hostSegments;
    hostSegments = segments;
@@ -817,7 +816,7 @@ test_scanSegments()
             data_view[ globalIdx ] = segmentIdx + 1.0;
          }
       } );
-   TNL::Algorithms::Segments::exclusiveScanAllSegments( segments, fetch, TNL::Plus{}, write );
+   TNL::Algorithms::Segments::exclusiveScanAllSegments( segments, fetch, TNL::Plus(), write );
 
    TNL::Algorithms::Segments::forAllElements(
       hostSegments,
@@ -886,7 +885,7 @@ test_scanSegmentsWithSegmentIndexes()
       data_view[ globalIdx ] = value;
    };
 
-   TNL::Algorithms::Segments::inclusiveScanSegments( segments, segmentIndexes, fetch, TNL::Plus{}, write );
+   TNL::Algorithms::Segments::inclusiveScanSegments( segments, segmentIndexes, fetch, TNL::Plus(), write );
 
    HostSegments hostSegments;
    hostSegments = segments;
@@ -910,7 +909,7 @@ test_scanSegmentsWithSegmentIndexes()
          }
       } );
 
-   TNL::Algorithms::Segments::exclusiveScanSegments( segments, segmentIndexes, fetch, TNL::Plus{}, write );
+   TNL::Algorithms::Segments::exclusiveScanSegments( segments, segmentIndexes, fetch, TNL::Plus(), write );
 
    TNL::Algorithms::Segments::forAllElements(
       hostSegments,
@@ -982,7 +981,7 @@ test_scanSegmentsIf()
       data_view[ globalIdx ] = value;
    };
 
-   TNL::Algorithms::Segments::inclusiveScanAllSegmentsIf( segments, predicate, fetch, TNL::Plus{}, write );
+   TNL::Algorithms::Segments::inclusiveScanAllSegmentsIf( segments, predicate, fetch, TNL::Plus(), write );
 
    HostSegments hostSegments;
    hostSegments = segments;
@@ -1006,7 +1005,7 @@ test_scanSegmentsIf()
          }
       } );
 
-   TNL::Algorithms::Segments::exclusiveScanAllSegmentsIf( segments, predicate, fetch, TNL::Plus{}, write );
+   TNL::Algorithms::Segments::exclusiveScanAllSegmentsIf( segments, predicate, fetch, TNL::Plus(), write );
 
    TNL::Algorithms::Segments::forAllElements(
       hostSegments,

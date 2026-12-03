@@ -142,17 +142,17 @@ TYPED_TEST( ReduceTest, sum )
       a.setSize( size );
       a.setValue( 1 );
 
-      auto res = reduce< typename ArrayType::DeviceType >( 0, size, a.getConstView(), TNL::Plus{} );
+      auto res = reduce< typename ArrayType::DeviceType >( 0, size, a.getConstView(), TNL::Plus() );
       EXPECT_EQ( res, size );
 
-      res = reduce( a, TNL::Plus{} );
+      res = reduce( a, TNL::Plus() );
       EXPECT_EQ( res, size );
    }
 
    const int size = 9377;
    a.setSize( size );
    iota( a );
-   auto res = reduce( a, TNL::Plus{} );
+   auto res = reduce( a, TNL::Plus() );
    EXPECT_EQ( res, ( size * ( size - 1 ) ) / 2 );
 }
 
@@ -235,7 +235,7 @@ TYPED_TEST( ReduceShortTest, sum )
       a.setSize( size );
       a.setValue( 1 );
 
-      auto res = reduce< typename ArrayType::DeviceType >( (Index) 0, size, a.getConstView(), TNL::Plus{} );
+      auto res = reduce< typename ArrayType::DeviceType >( static_cast< Index >( 0 ), size, a.getConstView(), TNL::Plus() );
       EXPECT_EQ( res, size );
    }
 }
@@ -250,7 +250,8 @@ TYPED_TEST( ReduceShortTest, maxWithArg )
       a.setSize( size );
       iota( a, 1 );
 
-      auto res = reduceWithArgument< typename ArrayType::DeviceType >( (Index) 0, size, a.getConstView(), TNL::MaxWithArg{} );
+      auto res = reduceWithArgument< typename ArrayType::DeviceType >(
+         static_cast< Index >( 0 ), size, a.getConstView(), TNL::MaxWithArg{} );
       EXPECT_EQ( res.first, size );
       EXPECT_EQ( res.second, size - 1 );
    }
@@ -266,7 +267,8 @@ TYPED_TEST( ReduceShortTest, minWithArg )
       a.setSize( size );
       iota( a, 1 );
 
-      auto res = reduceWithArgument< typename ArrayType::DeviceType >( (Index) 0, size, a.getConstView(), TNL::MinWithArg{} );
+      auto res = reduceWithArgument< typename ArrayType::DeviceType >(
+         static_cast< Index >( 0 ), size, a.getConstView(), TNL::MinWithArg{} );
       EXPECT_EQ( res.first, 1 );
       EXPECT_EQ( res.second, 0 );
    }
@@ -300,7 +302,7 @@ TYPED_TEST( ReduceShortTest, sumNonZeroBegin )
       a.setSize( size );
       a.setValue( 1 );
 
-      auto res = reduce< typename ArrayType::DeviceType >( begin, size, a.getConstView(), TNL::Plus{} );
+      auto res = reduce< typename ArrayType::DeviceType >( begin, size, a.getConstView(), TNL::Plus() );
       EXPECT_EQ( res, size - begin );
    }
 }
@@ -315,7 +317,7 @@ TYPED_TEST( ReduceShortTest, beginNearMax )
    a.setSize( size );
    a.setValue( 1 );
 
-   auto sum = reduce< typename ArrayType::DeviceType >( begin, size, a.getConstView(), TNL::Plus{} );
+   auto sum = reduce< typename ArrayType::DeviceType >( begin, size, a.getConstView(), TNL::Plus() );
    EXPECT_EQ( sum, size - begin );
 
    iota( a, 1 );
@@ -369,7 +371,8 @@ testAnyWithArgShort()
    {
       return i == 17;
    };
-   auto res = reduceWithArgument< Device >( (Index) 10, (Index) 100, first_true, TNL::AnyWithArg{} );
+   auto res =
+      reduceWithArgument< Device >( static_cast< Index >( 10 ), static_cast< Index >( 100 ), first_true, TNL::AnyWithArg{} );
    EXPECT_TRUE( res.first );
    EXPECT_EQ( res.second, (Index) 17 );
 
@@ -377,7 +380,7 @@ testAnyWithArgShort()
    {
       return false;
    };
-   res = reduceWithArgument< Device >( (Index) 10, (Index) 100, all_false, TNL::AnyWithArg{} );
+   res = reduceWithArgument< Device >( static_cast< Index >( 10 ), static_cast< Index >( 100 ), all_false, TNL::AnyWithArg{} );
    EXPECT_FALSE( res.first );
    EXPECT_EQ( res.second, (Index) 10 );
 }
@@ -413,14 +416,14 @@ testNonZeroBeginBoundary( const Index begin, const Index end )
       return i;
    };
 
-   const auto sum = reduce< Device >( begin, end, ones, TNL::Plus{} );
+   const auto sum = reduce< Device >( begin, end, ones, TNL::Plus() );
    EXPECT_EQ( sum, end - begin );
 
    const auto max = reduceWithArgument< Device >( begin, end, values, TNL::MaxWithArg{} );
    EXPECT_EQ( max.first, end - 1 );
    EXPECT_EQ( max.second, end - 1 );
 
-   const auto lastSum = reduce< Device >( end - 1, end, ones, TNL::Plus{} );
+   const auto lastSum = reduce< Device >( end - 1, end, ones, TNL::Plus() );
    EXPECT_EQ( lastSum, 1 );
 
    const auto lastMax = reduceWithArgument< Device >( end - 1, end, values, TNL::MaxWithArg{} );
@@ -455,14 +458,14 @@ testReduceEdgeCases()
       return i + 1;
    };
 
-   const auto empty = reduce< Device >( 4, 4, values, TNL::Plus{}, 42 );
+   const auto empty = reduce< Device >( 4, 4, values, TNL::Plus(), 42 );
    EXPECT_EQ( empty, 42 );
 
    const auto emptyWithArg = reduceWithArgument< Device >( 4, 4, values, TNL::MaxWithArg{}, -7 );
    EXPECT_EQ( emptyWithArg.first, -7 );
    EXPECT_EQ( emptyWithArg.second, 4 );
 
-   const auto one = reduce< Device >( 7, 8, values, TNL::Plus{} );
+   const auto one = reduce< Device >( 7, 8, values, TNL::Plus() );
    EXPECT_EQ( one, 8 );
 
    const auto oneWithArg = reduceWithArgument< Device >( 7, 8, values, TNL::MaxWithArg{} );
@@ -622,7 +625,7 @@ test_ReduceTest_powersOfTwoSizes()
             return 0;
       };
 
-      auto res = reduce< DeviceType, IndexType >( 0, size, fetch, TNL::Plus{} );
+      auto res = reduce< DeviceType, IndexType >( 0, size, fetch, TNL::Plus() );
       EXPECT_EQ( res, 1 ) << "failed for size 2^" << exp << " = " << size;
    }
 }

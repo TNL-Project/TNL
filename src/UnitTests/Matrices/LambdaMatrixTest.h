@@ -2,7 +2,6 @@
 #include <TNL/Matrices/LambdaMatrix.h>
 #include <TNL/Devices/Host.h>
 #include "LambdaMatrixTest.hpp"
-#include <iostream>
 
 template< typename Real, typename Device, typename Index >
 struct LambdaMatrixParameters
