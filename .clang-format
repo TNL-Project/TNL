@@ -1,7 +1,7 @@
 # Documentation: https://clang.llvm.org/docs/ClangFormatStyleOptions.html
 ---
 Language: Cpp
-Standard: c++17
+Standard: c++20
 #BasedOnStyle: Mozilla
 
 # max line length
@@ -19,6 +19,8 @@ IndentGotoLabels: false
 IndentPPDirectives: BeforeHash
 IndentExternBlock: NoIndent
 IndentWrappedFunctionNames: false
+IndentRequiresClause: true
+RequiresExpressionIndentation: OuterScope
 
 NamespaceIndentation: None
 FixNamespaceComments: true
@@ -77,6 +79,7 @@ BraceWrapping:
   AfterEnum:       true
   AfterFunction:   true
   AfterNamespace:  false
+  #AfterRequiresExpression: true  # TODO: clang 24
   AfterStruct:     true
   AfterUnion:      true
   AfterExternBlock: true
@@ -94,6 +97,7 @@ BreakInheritanceList: BeforeColon
 BreakConstructorInitializers: BeforeColon
 BreakTemplateDeclarations: Yes
 BreakBeforeConceptDeclarations: Always
+RequiresClausePosition: OwnLine
 
 AlignAfterOpenBracket: Align
 AlignArrayOfStructures: None
