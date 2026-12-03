@@ -97,10 +97,8 @@ template<
    typename MarksVector,
    typename OutputVector = MarksVector,
    typename BeginIndex = OutputVector::IndexType,
-   typename EndIndex = BeginIndex,
-   std::enable_if_t<
-      IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex >,
-      bool > = true >
+   typename EndIndex = BeginIndex >
+   requires( IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex > )
 OutputVector
 compress( const MarksVector& marksVector, BeginIndex begin = 0, EndIndex end = 0 )
 {
@@ -138,8 +136,8 @@ template<
    typename MarksVector,
    typename OutputVector = MarksVector,
    typename BeginIndex = OutputVector::IndexType,
-   typename EndIndex = BeginIndex,
-   std::enable_if_t< IsArrayType< MarksVector >::value, bool > = true >
+   typename EndIndex = BeginIndex >
+   requires IsArrayType< MarksVector >::value
 auto
 compress( const MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin = 0, EndIndex end = 0 )
    -> OutputVector::IndexType
@@ -174,10 +172,8 @@ template<
    typename MarksVector,
    typename OutputVector = MarksVector,
    typename BeginIndex = OutputVector::IndexType,
-   typename EndIndex = BeginIndex,
-   std::enable_if_t<
-      IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex >,
-      bool > = true >
+   typename EndIndex = BeginIndex >
+   requires( IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex > )
 OutputVector
 compressFast( MarksVector& marksVector, BeginIndex begin = 0, EndIndex end = 0 )
 {
@@ -214,10 +210,8 @@ template<
    typename MarksVector,
    typename OutputVector = MarksVector,
    typename BeginIndex = OutputVector::IndexType,
-   typename EndIndex = BeginIndex,
-   std::enable_if_t<
-      IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex >,
-      bool > = true >
+   typename EndIndex = BeginIndex >
+   requires( IsArrayType< MarksVector >::value && std::is_integral_v< BeginIndex > && std::is_integral_v< EndIndex > )
 auto
 compressFast( MarksVector& marksVector, OutputVector& outputVector, BeginIndex begin = 0, EndIndex end = 0 )
    -> OutputVector::IndexType

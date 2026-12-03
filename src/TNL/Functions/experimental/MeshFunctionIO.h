@@ -5,7 +5,6 @@
 
 #include <filesystem>
 #include <stdexcept>
-#include <type_traits>
 
 #include <TNL/Meshes/Traits.h>
 #include <TNL/Meshes/Readers/getMeshReader.h>
@@ -120,7 +119,8 @@ readDistributedMeshFunction(
 
 // specialization for grids
 template< typename MeshFunction >
-std::enable_if_t< Meshes::isGrid< typename MeshFunction::MeshType >::value >
+   requires Meshes::isGrid< typename MeshFunction::MeshType >::value
+void
 writeMeshFunction(
    const MeshFunction& function,
    const std::string& functionName,
@@ -166,7 +166,8 @@ writeMeshFunction(
 
 // specialization for meshes
 template< typename MeshFunction >
-std::enable_if_t< ! Meshes::isGrid< typename MeshFunction::MeshType >::value >
+   requires( ! Meshes::isGrid< typename MeshFunction::MeshType >::value )
+void
 writeMeshFunction(
    const MeshFunction& function,
    const std::string& functionName,
@@ -221,7 +222,8 @@ writeMeshFunction(
 
 // specialization for grids
 template< typename MeshFunction >
-std::enable_if_t< Meshes::isGrid< typename MeshFunction::MeshType >::value, bool >
+   requires Meshes::isGrid< typename MeshFunction::MeshType >::value
+bool
 writeDistributedMeshFunction(
    const Meshes::DistributedMeshes::DistributedMesh< typename MeshFunction::MeshType >& distributedMesh,
    const MeshFunction& function,

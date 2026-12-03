@@ -275,14 +275,8 @@ exclusiveScanAllSegments(
  * \par Output
  * \include SegmentsExample_scan.out
  */
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduce,
-   typename Write,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduce, typename Write >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 inclusiveScanSegments(
    const Segments& segments,
@@ -322,14 +316,8 @@ inclusiveScanSegments(
  * \par Output
  * \include SegmentsExample_scan.out
  */
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduce,
-   typename Write,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduce, typename Write >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 exclusiveScanSegments(
    const Segments& segments,
@@ -561,8 +549,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduce,
-   typename Write,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Write >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 inclusiveScanSegmentsIf(
    const Segments& segments,
@@ -612,8 +600,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduce,
-   typename Write,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Write >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 exclusiveScanSegmentsIf(
    const Segments& segments,

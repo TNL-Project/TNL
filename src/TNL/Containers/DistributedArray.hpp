@@ -280,7 +280,8 @@ DistributedArray< Value, Device, Index, Allocator >::operator=( const Distribute
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-template< typename Array, typename..., typename >
+template< typename Array >
+   requires( HasSubscriptOperator< Array >::value )
 DistributedArray< Value, Device, Index, Allocator >&
 DistributedArray< Value, Device, Index, Allocator >::operator=( const Array& array )
 {

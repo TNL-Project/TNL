@@ -120,8 +120,9 @@ Complex< Value >::operator+=( const Complex< Value >& c )
 
 template< typename Value >
 template< typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value >& >
+Complex< Value >&
 Complex< Value >::operator+=( const Value_& v )
 {
    this->real_ += v;
@@ -179,8 +180,9 @@ Complex< Value >::operator-=( const Complex< Value >& c )
 
 template< typename Value >
 template< typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value >& >
+Complex< Value >&
 Complex< Value >::operator-=( const Value_& v )
 {
    this->real_ -= v;
@@ -240,8 +242,9 @@ Complex< Value >::operator*=( const Complex< Value >& c )
 
 template< typename Value >
 template< typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value >& >
+Complex< Value >&
 Complex< Value >::operator*=( const Value_& v )
 {
    this->real_ *= v;
@@ -307,8 +310,9 @@ Complex< Value >::operator/=( const Complex< Value >& c )
 
 template< typename Value >
 template< typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value >& >
+Complex< Value >&
 Complex< Value >::operator/=( const Value_& v )
 {
    this->real_ /= v;
@@ -373,8 +377,9 @@ Complex< Value >::operator==( const Complex< Value >& c ) const
 
 template< typename Value >
 template< typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, bool >
+bool
 Complex< Value >::operator==( const Value_& v ) const
 {
    return this->real() == v && this->imag() == static_cast< ValueType >( 0.0 );
@@ -422,8 +427,9 @@ Complex< Value >::operator!=( const Complex< Value >& c ) const
 
 template< typename Value >
 template< typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, bool >
+bool
 Complex< Value >::operator!=( const Value_& v ) const
 {
    return ! this->operator==( v );
@@ -536,8 +542,9 @@ Complex< Value >::imag()
 ////
 // EQ operators
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value >::value && ! is_complex_v< Value > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value >::value && ! is_complex_v< Value >, bool >
+bool
 operator==( const Value& v, const Complex< Value_ >& c )
 {
    return c == v;
@@ -553,8 +560,9 @@ operator==( const std::complex< Value >& c1, const Complex< Value_ >& c2 )
 ////
 // NE operators
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value >::value && ! is_complex_v< Value > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value >::value && ! is_complex_v< Value >, bool >
+bool
 operator!=( const Value& v, const Complex< Value_ >& c )
 {
    return c != v;
@@ -570,16 +578,18 @@ operator!=( const std::complex< Value >& c1, const Complex< Value_ >& c2 )
 ////
 // Addition operators
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value > >
+Complex< Value >
 operator+( const Complex< Value >& c, const Value_& v )
 {
    return Complex< Value >( c.real() + v, c.imag() );
 }
 
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value >::value && ! is_complex_v< Value > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value >::value && ! is_complex_v< Value >, Complex< Value > >
+Complex< Value >
 operator+( const Value& v, const Complex< Value_ >& c )
 {
    const Value add = v + c.real();
@@ -611,16 +621,18 @@ operator+( const Complex< Value >& c1, const std::complex< Value_ >& c2 )
 ////
 // Subtraction operators
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value > >
+Complex< Value >
 operator-( const Complex< Value >& c, const Value_& v )
 {
    return Complex< Value >( c.real() - v, c.imag() );
 }
 
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value >::value && ! is_complex_v< Value > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value >::value && ! is_complex_v< Value >, Complex< Value > >
+Complex< Value >
 operator-( const Value& v, const Complex< Value_ >& c )
 {
    return Complex< Value >( v - c.real(), -c.imag() );
@@ -651,16 +663,18 @@ operator-( const Complex< Value >& c1, const std::complex< Value_ >& c2 )
 ////
 // Multiplication operators
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value > >
+Complex< Value >
 operator*( const Complex< Value >& c, const Value_& v )
 {
    return Complex< Value >( c.real() * v, c.imag() * v );
 }
 
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value >::value && ! is_complex_v< Value > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value >::value && ! is_complex_v< Value >, Complex< Value > >
+Complex< Value >
 operator*( const Value& v, const Complex< Value_ >& c )
 {
    return Complex< Value >( v * c.real(), v * c.imag() );
@@ -691,16 +705,18 @@ operator*( const Complex< Value >& c1, const std::complex< Value_ >& c2 )
 ////
 // Division operators
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value_ >::value && ! is_complex_v< Value_ > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value_ >::value && ! is_complex_v< Value_ >, Complex< Value > >
+Complex< Value >
 operator/( const Complex< Value >& c, const Value_& v )
 {
    return Complex< Value >( c.real() / v, c.imag() / v );
 }
 
 template< typename Value, typename Value_ >
+   requires( IsScalarType< Value >::value && ! is_complex_v< Value > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< Value >::value && ! is_complex_v< Value >, Complex< Value > >
+Complex< Value >
 operator/( const Value& v, const Complex< Value_ >& c )
 {
    return Complex< Value >( v * c.real(), -v * c.imag() ) / norm( c );

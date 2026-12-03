@@ -41,7 +41,8 @@ sortAllSegments( const Segments& segments, Fetch&& fetch, Compare&& compare, Swa
       launchConfig );
 }
 
-template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Compare, typename Swap, typename T >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Compare, typename Swap >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 sortSegments(
    const Segments& segments,
@@ -64,7 +65,8 @@ sortSegments(
       launchConfig );
 }
 
-template< typename Segments, typename Array, typename Fetch, typename Compare, typename Swap, typename T >
+template< typename Segments, typename Array, typename Fetch, typename Compare, typename Swap >
+   requires( IsArrayType< Array >::value )
 static void
 sortSegments(
    const Segments& segments,
@@ -113,8 +115,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Compare,
-   typename Swap,
-   typename T >
+   typename Swap >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 sortSegmentsIf(
    const Segments& segments,

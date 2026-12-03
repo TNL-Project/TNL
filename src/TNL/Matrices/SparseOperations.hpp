@@ -415,7 +415,8 @@ SparseMatrixCopyKernel(
 
 // copy on the same device
 template< typename Matrix1, typename Matrix2 >
-std::enable_if_t< std::is_same_v< typename Matrix1::DeviceType, typename Matrix2::DeviceType > >
+   requires( std::is_same_v< typename Matrix1::DeviceType, typename Matrix2::DeviceType > )
+void
 copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 {
    static_assert(
@@ -506,9 +507,10 @@ copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 
 // cross-device copy (host -> gpu)
 template< typename Matrix1, typename Matrix2 >
-std::enable_if_t<
-   ! std::is_same_v< typename Matrix1::DeviceType, typename Matrix2::DeviceType >
-   && std::is_same_v< typename Matrix2::DeviceType, Devices::Host > >
+   requires(
+      ! std::is_same_v< typename Matrix1::DeviceType, typename Matrix2::DeviceType >
+      && std::is_same_v< typename Matrix2::DeviceType, Devices::Host > )
+void
 copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 {
    using CudaMatrix2 = Matrix2::template Self< typename Matrix2::RealType, Devices::Cuda >;
@@ -519,9 +521,10 @@ copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 
 // cross-device copy (gpu -> host)
 template< typename Matrix1, typename Matrix2 >
-std::enable_if_t<
-   ! std::is_same_v< typename Matrix1::DeviceType, typename Matrix2::DeviceType >
-   && std::is_same_v< typename Matrix2::DeviceType, Devices::Cuda > >
+   requires(
+      ! std::is_same_v< typename Matrix1::DeviceType, typename Matrix2::DeviceType >
+      && std::is_same_v< typename Matrix2::DeviceType, Devices::Cuda > )
+void
 copySparseMatrix_impl( Matrix1& A, const Matrix2& B )
 {
    using CudaMatrix1 = Matrix1::template Self< typename Matrix1::RealType, Devices::Cuda >;

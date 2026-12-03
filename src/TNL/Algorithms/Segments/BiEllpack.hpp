@@ -29,7 +29,8 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::BiEllpack( c
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
-template< typename SizesContainer, std::enable_if_t< IsArrayType< SizesContainer >::value, bool > >
+template< typename SizesContainer >
+   requires( IsArrayType< SizesContainer >::value )
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::BiEllpack( const SizesContainer& segmentsSizes )
 {
    this->setSegmentsSizes( segmentsSizes );

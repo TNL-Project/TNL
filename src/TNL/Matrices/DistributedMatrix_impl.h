@@ -197,7 +197,8 @@ DistributedMatrix< Matrix >::getRow( IndexType row ) const
 
 template< typename Matrix >
 template< typename InVector, typename OutVector >
-std::enable_if_t< ! HasGetCommunicatorMethod< InVector >::value >
+   requires( ! HasGetCommunicatorMethod< InVector >::value )
+void
 DistributedMatrix< Matrix >::vectorProduct( const InVector& inVector, OutVector& outVector ) const
 {
    if( inVector.getSize() != getColumns() )
@@ -215,7 +216,8 @@ DistributedMatrix< Matrix >::vectorProduct( const InVector& inVector, OutVector&
 
 template< typename Matrix >
 template< typename InVector, typename OutVector >
-std::enable_if_t< HasGetCommunicatorMethod< InVector >::value >
+   requires( HasGetCommunicatorMethod< InVector >::value )
+void
 DistributedMatrix< Matrix >::vectorProduct( const InVector& inVector, OutVector& outVector ) const
 {
    if( inVector.getLocalRange() != getLocalRowRange() )

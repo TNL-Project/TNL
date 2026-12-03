@@ -135,14 +135,16 @@ public:
    }
 
    template< typename MeshType >
-   std::enable_if_t< isDistributedGrid< MeshType >::value >
+      requires isDistributedGrid< MeshType >::value
+   void
    loadMesh( MeshType& mesh )
    {
       throw MeshReaderError( "MeshReader", "the PVTU reader cannot be used to load a distributed structured grid." );
    }
 
    template< typename MeshType >
-   std::enable_if_t< ! isDistributedGrid< MeshType >::value && ! std::is_same_v< typename MeshType::DeviceType, Devices::GPU > >
+      requires( ! isDistributedGrid< MeshType >::value && ! std::is_same_v< typename MeshType::DeviceType, Devices::GPU > )
+   void
    loadMesh( MeshType& mesh )
    {
       // check that detectMesh has been called
@@ -250,7 +252,8 @@ public:
     * allocated on the GPU.
     */
    template< typename MeshType >
-   std::enable_if_t< ! isGrid< MeshType >::value && std::is_same_v< typename MeshType::DeviceType, Devices::GPU > >
+      requires( ! isGrid< MeshType >::value && std::is_same_v< typename MeshType::DeviceType, Devices::GPU > )
+   void
    loadMesh( MeshType& mesh )
    {
       using HostMesh =

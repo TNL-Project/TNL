@@ -196,7 +196,8 @@ public:
    DistributedArrayView&
    operator=( DistributedArrayView&& ) noexcept = default;
 
-   template< typename Array, typename..., typename = std::enable_if_t< HasSubscriptOperator< Array >::value > >
+   template< typename Array >
+      requires( HasSubscriptOperator< Array >::value )
    DistributedArrayView&
    operator=( const Array& array );
 

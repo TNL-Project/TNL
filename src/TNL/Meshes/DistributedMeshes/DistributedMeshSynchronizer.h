@@ -167,7 +167,8 @@ public:
       }
    }
 
-   template< typename MeshFunction, std::enable_if_t< HasMeshType< MeshFunction >::value, bool > = true >
+   template< typename MeshFunction >
+      requires HasMeshType< MeshFunction >::value
    void
    synchronize( MeshFunction& function )
    {
@@ -180,7 +181,8 @@ public:
       synchronize( function.getData() );
    }
 
-   template< typename Array, std::enable_if_t< ! HasMeshType< Array >::value, bool > = true >
+   template< typename Array >
+      requires( ! HasMeshType< Array >::value )
    void
    synchronize( Array& array )
    {

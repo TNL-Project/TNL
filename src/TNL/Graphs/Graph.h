@@ -173,7 +173,8 @@ public:
     * \par Output
     * \include GraphExample_Constructors.out
     */
-   template< typename T = AdjacencyMatrixType, typename C = std::enable_if_t< Matrices::is_dense_matrix_v< T > > >
+   template< typename T = AdjacencyMatrixType >
+      requires( Matrices::is_dense_matrix_v< T > )
    Graph(
       const std::initializer_list< std::initializer_list< ValueType > >& data,
       Matrices::MatrixElementsEncoding encoding = isDirected() ? Matrices::MatrixElementsEncoding::Complete
@@ -290,7 +291,8 @@ public:
     * \par Output
     * \include GraphExample_setEdges.out
     */
-   template< typename T = AdjacencyMatrixType, typename C = std::enable_if_t< Matrices::is_dense_matrix_v< T > > >
+   template< typename T = AdjacencyMatrixType >
+      requires( Matrices::is_dense_matrix_v< T > )
    void
    setDenseEdges(
       const std::initializer_list< std::initializer_list< ValueType > >& data,

@@ -405,7 +405,8 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
-template< typename InVector, typename OutVector, typename SegmentsReductionKernel, typename T >
+template< typename InVector, typename OutVector, typename SegmentsReductionKernel >
+   requires( Algorithms::SegmentsReductionKernels::isSegmentsReductionKernel_v< SegmentsReductionKernel > )
 void
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::vectorProduct(
    const InVector& inVector,
@@ -525,13 +526,10 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
-template<
-   typename InVector,
-   typename OutVector,
-   typename SegmentsReductionKernel,
-   typename...,
-   typename T,
-   std::enable_if_t< ! std::is_convertible_v< SegmentsReductionKernel, ComputeReal >, bool > >
+template< typename InVector, typename OutVector, typename SegmentsReductionKernel >
+   requires(
+      ( Algorithms::SegmentsReductionKernels::isSegmentsReductionKernel_v< SegmentsReductionKernel > )
+      && (! std::is_convertible_v< SegmentsReductionKernel, ComputeReal >) )
 void
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::vectorProduct(
    const InVector& inVector,
@@ -636,7 +634,8 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
-template< typename Fetch, typename Reduce, typename Keep, typename FetchValue, typename SegmentsReductionKernel, typename T >
+template< typename Fetch, typename Reduce, typename Keep, typename FetchValue, typename SegmentsReductionKernel >
+   requires( Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value )
 void
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::reduceRows(
    IndexType begin,
@@ -666,7 +665,8 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
-template< typename Fetch, typename Reduce, typename Keep, typename SegmentsReductionKernel, typename T >
+template< typename Fetch, typename Reduce, typename Keep, typename SegmentsReductionKernel >
+   requires( Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value )
 void
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::reduceRows(
    IndexType begin,
@@ -688,7 +688,8 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
-template< typename Fetch, typename Reduce, typename Keep, typename FetchValue, typename SegmentsReductionKernel, typename T >
+template< typename Fetch, typename Reduce, typename Keep, typename FetchValue, typename SegmentsReductionKernel >
+   requires( Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value )
 void
 SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::reduceAllRows(
    Fetch&& fetch,

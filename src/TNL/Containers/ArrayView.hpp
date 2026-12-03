@@ -101,7 +101,8 @@ ArrayView< Value, Device, Index >::operator=( const ArrayView& view )
 }
 
 template< typename Value, typename Device, typename Index >
-template< typename T, typename..., typename >
+template< typename T >
+   requires( std::is_convertible_v< T, Value > || IsArrayType< T >::value )
 ArrayView< Value, Device, Index >&
 ArrayView< Value, Device, Index >::operator=( const T& data )
 {

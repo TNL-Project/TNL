@@ -489,8 +489,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    Matrix& matrix,
@@ -535,8 +535,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    const Matrix& matrix,
@@ -578,14 +578,8 @@ reduceRows(
  * \par Output
  * \include MatrixExample_reduceRows.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    Matrix& matrix,
@@ -626,14 +620,8 @@ reduceRows(
  * \par Output
  * \include MatrixExample_reduceRows.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    const Matrix& matrix,
@@ -664,14 +652,8 @@ reduceRows(
  * \param identity The initial value for the reduction operation.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceRows(
    Matrix& matrix,
@@ -702,14 +684,8 @@ reduceRows(
  * \param identity The initial value for the reduction operation.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceRows(
    const Matrix& matrix,
@@ -744,13 +720,8 @@ reduceRows(
  * \par Output
  * \include MatrixExample_reduceRows.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceRows(
    Matrix& matrix,
@@ -784,13 +755,8 @@ reduceRows(
  * \par Output
  * \include MatrixExample_reduceRows.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceRows(
    const Matrix& matrix,
@@ -838,9 +804,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    Matrix& matrix,
@@ -891,9 +856,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    const Matrix& matrix,
@@ -941,9 +905,8 @@ template<
    typename IndexEnd,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    Matrix& matrix,
@@ -990,9 +953,8 @@ template<
    typename IndexEnd,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRows(
    const Matrix& matrix,
@@ -1193,8 +1155,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
@@ -1249,8 +1211,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
@@ -1302,8 +1264,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
@@ -1354,8 +1316,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
@@ -1411,9 +1373,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
@@ -1472,9 +1433,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
@@ -1530,9 +1490,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
@@ -1587,9 +1546,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
@@ -1638,8 +1596,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
@@ -1687,8 +1645,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
@@ -1727,14 +1685,8 @@ reduceRowsIf(
  *
  * \return The number of processed rows, i.e. rows for which the condition was true.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsIf(
    Matrix& matrix,
@@ -1772,14 +1724,8 @@ reduceRowsIf(
  *
  * \return The number of processed rows, i.e. rows for which the condition was true.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsIf(
    const Matrix& matrix,
@@ -1952,8 +1898,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -1997,8 +1943,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2033,14 +1979,8 @@ reduceRowsWithArgument(
  * \param store Lambda function for storing results. See \ref MatrixStoreLambda_WithLocalIdx.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2074,14 +2014,8 @@ reduceRowsWithArgument(
  * \param store Lambda function for storing results. See \ref MatrixStoreLambda_WithLocalIdx.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2119,14 +2053,8 @@ reduceRowsWithArgument(
  * \par Output
  * \include MatrixExample_reduceRowsWithArgument.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2164,14 +2092,8 @@ reduceRowsWithArgument(
  * \par Output
  * \include MatrixExample_reduceRowsWithArgument.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2207,13 +2129,8 @@ reduceRowsWithArgument(
  * \par Output
  * \include MatrixExample_reduceRowsWithArgument.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2248,13 +2165,8 @@ reduceRowsWithArgument(
  * \par Output
  * \include MatrixExample_reduceRowsWithArgument.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2302,9 +2214,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2355,9 +2266,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2406,9 +2316,8 @@ template<
    typename IndexEnd,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    Matrix& matrix,
@@ -2456,9 +2365,8 @@ template<
    typename IndexEnd,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceRowsWithArgument(
    const Matrix& matrix,
@@ -2674,8 +2582,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ),
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ) >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
@@ -2730,8 +2638,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ),
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue = decltype( std::declval< Fetch >()( 0, 0, std::declval< typename Matrix::RealType >() ) ) >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
@@ -2783,8 +2691,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
@@ -2835,8 +2743,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
@@ -2889,9 +2797,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
@@ -2946,9 +2853,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
@@ -3000,9 +2906,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
@@ -3053,9 +2958,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename Store,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Store >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
@@ -3104,8 +3008,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
@@ -3153,8 +3057,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+   typename FetchValue >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,
@@ -3193,14 +3097,8 @@ reduceRowsWithArgumentIf(
  *
  * \return The number of processed rows, i.e. rows for which the condition was true.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    Matrix& matrix,
@@ -3239,14 +3137,8 @@ reduceRowsWithArgumentIf(
  *
  * \return The number of processed rows, i.e. rows for which the condition was true.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 Matrix::IndexType
 reduceRowsWithArgumentIf(
    const Matrix& matrix,

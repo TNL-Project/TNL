@@ -698,14 +698,10 @@ operator!=( const ET1& a, const ET2& b )
 
 ////
 // Lexicographical comparison operators
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
+template< typename ET1, typename ET2 >
+   requires(
       HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value
-         && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+      && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator<( const ET1& a, const ET2& b )
 {
@@ -724,28 +720,20 @@ operator<( const ET1& a, const ET2& b )
    return false;
 }
 
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
+template< typename ET1, typename ET2 >
+   requires(
       HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value
-         && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+      && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator<=( const ET1& a, const ET2& b )
 {
    return ! operator>( a, b );
 }
 
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
+template< typename ET1, typename ET2 >
+   requires(
       HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value
-         && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+      && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator>( const ET1& a, const ET2& b )
 {
@@ -764,14 +752,10 @@ operator>( const ET1& a, const ET2& b )
    return false;
 }
 
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
+template< typename ET1, typename ET2 >
+   requires(
       HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value
-         && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+      && HasEnabledDistributedExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator>=( const ET1& a, const ET2& b )
 {
@@ -951,13 +935,8 @@ using Containers::tanh;
 
 ////
 // Evaluation with reduction
-template<
-   typename Vector,
-   typename ET1,
-   typename Reduction,
-   typename Result,
-   std::enable_if_t< Containers::Expressions::HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value, bool > =
-      true >
+template< typename Vector, typename ET1, typename Reduction, typename Result >
+   requires( Containers::Expressions::HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value )
 Result
 evaluateAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
@@ -995,13 +974,8 @@ evaluateAndReduce( Vector& lhs, const ET1& expression, const Reduction& reductio
 
 ////
 // Addition and reduction
-template<
-   typename Vector,
-   typename ET1,
-   typename Reduction,
-   typename Result,
-   std::enable_if_t< Containers::Expressions::HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value, bool > =
-      true >
+template< typename Vector, typename ET1, typename Reduction, typename Result >
+   requires( Containers::Expressions::HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value )
 Result
 addAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
@@ -1039,13 +1013,8 @@ addAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, co
 
 ////
 // Addition and reduction
-template<
-   typename Vector,
-   typename ET1,
-   typename Reduction,
-   typename Result,
-   std::enable_if_t< Containers::Expressions::HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value, bool > =
-      true >
+template< typename Vector, typename ET1, typename Reduction, typename Result >
+   requires( Containers::Expressions::HasEnabledDistributedExpressionTemplates< std::decay_t< ET1 > >::value )
 Result
 addAndReduceAbs( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {

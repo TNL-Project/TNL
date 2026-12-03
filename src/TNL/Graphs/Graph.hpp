@@ -112,7 +112,8 @@ template<
    typename Orientation,
    template< typename, typename, typename > class Segments,
    typename AdjacencyMatrix >
-template< typename T, typename C >
+template< typename T >
+   requires( Matrices::is_dense_matrix_v< T > )
 Graph< Value, Device, Index, Orientation, Segments, AdjacencyMatrix >::Graph(
    const std::initializer_list< std::initializer_list< ValueType > >& data,
    Matrices::MatrixElementsEncoding encoding )
@@ -300,7 +301,8 @@ template<
    typename Orientation,
    template< typename, typename, typename > class Segments,
    typename AdjacencyMatrix >
-template< typename T, typename C >
+template< typename T >
+   requires( Matrices::is_dense_matrix_v< T > )
 void
 Graph< Value, Device, Index, Orientation, Segments, AdjacencyMatrix >::setDenseEdges(
    const std::initializer_list< std::initializer_list< ValueType > >& data,

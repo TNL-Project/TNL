@@ -70,7 +70,8 @@ max( T1&& val1, T2&& val2, T3&& val3, Ts&&... vs )
 /**
  * \brief This function returns absolute value of given number `n`.
  */
-template< class T, std::enable_if_t< std::is_arithmetic_v< T > && ! std::is_unsigned_v< T >, bool > = true >
+template< class T >
+   requires( std::is_arithmetic_v< T > && ! std::is_unsigned_v< T > )
 __cuda_callable__
 T
 abs( const T& n )
@@ -88,7 +89,8 @@ abs( const T& n )
 /**
  * \brief This function returns the absolute value of given unsigned number `n`, i.e. `n`.
  */
-template< class T, std::enable_if_t< std::is_unsigned_v< T >, bool > = true >
+template< class T >
+   requires( std::is_unsigned_v< T > )
 __cuda_callable__
 T
 abs( const T& n )
@@ -141,12 +143,9 @@ argAbsMax( const T1& a, const T2& b )
 /**
  * \brief This function returns the result of `base` to the power of `exp`.
  */
-template<
-   typename T1,
-   typename T2,
-   typename ResultType = std::common_type_t< T1, T2 >,
-   // enable_if is necessary to avoid ambiguity in vector expressions
-   std::enable_if_t< std::is_arithmetic_v< T1 > && std::is_arithmetic_v< T2 >, bool > = true >
+// the constraint is necessary to avoid ambiguity in vector expressions
+template< typename T1, typename T2, typename ResultType = std::common_type_t< T1, T2 > >
+   requires( std::is_arithmetic_v< T1 > && std::is_arithmetic_v< T2 > )
 __cuda_callable__
 ResultType
 pow( const T1& base, const T2& exp )
@@ -177,8 +176,9 @@ exp( const T& value ) -> decltype( std::exp( value ) )
  * \brief This function returns the squared magnitude of the given real `value`.
  */
 template< typename T >
+   requires( IsScalarType< T >::value && ! is_complex_v< T > )
 __cuda_callable__
-std::enable_if_t< IsScalarType< T >::value && ! is_complex_v< T >, T >
+T
 sqr( const T& value )
 {
    if constexpr( std::is_same_v< T, bool > )
@@ -194,8 +194,9 @@ sqr( const T& value )
  * `std::conj( value ) * value`.
  */
 template< typename T >
+   requires( is_complex_v< T > )
 __cuda_callable__
-std::enable_if_t< is_complex_v< T >, typename T::value_type >
+T::value_type
 sqr( const T& value )
 {
    using std::norm;
@@ -514,10 +515,9 @@ using std::conj;
  * It extracts the sign of `value`. In other words, the signum function projects
  * negative numbers to value -1, positive numbers to value 1 and zero to value 0.
  */
-template<
-   class T,
-   // enable_if is necessary to avoid ambiguity in vector expressions
-   std::enable_if_t< ! HasSubscriptOperator< T >::value, bool > = true >
+// the constraint is necessary to avoid ambiguity in vector expressions
+template< class T >
+   requires( ! HasSubscriptOperator< T >::value )
 constexpr T
 sign( const T& value )
 {

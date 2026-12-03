@@ -63,8 +63,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value,
-   typename T >
+   typename Value >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 reduceSegments(
    const Segments& segments,
@@ -87,14 +87,8 @@ reduceSegments(
       launchConfig );
 }
 
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename ResultStorer,
-   typename T >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 reduceSegments(
    const Segments& segments,
@@ -117,14 +111,8 @@ reduceSegments(
       launchConfig );
 }
 
-template<
-   typename Segments,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename ResultStorer,
-   typename Value,
-   typename T >
+template< typename Segments, typename Array, typename Fetch, typename Reduction, typename ResultStorer, typename Value >
+   requires( IsArrayType< Array >::value )
 static void
 reduceSegments(
    const Segments& segments,
@@ -145,7 +133,8 @@ reduceSegments(
       launchConfig );
 }
 
-template< typename Segments, typename Array, typename Fetch, typename Reduction, typename ResultStorer, typename T >
+template< typename Segments, typename Array, typename Fetch, typename Reduction, typename ResultStorer >
+   requires( IsArrayType< Array >::value )
 static void
 reduceSegments(
    const Segments& segments,
@@ -222,8 +211,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value,
-   typename T >
+   typename Value >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static Segments::IndexType
 reduceSegmentsIf(
    const Segments& segments,
@@ -255,8 +244,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename ResultStorer,
-   typename T >
+   typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static Segments::IndexType
 reduceSegmentsIf(
    const Segments& segments,
@@ -332,8 +321,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value,
-   typename T >
+   typename Value >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 reduceSegmentsWithArgument(
    const Segments& segments,
@@ -356,14 +345,8 @@ reduceSegmentsWithArgument(
       launchConfig );
 }
 
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename ResultStorer,
-   typename T >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 reduceSegmentsWithArgument(
    const Segments& segments,
@@ -386,14 +369,8 @@ reduceSegmentsWithArgument(
       launchConfig );
 }
 
-template<
-   typename Segments,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename ResultStorer,
-   typename Value,
-   typename T >
+template< typename Segments, typename Array, typename Fetch, typename Reduction, typename ResultStorer, typename Value >
+   requires( IsArrayType< Array >::value )
 static void
 reduceSegmentsWithArgument(
    const Segments& segments,
@@ -414,7 +391,8 @@ reduceSegmentsWithArgument(
       launchConfig );
 }
 
-template< typename Segments, typename Array, typename Fetch, typename Reduction, typename ResultStorer, typename T >
+template< typename Segments, typename Array, typename Fetch, typename Reduction, typename ResultStorer >
+   requires( IsArrayType< Array >::value )
 static void
 reduceSegmentsWithArgument(
    const Segments& segments,
@@ -491,8 +469,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename ResultStorer,
-   typename Value,
-   typename T >
+   typename Value >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static Segments::IndexType
 reduceSegmentsWithArgumentIf(
    const Segments& segments,
@@ -524,8 +502,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Reduction,
-   typename ResultStorer,
-   typename T >
+   typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static Segments::IndexType
 reduceSegmentsWithArgumentIf(
    const Segments& segments,
@@ -616,8 +594,8 @@ template<
    typename FinalFetch,
    typename FinalReduction,
    typename SegmentsReductionValue,
-   typename FinalReductionValue,
-   typename T >
+   typename FinalReductionValue >
+   requires( isSegments_v< Segments > )
 static FinalReductionValue
 reduce(
    const Segments& segments,
@@ -674,8 +652,8 @@ template<
    typename SegmentFetch,
    typename SegmentReduction,
    typename FinalFetch,
-   typename FinalReduction,
-   typename T >
+   typename FinalReduction >
+   requires( isSegments_v< Segments > )
 static detail::FetchLambdaAdapter< typename Segments::IndexType, SegmentFetch >::ReturnType
 reduce(
    const Segments& segments,

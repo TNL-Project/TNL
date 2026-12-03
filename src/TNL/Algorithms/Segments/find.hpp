@@ -21,7 +21,8 @@ findInAllSegments( const Segments& segments, Condition&& condition, ResultStorer
       launchConfig );
 }
 
-template< typename Segments, typename IndexBegin, typename IndexEnd, typename Condition, typename ResultStorer, typename T >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Condition, typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 findInSegments(
    const Segments& segments,
@@ -40,7 +41,8 @@ findInSegments(
       segments, begin, end, std::forward< Condition >( condition ), AnyWithArg{}, std::move( store_ ), launchConfig );
 }
 
-template< typename Segments, typename Array, typename Condition, typename ResultStorer, typename T >
+template< typename Segments, typename Array, typename Condition, typename ResultStorer >
+   requires( IsArrayType< Array >::value )
 static void
 findInSegments(
    const Segments& segments,
@@ -84,8 +86,8 @@ template<
    typename IndexEnd,
    typename SegmentCondition,
    typename Condition,
-   typename ResultStorer,
-   typename T >
+   typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 findInSegmentsIf(
    const Segments& segments,

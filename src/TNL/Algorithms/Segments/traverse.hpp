@@ -79,7 +79,8 @@ forAllSegments( const Segments& segments, Function&& function, LaunchConfigurati
       launchConfig );
 }
 
-template< typename Segments, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forSegments( const Segments& segments, IndexBegin begin, IndexEnd end, Function&& function, LaunchConfiguration launchConfig )
 {
@@ -87,7 +88,8 @@ forSegments( const Segments& segments, IndexBegin begin, IndexEnd end, Function&
       segments.getConstView(), begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Segments, typename Array, typename Function, typename T >
+template< typename Segments, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forSegments( const Segments& segments, const Array& segmentIndexes, Function&& function, LaunchConfiguration launchConfig )
 {
@@ -112,7 +114,8 @@ forAllSegmentsIf(
       launchConfig );
 }
 
-template< typename Segments, typename IndexBegin, typename IndexEnd, typename SegmentCondition, typename Function, typename T >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename SegmentCondition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forSegmentsIf(
    const Segments& segments,

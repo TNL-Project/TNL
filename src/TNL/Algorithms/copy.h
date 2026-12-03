@@ -73,7 +73,8 @@ copy( DestinationElement* destination, Index destinationSize, SourceIterator beg
  * \param destination is the destination STL vector.
  * \param source is the source TNL array.
  */
-template< typename Array, typename DestinationElement, typename = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Array, typename DestinationElement >
+   requires IsArrayType< Array >::value
 void
 copy( std::vector< DestinationElement >& destination, const Array& source )
 {

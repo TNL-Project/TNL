@@ -93,11 +93,8 @@ struct TraversingOperations< SlicedEllpackView< Device, Index, Organization, Sli
       Algorithms::parallelFor< Device >( begin, end, l );
    }
 
-   template<
-      typename IndexBegin,
-      typename IndexEnd,
-      typename Function,
-      typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   template< typename IndexBegin, typename IndexEnd, typename Function >
+      requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
    static void
    forElements(
       const ConstViewType& segments,

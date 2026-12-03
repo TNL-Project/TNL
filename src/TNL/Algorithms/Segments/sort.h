@@ -220,14 +220,8 @@ sortAllSegments(
  * \par Output
  * \include SegmentsExample_sort.out
  */
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Compare,
-   typename Swap,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Fetch, typename Compare, typename Swap >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 sortSegments(
    const Segments& segments,
@@ -262,13 +256,8 @@ sortSegments(
  *
  * See \ref sortSegments for a complete example.
  */
-template<
-   typename Segments,
-   typename Array,
-   typename Fetch,
-   typename Compare,
-   typename Swap,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Segments, typename Array, typename Fetch, typename Compare, typename Swap >
+   requires( IsArrayType< Array >::value )
 static void
 sortSegments(
    const Segments& segments,
@@ -345,8 +334,8 @@ template<
    typename Condition,
    typename Fetch,
    typename Compare,
-   typename Swap,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename Swap >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 sortSegmentsIf(
    const Segments& segments,

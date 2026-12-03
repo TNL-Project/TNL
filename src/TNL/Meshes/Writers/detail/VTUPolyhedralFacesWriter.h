@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <type_traits>  // std::enable_if_t
+#include <type_traits>  // std::is_same_v
 
 #include <TNL/Containers/ArrayView.h>
 #include <TNL/Meshes/Traits.h>
@@ -17,19 +17,22 @@ struct VTUPolyhedralFacesWriter
 {
    // specialization for non-mesh types
    template< typename W, typename M >
-   static std::enable_if_t< ! isMesh< M >::value >
+      requires( ! isMesh< M >::value )
+   static void
    exec( W& writer, const M& mesh )
    {}
 
    // specialization for all meshes except polyhedral
    template< typename W, typename M >
-   static std::enable_if_t< isMesh< M >::value && ! std::is_same_v< typename M::Config::CellTopology, Topologies::Polyhedron > >
+      requires( isMesh< M >::value && ! std::is_same_v< typename M::Config::CellTopology, Topologies::Polyhedron > )
+   static void
    exec( W& writer, const M& mesh )
    {}
 
    // specialization for polyhedral meshes
    template< typename W, typename M >
-   static std::enable_if_t< isMesh< M >::value && std::is_same_v< typename M::Config::CellTopology, Topologies::Polyhedron > >
+      requires( isMesh< M >::value && std::is_same_v< typename M::Config::CellTopology, Topologies::Polyhedron > )
+   static void
    exec( W& writer, const M& mesh )
    {
       // build the "face stream" for VTK

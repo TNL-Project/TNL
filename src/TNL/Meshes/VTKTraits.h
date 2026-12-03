@@ -222,7 +222,8 @@ public:
 // NOTE: C++ has fixed-width integer types (std::int8_t etc.) but also minimum-width types (int, long int, long long int, etc.)
 // which makes it impossible to cover all possibilities with function overloading, because some types may be aliases for others
 template< typename T >
-[[nodiscard]] std::enable_if_t< std::is_integral_v< T > && std::is_signed_v< T >, std::string >
+   requires( std::is_integral_v< T > && std::is_signed_v< T > )
+[[nodiscard]] std::string
 getTypeName( T )
 {
    static_assert( sizeof( T ) == 1 || sizeof( T ) == 2 || sizeof( T ) == 4 || sizeof( T ) == 8 );
@@ -237,7 +238,8 @@ getTypeName( T )
 }
 
 template< typename T >
-[[nodiscard]] std::enable_if_t< std::is_integral_v< T > && std::is_unsigned_v< T >, std::string >
+   requires( std::is_integral_v< T > && std::is_unsigned_v< T > )
+[[nodiscard]] std::string
 getTypeName( T )
 {
    static_assert( sizeof( T ) == 1 || sizeof( T ) == 2 || sizeof( T ) == 4 || sizeof( T ) == 8 );

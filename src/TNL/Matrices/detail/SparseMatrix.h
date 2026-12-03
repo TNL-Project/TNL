@@ -7,14 +7,16 @@
 
 namespace TNL::Matrices::detail {
 
-template< typename VectorOrView, std::enable_if_t< HasSetSizeMethod< VectorOrView >::value, bool > = true >
+template< typename VectorOrView >
+   requires HasSetSizeMethod< VectorOrView >::value
 static void
 set_size_if_resizable( VectorOrView& v, typename VectorOrView::IndexType size )
 {
    v.setSize( size );
 }
 
-template< typename VectorOrView, std::enable_if_t< ! HasSetSizeMethod< VectorOrView >::value, bool > = true >
+template< typename VectorOrView >
+   requires( ! HasSetSizeMethod< VectorOrView >::value )
 static void
 set_size_if_resizable( VectorOrView& v, typename VectorOrView::IndexType size )
 {

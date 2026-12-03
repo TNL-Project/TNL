@@ -49,8 +49,9 @@ public:
     */
    // NOTE: the template avoids ambiguity of overloaded functions with literal 0 and pointer
    //       (needed for initializing StaticArray<N, StaticArray<M, T>> with 0)
-   // NOTE: the std::enable_if_t avoids ambiguity with the Value-initializing constructor when Value is int
-   template< typename T, std::enable_if_t< std::is_same_v< T, int > && ! std::is_same_v< T, Value >, bool > = true >
+   // NOTE: the requires-clause avoids ambiguity with the Value-initializing constructor when Value is int
+   template< typename T >
+      requires( std::is_same_v< T, int > && ! std::is_same_v< T, Value > )
    // NOTE: without __cuda_callable__, nvcc 11.8 would complain that it is __host__ only, even though it is constexpr
    __cuda_callable__
    constexpr StaticArray( const T& v );
@@ -115,7 +116,8 @@ public:
     * \param values The elements forwarded to the constructor of the underlying
     *               \ref std::array.
     */
-   template< typename... Values, std::enable_if_t< ( Size > 1 ) && sizeof...( Values ) == Size, bool > = true >
+   template< typename... Values >
+      requires( ( Size > 1 ) && sizeof...( Values ) == Size )
    // NOTE: without __cuda_callable__, nvcc 11.8 would complain that it is __host__ only, even though it is constexpr
    __cuda_callable__
    constexpr StaticArray( Values&&... values );
@@ -128,7 +130,8 @@ public:
     *
     * \param elems input initializer list
     */
-   template< typename OtherValue, std::enable_if_t< std::is_convertible_v< OtherValue, ValueType >, bool > = true >
+   template< typename OtherValue >
+      requires( std::is_convertible_v< OtherValue, Value > )
    // NOTE: without __cuda_callable__, nvcc 11.8 would complain that it is __host__ only, even though it is constexpr
    __cuda_callable__
    constexpr StaticArray( const std::initializer_list< OtherValue >& elems );
@@ -275,10 +278,8 @@ public:
     * 2. An object that can be converted to `Value` type. In this case all elements
     * are set to `v`.
     */
-   template<
-      typename T,
-      typename...,
-      typename = std::enable_if_t< std::is_convertible_v< T, ValueType > || IsStaticArrayType< T >::value > >
+   template< typename T >
+      requires( std::is_convertible_v< T, Value > || IsStaticArrayType< T >::value )
    constexpr StaticArray< Size, Value >&
    operator=( const T& v );
 

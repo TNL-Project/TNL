@@ -13,7 +13,8 @@ Vector< Real, Device, Index, Allocator >::Vector( const Vector& vector, const Al
 {}
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename VectorExpression, typename..., typename >
+template< typename VectorExpression >
+   requires( Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value )
 Vector< Real, Device, Index, Allocator >::Vector( const VectorExpression& expression )
 {
    detail::VectorAssignment< Vector, VectorExpression >::resize( *this, expression );
@@ -65,7 +66,8 @@ operator ConstViewType() const
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename VectorExpression, typename..., typename >
+template< typename VectorExpression >
+   requires( Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value )
 Vector< Real, Device, Index, Allocator >&
 Vector< Real, Device, Index, Allocator >::operator=( const VectorExpression& expression )
 {

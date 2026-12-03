@@ -62,7 +62,8 @@ StaticArray< Size, Value >::getSize()
 }
 
 template< int Size, typename Value >
-template< typename T, std::enable_if_t< std::is_same_v< T, int > && ! std::is_same_v< T, Value >, bool > >
+template< typename T >
+   requires( std::is_same_v< T, int > && ! std::is_same_v< T, Value > )
 __cuda_callable__
 constexpr StaticArray< Size, Value >::StaticArray( const T& v )
 {
@@ -112,14 +113,16 @@ constexpr StaticArray< Size, Value >::StaticArray( const Value& v )
 }
 
 template< int Size, typename Value >
-template< typename... Values, std::enable_if_t< ( Size > 1 ) && sizeof...( Values ) == Size, bool > >
+template< typename... Values >
+   requires( ( Size > 1 ) && sizeof...( Values ) == Size )
 __cuda_callable__
 constexpr StaticArray< Size, Value >::StaticArray( Values&&... values )
 : data( { ValueType( std::forward< Values >( values ) )... } )
 {}
 
 template< int Size, typename Value >
-template< typename OtherValue, std::enable_if_t< std::is_convertible_v< OtherValue, Value >, bool > >
+template< typename OtherValue >
+   requires( std::is_convertible_v< OtherValue, Value > )
 __cuda_callable__
 constexpr StaticArray< Size, Value >::StaticArray( const std::initializer_list< OtherValue >& elems )
 {
@@ -266,7 +269,8 @@ StaticArray< Size, Value >::operator=( const StaticArray& v )
 }
 
 template< int Size, typename Value >
-template< typename T, typename..., typename >
+template< typename T >
+   requires( std::is_convertible_v< T, Value > || IsStaticArrayType< T >::value )
 constexpr StaticArray< Size, Value >&
 StaticArray< Size, Value >::operator=( const T& v )
 {

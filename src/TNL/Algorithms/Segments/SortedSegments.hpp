@@ -30,7 +30,8 @@ SortedSegments< EmbeddedSegments, IndexAllocator >::SortedSegments( const Sorted
 }
 
 template< typename EmbeddedSegments, typename IndexAllocator >
-template< typename SizesContainer, std::enable_if_t< IsArrayType< SizesContainer >::value, bool > >
+template< typename SizesContainer >
+   requires( IsArrayType< SizesContainer >::value )
 SortedSegments< EmbeddedSegments, IndexAllocator >::SortedSegments( const SizesContainer& segmentsSizes )
 {
    this->setSegmentsSizes( segmentsSizes );

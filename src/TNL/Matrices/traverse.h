@@ -525,13 +525,8 @@ forElements(
  * \par Output
  * \include MatrixExample_forElementsIf.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    Matrix& matrix,
@@ -574,13 +569,8 @@ forElementsIf(
  * \par Output
  * \include MatrixExample_forElementsIf.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    const Matrix& matrix,
@@ -686,15 +676,8 @@ forAllElementsIf(
  * \param function Lambda function to be applied to each element. See \ref TraversalFunction_NonConst.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    Matrix& matrix,
@@ -735,15 +718,8 @@ forElementsIf(
  * \param function Lambda function to be applied to each element. See \ref TraversalFunction_Const.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    const Matrix& matrix,
@@ -774,12 +750,8 @@ forElementsIf(
  * \param function Lambda function to be applied to each element. See \ref TraversalFunction_NonConst.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forElementsIf(
    Matrix& matrix,
@@ -809,12 +781,8 @@ forElementsIf(
  * \param function Lambda function to be applied to each element. See \ref TraversalFunction_Const.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forElementsIf(
    const Matrix& matrix,
@@ -853,12 +821,8 @@ forElementsIf(
  * \par Output
  * \include MatrixExample_forRows-2.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    Matrix& matrix,
@@ -897,12 +861,8 @@ forRows(
  * \par Output
  * \include MatrixExample_forRows-2.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    const Matrix& matrix,
@@ -999,14 +959,8 @@ forAllRows(
  * \par Output
  * \include MatrixExample_forRowsWithIndexes.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    Matrix& matrix,
@@ -1046,14 +1000,8 @@ forRows(
  * \par Output
  * \include MatrixExample_forRowsWithIndexes.out
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    const Matrix& matrix,
@@ -1085,7 +1033,8 @@ forRows(
  * \par Output
  * \include MatrixExample_forRowsWithIndexes.out
  */
-template< typename Matrix, typename Array, typename Function, typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRows(
    Matrix& matrix,
@@ -1115,7 +1064,8 @@ forRows(
  * \par Output
  * \include MatrixExample_forRowsWithIndexes.out
  */
-template< typename Matrix, typename Array, typename Function, typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRows(
    const Matrix& matrix,
@@ -1154,13 +1104,8 @@ forRows(
  * \par Output
  * \include MatrixExample_forRowsIf.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    Matrix& matrix,
@@ -1202,13 +1147,8 @@ forRowsIf(
  * \par Output
  * \include MatrixExample_forRowsIf.out
  */
-template<
-   typename Matrix,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    const Matrix& matrix,
@@ -1311,15 +1251,8 @@ forAllRowsIf(
  * \param function Lambda function to be applied to each row. See \ref TraversalRowFunction_NonConst.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    Matrix& matrix,
@@ -1360,15 +1293,8 @@ forRowsIf(
  * \param function Lambda function to be applied to each row. See \ref TraversalRowFunction_Const.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    const Matrix& matrix,
@@ -1399,12 +1325,8 @@ forRowsIf(
  * \param function Lambda function to be applied to each row. See \ref TraversalRowFunction_NonConst.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRowsIf(
    Matrix& matrix,
@@ -1434,12 +1356,8 @@ forRowsIf(
  * \param function Lambda function to be applied to each row. See \ref TraversalRowFunction_Const.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Matrix,
-   typename Array,
-   typename Condition,
-   typename Function,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRowsIf(
    const Matrix& matrix,

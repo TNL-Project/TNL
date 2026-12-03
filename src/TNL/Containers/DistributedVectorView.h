@@ -88,51 +88,63 @@ public:
    /*
     * Usual Vector methods follow below.
     */
-   template< typename Scalar, typename..., typename = std::enable_if_t< ! HasSubscriptOperator< Scalar >::value > >
+   template< typename Scalar >
+      requires( ! HasSubscriptOperator< Scalar >::value )
    DistributedVectorView&
    operator=( Scalar c );
 
-   template< typename Scalar, typename..., typename = std::enable_if_t< ! HasSubscriptOperator< Scalar >::value > >
+   template< typename Scalar >
+      requires( ! HasSubscriptOperator< Scalar >::value )
    DistributedVectorView&
    operator+=( Scalar c );
 
-   template< typename Scalar, typename..., typename = std::enable_if_t< ! HasSubscriptOperator< Scalar >::value > >
+   template< typename Scalar >
+      requires( ! HasSubscriptOperator< Scalar >::value )
    DistributedVectorView&
    operator-=( Scalar c );
 
-   template< typename Scalar, typename..., typename = std::enable_if_t< ! HasSubscriptOperator< Scalar >::value > >
+   template< typename Scalar >
+      requires( ! HasSubscriptOperator< Scalar >::value )
    DistributedVectorView&
    operator*=( Scalar c );
 
-   template< typename Scalar, typename..., typename = std::enable_if_t< ! HasSubscriptOperator< Scalar >::value > >
+   template< typename Scalar >
+      requires( ! HasSubscriptOperator< Scalar >::value )
    DistributedVectorView&
    operator/=( Scalar c );
 
-   template< typename Scalar, typename..., typename = std::enable_if_t< ! HasSubscriptOperator< Scalar >::value > >
+   template< typename Scalar >
+      requires( ! HasSubscriptOperator< Scalar >::value )
    DistributedVectorView&
    operator%=( Scalar c );
 
-   template< typename Vector, typename..., typename = std::enable_if_t< HasSubscriptOperator< Vector >::value > >
+   template< typename Vector >
+      requires( HasSubscriptOperator< Vector >::value )
    DistributedVectorView&
    operator=( const Vector& vector );
 
-   template< typename Vector, typename..., typename = std::enable_if_t< HasSubscriptOperator< Vector >::value > >
+   template< typename Vector >
+      requires( HasSubscriptOperator< Vector >::value )
    DistributedVectorView&
    operator+=( const Vector& vector );
 
-   template< typename Vector, typename..., typename = std::enable_if_t< HasSubscriptOperator< Vector >::value > >
+   template< typename Vector >
+      requires( HasSubscriptOperator< Vector >::value )
    DistributedVectorView&
    operator-=( const Vector& vector );
 
-   template< typename Vector, typename..., typename = std::enable_if_t< HasSubscriptOperator< Vector >::value > >
+   template< typename Vector >
+      requires( HasSubscriptOperator< Vector >::value )
    DistributedVectorView&
    operator*=( const Vector& vector );
 
-   template< typename Vector, typename..., typename = std::enable_if_t< HasSubscriptOperator< Vector >::value > >
+   template< typename Vector >
+      requires( HasSubscriptOperator< Vector >::value )
    DistributedVectorView&
    operator/=( const Vector& vector );
 
-   template< typename Vector, typename..., typename = std::enable_if_t< HasSubscriptOperator< Vector >::value > >
+   template< typename Vector >
+      requires( HasSubscriptOperator< Vector >::value )
    DistributedVectorView&
    operator%=( const Vector& vector );
 };

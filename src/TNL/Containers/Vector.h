@@ -110,11 +110,9 @@ public:
     *
     * \param expression Input expression template.
     */
-   template<
-      typename VectorExpression,
-      typename...,
-      typename = std::enable_if_t<
-         Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value > >
+   template< typename VectorExpression >
+      requires(
+         Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value )
    explicit Vector( const VectorExpression& expression );
 
    /**
@@ -175,10 +173,8 @@ public:
     *
     * \return Reference to this vector.
     */
-   template<
-      typename T,
-      typename...,
-      typename = std::enable_if_t< std::is_convertible_v< T, Real > || IsArrayType< T >::value > >
+   template< typename T >
+      requires( std::is_convertible_v< T, Real > || IsArrayType< T >::value )
    Array< Real, Device, Index, Allocator >&
    operator=( const T& data )
    {
@@ -197,11 +193,9 @@ public:
     *                   this vector.
     * \return Reference to this vector.
     */
-   template<
-      typename VectorExpression,
-      typename...,
-      typename = std::enable_if_t<
-         Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value > >
+   template< typename VectorExpression >
+      requires(
+         Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value )
    Vector&
    operator=( const VectorExpression& expression );
 

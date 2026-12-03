@@ -21,7 +21,8 @@ namespace TNL {
  * \param div An integer considered as divisor.
  */
 template< typename T >
-constexpr std::enable_if_t< std::is_integral_v< T >, T >
+   requires( std::is_integral_v< T > )
+constexpr T
 roundUpDivision( const T num, const T div )
 {
    return num / div + static_cast< T >( num % div != 0 );
@@ -47,7 +48,8 @@ roundToMultiple( int number, int multiple )
  * \param x Integer.
  */
 template< typename T >
-constexpr std::enable_if_t< std::is_integral_v< T >, bool >
+   requires( std::is_integral_v< T > )
+constexpr bool
 isPow2( T x )
 {
    return ( x & ( x - 1 ) ) == 0;
@@ -160,7 +162,8 @@ firstKCombinationsSum( Index k, Index n )
  * \return `true` if the operation `a * b` results in an integer overflow or underflow,
  *         and `false` if the result fits into the `Index` type.
  */
-template< typename Index, std::enable_if_t< std::is_integral_v< Index >, bool > = true >
+template< typename Index >
+   requires( std::is_integral_v< Index > )
 constexpr bool
 integerMultiplyOverflow( Index a, Index b )
 {
@@ -191,7 +194,8 @@ integerMultiplyOverflow( Index a, Index b )
  * \return `true` if the operation `a + b` results in an integer overflow or underflow,
  *         and `false` if the result fits into the `Index` type.
  */
-template< typename Index, std::enable_if_t< std::is_integral_v< Index >, bool > = true >
+template< typename Index >
+   requires( std::is_integral_v< Index > )
 constexpr bool
 integerAddOverflow( Index a, Index b )
 {
@@ -221,7 +225,8 @@ integerAddOverflow( Index a, Index b )
  * \return `a + b` if it fits into the `Index` type, the maximal value of `Index`
  *         in case of overflow and the minimal value of `Index` in case of underflow.
  */
-template< typename Index, std::enable_if_t< std::is_integral_v< Index >, bool > = true >
+template< typename Index >
+   requires( std::is_integral_v< Index > )
 constexpr Index
 saturatingAdd( Index a, Index b )
 {
@@ -241,7 +246,8 @@ saturatingAdd( Index a, Index b )
  * \return `a * b` if it fits into the `Index` type, the maximal value of `Index`
  *         in case of overflow and the minimal value of `Index` in case of underflow.
  */
-template< typename Index, std::enable_if_t< std::is_integral_v< Index >, bool > = true >
+template< typename Index >
+   requires( std::is_integral_v< Index > )
 constexpr Index
 saturatingMultiply( Index a, Index b )
 {

@@ -39,7 +39,8 @@ public:
    }
 
    //! \brief Constructs the holder from given pack of sizes.
-   template< typename... Indices, std::enable_if_t< sizeof...( Indices ) == sizeof...( sizes ), bool > = true >
+   template< typename... Indices >
+      requires( sizeof...( Indices ) == sizeof...( sizes ) )
    explicit SizesHolder( Indices... _sizes )
    {
       Algorithms::staticFor< std::size_t, 0, getDimension() >(

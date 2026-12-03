@@ -463,8 +463,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVertices(
    Graph& graph,
@@ -514,8 +514,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVertices(
    const Graph& graph,
@@ -557,14 +557,8 @@ reduceVertices(
  * \par Output
  * \include GraphExample_reduceVertices.out
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVertices(
    Graph& graph,
@@ -605,14 +599,8 @@ reduceVertices(
  * \par Output
  * \include GraphExample_reduceVertices.out
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVertices(
    const Graph& graph,
@@ -652,14 +640,8 @@ reduceVertices(
  * \par Output
  * \include GraphExample_reduceVerticesWithIndexes.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceVertices(
    Graph& graph,
@@ -695,14 +677,8 @@ reduceVertices(
  * \par Output
  * \include GraphExample_reduceVerticesWithIndexes.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceVertices(
    const Graph& graph,
@@ -737,13 +713,8 @@ reduceVertices(
  * \par Output
  * \include GraphExample_reduceVerticesWithIndexes.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceVertices(
    Graph& graph,
@@ -777,13 +748,8 @@ reduceVertices(
  * \par Output
  * \include GraphExample_reduceVerticesWithIndexes.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceVertices(
    const Graph& graph,
@@ -1314,8 +1280,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVerticesWithArgument(
    Graph& graph,
@@ -1359,8 +1325,8 @@ template<
    typename Fetch,
    typename Reduction,
    typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename FetchValue >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVerticesWithArgument(
    const Graph& graph,
@@ -1395,14 +1361,8 @@ reduceVerticesWithArgument(
  * \param store Lambda function for storing results. See \ref GraphStoreLambda_WithLocalIdx.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVerticesWithArgument(
    Graph& graph,
@@ -1436,14 +1396,8 @@ reduceVerticesWithArgument(
  * \param store Lambda function for storing results. See \ref GraphStoreLambda_WithLocalIdx.
  * \param launchConfig The configuration of the launch - see \ref TNL::Algorithms::Segments::LaunchConfiguration.
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Fetch, typename Reduction, typename Store >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 reduceVerticesWithArgument(
    const Graph& graph,
@@ -1480,14 +1434,8 @@ reduceVerticesWithArgument(
  * \par Output
  * \include GraphExample_reduceVerticesWithArgument.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceVerticesWithArgument(
    Graph& graph,
@@ -1524,14 +1472,8 @@ reduceVerticesWithArgument(
  * \par Output
  * \include GraphExample_reduceVerticesWithArgument.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename FetchValue,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store, typename FetchValue >
+   requires( IsArrayType< Array >::value )
 void
 reduceVerticesWithArgument(
    const Graph& graph,
@@ -1566,13 +1508,8 @@ reduceVerticesWithArgument(
  * \par Output
  * \include GraphExample_reduceVerticesWithArgument.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceVerticesWithArgument(
    Graph& graph,
@@ -1606,13 +1543,8 @@ reduceVerticesWithArgument(
  * \par Output
  * \include GraphExample_reduceVerticesWithArgument.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename Fetch,
-   typename Reduction,
-   typename Store,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Fetch, typename Reduction, typename Store >
+   requires( IsArrayType< Array >::value )
 void
 reduceVerticesWithArgument(
    const Graph& graph,

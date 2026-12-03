@@ -99,7 +99,8 @@ Array< Value, Device, Index, Allocator >::Array( const Array< Value_, Device_, I
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-template< typename InValue, std::enable_if_t< std::is_convertible_v< InValue, Value >, bool > >
+template< typename InValue >
+   requires( std::is_convertible_v< InValue, Value > )
 Array< Value, Device, Index, Allocator >::Array( const std::initializer_list< InValue >& list, const AllocatorType& allocator )
 : allocator( allocator )
 {
@@ -450,7 +451,8 @@ Array< Value, Device, Index, Allocator >::operator=( Array< Value, Device, Index
 }
 
 template< typename Value, typename Device, typename Index, typename Allocator >
-template< typename T, typename..., typename >
+template< typename T >
+   requires( std::is_convertible_v< T, Value > || IsArrayType< T >::value )
 Array< Value, Device, Index, Allocator >&
 Array< Value, Device, Index, Allocator >::operator=( const T& data )
 {

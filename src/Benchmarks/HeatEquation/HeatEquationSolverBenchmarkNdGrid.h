@@ -22,18 +22,12 @@ struct bool_pack
 template< bool... Bs >
 using conjunction = std::is_same< bool_pack< true, Bs... >, bool_pack< Bs..., true > >;
 
-template<
-   int Dimension,
-   typename Index,
-   typename = std::enable_if_t< ( Dimension > 0 ) >,
-   typename = std::enable_if_t< std::is_integral_v< Index > > >
+template< int Dimension, typename Index >
+   requires( ( Dimension > 0 ) && std::is_integral_v< Index > )
 using Container = TNL::Containers::StaticArray< Dimension, Index >;
 
-template<
-   int Dimension,
-   typename Index,
-   typename = std::enable_if_t< ( Dimension > 0 ) >,
-   typename = std::enable_if_t< std::is_integral_v< Index > > >
+template< int Dimension, typename Index >
+   requires( ( Dimension > 0 ) && std::is_integral_v< Index > )
 class GridEntity
 {
 public:
@@ -70,7 +64,8 @@ private:
    const Container< Dimension, bool > direction;
 };
 
-template< int Dimension, typename Index, typename Device = TNL::Devices::Host, typename = std::enable_if_t< ( Dimension > 0 ) > >
+template< int Dimension, typename Index, typename Device = TNL::Devices::Host >
+   requires( Dimension > 0 )
 class NdGrid
 {
 public:
@@ -83,10 +78,8 @@ public:
     *                          Most significant dimension is in the beginning of the list.
     *                          Least significant dimension is in the end of the list
     */
-   template<
-      typename... Dimensions,
-      typename = std::enable_if_t< conjunction< std::is_same_v< Index, Dimensions >... >::value >,
-      typename = std::enable_if_t< sizeof...( Dimensions ) == Dimension > >
+   template< typename... Dimensions >
+      requires( ( sizeof...( Dimensions ) == Dimension ) && conjunction< std::is_same_v< Index, Dimensions >... >::value )
    void
    setDimensions( Dimensions... dimensions ) noexcept
    {
@@ -115,10 +108,8 @@ public:
    /**
     * @param[in] indices - A dimension index pack
     */
-   template<
-      typename... DimensionIndex,
-      typename = std::enable_if_t< conjunction< std::is_same_v< Index, DimensionIndex >... >::value >,
-      typename = std::enable_if_t< ( sizeof...( DimensionIndex ) > 0 ) > >
+   template< typename... DimensionIndex >
+      requires( ( sizeof...( DimensionIndex ) > 0 ) && conjunction< std::is_same_v< Index, DimensionIndex >... >::value )
    [[nodiscard]] Container< sizeof...( DimensionIndex ), Index >
    getDimensions( DimensionIndex... indices ) const noexcept
    {
@@ -144,10 +135,8 @@ public:
    /**
     * @brief - Returns the number of entities of specific dimension
     */
-   template<
-      typename... DimensionIndex,
-      typename = std::enable_if_t< conjunction< std::is_same_v< Index, DimensionIndex >... >::value >,
-      typename = std::enable_if_t< ( sizeof...( DimensionIndex ) > 0 ) > >
+   template< typename... DimensionIndex >
+      requires( ( sizeof...( DimensionIndex ) > 0 ) && conjunction< std::is_same_v< Index, DimensionIndex >... >::value )
    [[nodiscard]] Container< sizeof...( DimensionIndex ), Index >
    getEntitiesCounts( DimensionIndex... indices ) const noexcept
    {
@@ -173,10 +162,8 @@ public:
    /**
     * @brief - Returns the last index of specific dimensions
     */
-   template<
-      typename... DimensionIndex,
-      typename = std::enable_if_t< conjunction< std::is_same_v< Index, DimensionIndex >... >::value >,
-      typename = std::enable_if_t< ( sizeof...( DimensionIndex ) > 0 ) > >
+   template< typename... DimensionIndex >
+      requires( ( sizeof...( DimensionIndex ) > 0 ) && conjunction< std::is_same_v< Index, DimensionIndex >... >::value )
    [[nodiscard]] Container< sizeof...( DimensionIndex ), Index >
    getEndIndices( DimensionIndex... indices ) const noexcept
    {

@@ -57,7 +57,8 @@ template<
    typename ComputeReal,
    typename RealAllocator,
    typename IndexAllocator >
-template< typename Index_t, std::enable_if_t< std::is_integral_v< Index_t >, int > >
+template< typename Index_t >
+   requires( std::is_integral_v< Index_t > )
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::SparseMatrix(
    Index_t rows,
    Index_t columns,
@@ -103,7 +104,8 @@ template<
    typename ComputeReal,
    typename RealAllocator,
    typename IndexAllocator >
-template< typename RowCapacitiesVector, std::enable_if_t< TNL::IsArrayType< RowCapacitiesVector >::value, int > >
+template< typename RowCapacitiesVector >
+   requires( TNL::IsArrayType< RowCapacitiesVector >::value )
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::SparseMatrix(
    const RowCapacitiesVector& rowCapacities,
    Index columns,

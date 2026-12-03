@@ -97,7 +97,8 @@ getType( T&& obj )
  * which may be necessary e.g. for class templates which should have the same
  * serialization type for multiple devices.
  */
-template< typename T, std::enable_if_t< ! detail::HasStaticGetSerializationType< T >::value, bool > = true >
+template< typename T >
+   requires( ! detail::HasStaticGetSerializationType< T >::value )
 std::string
 getSerializationType()
 {
@@ -108,7 +109,8 @@ getSerializationType()
  * \brief Specialization of `getSerializationType` for types which provide a
  *        static `getSerializationType` method to override the default behaviour.
  */
-template< typename T, std::enable_if_t< detail::HasStaticGetSerializationType< T >::value, bool > = true >
+template< typename T >
+   requires detail::HasStaticGetSerializationType< T >::value
 std::string
 getSerializationType()
 {

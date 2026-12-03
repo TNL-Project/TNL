@@ -49,8 +49,8 @@ struct ReducingOperations< EllpackView< Device, Index, Organization, Alignment >
       typename Fetch,
       typename Reduction,
       typename ResultStorer,
-      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType,
-      typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+      typename Value = detail::FetchLambdaAdapter< Index, Fetch >::ReturnType >
+      requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
    static void
    reduceSegments(
       const ConstViewType& segments,

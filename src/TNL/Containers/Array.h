@@ -204,7 +204,8 @@ public:
     * \param list The initializer list containing elements to be copied.
     * \param allocator The allocator to be associated with this array.
     */
-   template< typename InValue, std::enable_if_t< std::is_convertible_v< InValue, ValueType >, bool > = true >
+   template< typename InValue >
+      requires( std::is_convertible_v< InValue, Value > )
    Array( const std::initializer_list< InValue >& list, const AllocatorType& allocator = AllocatorType() );
 
    /**
@@ -549,10 +550,8 @@ public:
     * \param data Reference to the source array or value.
     * \return Reference to this array.
     */
-   template<
-      typename T,
-      typename...,
-      typename = std::enable_if_t< std::is_convertible_v< T, ValueType > || IsArrayType< T >::value > >
+   template< typename T >
+      requires( std::is_convertible_v< T, Value > || IsArrayType< T >::value )
    Array&
    operator=( const T& data );
 

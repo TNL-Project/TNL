@@ -87,7 +87,8 @@ public:
     *
     * \include SegmentsExample_constructor_1.out
     */
-   template< typename SizesContainer, std::enable_if_t< IsArrayType< SizesContainer >::value, bool > = true >
+   template< typename SizesContainer >
+      requires( IsArrayType< SizesContainer >::value )
    SortedSegments( const SizesContainer& segmentsSizes );
 
    /**

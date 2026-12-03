@@ -8,7 +8,8 @@
 namespace TNL::Meshes {
 
 // Polygon
-template< typename MeshConfig, typename Device, std::enable_if_t< MeshConfig::spaceDimension == 3, bool > = true >
+template< typename MeshConfig, typename Device >
+   requires( MeshConfig::spaceDimension == 3 )
 __cuda_callable__
 bool
 isPlanar(

@@ -37,10 +37,8 @@ Grid< Dimension, Real, Device, Index >::Grid()
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename... Dimensions,
-   std::enable_if_t< Templates::conjunction_v< std::is_convertible< Index, Dimensions >... >, bool >,
-   std::enable_if_t< sizeof...( Dimensions ) == Dimension, bool > >
+template< typename... Dimensions >
+   requires( Templates::conjunction_v< std::is_convertible< Index, Dimensions >... > && sizeof...( Dimensions ) == Dimension )
 Grid< Dimension, Real, Device, Index >::Grid( Dimensions... dimensions )
 {
    proportions = 0;
@@ -70,10 +68,8 @@ Grid< Dimension, Real, Device, Index >::getEntityOrientationsCount( IndexType en
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename... Dimensions,
-   std::enable_if_t< Templates::conjunction_v< std::is_convertible< Index, Dimensions >... >, bool >,
-   std::enable_if_t< sizeof...( Dimensions ) == Dimension, bool > >
+template< typename... Dimensions >
+   requires( Templates::conjunction_v< std::is_convertible< Index, Dimensions >... > && sizeof...( Dimensions ) == Dimension )
 void
 Grid< Dimension, Real, Device, Index >::setDimensions( Dimensions... dimensions )
 {
@@ -128,7 +124,8 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCount( IndexType dimension ) 
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template< int EntityDimension, std::enable_if_t< Templates::isInClosedInterval( 0, EntityDimension, Dimension ), bool > >
+template< int EntityDimension >
+   requires( Templates::isInClosedInterval( 0, EntityDimension, Dimension ) )
 __cuda_callable__
 Index
 Grid< Dimension, Real, Device, Index >::getEntitiesCount() const noexcept
@@ -137,9 +134,8 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCount() const noexcept
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename EntityType_,
-   std::enable_if_t< Templates::isInClosedInterval( 0, EntityType_::getEntityDimension(), Dimension ), bool > >
+template< typename EntityType_ >
+   requires( Templates::isInClosedInterval( 0, EntityType_::getEntityDimension(), Dimension ) )
 __cuda_callable__
 Index
 Grid< Dimension, Real, Device, Index >::getEntitiesCount() const noexcept
@@ -148,10 +144,9 @@ Grid< Dimension, Real, Device, Index >::getEntitiesCount() const noexcept
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename... DimensionIndex,
-   std::enable_if_t< Templates::conjunction_v< std::is_convertible< Index, DimensionIndex >... >, bool >,
-   std::enable_if_t< ( sizeof...( DimensionIndex ) > 0 ), bool > >
+template< typename... DimensionIndex >
+   requires(
+      Templates::conjunction_v< std::is_convertible< Index, DimensionIndex >... > && ( sizeof...( DimensionIndex ) > 0 ) )
 __cuda_callable__
 Containers::StaticVector< sizeof...( DimensionIndex ), Index >
 Grid< Dimension, Real, Device, Index >::getEntitiesCounts( DimensionIndex... indices ) const
@@ -180,10 +175,8 @@ Grid< Dimension, Real, Device, Index >::setOrigin( const Grid< Dimension, Real, 
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename... Coordinates,
-   std::enable_if_t< Templates::conjunction_v< std::is_convertible< Real, Coordinates >... >, bool >,
-   std::enable_if_t< sizeof...( Coordinates ) == Dimension, bool > >
+template< typename... Coordinates >
+   requires( Templates::conjunction_v< std::is_convertible< Real, Coordinates >... > && sizeof...( Coordinates ) == Dimension )
 void
 Grid< Dimension, Real, Device, Index >::setOrigin( Coordinates... coordinates ) noexcept
 {
@@ -271,11 +264,10 @@ Grid< Dimension, Real, Device, Index >::getEntityCoordinates(
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   int EntityDimension,
-   int EntityOrientation,
-   std::enable_if_t< Templates::isInClosedInterval( 0, EntityDimension, Dimension ), bool >,
-   std::enable_if_t< Templates::isInClosedInterval( 0, EntityOrientation, Dimension ), bool > >
+template< int EntityDimension, int EntityOrientation >
+   requires(
+      Templates::isInClosedInterval( 0, EntityDimension, Dimension )
+      && Templates::isInClosedInterval( 0, EntityOrientation, Dimension ) )
 __cuda_callable__
 Index
 Grid< Dimension, Real, Device, Index >::getOrientedEntitiesCount() const noexcept
@@ -320,10 +312,8 @@ Grid< Dimension, Real, Device, Index >::setSpaceSteps(
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename... Steps,
-   std::enable_if_t< Templates::conjunction_v< std::is_convertible< Real, Steps >... >, bool >,
-   std::enable_if_t< sizeof...( Steps ) == Dimension, bool > >
+template< typename... Steps >
+   requires( Templates::conjunction_v< std::is_convertible< Real, Steps >... > && sizeof...( Steps ) == Dimension )
 void
 Grid< Dimension, Real, Device, Index >::setSpaceSteps( Steps... spaceSteps ) noexcept
 {
@@ -350,10 +340,8 @@ Grid< Dimension, Real, Device, Index >::getProportions() const noexcept
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template<
-   typename... Powers,
-   std::enable_if_t< Templates::conjunction_v< std::is_convertible< Index, Powers >... >, bool >,
-   std::enable_if_t< sizeof...( Powers ) == Dimension, bool > >
+template< typename... Powers >
+   requires( Templates::conjunction_v< std::is_convertible< Index, Powers >... > && sizeof...( Powers ) == Dimension )
 __cuda_callable__
 Real
 Grid< Dimension, Real, Device, Index >::getSpaceStepsProducts( Powers... powers ) const
@@ -374,7 +362,8 @@ Grid< Dimension, Real, Device, Index >::getSpaceStepsProducts( const Coordinates
 }
 
 template< int Dimension, typename Real, typename Device, typename Index >
-template< Index... Powers, std::enable_if_t< sizeof...( Powers ) == Dimension, bool > >
+template< Index... Powers >
+   requires( sizeof...( Powers ) == Dimension )
 __cuda_callable__
 Real
 Grid< Dimension, Real, Device, Index >::getSpaceStepsProducts() const noexcept

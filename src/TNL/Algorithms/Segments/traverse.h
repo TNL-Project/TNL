@@ -386,12 +386,8 @@ forAllSegments(
  * \par Output
  * \include SegmentsExample_forSegments-2.out
  */
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forSegments(
    const Segments& segments,
@@ -422,7 +418,8 @@ forSegments(
  * \par Output
  * \include SegmentsExample_forSegmentsWithIndexes.out
  */
-template< typename Segments, typename Array, typename Function, typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Segments, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forSegments(
    const Segments& segments,
@@ -493,13 +490,8 @@ forAllSegmentsIf(
  * \par Output
  * \include SegmentsExample_forSegmentsIf.out
  */
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename SegmentCondition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename SegmentCondition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forSegmentsIf(
    const Segments& segments,

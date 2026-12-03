@@ -10,7 +10,8 @@
 
 namespace TNL::Algorithms::Segments {
 
-template< typename Segments, typename T >
+template< typename Segments >
+   requires( isSegments_v< Segments > )
 std::ostream&
 operator<<( std::ostream& str, const Segments& segments )
 {
@@ -69,7 +70,8 @@ operator<<( std::ostream& str, const SegmentsPrinter< SegmentsView, Fetch >& pri
    return str;
 }
 
-template< typename Segments, typename Fetch, std::enable_if_t< isSegments_v< Segments >, bool > >
+template< typename Segments, typename Fetch >
+   requires( isSegments_v< Segments > )
 SegmentsPrinter< typename Segments::ConstViewType, Fetch >
 print( const Segments& segments, Fetch fetch )  // TODO: Fetch&& does not work with CUDA
 {

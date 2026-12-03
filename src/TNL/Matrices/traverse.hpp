@@ -136,7 +136,8 @@ forElements(
       launchConfig );
 }
 
-template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function, typename T >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    Matrix& matrix,
@@ -154,7 +155,8 @@ forElementsIf(
       matrix_view, begin, end, std::forward< Condition >( condition ), std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function, typename T >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    const Matrix& matrix,
@@ -213,14 +215,8 @@ forAllElementsIf(
       launchConfig );
 }
 
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    Matrix& matrix,
@@ -243,14 +239,8 @@ forElementsIf(
       launchConfig );
 }
 
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forElementsIf(
    const Matrix& matrix,
@@ -272,7 +262,8 @@ forElementsIf(
       launchConfig );
 }
 
-template< typename Matrix, typename Array, typename Condition, typename Function, typename T >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forElementsIf(
    Matrix& matrix,
@@ -291,7 +282,8 @@ forElementsIf(
       launchConfig );
 }
 
-template< typename Matrix, typename Array, typename Condition, typename Function, typename T >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forElementsIf(
    const Matrix& matrix,
@@ -310,7 +302,8 @@ forElementsIf(
       launchConfig );
 }
 
-template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    Matrix& matrix,
@@ -327,7 +320,8 @@ forRows(
       matrix_view, begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    const Matrix& matrix,
@@ -365,7 +359,8 @@ forAllRows( const Matrix& matrix, Function&& function, Algorithms::Segments::Lau
       launchConfig );
 }
 
-template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    Matrix& matrix,
@@ -381,7 +376,8 @@ forRows(
       matrix_view, rowIndexes, begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRows(
    const Matrix& matrix,
@@ -396,7 +392,8 @@ forRows(
       matrix.getConstView(), rowIndexes, begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Matrix, typename Array, typename Function, typename T >
+template< typename Matrix, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRows( Matrix& matrix, const Array& rowIndexes, Function&& function, Algorithms::Segments::LaunchConfiguration launchConfig )
 {
@@ -412,7 +409,8 @@ forRows( Matrix& matrix, const Array& rowIndexes, Function&& function, Algorithm
       launchConfig );
 }
 
-template< typename Matrix, typename Array, typename Function, typename T >
+template< typename Matrix, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRows(
    const Matrix& matrix,
@@ -431,7 +429,8 @@ forRows(
       launchConfig );
 }
 
-template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function, typename T >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    Matrix& matrix,
@@ -449,7 +448,8 @@ forRowsIf(
       matrix_view, begin, end, std::forward< Condition >( condition ), std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function, typename T >
+template< typename Matrix, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    const Matrix& matrix,
@@ -505,14 +505,8 @@ forAllRowsIf(
       launchConfig );
 }
 
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    Matrix& matrix,
@@ -535,14 +529,8 @@ forRowsIf(
       launchConfig );
 }
 
-template<
-   typename Matrix,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename Function,
-   typename T >
+template< typename Matrix, typename Array, typename IndexBegin, typename IndexEnd, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forRowsIf(
    const Matrix& matrix,
@@ -564,7 +552,8 @@ forRowsIf(
       launchConfig );
 }
 
-template< typename Matrix, typename Array, typename Condition, typename Function, typename T >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRowsIf(
    Matrix& matrix,
@@ -583,7 +572,8 @@ forRowsIf(
       launchConfig );
 }
 
-template< typename Matrix, typename Array, typename Condition, typename Function, typename T >
+template< typename Matrix, typename Array, typename Condition, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forRowsIf(
    const Matrix& matrix,

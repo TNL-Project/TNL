@@ -194,7 +194,8 @@ forAllEdgesIf(
       launchConfig );
 }
 
-template< typename Graph, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    Graph& graph,
@@ -208,7 +209,8 @@ forVertices(
       graph_view, begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Graph, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    const Graph& graph,
@@ -244,7 +246,8 @@ forAllVertices( const Graph& graph, Function&& function, TNL::Algorithms::Segmen
       launchConfig );
 }
 
-template< typename Graph, typename Array, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Graph, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    Graph& graph,
@@ -259,7 +262,8 @@ forVertices(
       graph_view, vertexIndexes, begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Graph, typename Array, typename IndexBegin, typename IndexEnd, typename Function, typename T >
+template< typename Graph, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    const Graph& graph,
@@ -273,7 +277,8 @@ forVertices(
       graph.getConstView(), vertexIndexes, begin, end, std::forward< Function >( function ), launchConfig );
 }
 
-template< typename Graph, typename Array, typename Function, typename T >
+template< typename Graph, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forVertices(
    Graph& graph,
@@ -292,7 +297,8 @@ forVertices(
       launchConfig );
 }
 
-template< typename Graph, typename Array, typename Function, typename T >
+template< typename Graph, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forVertices(
    const Graph& graph,
@@ -310,7 +316,8 @@ forVertices(
       launchConfig );
 }
 
-template< typename Graph, typename IndexBegin, typename IndexEnd, typename VertexCondition, typename Function, typename T >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename VertexCondition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVerticesIf(
    Graph& graph,
@@ -330,7 +337,8 @@ forVerticesIf(
       launchConfig );
 }
 
-template< typename Graph, typename IndexBegin, typename IndexEnd, typename VertexCondition, typename Function, typename T >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename VertexCondition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVerticesIf(
    const Graph& graph,

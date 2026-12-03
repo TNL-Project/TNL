@@ -392,14 +392,8 @@ public:
       Keep&& keep,
       const Algorithms::Segments::LaunchConfiguration& launchConfig = Algorithms::Segments::LaunchConfiguration{} ) const;
 
-   template<
-      typename Fetch,
-      typename Reduce,
-      typename Keep,
-      typename FetchValue,
-      typename SegmentsReductionKernel,
-      typename T =
-         std::enable_if_t< Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value > >
+   template< typename Fetch, typename Reduce, typename Keep, typename FetchValue, typename SegmentsReductionKernel >
+      requires( Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value )
    [[deprecated( "Use reduceRows without segments reduction kernel instead" )]] void
    reduceRows(
       IndexType begin,
@@ -444,13 +438,8 @@ public:
     * \par Output
     * \include SparseMatrixExample_reduceRows.out
     */
-   template<
-      typename Fetch,
-      typename Reduce,
-      typename Keep,
-      typename SegmentsReductionKernel,
-      typename T =
-         std::enable_if_t< Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value > >
+   template< typename Fetch, typename Reduce, typename Keep, typename SegmentsReductionKernel >
+      requires( Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value )
    [[deprecated( "Use reduceRows without segments reduction kernel instead" )]] void
    reduceRows(
       IndexType begin,
@@ -515,14 +504,8 @@ public:
       Keep&& keep,
       const Algorithms::Segments::LaunchConfiguration& launchConfig = Algorithms::Segments::LaunchConfiguration{} ) const;
 
-   template<
-      typename Fetch,
-      typename Reduce,
-      typename Keep,
-      typename FetchValue,
-      typename SegmentsReductionKernel,
-      typename T =
-         std::enable_if_t< Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value > >
+   template< typename Fetch, typename Reduce, typename Keep, typename FetchValue, typename SegmentsReductionKernel >
+      requires( Algorithms::SegmentsReductionKernels::isSegmentReductionKernel< SegmentsReductionKernel >::value )
    [[deprecated( "Use reduceAllRows without segments reduction kernel instead" )]] void
    reduceAllRows(
       Fetch&& fetch,
@@ -1034,12 +1017,8 @@ public:
       OutVector& outVector,
       const Algorithms::Segments::LaunchConfiguration& launchConfig ) const;
 
-   template<
-      typename InVector,
-      typename OutVector,
-      typename SegmentsReductionKernel,
-      typename T =
-         std::enable_if_t< Algorithms::SegmentsReductionKernels::isSegmentsReductionKernel_v< SegmentsReductionKernel > > >
+   template< typename InVector, typename OutVector, typename SegmentsReductionKernel >
+      requires( Algorithms::SegmentsReductionKernels::isSegmentsReductionKernel_v< SegmentsReductionKernel > )
    [[deprecated( "Use vectorProduct without segments reduction kernel instead" )]] void
    vectorProduct(
       const InVector& inVector,
@@ -1050,14 +1029,10 @@ public:
       IndexType end,
       const SegmentsReductionKernel& kernel ) const;
 
-   template<
-      typename InVector,
-      typename OutVector,
-      typename SegmentsReductionKernel,
-      typename...,
-      typename T =
-         std::enable_if_t< Algorithms::SegmentsReductionKernels::isSegmentsReductionKernel_v< SegmentsReductionKernel > >,
-      std::enable_if_t< ! std::is_convertible_v< SegmentsReductionKernel, ComputeRealType >, bool > = true >
+   template< typename InVector, typename OutVector, typename SegmentsReductionKernel >
+      requires(
+         ( Algorithms::SegmentsReductionKernels::isSegmentsReductionKernel_v< SegmentsReductionKernel > )
+         && (! std::is_convertible_v< SegmentsReductionKernel, ComputeReal >) )
    [[deprecated( "Use vectorProduct without segments reduction kernel instead" )]] void
    vectorProduct( const InVector& inVector, OutVector& outVector, const SegmentsReductionKernel& kernel ) const;
 

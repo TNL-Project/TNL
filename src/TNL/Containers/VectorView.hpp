@@ -41,7 +41,8 @@ VectorView< Real, Device, Index >::getConstView( const IndexType begin, IndexTyp
 }
 
 template< typename Real, typename Device, typename Index >
-template< typename VectorExpression, typename..., typename >
+template< typename VectorExpression >
+   requires( Expressions::HasEnabledExpressionTemplates< VectorExpression >::value && ! IsArrayType< VectorExpression >::value )
 VectorView< Real, Device, Index >&
 VectorView< Real, Device, Index >::operator=( const VectorExpression& expression )
 {

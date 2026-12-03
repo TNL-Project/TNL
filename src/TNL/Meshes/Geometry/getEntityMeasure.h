@@ -59,7 +59,8 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
 }
 
 // Triangle
-template< typename VectorExpression, std::enable_if_t< VectorExpression::getSize() == 2, bool > = true >
+template< typename VectorExpression >
+   requires( VectorExpression::getSize() == 2 )
 __cuda_callable__
 VectorExpression::RealType
 getTriangleArea( const VectorExpression& v1, const VectorExpression& v2 )
@@ -68,7 +69,8 @@ getTriangleArea( const VectorExpression& v1, const VectorExpression& v2 )
    return Real( 0.5 ) * TNL::abs( v1.x() * v2.y() - v1.y() * v2.x() );
 }
 
-template< typename VectorExpression, std::enable_if_t< VectorExpression::getSize() == 3, bool > = true >
+template< typename VectorExpression >
+   requires( VectorExpression::getSize() == 3 )
 __cuda_callable__
 VectorExpression::RealType
 getTriangleArea( const VectorExpression& v1, const VectorExpression& v2 )
@@ -199,7 +201,8 @@ getPolygon2DArea( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
    return Real( 0.5 ) * area;
 }
 
-template< typename MeshConfig, typename Device, std::enable_if_t< MeshConfig::spaceDimension == 2, bool > = true >
+template< typename MeshConfig, typename Device >
+   requires( MeshConfig::spaceDimension == 2 )
 __cuda_callable__
 MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Polygon >& entity )
@@ -208,7 +211,8 @@ getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< Mesh
    return TNL::abs( area );
 }
 
-template< typename MeshConfig, typename Device, std::enable_if_t< MeshConfig::spaceDimension == 3, bool > = true >
+template< typename MeshConfig, typename Device >
+   requires( MeshConfig::spaceDimension == 3 )
 __cuda_callable__
 MeshConfig::RealType
 getEntityMeasure( const Mesh< MeshConfig, Device >& mesh, const MeshEntity< MeshConfig, Device, Topologies::Polygon >& entity )

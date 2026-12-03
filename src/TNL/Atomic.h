@@ -5,7 +5,7 @@
 
 #include <atomic>       // std::atomic
 #include <limits>       // std::numeric_limits
-#include <type_traits>  // std::enable_if_t, std::is_same_v, std::make_unsigned_t
+#include <type_traits>  // std::is_same_v
 
 #include <TNL/Backend.h>
 #include <TNL/Devices/Host.h>
@@ -39,7 +39,8 @@ namespace {
  * \param val Value to be added to the value pointed to by `address`.
  * \return The value which `*address` had before the addition.
  */
-template< typename T, typename = std::enable_if_t< std::is_same_v< T, long int > || std::is_same_v< T, long long int > > >
+template< typename T >
+   requires( std::is_same_v< T, long int > || std::is_same_v< T, long long int > )
 [[maybe_unused]] __device__
 T
 atomicAdd( T* address, T val )

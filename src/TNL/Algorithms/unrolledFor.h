@@ -11,13 +11,15 @@ namespace detail {
 
 // special dispatch for empty loop
 template< typename Index, Index begin, Index end, Index unrollFactor, typename Func >
-constexpr std::enable_if_t< ( begin >= end ) >
+   requires( begin >= end )
+constexpr void
 unrolled_for_dispatch( Func&& f )
 {}
 
 // special dispatch for 1 iteration
 template< typename Index, Index begin, Index end, Index unrollFactor, typename Func >
-constexpr std::enable_if_t< ( begin < end && end - begin == 1 ) >
+   requires( begin < end && end - begin == 1 )
+constexpr void
 unrolled_for_dispatch( Func&& f )
 {
    f( begin );
@@ -25,7 +27,8 @@ unrolled_for_dispatch( Func&& f )
 
 // specialization for unrolling short loops (at least 2, but at most unrollFactor iterations)
 template< typename Index, Index begin, Index end, Index unrollFactor, typename Func >
-constexpr std::enable_if_t< ( begin < end && end - begin >= 2 && end - begin <= unrollFactor ) >
+   requires( begin < end && end - begin >= 2 && end - begin <= unrollFactor )
+constexpr void
 unrolled_for_dispatch( Func&& f )
 {
    constexpr Index mid = begin + ( end - begin ) / 2;
@@ -35,7 +38,8 @@ unrolled_for_dispatch( Func&& f )
 
 // specialization for long loops - normal for-loop
 template< typename Index, Index begin, Index end, Index unrollFactor, typename Func >
-constexpr std::enable_if_t< ( begin < end && end - begin > 1 && end - begin > unrollFactor ) >
+   requires( begin < end && end - begin > 1 && end - begin > unrollFactor )
+constexpr void
 unrolled_for_dispatch( Func&& f )
 {
    for( Index i = begin; i < end; i++ )

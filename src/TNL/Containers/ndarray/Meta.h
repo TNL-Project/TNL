@@ -16,18 +16,16 @@ namespace TNL::Containers::detail {
  * Reference:
  * http://stackoverflow.com/questions/20162903/template-parameter-packs-access-nth-type-and-nth-element/37836252#37836252
  */
-template< std::size_t index, typename T, typename... Ts, typename = std::enable_if_t< index == 0 > >
+template< std::size_t index, typename T, typename... Ts >
+   requires( index == 0 )
 constexpr T
 get_from_pack( T&& arg, Ts&&... args )
 {
    return std::forward< T >( arg );
 }
 
-template<
-   std::size_t index,
-   typename T,
-   typename... Ts,
-   typename = std::enable_if_t< ( index > 0 ) && index <= sizeof...( Ts ) > >
+template< std::size_t index, typename T, typename... Ts >
+   requires( ( index > 0 ) && index <= sizeof...( Ts ) )
 constexpr auto
 get_from_pack( T&& arg, Ts&&... args )
 {
@@ -36,11 +34,8 @@ get_from_pack( T&& arg, Ts&&... args )
 
 // complementary specialization for getting a more readable compilation error
 // in case calling get with a bad index
-template<
-   long long index,
-   typename T,
-   typename... Ts,
-   typename = std::enable_if_t< ( index < 0 ) || std::cmp_greater( index, sizeof...( Ts ) ) > >
+template< long long index, typename T, typename... Ts >
+   requires( ( index < 0 ) || std::cmp_greater( index, sizeof...( Ts ) ) )
 constexpr T
 get_from_pack( T&& arg, Ts&&... args )
 {

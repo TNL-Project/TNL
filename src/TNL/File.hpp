@@ -79,7 +79,8 @@ File::load( Type* destination, std::streamsize elements )
 }
 
 // Host allocators
-template< typename Type, typename SourceType, typename Allocator, typename >
+template< typename Type, typename SourceType, typename Allocator >
+   requires( allocates_host_accessible_data_v< Allocator > )
 void
 File::load_impl( Type* destination, std::streamsize elements )
 {
@@ -104,7 +105,8 @@ File::load_impl( Type* destination, std::streamsize elements )
 }
 
 // Allocators::Cuda
-template< typename Type, typename SourceType, typename Allocator, typename, typename >
+template< typename Type, typename SourceType, typename Allocator >
+   requires( ! allocates_host_accessible_data_v< Allocator > )
 void
 File::load_impl( Type* destination, std::streamsize elements )
 {
@@ -147,7 +149,8 @@ File::save( const Type* source, std::streamsize elements )
 }
 
 // Host allocators
-template< typename Type, typename TargetType, typename Allocator, typename >
+template< typename Type, typename TargetType, typename Allocator >
+   requires( allocates_host_accessible_data_v< Allocator > )
 void
 File::save_impl( const Type* source, std::streamsize elements )
 {
@@ -172,7 +175,8 @@ File::save_impl( const Type* source, std::streamsize elements )
 }
 
 // Allocators::Cuda
-template< typename Type, typename TargetType, typename Allocator, typename, typename >
+template< typename Type, typename TargetType, typename Allocator >
+   requires( ! allocates_host_accessible_data_v< Allocator > )
 void
 File::save_impl( const Type* source, std::streamsize elements )
 {

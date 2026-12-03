@@ -129,7 +129,8 @@ send( const Array& array, int dest, int tag, MPI_Comm communicator = MPI_COMM_WO
  * data structure.
  */
 template< typename Array >
-std::enable_if_t< ! IsViewType< Array >::value >
+   requires( ! IsViewType< Array >::value )
+void
 recv( Array& array, int src, int tag, MPI_Comm communicator = MPI_COMM_WORLD )
 {
    using Index = decltype( array.getSize() );
@@ -149,7 +150,8 @@ recv( Array& array, int src, int tag, MPI_Comm communicator = MPI_COMM_WORLD )
  * array view size, otherwise \ref std::runtime_error is thrown.
  */
 template< typename Array >
-std::enable_if_t< IsViewType< Array >::value >
+   requires IsViewType< Array >::value
+void
 recv( Array& view, int src, int tag, MPI_Comm communicator = MPI_COMM_WORLD )
 {
    using Index = decltype( view.getSize() );
@@ -168,7 +170,8 @@ recv( Array& view, int src, int tag, MPI_Comm communicator = MPI_COMM_WORLD )
  * different rank.
  */
 template< typename SendArray, typename RecvArray >
-std::enable_if_t< ! IsViewType< RecvArray >::value >
+   requires( ! IsViewType< RecvArray >::value )
+void
 sendrecv(
    const SendArray& sendArray,
    int dest,
@@ -205,7 +208,8 @@ sendrecv(
  * array view size, otherwise \ref std::runtime_error is thrown.
  */
 template< typename SendArray, typename RecvArray >
-std::enable_if_t< IsViewType< RecvArray >::value >
+   requires IsViewType< RecvArray >::value
+void
 sendrecv(
    const SendArray& sendArray,
    int dest,
@@ -242,7 +246,8 @@ sendrecv(
  * \brief Broadcast a scalar value.
  */
 template< typename T >
-std::enable_if_t< IsScalarType< T >::value, T >
+   requires IsScalarType< T >::value
+T
 bcast( T value, int root, MPI_Comm communicator = MPI_COMM_WORLD )
 {
    MPI::Bcast( &value, 1, root, communicator );
@@ -253,7 +258,8 @@ bcast( T value, int root, MPI_Comm communicator = MPI_COMM_WORLD )
  * \brief Broadcast an array (or a string).
  */
 template< typename Array >
-std::enable_if_t< ! IsScalarType< Array >::value && ! IsViewType< Array >::value >
+   requires( ! IsScalarType< Array >::value && ! IsViewType< Array >::value )
+void
 bcast( Array& array, int root, MPI_Comm communicator = MPI_COMM_WORLD )
 {
    auto size = array.getSize();

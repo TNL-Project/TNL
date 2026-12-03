@@ -209,7 +209,8 @@ public:
    }
 
    template< typename MeshType >
-   std::enable_if_t< isDistributedGrid< MeshType >::value >
+      requires isDistributedGrid< MeshType >::value
+   void
    loadMesh( MeshType& mesh )
    {
       // check that detectMesh has been called
@@ -297,7 +298,8 @@ public:
    }
 
    template< typename MeshType >
-   std::enable_if_t< ! isDistributedGrid< MeshType >::value >
+      requires( ! isDistributedGrid< MeshType >::value )
+   void
    loadMesh( MeshType& mesh )
    {
       throw MeshReaderError( "MeshReader", "the PVTI reader cannot be used to load a distributed unstructured mesh." );

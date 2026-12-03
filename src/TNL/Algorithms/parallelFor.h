@@ -37,7 +37,8 @@ namespace TNL::Algorithms {
  * \include parallelForScalarExample.out
  */
 template< typename Device, typename Begin, typename End, typename Function, typename... FunctionArgs >
-std::enable_if_t< std::is_integral_v< Begin > && std::is_integral_v< End > >
+   requires( std::is_integral_v< Begin > && std::is_integral_v< End > )
+void
 parallelFor(
    const Begin& begin,
    const End& end,
@@ -54,7 +55,8 @@ parallelFor(
  * \brief Parallel for-loop function for 1D range specified with integral values with default launch configuration.
  */
 template< typename Device, typename Begin, typename End, typename Function, typename... FunctionArgs >
-std::enable_if_t< std::is_integral_v< Begin > && std::is_integral_v< End > >
+   requires( std::is_integral_v< Begin > && std::is_integral_v< End > )
+void
 parallelFor( const Begin& begin, const End& end, Function f, FunctionArgs... args )
 {
    typename Device::LaunchConfiguration launch_config;
@@ -82,7 +84,8 @@ parallelFor( const Begin& begin, const End& end, Function f, FunctionArgs... arg
  * \include parallelForMultiIndexExample.out
  */
 template< typename Device, typename Begin, typename End, typename Function, typename... FunctionArgs >
-std::enable_if_t< IsStaticArrayType< Begin >::value && IsStaticArrayType< End >::value >
+   requires( IsStaticArrayType< Begin >::value && IsStaticArrayType< End >::value )
+void
 parallelFor(
    const Begin& begin,
    const End& end,
@@ -114,7 +117,8 @@ parallelFor(
  * \brief Parallel for-loop function for range specified with multi-index values with default launch configuration.
  */
 template< typename Device, typename Begin, typename End, typename Function, typename... FunctionArgs >
-std::enable_if_t< IsStaticArrayType< Begin >::value && IsStaticArrayType< End >::value >
+   requires( IsStaticArrayType< Begin >::value && IsStaticArrayType< End >::value )
+void
 parallelFor( const Begin& begin, const End& end, Function f, FunctionArgs... args )
 {
    typename Device::LaunchConfiguration launch_config;

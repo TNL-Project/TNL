@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include <type_traits>
-
 #include <TNL/Containers/Subrange.h>
 #include <TNL/Containers/DistributedVector.h>
 #include <TNL/Containers/DistributedVectorView.h>
@@ -105,7 +103,8 @@ public:
 
    // multiplication with a global vector
    template< typename InVector, typename OutVector >
-   std::enable_if_t< ! HasGetCommunicatorMethod< InVector >::value >
+      requires( ! HasGetCommunicatorMethod< InVector >::value )
+   void
    vectorProduct( const InVector& inVector, OutVector& outVector ) const;
 
    // Optimization for distributed matrix-vector multiplication
@@ -115,7 +114,8 @@ public:
    // multiplication with a distributed vector
    // (not const because it modifies internal buffers)
    template< typename InVector, typename OutVector >
-   std::enable_if_t< HasGetCommunicatorMethod< InVector >::value >
+      requires( HasGetCommunicatorMethod< InVector >::value )
+   void
    vectorProduct( const InVector& inVector, OutVector& outVector ) const;
 
    // TODO

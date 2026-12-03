@@ -652,12 +652,8 @@ forAllEdgesIf(
  * \par Output
  * \include GraphExample_forVertices.out
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    Graph& graph,
@@ -692,12 +688,8 @@ forVertices(
  * \par Output
  * \include GraphExample_forVertices.out
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    const Graph& graph,
@@ -786,14 +778,8 @@ forAllVertices(
  * \par Output
  * \include GraphExample_forVerticesWithIndexes.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    Graph& graph,
@@ -833,14 +819,8 @@ forVertices(
  * \par Output
  * \include GraphExample_forVerticesWithIndexes.out
  */
-template<
-   typename Graph,
-   typename Array,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Function,
-   typename T =
-      std::enable_if_t< IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename Array, typename IndexBegin, typename IndexEnd, typename Function >
+   requires( IsArrayType< Array >::value && std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVertices(
    const Graph& graph,
@@ -872,7 +852,8 @@ forVertices(
  * \par Output
  * \include GraphExample_forVerticesWithIndexes.out
  */
-template< typename Graph, typename Array, typename Function, typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forVertices(
    Graph& graph,
@@ -902,7 +883,8 @@ forVertices(
  * \par Output
  * \include GraphExample_forVerticesWithIndexes.out
  */
-template< typename Graph, typename Array, typename Function, typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Graph, typename Array, typename Function >
+   requires( IsArrayType< Array >::value )
 void
 forVertices(
    const Graph& graph,
@@ -941,13 +923,8 @@ forVertices(
  * \par Output
  * \include GraphExample_forVerticesIf.out
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename VertexCondition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename VertexCondition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVerticesIf(
    Graph& graph,
@@ -989,13 +966,8 @@ forVerticesIf(
  * \par Output
  * \include GraphExample_forVerticesIf.out
  */
-template<
-   typename Graph,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename VertexCondition,
-   typename Function,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Graph, typename IndexBegin, typename IndexEnd, typename VertexCondition, typename Function >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 void
 forVerticesIf(
    const Graph& graph,

@@ -308,7 +308,8 @@ DistributedArrayView< Value, Device, Index >::operator=( const DistributedArrayV
 }
 
 template< typename Value, typename Device, typename Index >
-template< typename Array, typename..., typename >
+template< typename Array >
+   requires( HasSubscriptOperator< Array >::value )
 DistributedArrayView< Value, Device, Index >&
 DistributedArrayView< Value, Device, Index >::operator=( const Array& array )
 {

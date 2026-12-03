@@ -180,7 +180,8 @@ public:
     * \param realAllocator is used for allocation of matrix elements values.
     * \param indexAllocator is used for allocation of matrix elements column indexes.
     */
-   template< typename Index_t, std::enable_if_t< std::is_integral_v< Index_t >, int > = 0 >
+   template< typename Index_t >
+      requires( std::is_integral_v< Index_t > )
    SparseMatrix(
       Index_t rows,
       Index_t columns,
@@ -230,7 +231,8 @@ public:
     * \par Output
     * \include SparseMatrixExample_Constructor_rowCapacities_vector.out
     */
-   template< typename RowCapacitiesVector, std::enable_if_t< TNL::IsArrayType< RowCapacitiesVector >::value, int > = 0 >
+   template< typename RowCapacitiesVector >
+      requires( TNL::IsArrayType< RowCapacitiesVector >::value )
    explicit SparseMatrix(
       const RowCapacitiesVector& rowCapacities,
       Index columns,

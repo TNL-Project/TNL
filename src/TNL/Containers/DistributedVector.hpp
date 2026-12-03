@@ -75,7 +75,8 @@ operator ConstViewType() const
  */
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Vector, typename..., typename >
+template< typename Vector >
+   requires( HasSubscriptOperator< Vector >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator=( const Vector& vector )
 {
@@ -85,7 +86,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator=( const Vector& ve
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Vector, typename..., typename >
+template< typename Vector >
+   requires( HasSubscriptOperator< Vector >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator+=( const Vector& vector )
 {
@@ -94,7 +96,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator+=( const Vector& v
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Vector, typename..., typename >
+template< typename Vector >
+   requires( HasSubscriptOperator< Vector >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator-=( const Vector& vector )
 {
@@ -103,7 +106,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator-=( const Vector& v
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Vector, typename..., typename >
+template< typename Vector >
+   requires( HasSubscriptOperator< Vector >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator*=( const Vector& vector )
 {
@@ -112,7 +116,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator*=( const Vector& v
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Vector, typename..., typename >
+template< typename Vector >
+   requires( HasSubscriptOperator< Vector >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator/=( const Vector& vector )
 {
@@ -121,7 +126,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator/=( const Vector& v
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Vector, typename..., typename >
+template< typename Vector >
+   requires( HasSubscriptOperator< Vector >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator%=( const Vector& vector )
 {
@@ -130,7 +136,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator%=( const Vector& v
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Scalar, typename..., typename >
+template< typename Scalar >
+   requires( ! HasSubscriptOperator< Scalar >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator=( Scalar c )
 {
@@ -139,7 +146,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator=( Scalar c )
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Scalar, typename..., typename >
+template< typename Scalar >
+   requires( ! HasSubscriptOperator< Scalar >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator+=( Scalar c )
 {
@@ -148,7 +156,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator+=( Scalar c )
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Scalar, typename..., typename >
+template< typename Scalar >
+   requires( ! HasSubscriptOperator< Scalar >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator-=( Scalar c )
 {
@@ -157,7 +166,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator-=( Scalar c )
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Scalar, typename..., typename >
+template< typename Scalar >
+   requires( ! HasSubscriptOperator< Scalar >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator*=( Scalar c )
 {
@@ -166,7 +176,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator*=( Scalar c )
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Scalar, typename..., typename >
+template< typename Scalar >
+   requires( ! HasSubscriptOperator< Scalar >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator/=( Scalar c )
 {
@@ -175,7 +186,8 @@ DistributedVector< Real, Device, Index, Allocator >::operator/=( Scalar c )
 }
 
 template< typename Real, typename Device, typename Index, typename Allocator >
-template< typename Scalar, typename..., typename >
+template< typename Scalar >
+   requires( ! HasSubscriptOperator< Scalar >::value )
 DistributedVector< Real, Device, Index, Allocator >&
 DistributedVector< Real, Device, Index, Allocator >::operator%=( Scalar c )
 {

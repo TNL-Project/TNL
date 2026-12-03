@@ -238,7 +238,8 @@ public:
    DistributedArray&
    operator=( DistributedArray&& ) noexcept( false ) = default;
 
-   template< typename Array, typename..., typename = std::enable_if_t< HasSubscriptOperator< Array >::value > >
+   template< typename Array >
+      requires( HasSubscriptOperator< Array >::value )
    DistributedArray&
    operator=( const Array& array );
 

@@ -32,7 +32,8 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::SlicedE
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
-template< typename SizesContainer, std::enable_if_t< IsArrayType< SizesContainer >::value, bool > >
+template< typename SizesContainer >
+   requires( IsArrayType< SizesContainer >::value )
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::SlicedEllpack( const SizesContainer& segmentsSizes )
 {
    this->setSegmentsSizes( segmentsSizes );

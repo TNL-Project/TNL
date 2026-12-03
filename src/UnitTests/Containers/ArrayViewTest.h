@@ -475,7 +475,8 @@ TYPED_TEST( ArrayViewTest, assignmentOperator )
 }
 
 // test works only for arithmetic types
-template< typename ArrayType, typename = std::enable_if_t< std::is_arithmetic_v< typename ArrayType::ValueType > > >
+template< typename ArrayType >
+   requires( std::is_arithmetic_v< typename ArrayType::ValueType > )
 void
 testArrayAssignmentWithDifferentType()
 {
@@ -517,10 +518,8 @@ testArrayAssignmentWithDifferentType()
    EXPECT_EQ( v_host.getData(), b_host.getData() );
 }
 
-template<
-   typename ArrayType,
-   typename = std::enable_if_t< ! std::is_arithmetic_v< typename ArrayType::ValueType > >,
-   typename = void >
+template< typename ArrayType >
+   requires( ! std::is_arithmetic_v< typename ArrayType::ValueType > )
 void
 testArrayAssignmentWithDifferentType()
 {}

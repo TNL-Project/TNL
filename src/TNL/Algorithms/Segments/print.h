@@ -19,7 +19,8 @@ namespace TNL::Algorithms::Segments {
  * \param segments are the source segments.
  * \return reference to the output stream.
  */
-template< typename Segments, typename T = std::enable_if_t< isSegments_v< Segments > > >
+template< typename Segments >
+   requires( isSegments_v< Segments > )
 std::ostream&
 operator<<( std::ostream& str, const Segments& segments );
 
@@ -42,7 +43,8 @@ struct SegmentsPrinter;
  * \par Output
  * \include printSegmentsExample-1.out
  */
-template< typename Segments, typename Fetch, std::enable_if_t< isSegments_v< Segments >, bool > = true >
+template< typename Segments, typename Fetch >
+   requires( isSegments_v< Segments > )
 SegmentsPrinter< typename Segments::ConstViewType, Fetch >
 print( const Segments& segments, Fetch fetch );
 

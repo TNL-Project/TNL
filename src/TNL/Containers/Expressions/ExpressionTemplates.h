@@ -523,13 +523,10 @@ operator!=( const ET1& a, const ET2& b )
 
 ////
 // Lexicographical comparison operators
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
-      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+template< typename ET1, typename ET2 >
+   requires(
+      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value
+      && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator<( const ET1& a, const ET2& b )
 {
@@ -541,13 +538,10 @@ operator<( const ET1& a, const ET2& b )
    return false;
 }
 
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
-      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+template< typename ET1, typename ET2 >
+   requires(
+      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value
+      && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator<=( const ET1& a, const ET2& b )
 {
@@ -559,13 +553,10 @@ operator<=( const ET1& a, const ET2& b )
    return true;
 }
 
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
-      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+template< typename ET1, typename ET2 >
+   requires(
+      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value
+      && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator>( const ET1& a, const ET2& b )
 {
@@ -577,13 +568,10 @@ operator>( const ET1& a, const ET2& b )
    return false;
 }
 
-template<
-   typename ET1,
-   typename ET2,
-   typename...,
-   std::enable_if_t<
-      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value,
-      bool > = true >
+template< typename ET1, typename ET2 >
+   requires(
+      HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value
+      && HasEnabledExpressionTemplates< std::decay_t< ET2 > >::value )
 constexpr bool
 operator>=( const ET1& a, const ET2& b )
 {
@@ -751,7 +739,8 @@ using Containers::tanh;
 ////
 // Evaluation with reduction
 template< typename Vector, typename ET1, typename Reduction, typename Result >
-std::enable_if_t< Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value, Result >
+   requires( Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value )
+Result
 evaluateAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
    using RealType = Vector::RealType;
@@ -769,7 +758,8 @@ evaluateAndReduce( Vector& lhs, const ET1& expression, const Reduction& reductio
 ////
 // Addition and reduction
 template< typename Vector, typename ET1, typename Reduction, typename Result >
-std::enable_if_t< Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value, Result >
+   requires( Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value )
+Result
 addAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
    using RealType = Vector::RealType;
@@ -789,7 +779,8 @@ addAndReduce( Vector& lhs, const ET1& expression, const Reduction& reduction, co
 ////
 // Addition and reduction
 template< typename Vector, typename ET1, typename Reduction, typename Result >
-std::enable_if_t< Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value, Result >
+   requires( Containers::Expressions::HasEnabledExpressionTemplates< std::decay_t< ET1 > >::value )
+Result
 addAndReduceAbs( Vector& lhs, const ET1& expression, const Reduction& reduction, const Result& zero )
 {
    using RealType = Vector::RealType;

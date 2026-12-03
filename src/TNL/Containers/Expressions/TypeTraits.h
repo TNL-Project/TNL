@@ -78,17 +78,18 @@ template< typename R >
 using RemoveET = RemoveExpressionTemplate< R >::type;
 
 template< typename T1, typename T2 >
-constexpr std::enable_if_t<
-   ! ( IsStaticArrayType< T1 >::value && IsStaticArrayType< T2 >::value )
-      && ! ( IsArrayType< T1 >::value && IsArrayType< T2 >::value ),
-   bool >
+   requires(
+      ! ( IsStaticArrayType< T1 >::value && IsStaticArrayType< T2 >::value )
+      && ! ( IsArrayType< T1 >::value && IsArrayType< T2 >::value ) )
+constexpr bool
 compatibleForVectorAssignment()
 {
    return IsScalarType< T1 >::value && IsScalarType< T2 >::value;
 }
 
 template< typename T1, typename T2 >
-constexpr std::enable_if_t< IsStaticArrayType< T1 >::value && IsStaticArrayType< T2 >::value, bool >
+   requires( IsStaticArrayType< T1 >::value && IsStaticArrayType< T2 >::value )
+constexpr bool
 compatibleForVectorAssignment()
 {
    return T1::getSize() == T2::getSize()
@@ -96,7 +97,8 @@ compatibleForVectorAssignment()
 }
 
 template< typename T1, typename T2 >
-constexpr std::enable_if_t< IsArrayType< T1 >::value && IsArrayType< T2 >::value, bool >
+   requires( IsArrayType< T1 >::value && IsArrayType< T2 >::value )
+constexpr bool
 compatibleForVectorAssignment()
 {
    return compatibleForVectorAssignment< typename RemoveET< T1 >::ValueType, typename RemoveET< T2 >::ValueType >();

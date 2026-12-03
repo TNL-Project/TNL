@@ -346,7 +346,8 @@ struct TurbulenceGenerator
 private:
    // specialization for host devices
    template< typename RNG, typename Array >
-   static std::enable_if_t< ! std::is_same_v< typename Array::DeviceType, TNL::Devices::Cuda > >
+      requires( ! std::is_same_v< typename Array::DeviceType, TNL::Devices::Cuda > )
+   static void
    generateAngles( RNG&& rng, Array& phi, Array& psi, Array& alpha, Array& theta )
    {
       using Value = Array::ValueType;
@@ -369,7 +370,8 @@ private:
 
    // specialization for CUDA
    template< typename RNG, typename Array >
-   static std::enable_if_t< std::is_same_v< typename Array::DeviceType, TNL::Devices::Cuda > >
+      requires( std::is_same_v< typename Array::DeviceType, TNL::Devices::Cuda > )
+   static void
    generateAngles( RNG&& rng, Array& phi, Array& psi, Array& alpha, Array& theta )
    {
       // create auxiliary host arrays

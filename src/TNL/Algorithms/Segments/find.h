@@ -197,13 +197,8 @@ findInAllSegments(
  * Note: A function like `find` searching for a specific value does not make sense for segments due
  * to the necessity of accessing the data via a lambda function anyway.
  */
-template<
-   typename Segments,
-   typename IndexBegin,
-   typename IndexEnd,
-   typename Condition,
-   typename ResultStorer,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+template< typename Segments, typename IndexBegin, typename IndexEnd, typename Condition, typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 findInSegments(
    const Segments& segments,
@@ -237,12 +232,8 @@ findInSegments(
  * Note: A function like `find` searching for a specific value does not make sense for segments due
  * to the necessity of accessing the data via a lambda function anyway.
  */
-template<
-   typename Segments,
-   typename Array,
-   typename Condition,
-   typename ResultStorer,
-   typename T = std::enable_if_t< IsArrayType< Array >::value > >
+template< typename Segments, typename Array, typename Condition, typename ResultStorer >
+   requires( IsArrayType< Array >::value )
 static void
 findInSegments(
    const Segments& segments,
@@ -322,8 +313,8 @@ template<
    typename IndexEnd,
    typename SegmentCondition,
    typename Condition,
-   typename ResultStorer,
-   typename T = std::enable_if_t< std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > > >
+   typename ResultStorer >
+   requires( std::is_integral_v< IndexBegin > && std::is_integral_v< IndexEnd > )
 static void
 findInSegmentsIf(
    const Segments& segments,

@@ -86,7 +86,8 @@ public:
     * file may remain open so that the user can load additional data.
     */
    template< typename MeshType >
-   std::enable_if_t< isGrid< MeshType >::value >
+      requires isGrid< MeshType >::value
+   void
    loadMesh( MeshType& mesh )
    {
       // check that detectMesh has been called
@@ -146,7 +147,8 @@ public:
     * file may remain open so that the user can load additional data.
     */
    template< typename MeshType >
-   std::enable_if_t< ! isGrid< MeshType >::value && ! std::is_same_v< typename MeshType::DeviceType, Devices::GPU > >
+      requires( ! isGrid< MeshType >::value && ! std::is_same_v< typename MeshType::DeviceType, Devices::GPU > )
+   void
    loadMesh( MeshType& mesh )
    {
       // check that detectMesh has been called
@@ -280,7 +282,8 @@ public:
     * file may remain open so that the user can load additional data.
     */
    template< typename MeshType >
-   std::enable_if_t< ! isGrid< MeshType >::value && std::is_same_v< typename MeshType::DeviceType, Devices::GPU > >
+      requires( ! isGrid< MeshType >::value && std::is_same_v< typename MeshType::DeviceType, Devices::GPU > )
+   void
    loadMesh( MeshType& mesh )
    {
       // Mesh< Config, Devices::GPU > does not have the init() method

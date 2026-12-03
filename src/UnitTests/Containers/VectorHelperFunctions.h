@@ -115,7 +115,8 @@ setOscillatingSequence( Vector& deviceVector, Value v )
 }
 
 // specialization for V1 = view
-template< typename V1, typename V2, std::enable_if_t< TNL::IsViewType< V1 >::value, bool > = true >
+template< typename V1, typename V2 >
+   requires TNL::IsViewType< V1 >::value
 void
 bindOrAssign( V1& v1, V2& v2 )
 {
@@ -123,7 +124,8 @@ bindOrAssign( V1& v1, V2& v2 )
 }
 
 // specialization for V1 = vector
-template< typename V1, typename V2, std::enable_if_t< ! TNL::IsViewType< V1 >::value, bool > = true >
+template< typename V1, typename V2 >
+   requires( ! TNL::IsViewType< V1 >::value )
 void
 bindOrAssign( V1& v1, V2& v2 )
 {
@@ -132,10 +134,8 @@ bindOrAssign( V1& v1, V2& v2 )
 
 #include "gtest/gtest.h"
 
-template<
-   typename T1,
-   typename T2,
-   std::enable_if_t< ! TNL::HasSubscriptOperator< T1 >::value && ! TNL::HasSubscriptOperator< T2 >::value, bool > = true >
+template< typename T1, typename T2 >
+   requires( ! TNL::HasSubscriptOperator< T1 >::value && ! TNL::HasSubscriptOperator< T2 >::value )
 void
 expect_near( const T1& arg, const T2& expected, double epsilon )
 {
@@ -148,10 +148,8 @@ expect_near( const T1& arg, const T2& expected, double epsilon )
    }
 }
 
-template<
-   typename T1,
-   typename T2,
-   std::enable_if_t< TNL::HasSubscriptOperator< T1 >::value && ! TNL::HasSubscriptOperator< T2 >::value, bool > = true >
+template< typename T1, typename T2 >
+   requires( TNL::HasSubscriptOperator< T1 >::value && ! TNL::HasSubscriptOperator< T2 >::value )
 void
 expect_near( const T1& arg, const T2& expected, double epsilon )
 {
@@ -159,10 +157,8 @@ expect_near( const T1& arg, const T2& expected, double epsilon )
       expect_near( arg[ i ], expected, epsilon );
 }
 
-template<
-   typename T1,
-   typename T2,
-   std::enable_if_t< TNL::HasSubscriptOperator< T1 >::value && TNL::HasSubscriptOperator< T2 >::value, bool > = true >
+template< typename T1, typename T2 >
+   requires( TNL::HasSubscriptOperator< T1 >::value && TNL::HasSubscriptOperator< T2 >::value )
 void
 expect_near( const T1& arg, const T2& expected, double epsilon )
 {
