@@ -193,6 +193,51 @@ struct LaplaceProblem : public AssemblyProblemBase< LaplaceProblem< Real, Index 
          f( localIdx++, row + xSize * ySize, -hz );
    }
 
+   /**
+    * \brief Returns the element with the given local index in the row.
+    *
+    * The element is the same as the one passed by \ref forRowElements with the same local index.
+    *
+    * \return `false` if `localIdx` is not smaller than the length of the row.
+    */
+   [[nodiscard]] __cuda_callable__
+   bool
+   getRowElement( Index row, Index localIdx, Index& column, Real& value ) const
+   {
+      if( isBoundaryRow( row ) ) {
+         column = row;
+         value = 1;
+         return localIdx == 0;
+      }
+      if( localIdx >= getStencilSize() )
+         return false;
+      // offset in the stencil from -dimension to dimension, its absolute value gives the axis
+      const Index offset = localIdx - dimension;
+      const Index axis = offset < 0 ? -offset : offset;
+      if( axis == 0 ) {
+         Real diagonal = 2 * hxSquareInverse;
+         if( dimension > 1 )
+            diagonal += 2 * hySquareInverse;
+         if( dimension > 2 )
+            diagonal += 2 * hzSquareInverse;
+         column = row;
+         value = diagonal;
+         return true;
+      }
+      Index step = 1;
+      value = -hxSquareInverse;
+      if( axis == 2 ) {
+         step = xSize;
+         value = -hySquareInverse;
+      }
+      else if( axis == 3 ) {
+         step = xSize * ySize;
+         value = -hzSquareInverse;
+      }
+      column = offset < 0 ? row - step : row + step;
+      return true;
+   }
+
 protected:
    int dimension = 1;
    Index xSize = 0;

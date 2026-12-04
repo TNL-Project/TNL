@@ -41,7 +41,26 @@ PHASES = {
     "assembly": ["allocation", "filling"],
     "host assembly + transfer": ["host assembly", "transfer"],
 }
-LIBRARIES = ["TNL", "Ginkgo", "Hypre", "PETSc", "cuSPARSE", "hipSPARSE"]
+# TNL fills the matrix by rows (one thread per row), TNL-elements by elements with
+# several launch configurations (mappings of GPU threads to rows); the performer of
+# each launch configuration is "TNL-elements <configuration>"
+ELEMENTS = "TNL-elements"
+ELEMENTS_DEFAULT = f"{ELEMENTS} Default"
+# the launch configuration with the shortest assembly for the given problem and format
+ELEMENTS_BEST = f"{ELEMENTS} best"
+LIBRARIES = [
+    "TNL",
+    ELEMENTS_DEFAULT,
+    ELEMENTS_BEST,
+    "Ginkgo",
+    "Hypre",
+    "PETSc",
+    "cuSPARSE",
+    "hipSPARSE",
+]
+# references of the speed-ups: TNL by rows and the best launch configuration of
+# TNL-elements
+REFERENCES = {"TNL": "TNL speed-up", ELEMENTS_BEST: "TNL-elements speed-up"}
 BASE_FORMATS = [
     "CSR",
     "AdaptiveCSR",
@@ -123,13 +142,47 @@ def sort_key(column: pd.Series) -> pd.Series:
     return column
 
 
+def split_launch_configs(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Separates the launch configurations of TNL-elements.
+
+    Returns the results where TNL-elements is represented only by the default launch
+    configuration and by the best one ("TNL-elements best", i.e. the one with the
+    shortest assembly for the given problem, format, device and precision), and the
+    results of all launch configurations of TNL-elements with the column
+    "launch config". The column "launch config" of the first dataframe tells which
+    configuration is the best one.
+    """
+    is_elements = df["performer"].str.startswith(f"{ELEMENTS} ")
+    configs = df[is_elements].copy()
+    configs["launch config"] = configs["performer"].str.slice(len(ELEMENTS) + 1)
+    others = df[~is_elements].copy()
+    others["launch config"] = ""
+    if configs.empty:
+        return others, configs
+
+    key = [*GROUP_COLUMNS, "format"]
+    assembly = configs[configs["operation"] == "assembly"]
+    best = assembly.loc[assembly.groupby(key)["time"].idxmin(), [*key, "launch config"]]
+    best_rows = configs.merge(best, on=[*key, "launch config"], how="inner")
+    best_rows["performer"] = ELEMENTS_BEST
+    default_rows = configs[configs["performer"] == ELEMENTS_DEFAULT]
+    return pd.concat([others, default_rows, best_rows], ignore_index=True), configs
+
+
 def compute_speedups(df: pd.DataFrame) -> pd.DataFrame:
-    """Adds the column "TNL speed-up" with the speed-up of TNL over the given row."""
-    tnl = df[df["performer"] == "TNL"][[*GROUP_COLUMNS, "format", "operation", "time"]]
-    tnl = tnl.rename(columns={"time": "TNL time"})
-    df = df.merge(tnl, on=[*GROUP_COLUMNS, "format", "operation"], how="left")
-    df["TNL speed-up"] = df["time"] / df["TNL time"]
-    return df.drop(columns=["TNL time"])
+    """
+    Adds the speed-up of TNL by rows ("TNL speed-up") and of the best launch
+    configuration of TNL-elements ("TNL-elements speed-up") over the given row.
+    """
+    for reference, column in REFERENCES.items():
+        ref = df[df["performer"] == reference]
+        ref = ref[[*GROUP_COLUMNS, "format", "operation", "time"]]
+        ref = ref.rename(columns={"time": "reference time"})
+        df = df.merge(ref, on=[*GROUP_COLUMNS, "format", "operation"], how="left")
+        df[column] = df["time"] / df["reference time"]
+        df = df.drop(columns=["reference time"])
+    return df
 
 
 def series_label(row: pd.Series) -> str:
@@ -177,22 +230,26 @@ def html_results_table(df: pd.DataFrame) -> str:
         values="time",
         aggfunc="first",
     )
-    assembly = df[df["operation"] == "assembly"].set_index(index)["TNL speed-up"]
+    assembly = df[df["operation"] == "assembly"].set_index(index)
     times = times.reset_index().sort_values(
         ["problem", "size", "performer", "format"], key=sort_key
     )
 
     lines = ["<table>", "<thead><tr>"]
     headers = ["problem", "size", "rows", "nonzeros", "max row", "library", "format"]
+    headers += ["launch config"]
     headers += [f"{op} [ms]" for op in operations]
     headers += ["allocation [%]", "filling [%]", "refill / assembly [%]"]
-    headers += ["TNL speed-up (assembly)"]
+    headers += [f"{column} (assembly)" for column in REFERENCES.values()]
     lines.append("".join(f"<th>{html.escape(h)}</th>" for h in headers))
     lines.append("</tr></thead>")
     lines.append("<tbody>")
     for _, row in times.iterrows():
-        speedup = assembly.get(tuple(row[column] for column in index), float("nan"))
-        css = ' class="tnl"' if row["performer"] == "TNL" else ""
+        key = tuple(row[column] for column in index)
+        launch_config = (
+            assembly.at[key, "launch config"] if key in assembly.index else ""
+        )
+        css = ' class="tnl"' if row["performer"].startswith("TNL") else ""
         cells = [
             f'<td class="text">{html.escape(str(row["problem"]))}</td>',
             f'<td class="text">{html.escape(str(row["size"]))}</td>',
@@ -201,6 +258,7 @@ def html_results_table(df: pd.DataFrame) -> str:
             f"<td>{row['max row length']}</td>",
             f'<td class="text">{html.escape(row["performer"])}</td>',
             f'<td class="text">{html.escape(row["format"])}</td>',
+            f'<td class="text">{html.escape(str(launch_config))}</td>',
         ]
         cells += [f"<td>{format_number(row.get(op))}</td>" for op in operations]
         # shares of the phases in the assembly and the cost of the second assembly
@@ -214,23 +272,74 @@ def html_results_table(df: pd.DataFrame) -> str:
                 (row.get("refill", nan), row.get("assembly", nan)),
             ]
         ]
-        if row["performer"] == "TNL" or pd.isna(speedup):
-            cells.append("<td></td>")
-        else:
-            speed_class = "faster" if speedup >= 1 else "slower"
-            cells.append(f'<td class="{speed_class}">{format_number(speedup)}</td>')
+        for reference, column in REFERENCES.items():
+            speedup = (
+                assembly.at[key, column] if key in assembly.index else float("nan")
+            )
+            if row["performer"] == reference or pd.isna(speedup):
+                cells.append("<td></td>")
+            else:
+                speed_class = "faster" if speedup >= 1 else "slower"
+                cells.append(f'<td class="{speed_class}">{format_number(speedup)}</td>')
         lines.append(f"<tr{css}>{''.join(cells)}</tr>")
     lines += ["</tbody>", "</table>"]
     return "\n".join(lines)
 
 
-def write_html(df: pd.DataFrame, output_dir: Path) -> Path:
+def html_launch_configs_table(configs: pd.DataFrame) -> str:
+    """Table of times (ms) of TNL-elements with all launch configurations."""
+    operations = [
+        op
+        for op in ["allocation", "filling", "assembly", "refill"]
+        if op in set(configs["operation"])
+    ]
+    times = configs.pivot_table(
+        index=["problem", "size", "format", "launch config"],
+        columns="operation",
+        values="time",
+        aggfunc="first",
+    ).reset_index()
+    times = times.sort_values(
+        ["problem", "size", "format"], key=sort_key, kind="stable"
+    )
+
+    lines = ["<table>", "<thead><tr>"]
+    headers = ["problem", "size", "format", "launch config"]
+    headers += [f"{op} [ms]" for op in operations]
+    headers += ["filling / best filling"]
+    lines.append("".join(f"<th>{html.escape(h)}</th>" for h in headers))
+    lines.append("</tr></thead>")
+    lines.append("<tbody>")
+    for _, group in times.groupby(["problem", "size", "format"], sort=False):
+        best_filling = group["filling"].min() if "filling" in group else float("nan")
+        best_assembly = group["assembly"].min() if "assembly" in group else float("nan")
+        for _, row in group.iterrows():
+            css = ' class="tnl"' if row.get("assembly") == best_assembly else ""
+            cells = [
+                f'<td class="text">{html.escape(str(row["problem"]))}</td>',
+                f'<td class="text">{html.escape(str(row["size"]))}</td>',
+                f'<td class="text">{html.escape(row["format"])}</td>',
+                f'<td class="text">{html.escape(row["launch config"])}</td>',
+            ]
+            cells += [f"<td>{format_number(row.get(op))}</td>" for op in operations]
+            cells.append(f"<td>{format_number(row.get('filling') / best_filling)}</td>")
+            lines.append(f"<tr{css}>{''.join(cells)}</tr>")
+    lines += ["</tbody>", "</table>"]
+    return "\n".join(lines)
+
+
+def write_html(df: pd.DataFrame, configs: pd.DataFrame, output_dir: Path) -> Path:
     body = [
         "<h1>Matrix assembly benchmark</h1>",
         (
-            "<p>Times are in milliseconds. The TNL speed-up is the ratio of the "
+            "<p>Times are in milliseconds. TNL fills the matrix by rows (one thread "
+            "per row), TNL-elements by elements with the given launch configuration "
+            "(mapping of GPU threads to rows); TNL-elements best is the launch "
+            "configuration with the shortest assembly for the given problem and "
+            "format. The TNL speed-up is the ratio of the "
             "assembly time of the library and the assembly time of TNL with the same "
-            "matrix format, device, precision and problem. Values greater than 1 mean "
+            "matrix format, device, precision and problem, the TNL-elements speed-up "
+            "is the same ratio for TNL-elements best. Values greater than 1 mean "
             "that TNL is faster. The shares of the allocation and the filling are "
             "relative to the sum of both phases of the assembly. The refill is the "
             "recomputation of the values of an assembled matrix.</p>"
@@ -239,6 +348,14 @@ def write_html(df: pd.DataFrame, output_dir: Path) -> Path:
     for (precision, device), group in df.groupby(["precision", "device"], sort=True):
         body.append(f"<h2>{html.escape(device)}, {html.escape(precision)}</h2>")
         body.append(html_results_table(group))
+    for (precision, device), group in configs.groupby(
+        ["precision", "device"], sort=True
+    ):
+        body.append(
+            f"<h2>Launch configurations of TNL-elements, {html.escape(device)}, "
+            f"{html.escape(precision)}</h2>"
+        )
+        body.append(html_launch_configs_table(group))
     page = (
         "<!DOCTYPE html>\n<html>\n<head>\n<meta charset='utf-8'>\n"
         "<title>Matrix assembly benchmark</title>\n"
@@ -321,23 +438,71 @@ def x_labels(df: pd.DataFrame) -> list[str]:
 
 
 def speedup_figures(df: pd.DataFrame, operation: str) -> dict[str, str]:
-    """Speed-up of TNL over the other libraries for each device and precision."""
+    """
+    Speed-up of TNL by rows and of TNL-elements best over the other performers for
+    each device and precision.
+    """
     figures = {}
-    data = df[(df["operation"] == operation) & (df["performer"] != "TNL")]
-    data = data[data["TNL speed-up"].notna()]
-    for (precision, device), group in data.groupby(["precision", "device"], sort=True):
-        xlabels = x_labels(group)
+    for reference, column in REFERENCES.items():
+        # the speed-up of TNL-elements best is shown also over TNL by rows
+        excluded = (
+            ["TNL", ELEMENTS_DEFAULT, ELEMENTS_BEST]
+            if reference == "TNL"
+            else [ELEMENTS_DEFAULT, ELEMENTS_BEST]
+        )
+        data = df[(df["operation"] == operation) & ~df["performer"].isin(excluded)]
+        data = data[data[column].notna()]
+        prefix = "speedup" if reference == "TNL" else "speedup-elements"
+        for (precision, device), group in data.groupby(
+            ["precision", "device"], sort=True
+        ):
+            series: dict[str, dict[str, float]] = {}
+            for _, row in group.sort_values(
+                ["performer", "format"], key=sort_key
+            ).iterrows():
+                x = problem_label(row["problem"], str(row["size"]))
+                series.setdefault(series_label(row), {})[x] = row[column]
+            name = f"{prefix}-{operation}-{device}-{precision}".replace(" ", "-")
+            figures[name] = tikz_bar_chart(
+                title=f"{reference} speed-up, {operation}, {device}, {precision}",
+                ylabel=f"speed-up of {reference} (same format)",
+                xlabels=x_labels(group),
+                series=series,
+                log_scale=True,
+            )
+    return figures
+
+
+def launch_config_figures(configs: pd.DataFrame) -> dict[str, str]:
+    """
+    Filling time of TNL-elements with each launch configuration relative to the best
+    one, for each device, precision and problem (one series per format).
+    """
+    figures = {}
+    filling = configs[configs["operation"] == "filling"]
+    for (precision, device, problem, size), group in filling.groupby(
+        GROUP_COLUMNS, sort=True
+    ):
+        # the launch configurations in the order of the benchmark (as in the log)
+        xlabels = list(dict.fromkeys(group["launch config"]))
+        coords = {config: config.replace(" ", "-") for config in xlabels}
         series: dict[str, dict[str, float]] = {}
-        for _, row in group.sort_values(
-            ["performer", "format"], key=sort_key
-        ).iterrows():
-            x = problem_label(row["problem"], str(row["size"]))
-            series.setdefault(series_label(row), {})[x] = row["TNL speed-up"]
-        name = f"speedup-{operation}-{device}-{precision}".replace(" ", "-")
+        for fmt, fmt_group in group.sort_values(["format"], key=sort_key).groupby(
+            "format", sort=False
+        ):
+            best = fmt_group["time"].min()
+            for _, row in fmt_group.iterrows():
+                series.setdefault(fmt, {})[coords[row["launch config"]]] = (
+                    row["time"] / best
+                )
+        if len(xlabels) < 2:
+            continue
+        label = problem_label(problem, str(size))
+        name = f"launch-configs-{device}-{precision}-{file_label(label)}"
         figures[name] = tikz_bar_chart(
-            title=f"TNL speed-up, {operation}, {device}, {precision}",
-            ylabel="speed-up of TNL (same format)",
-            xlabels=xlabels,
+            title=f"TNL-elements filling, {label}, {device}, {precision}",
+            ylabel="filling time relative to the best launch configuration",
+            xlabels=list(coords.values()),
             series=series,
             log_scale=True,
         )
@@ -569,14 +734,16 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    df = compute_speedups(load_results(args.log_files))
+    df, configs = split_launch_configs(load_results(args.log_files))
+    df = compute_speedups(df)
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    write_html(df, args.output_dir)
+    write_html(df, configs, args.output_dir)
 
     figures = {}
     for operation in args.operations:
         figures.update(speedup_figures(df, operation))
+    figures.update(launch_config_figures(configs))
     figures.update(format_figures(df))
     figures.update(phase_figures(df))
     figures.update(gpu_figures(df))

@@ -34,7 +34,9 @@
 
 namespace TNL::Benchmarks::MatrixAssembly {
 
-inline const std::vector< std::string > validLibraries = { "TNL", "Ginkgo", "Hypre", "PETSc", "cuSPARSE", "hipSPARSE" };
+inline const std::vector< std::string > validLibraries = {
+   "TNL", "TNL-elements", "Ginkgo", "Hypre", "PETSc", "cuSPARSE", "hipSPARSE",
+};
 inline const std::vector< std::string > validFormats = {
    "CSR",       "AdaptiveCSR",       "Ellpack",       "SlicedEllpack",       "ChunkedEllpack",       "BiEllpack",
    "SortedCSR", "SortedAdaptiveCSR", "SortedEllpack", "SortedSlicedEllpack", "SortedChunkedEllpack", "SortedBiEllpack"
@@ -76,7 +78,7 @@ template< typename Device >
 bool
 isLibraryAvailable( const std::string& library )
 {
-   if( library == "TNL" )
+   if( library == "TNL" || library == "TNL-elements" )
       return true;
 #ifdef HAVE_GINKGO
    if( library == "Ginkgo" )
@@ -108,6 +110,17 @@ reportUnavailableLibraries( Benchmark& benchmark, const std::vector< std::string
             library + " skipped: the benchmark was built without it or it does not support the device " + getType< Device >() );
 }
 
+//! \brief Settings of the TNL benchmarks from the command line.
+struct TNLSettings
+{
+   //! \brief Benchmark the assembly by rows (one thread per row, library `TNL`).
+   bool byRows = true;
+   //! \brief Benchmark the assembly by elements (library `TNL-elements`).
+   bool byElements = true;
+   //! \brief Benchmark the assembly by elements with all launch configurations, not only the default one.
+   bool allLaunchConfigs = true;
+};
+
 //! \brief Benchmarks the TNL sparse matrix with the given segments if the format is selected.
 template<
    typename Real,
@@ -121,17 +134,28 @@ runTNLFormat(
    const Problem& problem,
    const std::set< std::string >& formats,
    const std::string& format,
-   bool verify )
+   bool verify,
+   const TNLSettings& settings )
 {
    if( formats.count( format ) == 0 )
       return;
-   runSafely(
-      benchmark,
-      "TNL",
-      [ & ]()
-      {
-         benchmarkTNL< Real, Device, Index, Segments >( benchmark, problem, format, verify );
-      } );
+   if( settings.byRows )
+      runSafely(
+         benchmark,
+         "TNL",
+         [ & ]()
+         {
+            benchmarkTNL< Real, Device, Index, Segments >( benchmark, problem, format, verify );
+         } );
+   if( settings.byElements )
+      runSafely(
+         benchmark,
+         "TNL-elements",
+         [ & ]()
+         {
+            benchmarkTNLElements< Real, Device, Index, Segments >(
+               benchmark, problem, format, verify, settings.allLaunchConfigs );
+         } );
 }
 
 template< typename Real, typename Device, typename Index, typename Problem >
@@ -141,22 +165,28 @@ runOnDevice(
    const Problem& problem,
    const std::set< std::string >& libraries,
    const std::set< std::string >& formats,
-   bool verify )
+   bool verify,
+   TNLSettings settings )
 {
-   if( libraries.count( "TNL" ) > 0 ) {
+   settings.byRows = libraries.count( "TNL" ) > 0;
+   settings.byElements = libraries.count( "TNL-elements" ) > 0;
+   if( settings.byRows || settings.byElements ) {
       using namespace Algorithms::Segments;
-      runTNLFormat< Real, Device, Index, CSR >( benchmark, problem, formats, "CSR", verify );
-      runTNLFormat< Real, Device, Index, AdaptiveCSR >( benchmark, problem, formats, "AdaptiveCSR", verify );
-      runTNLFormat< Real, Device, Index, Ellpack >( benchmark, problem, formats, "Ellpack", verify );
-      runTNLFormat< Real, Device, Index, SlicedEllpack >( benchmark, problem, formats, "SlicedEllpack", verify );
-      runTNLFormat< Real, Device, Index, ChunkedEllpack >( benchmark, problem, formats, "ChunkedEllpack", verify );
-      runTNLFormat< Real, Device, Index, BiEllpack >( benchmark, problem, formats, "BiEllpack", verify );
-      runTNLFormat< Real, Device, Index, SortedCSR >( benchmark, problem, formats, "SortedCSR", verify );
-      runTNLFormat< Real, Device, Index, SortedAdaptiveCSR >( benchmark, problem, formats, "SortedAdaptiveCSR", verify );
-      runTNLFormat< Real, Device, Index, SortedEllpack >( benchmark, problem, formats, "SortedEllpack", verify );
-      runTNLFormat< Real, Device, Index, SortedSlicedEllpack >( benchmark, problem, formats, "SortedSlicedEllpack", verify );
-      runTNLFormat< Real, Device, Index, SortedChunkedEllpack >( benchmark, problem, formats, "SortedChunkedEllpack", verify );
-      runTNLFormat< Real, Device, Index, SortedBiEllpack >( benchmark, problem, formats, "SortedBiEllpack", verify );
+      runTNLFormat< Real, Device, Index, CSR >( benchmark, problem, formats, "CSR", verify, settings );
+      runTNLFormat< Real, Device, Index, AdaptiveCSR >( benchmark, problem, formats, "AdaptiveCSR", verify, settings );
+      runTNLFormat< Real, Device, Index, Ellpack >( benchmark, problem, formats, "Ellpack", verify, settings );
+      runTNLFormat< Real, Device, Index, SlicedEllpack >( benchmark, problem, formats, "SlicedEllpack", verify, settings );
+      runTNLFormat< Real, Device, Index, ChunkedEllpack >( benchmark, problem, formats, "ChunkedEllpack", verify, settings );
+      runTNLFormat< Real, Device, Index, BiEllpack >( benchmark, problem, formats, "BiEllpack", verify, settings );
+      runTNLFormat< Real, Device, Index, SortedCSR >( benchmark, problem, formats, "SortedCSR", verify, settings );
+      runTNLFormat< Real, Device, Index, SortedAdaptiveCSR >(
+         benchmark, problem, formats, "SortedAdaptiveCSR", verify, settings );
+      runTNLFormat< Real, Device, Index, SortedEllpack >( benchmark, problem, formats, "SortedEllpack", verify, settings );
+      runTNLFormat< Real, Device, Index, SortedSlicedEllpack >(
+         benchmark, problem, formats, "SortedSlicedEllpack", verify, settings );
+      runTNLFormat< Real, Device, Index, SortedChunkedEllpack >(
+         benchmark, problem, formats, "SortedChunkedEllpack", verify, settings );
+      runTNLFormat< Real, Device, Index, SortedBiEllpack >( benchmark, problem, formats, "SortedBiEllpack", verify, settings );
    }
 
 #ifdef HAVE_GINKGO
@@ -234,6 +264,8 @@ runProblem( Benchmark& benchmark, const Config::ParameterContainer& parameters, 
    const auto selectedLibraries = parameters.getList< std::string >( "libraries" );
    const auto libraries = resolveList( selectedLibraries, validLibraries, "libraries" );
    const auto formats = resolveList( parameters.getList< std::string >( "formats" ), validFormats, "formats" );
+   TNLSettings tnlSettings;
+   tnlSettings.allLaunchConfigs = parameters.getParameter< std::string >( "tnl-launch-configs" ) == "all";
 
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(
@@ -261,7 +293,7 @@ runProblem( Benchmark& benchmark, const Config::ParameterContainer& parameters, 
          [ & ]()
          {
             problem.template prepare< Device >();
-            runOnDevice< Real, Device, Index >( benchmark, problem, libraries, formats, verify );
+            runOnDevice< Real, Device, Index >( benchmark, problem, libraries, formats, verify, tnlSettings );
          } );
    };
 

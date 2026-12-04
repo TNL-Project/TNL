@@ -229,6 +229,79 @@ struct HierarchicalFEMProblem : public AssemblyProblemBase< HierarchicalFEMProbl
       }
    }
 
+   /**
+    * \brief Returns the element with the given local index in the row.
+    *
+    * The element is the same as the one passed by \ref forRowElements with the same local index,
+    * but it is computed directly in constant time, so the elements of one row can be
+    * computed by different threads.
+    *
+    * \return `false` if `localIdx` is not smaller than the length of the row.
+    */
+   [[nodiscard]] __cuda_callable__
+   bool
+   getRowElement( Index row, Index localIdx, Index& column, Real& value ) const
+   {
+      if( localIdx >= getRowLength( row ) )
+         return false;
+      const Index index = row + 1;
+      if( index < elements ) {
+         // nodal function of the node `index`
+         const Index node = index;
+         const Index coarseCount = 1 + ( node >= 2 ) + ( node <= elements - 2 );
+         if( localIdx < coarseCount ) {
+            column = node - 2 + localIdx + ( node < 2 );
+            value = column == row ? coarseDiagonal : coarseOffDiagonal;
+            return true;
+         }
+         // the level `level` has `2^level` functions of the element `node - 1` and `2^level`
+         // functions of the element `node`, it starts at `2 ( 2^level - 1 )`
+         const Index j = localIdx - coarseCount;
+         const int level = floorLog2( j / 2 + 1 );
+         const Index count = Index( 1 ) << level;
+         const Index offset = j - 2 * ( count - 1 );
+         column = ( ( elements + node - 1 ) << level ) + offset - 1;
+         if( offset < count )
+            value = getNodalValue( node, node - 1, level, offset );
+         else
+            value = getNodalValue( node, node, level, offset - count );
+         return true;
+      }
+
+      // hierarchical function on the level `level` of the element `element`
+      const int level = getLevel( index );
+      const Index element = ( index >> level ) - elements;
+      const Index k = index - ( ( elements + element ) << level );
+      const Index adjacentNodes = getAdjacentNodesCount( element );
+      if( localIdx < adjacentNodes ) {
+         // nodal functions of the nodes `element` and `element + 1`
+         const Index node = element + localIdx + ( element < 1 );
+         column = node - 1;
+         value = getNodalValue( node, element, level, k );
+         return true;
+      }
+      const Index j = localIdx - adjacentNodes;
+      if( j < level ) {
+         // ancestors from the coarsest one
+         const int s = level - j;
+         column = ( index >> s ) - 1;
+         value = getHierarchicalValue( level - s, k >> s, level, k );
+         return true;
+      }
+      if( j == level ) {
+         column = row;
+         value = getHierarchicalDiagonal( level );
+         return true;
+      }
+      // descendants, the level `level + d` starts at `2^d - 2`
+      const Index descendant = j - level - 1;
+      const int d = floorLog2( descendant + 2 );
+      const Index i = descendant - ( ( Index( 1 ) << d ) - 2 );
+      column = ( index << d ) + i - 1;
+      value = getHierarchicalValue( level, k, level + d, ( k << d ) + i );
+      return true;
+   }
+
 protected:
    //! \brief Returns the base-2 logarithm of `x > 0` rounded down.
    [[nodiscard]] __cuda_callable__

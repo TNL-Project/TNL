@@ -107,6 +107,7 @@ are not spread over the matrix: they are at the beginning (the nodal functions a
 | Library  | Refill | Written by |
 |----------|--------|------------|
 | TNL      | `forAllRows` with `setValue` of the row views (the column indexes are not written) | API of the library |
+| TNL-elements | `forAllElements` writing only the values | API of the library |
 | Ginkgo   | writing into the array of values of the matrix (Ginkgo has no function for that) | TNL kernel |
 | Hypre    | `HYPRE_IJMatrixInitialize`, `HYPRE_IJMatrixSetValues2` and `HYPRE_IJMatrixAssemble` on the same matrix | API of the library |
 | PETSc    | `MatSetValuesCOO`, the result of `MatSetPreallocationCOO` is reused | API of the library |
@@ -138,7 +139,8 @@ Only bulk assembly is benchmarked, not inserting the elements one by one.
 
 | Library  | CSR | Ellpack | SlicedEllpack | Assembly method |
 |----------|-----|---------|---------------|-----------------|
-| TNL      | `CSR` | `Ellpack` | `SlicedEllpack` | `setRowCapacities` and `forAllRows` with row views |
+| TNL      | `CSR` | `Ellpack` | `SlicedEllpack` | `setDimensions` with the row capacities and `forAllRows` with row views |
+| TNL-elements | `CSR` | `Ellpack` | `SlicedEllpack` | `setDimensions` with the row capacities without initialization of the elements and `forAllElements` |
 | Ginkgo   | `Csr` | `Ell` | `Sellp` | COO triplets in `gko::device_matrix_data` and `read` |
 | Hypre    | ParCSR | – | – | IJ interface with one `HYPRE_IJMatrixSetValues2` call for all rows |
 | PETSc    | `MATSEQAIJ`, `MATSEQAIJCUSPARSE` | – | `MATSEQSELL`, `MATSEQSELLCUDA` | `MatSetPreallocationCOO` and `MatSetValuesCOO` |
@@ -151,6 +153,22 @@ and the sorted variants of all of them (`SortedCSR`, `SortedAdaptiveCSR`, `Sorte
 The segments use the default organization of the elements for the device (row-major on the host,
 column-major on GPUs).
 The other libraries are benchmarked only with the formats from the table above.
+
+TNL fills the matrix in two ways:
+
+- `TNL` – by rows: one thread computes all elements of one row and writes them by the row view
+  (`TNL::Matrices::forAllRows`).
+- `TNL-elements` – by elements: `TNL::Matrices::forAllElements` visits every element of the storage and the
+  element is computed independently of the others by `getRowElement` of the problem, so several threads
+  can process one row.
+  The elements behind the end of the row (padding) are set as empty, so the allocation does not need to
+  initialize the elements (`initializeElements = false` in `SparseMatrix::setDimensions`; the elements
+  are still initialized if some of them do not belong to any row, e.g. the padding rows of the last slice
+  of `SlicedEllpack`).
+  The filling and the refill are measured with all launch configurations (mappings of GPU threads to rows,
+  see `TNL::Algorithms::Segments::traversingLaunchConfigurations`), the performer is
+  `TNL-elements <launch configuration>`.
+  On the host, only the default launch configuration exists.
 
 Notes:
 
@@ -244,7 +262,8 @@ Main options:
 - `--graph-seed` – seed of the random generator of the graph (default 0).
 - `--fem-max-level` – finest level *L* of the hierarchical basis on each element (default 12).
 - `--fem-elements` – number *C* of the elements of the coarse mesh (default 128).
-- `--libraries` – any of `TNL`, `Ginkgo`, `Hypre`, `PETSc`, `cuSPARSE`, `hipSPARSE` or `all`.
+- `--libraries` – any of `TNL`, `TNL-elements`, `Ginkgo`, `Hypre`, `PETSc`, `cuSPARSE`, `hipSPARSE` or `all`.
+- `--tnl-launch-configs` – `all` (default) or `default` launch configurations of `TNL-elements`.
 - `--formats` – any of the formats listed above or `all`.
 - `--precision` – `float`, `double` or `all`.
 - `--device` – `host`, `cuda`, `hip` or `all`.
@@ -260,11 +279,19 @@ of the measured times and LaTeX/TikZ (pgfplots) figures with speed-up graphs:
 ```
 
 - `matrix-assembly.html` – tables of all measured times, the shares of the allocation and filling, the ratio
-  of the refill and the assembly and the speed-up of TNL for the assembly, for each device and precision.
+  of the refill and the assembly and the speed-up of TNL and TNL-elements for the assembly, for each device
+  and precision.
+  `TNL-elements` is represented by the default launch configuration (`TNL-elements Default`) and by the one
+  with the shortest assembly for the given problem and format (`TNL-elements best`).
+  The times of all launch configurations are in separate tables.
 - `tnl-formats-<device>-<precision>.tex` – assembly time of the TNL formats relative to TNL `CSR`
   for all problems.
 - `speedup-<operation>-<device>-<precision>.tex` – speed-up of TNL over the other libraries with the
   same matrix format for the allocation, filling, assembly and refill.
+- `speedup-elements-<operation>-<device>-<precision>.tex` – the same for `TNL-elements best`, including
+  the speed-up over TNL.
+- `launch-configs-<device>-<precision>-<problem>.tex` – filling time of `TNL-elements` with each launch
+  configuration relative to the best one, for all formats.
 - `phases-<device>-<precision>-<problem>.tex` – stacked bars with the times of the allocation and filling
   for all libraries and formats.
 - `gpu-speedup-<device>-<precision>.tex` – speed-up of the assembly on the GPU over the assembly on

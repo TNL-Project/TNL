@@ -65,6 +65,44 @@ struct GraphProblemView
       for( ; idx < end; idx++ )
          f( localIdx++, neighbors[ idx ], Real( -1 ) );
    }
+
+   /**
+    * \brief Returns the element with the given local index in the row.
+    *
+    * The element is the same as the one passed by \ref forRowElements with the same local index.
+    * The position of the diagonal element is found by the binary search in the sorted adjacency list.
+    *
+    * \return `false` if `localIdx` is not smaller than the length of the row.
+    */
+   [[nodiscard]] __cuda_callable__
+   bool
+   getRowElement( Index row, Index localIdx, Index& column, Real& value ) const
+   {
+      const Index begin = rowPointers[ row ];
+      const Index end = rowPointers[ row + 1 ];
+      if( localIdx > end - begin )
+         return false;
+      // the first neighbor greater than the row
+      Index low = begin;
+      Index high = end;
+      while( low < high ) {
+         const Index middle = low + ( high - low ) / 2;
+         if( neighbors[ middle ] < row )
+            low = middle + 1;
+         else
+            high = middle;
+      }
+      const Index diagonalIdx = low - begin;
+      if( localIdx == diagonalIdx ) {
+         column = row;
+         value = end - begin + 1;
+      }
+      else {
+         column = neighbors[ begin + localIdx - ( localIdx > diagonalIdx ) ];
+         value = -1;
+      }
+      return true;
+   }
 };
 
 /**

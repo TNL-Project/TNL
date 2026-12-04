@@ -24,7 +24,9 @@ namespace TNL::Benchmarks::MatrixAssembly {
  * - `getRows()`, `getNonzeroElementsCount()` and `getMaxRowLength()`,
  * - `template< typename Device > getView()` – a lightweight object which can be captured by value in lambda
  *   functions running on \e Device and which provides the \ref __cuda_callable__ methods
- *   `getRowLength( row )` and `forRowElements( row, f )`. The latter calls `f( localIdx, column, value )` for
+ *   `getRowLength( row )`, `getRowElement( row, localIdx, column, value )` and `forRowElements( row, f )`.
+ *   `getRowElement` computes one element of the row and returns `false` if `localIdx` is out of the row,
+ *   it is used when several threads assemble one row. `forRowElements` calls `f( localIdx, column, value )` for
  *   all non-zero elements of the row in ascending order of the column indexes.
  *
  * The view is the only part of the problem used in the kernels, i.e. it represents the data

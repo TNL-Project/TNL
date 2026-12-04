@@ -72,7 +72,14 @@ configSetup( TNL::Config::ConfigDescription& config )
       "fem-max-level", "Finest level L of the hierarchical basis on each element of the hierarchical FEM problem.", 12 );
    config.addEntry< int >( "fem-elements", "Number of elements C of the coarse mesh of the hierarchical FEM problem.", 128 );
    config.addList< std::string >(
-      "libraries", "Libraries to benchmark (TNL, Ginkgo, Hypre, PETSc, cuSPARSE, hipSPARSE, all).", { "all" } );
+      "libraries",
+      "Libraries to benchmark (TNL, TNL-elements, Ginkgo, Hypre, PETSc, cuSPARSE, hipSPARSE, all). "
+      "TNL fills the matrix by rows, TNL-elements by elements.",
+      { "all" } );
+   config.addEntry< std::string >(
+      "tnl-launch-configs", "Launch configurations (mappings of GPU threads to rows) of TNL-elements.", "all" );
+   config.addEntryEnum( "default" );
+   config.addEntryEnum( "all" );
    config.addList< std::string >(
       "formats",
       "Matrix formats to benchmark (CSR, AdaptiveCSR, Ellpack, SlicedEllpack, ChunkedEllpack, "

@@ -7,27 +7,34 @@
 #include <string>
 #include <type_traits>
 
+#include <TNL/Algorithms/Segments/LaunchConfiguration.h>
+#include <TNL/Algorithms/Segments/TraversingLaunchConfigurations.h>
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Benchmarks/Benchmark.h>
 #include <TNL/Containers/Vector.h>
 #include <TNL/Devices/GPU.h>
 #include <TNL/Devices/Host.h>
 #include <TNL/Matrices/SparseMatrix.h>
+#include <TNL/Matrices/traverse.h>
 
 #include "Utils.h"
 
 namespace TNL::Benchmarks::MatrixAssembly {
 
-//! \brief Allocates the matrix: sets the dimensions and the row capacities.
+/**
+ * \brief Allocates the matrix: sets the dimensions and the row capacities.
+ *
+ * If \e initializeElements is `false`, the elements of the rows are not initialized (see
+ * \ref Matrices::SparseMatrix::setRowCapacities), so the filling must write all of them.
+ */
 template< typename Matrix, typename Problem >
 void
-allocateTNLMatrix( Matrix& matrix, const Problem& problem )
+allocateTNLMatrix( Matrix& matrix, const Problem& problem, bool initializeElements = true )
 {
    using Device = typename Matrix::DeviceType;
    using Index = typename Matrix::IndexType;
 
    const Index rows = problem.getRows();
-   matrix.setDimensions( rows, rows );
    Containers::Vector< Index, Device, Index > rowCapacities( rows );
    auto capacitiesView = rowCapacities.getView();
    const auto problemView = problem.template getView< Device >();
@@ -38,7 +45,8 @@ allocateTNLMatrix( Matrix& matrix, const Problem& problem )
       {
          capacitiesView[ row ] = problemView.getRowLength( row );
       } );
-   matrix.setRowCapacities( rowCapacities );
+   // setting the dimensions together with the capacities avoids creating empty rows first
+   matrix.setDimensions( rowCapacities, rows, initializeElements );
 }
 
 //! \brief Fills an allocated matrix with the non-zero elements in parallel (one thread per row).
@@ -52,7 +60,8 @@ fillTNLMatrix( Matrix& matrix, const Problem& problem )
    using RowView = typename Matrix::RowView;
 
    const auto problemView = problem.template getView< Device >();
-   matrix.forAllRows(
+   Matrices::forAllRows(
+      matrix,
       [ = ] __cuda_callable__( RowView& row ) mutable
       {
          problemView.forRowElements(
@@ -80,7 +89,8 @@ refillTNLMatrix( Matrix& matrix, const Problem& problem )
    using RowView = typename Matrix::RowView;
 
    const auto problemView = problem.template getView< Device >();
-   matrix.forAllRows(
+   Matrices::forAllRows(
+      matrix,
       [ = ] __cuda_callable__( RowView& row ) mutable
       {
          problemView.forRowElements(
@@ -90,6 +100,76 @@ refillTNLMatrix( Matrix& matrix, const Problem& problem )
                row.setValue( localIdx, value );
             } );
       } );
+}
+
+/**
+ * \brief Fills an allocated matrix by elements, several threads can process one row.
+ *
+ * Every element of the matrix storage is visited by \ref Matrices::forAllElements and
+ * computed independently by `getRowElement` of the problem, the elements behind the end of the row
+ * (the padding elements of some formats) are set as empty. Therefore, the elements of the allocated
+ * matrix need not be initialized. The mapping of the threads to the rows is given by \e launchConfig.
+ */
+template< typename Matrix, typename Problem >
+void
+fillTNLMatrixByElements( Matrix& matrix, const Problem& problem, Algorithms::Segments::LaunchConfiguration launchConfig )
+{
+   using Device = typename Matrix::DeviceType;
+   using Index = typename Matrix::IndexType;
+   using Real = typename Matrix::RealType;
+
+   const auto problemView = problem.template getView< Device >();
+   Matrices::forAllElements(
+      matrix,
+      [ = ] __cuda_callable__( Index row, Index localIdx, Index& column, Real& value )
+      {
+         if( ! problemView.getRowElement( row, localIdx, column, value ) ) {
+            column = Matrices::paddingIndex< Index >;
+            value = 0;
+         }
+      },
+      launchConfig );
+}
+
+//! \brief Recomputes the values of a filled matrix by elements, the column indexes do not change.
+template< typename Matrix, typename Problem >
+void
+refillTNLMatrixByElements( Matrix& matrix, const Problem& problem, Algorithms::Segments::LaunchConfiguration launchConfig )
+{
+   using Device = typename Matrix::DeviceType;
+   using Index = typename Matrix::IndexType;
+   using Real = typename Matrix::RealType;
+
+   const auto problemView = problem.template getView< Device >();
+   Matrices::forAllElements(
+      matrix,
+      [ = ] __cuda_callable__( Index row, Index localIdx, Index, Real& value )
+      {
+         Index column = 0;
+         Real newValue = 0;
+         if( problemView.getRowElement( row, localIdx, column, newValue ) )
+            value = newValue;
+      },
+      launchConfig );
+}
+
+//! \brief Checks that the matrix in the given format fits into the index type, logs an error if not.
+template< typename Index, typename Problem >
+bool
+checkTNLFormatSize( Benchmark& benchmark, const Problem& problem, const std::string& format, const std::string& performer )
+{
+   // all rows of the Ellpack format have the length of the longest row, so the number of the
+   // stored elements must fit into the index type
+   if( isEllpackFormat( format )
+       && (long double) problem.getRows() * problem.getMaxRowLength() > std::numeric_limits< Index >::max() )
+   {
+      benchmark.addErrorMessage(
+         performer + " " + format + " skipped: the padded matrix with " + std::to_string( problem.getRows() )
+         + " rows and the maximal row length " + std::to_string( problem.getMaxRowLength() )
+         + " is too large for the index type" );
+      return false;
+   }
+   return true;
 }
 
 /**
@@ -117,18 +197,8 @@ benchmarkTNL( Benchmark& benchmark, const Problem& problem, const std::string& f
    using Matrix = Matrices::SparseMatrix< Real, Device, Index, Matrices::GeneralMatrix, Segments >;
 
    benchmark.setMetadataElement( { "format", format } );
-
-   // all rows of the Ellpack format have the length of the longest row, so the number of the
-   // stored elements must fit into the index type
-   if( isEllpackFormat( format )
-       && (long double) problem.getRows() * problem.getMaxRowLength() > std::numeric_limits< Index >::max() )
-   {
-      benchmark.addErrorMessage(
-         "TNL " + format + " skipped: the padded matrix with " + std::to_string( problem.getRows() )
-         + " rows and the maximal row length " + std::to_string( problem.getMaxRowLength() )
-         + " is too large for the index type" );
+   if( ! checkTNLFormatSize< Index >( benchmark, problem, format, "TNL" ) )
       return;
-   }
    Matrix matrix;
 
    auto resetMatrix = [ & ]()
@@ -201,6 +271,78 @@ benchmarkTNL( Benchmark& benchmark, const Problem& problem, const std::string& f
          columnIndexesCopy = hostMatrix.getColumnIndexes();
       };
       timeOperation< Device >( benchmark, "array transfer", "TNL", resetArrays, transferArrays );
+   }
+}
+
+/**
+ * \brief Benchmarks the assembly of a TNL sparse matrix by elements (see \ref fillTNLMatrixByElements).
+ *
+ * The matrix is allocated without the initialization of the elements and filled with
+ * the launch configurations given by \ref Algorithms::Segments::traversingLaunchConfigurations
+ * (only with the default one if \e allLaunchConfigs is `false`). The performer is
+ * `TNL-elements <launch configuration>`. The operations are the same as in \ref benchmarkTNL
+ * except the host assembly and transfer, which does not depend on the filling on the GPU.
+ */
+template<
+   typename Real,
+   typename Device,
+   typename Index,
+   template< typename, typename, typename > class Segments,
+   typename Problem >
+void
+benchmarkTNLElements(
+   Benchmark& benchmark,
+   const Problem& problem,
+   const std::string& format,
+   bool verify,
+   bool allLaunchConfigs )
+{
+   using Matrix = Matrices::SparseMatrix< Real, Device, Index, Matrices::GeneralMatrix, Segments >;
+
+   benchmark.setMetadataElement( { "format", format } );
+   if( ! checkTNLFormatSize< Index >( benchmark, problem, format, "TNL-elements" ) )
+      return;
+   Matrix matrix;
+
+   // the launch configurations depend only on the type of the segments
+   auto launchConfigs = Algorithms::Segments::traversingLaunchConfigurations( matrix.getSegments() );
+   if( ! allLaunchConfigs )
+      launchConfigs.resize( 1 );
+
+   for( const auto& [ launchConfig, configName ] : launchConfigs ) {
+      const std::string performer = "TNL-elements " + configName;
+      const auto config = launchConfig;
+      auto resetMatrix = [ & ]()
+      {
+         matrix.reset();
+      };
+      auto allocate = [ & ]()
+      {
+         allocateTNLMatrix( matrix, problem, false );
+      };
+      auto fill = [ & ]()
+      {
+         fillTNLMatrixByElements( matrix, problem, config );
+      };
+      auto refill = [ & ]()
+      {
+         refillTNLMatrixByElements( matrix, problem, config );
+      };
+      auto compare = [ & ]()
+      {
+         return problem.compare( matrix );
+      };
+
+      if( timeAssembly< Device >( benchmark, performer, resetMatrix, allocate, fill ) ) {
+         if( verify )
+            verifyMatrix( benchmark, performer, "assembly", compare );
+         if( timeRefill< Device >( benchmark, performer, refill ) && verify ) {
+            // overwrite the values, otherwise a refill which does nothing would not be detected
+            matrix.getValues().setValue( 0 );
+            refill();
+            verifyMatrix( benchmark, performer, "refill", compare );
+         }
+      }
    }
 }
 
