@@ -89,7 +89,7 @@ File::load_impl( Type* destination, std::streamsize elements )
    }
    else {
       using BaseType = std::remove_cv_t< SourceType >;
-      auto fill = [ = ]( std::size_t offset, BaseType* buffer, std::size_t buffer_size )
+      auto fill = [ =, this ]( std::size_t offset, BaseType* buffer, std::size_t buffer_size )
       {
          TNL_ASSERT_LE(
             offset + buffer_size, (std::size_t) elements, "bufferedTransferToDevice supplied wrong offset or buffer size" );

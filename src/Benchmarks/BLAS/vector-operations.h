@@ -1223,7 +1223,7 @@ public:
             Algorithms::parallelFor< Devices::Host >(
                0,
                hostVector.getSize(),
-               [ = ]( const Index i )
+               [ =, this ]( const Index i )
                {
                   hostView[ i ] += hostView2[ i ] + hostView3[ i ];
                } );
@@ -1338,7 +1338,7 @@ public:
             Algorithms::parallelFor< Devices::Host >(
                0,
                hostVector.getSize(),
-               [ = ] __cuda_callable__( const Index i )
+               [ =, this ] __cuda_callable__( const Index i )
                {
                   hostView[ i ] += hostView2[ i ] + hostView3[ i ] + hostView4[ i ];
                } );

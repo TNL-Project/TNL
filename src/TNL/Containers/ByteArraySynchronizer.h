@@ -76,7 +76,7 @@ public:
 
       if( policy == AsyncPolicy::threadpool || policy == AsyncPolicy::async ) {
          // everything offloaded to a separate thread
-         auto worker = [ = ]()
+         auto worker = [ =, this ]()
          {
             // GOTCHA: https://devblogs.nvidia.com/cuda-pro-tip-always-set-current-device-avoid-multithreading-bugs/
             if constexpr( std::is_same_v< Device, Devices::Cuda > )
