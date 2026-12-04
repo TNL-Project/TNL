@@ -105,4 +105,36 @@ TYPED_TEST( ODESolverTest, LinearFunctionTest_iterate )
    EXPECT_NEAR( TNL::max( TNL::abs( u - exact_solution ) ), (Real) 0.0, 0.1 );
 }
 
+// For u' = exp( -t ), the error of each step decreases with time, so adaptive
+// methods must increase the time step and need fewer steps than with the
+// fixed initial time step.
+TYPED_TEST( ODESolverTest, AdaptiveTimeStepTest )
+{
+   using DofContainerType = typename TestFixture::DofContainerType;
+   using SolverType = ODETestSolver< DofContainerType >;
+   using MethodType = std::decay_t< decltype( std::declval< SolverType& >().getMethod() ) >;
+   using Real = typename DofContainerType::RealType;
+
+   if constexpr( MethodType::isAdaptive() ) {
+      const Real final_time = 10.0;
+      const Real initial_tau = 0.005;
+      SolverType solver;
+      solver.setTime( 0.0 );
+      solver.setStopTime( final_time );
+      solver.setTau( initial_tau );
+      solver.setConvergenceResidue( 0.0 );
+
+      DofContainerType u( 5, 0.0 );
+      EXPECT_TRUE( solver.solve(
+         u,
+         []( const Real& time, const Real& tau, const auto& u, auto& fu )
+         {
+            fu = TNL::exp( -time );
+         } ) );
+
+      EXPECT_EQ( solver.getTime(), final_time );
+      EXPECT_LT( solver.getIterations(), final_time / initial_tau );
+   }
+}
+
 #include "../../main.h"
