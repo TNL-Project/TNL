@@ -50,6 +50,12 @@ Diagnostics:
       - readability-function-cognitive-complexity
       - readability-function-size
       - readability-identifier-length
+      # P0634R3 makes 'typename' optional in C++20, but nvcc/nvhpc reject
+      # some valid dependent-type contexts and the tested Clang-based
+      # toolchains (Clang 15-23, icpx, ROCm clang 24) crash in debug info.
+      # Related Clang issues: https://github.com/llvm/llvm-project/issues/174301
+      # and https://github.com/llvm/llvm-project/issues/73865.
+      - readability-redundant-typename
       - readability-use-concise-preprocessor-directives
       - modernize-avoid-c-arrays
       - modernize-use-trailing-return-type

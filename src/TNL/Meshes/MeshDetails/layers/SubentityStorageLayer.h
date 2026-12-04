@@ -28,7 +28,7 @@ class SubentityStorageLayerFamily : public SubentityStorageLayer< MeshConfig, De
 {
    using BaseType = SubentityStorageLayer< MeshConfig, Device, EntityTopology, DimensionTag< 0 > >;
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
 
 public:
    // inherit constructors and assignment operators (including templated versions)
@@ -38,7 +38,7 @@ public:
 protected:
    template< int Subdimension >
    void
-   setSubentitiesCounts( const MeshTraitsType::NeighborCountsArray& counts )
+   setSubentitiesCounts( const typename MeshTraitsType::NeighborCountsArray& counts )
    {
       static_assert( EntityTopology::dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
       BaseType::setSubentitiesCounts( DimensionTag< Subdimension >(), counts );
@@ -46,7 +46,7 @@ protected:
 
    template< int Subdimension >
    void
-   setSubentitiesCounts( MeshTraitsType::NeighborCountsArray&& counts )
+   setSubentitiesCounts( typename MeshTraitsType::NeighborCountsArray&& counts )
    {
       static_assert( EntityTopology::dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
       BaseType::setSubentitiesCounts( DimensionTag< Subdimension >(), std::move( counts ) );
@@ -54,7 +54,7 @@ protected:
 
    template< int Subdimension >
    [[nodiscard]] __cuda_callable__
-   MeshTraitsType::LocalIndexType
+   typename MeshTraitsType::LocalIndexType
    getSubentitiesCount( const GlobalIndexType entityIndex ) const
    {
       static_assert( EntityTopology::dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
@@ -63,7 +63,7 @@ protected:
 
    template< int Subdimension >
    [[nodiscard]] __cuda_callable__
-   MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >&
+   typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >&
    getSubentitiesMatrix()
    {
       static_assert( EntityTopology::dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
@@ -72,7 +72,7 @@ protected:
 
    template< int Subdimension >
    [[nodiscard]] __cuda_callable__
-   const MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >&
+   const typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >&
    getSubentitiesMatrix() const
    {
       static_assert( EntityTopology::dimension > Subdimension, "Invalid combination of Dimension and Subdimension." );
@@ -94,9 +94,9 @@ class SubentityStorageLayer< MeshConfig, Device, EntityTopology, SubdimensionTag
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
 
 protected:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
 
    SubentityStorageLayer() = default;
 
@@ -142,11 +142,11 @@ protected:
 
    using BaseType::setSubentitiesCounts;
    void
-   setSubentitiesCounts( SubdimensionTag, const MeshTraitsType::NeighborCountsArray& counts )
+   setSubentitiesCounts( SubdimensionTag, const typename MeshTraitsType::NeighborCountsArray& counts )
    {}
 
    void
-   setSubentitiesCounts( SubdimensionTag, MeshTraitsType::NeighborCountsArray&& counts )
+   setSubentitiesCounts( SubdimensionTag, typename MeshTraitsType::NeighborCountsArray&& counts )
    {}
 
    using BaseType::getSubentitiesCount;
@@ -154,7 +154,7 @@ protected:
    LocalIndexType
    getSubentitiesCount( SubdimensionTag, const GlobalIndexType entityIndex ) const
    {
-      using SubentityTraitsType = MeshTraitsType::template SubentityTraits< EntityTopology, SubdimensionTag::value >;
+      using SubentityTraitsType = typename MeshTraitsType::template SubentityTraits< EntityTopology, SubdimensionTag::value >;
       return SubentityTraitsType::count;
    }
 
@@ -201,10 +201,10 @@ class SubentityStorageLayer< MeshConfig, Device, EntityTopology, SubdimensionTag
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
 
 protected:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
 
    SubentityStorageLayer() = default;
 
@@ -331,10 +331,10 @@ class SubentityStorageLayer< MeshConfig, Device, Topologies::Polygon, DimensionT
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
 
 protected:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
 
    SubentityStorageLayer() = default;
 
@@ -454,10 +454,10 @@ class SubentityStorageLayer< MeshConfig, Device, Topologies::Polygon, DimensionT
    using MeshTraitsType = MeshTraits< MeshConfig, Device >;
 
 protected:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
 
    SubentityStorageLayer() = default;
 
@@ -574,7 +574,7 @@ class SubentityStorageLayer<
    using SubdimensionTag = DimensionTag< EntityTopology::dimension >;
 
 protected:
-   using GlobalIndexType = MeshConfig::GlobalIndexType;
+   using GlobalIndexType = typename MeshConfig::GlobalIndexType;
 
    SubentityStorageLayer() = default;
    explicit SubentityStorageLayer( const SubentityStorageLayer& other ) = default;
@@ -604,9 +604,9 @@ protected:
    }
 
    void
-   setSubentitiesCounts( SubdimensionTag, const MeshTraitsType::NeighborCountsArray& );
+   setSubentitiesCounts( SubdimensionTag, const typename MeshTraitsType::NeighborCountsArray& );
    void
-   setSubentitiesCounts( SubdimensionTag, MeshTraitsType::NeighborCountsArray&& );
+   setSubentitiesCounts( SubdimensionTag, typename MeshTraitsType::NeighborCountsArray&& );
    void
    getSubentitiesCount( SubdimensionTag )
    {}

@@ -24,11 +24,11 @@ class EntitySeedMatrix< MeshConfig, EntityTopology, false >
    using MeshTraitsType = MeshTraits< MeshConfig, Devices::Host >;
 
 public:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using SubentityTraitsType = MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
-   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using SubentityTraitsType = typename MeshTraitsType::template SubentityTraits< EntityTopology, 0 >;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
+   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
 
    EntitySeedMatrix() = default;
 
@@ -44,7 +44,7 @@ public:
 
    class EntitySeedMatrixSeed
    {
-      using RowView = SubentityMatrixType::RowView;
+      using RowView = typename SubentityMatrixType::RowView;
 
    public:
       EntitySeedMatrixSeed( RowView matrixRow )
@@ -104,7 +104,7 @@ public:
 
    class ConstEntitySeedMatrixSeed
    {
-      using ConstRowView = SubentityMatrixType::ConstRowView;
+      using ConstRowView = typename SubentityMatrixType::ConstRowView;
 
    public:
       ConstEntitySeedMatrixSeed( ConstRowView matrixRow )
@@ -207,10 +207,10 @@ class EntitySeedMatrix< MeshConfig, Topologies::Vertex, false >
    using MeshTraitsType = MeshTraits< MeshConfig, Devices::Host >;
 
 public:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< 0 >;
-   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< 0 >;
+   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
 
    EntitySeedMatrix() = default;
 
@@ -226,7 +226,7 @@ public:
 
    class EntitySeedMatrixSeed
    {
-      using RowView = SubentityMatrixType::RowView;
+      using RowView = typename SubentityMatrixType::RowView;
 
    public:
       EntitySeedMatrixSeed( RowView matrixRow )
@@ -262,7 +262,7 @@ public:
 
    class ConstEntitySeedMatrixSeed
    {
-      using ConstRowView = SubentityMatrixType::ConstRowView;
+      using ConstRowView = typename SubentityMatrixType::ConstRowView;
 
    public:
       ConstEntitySeedMatrixSeed( ConstRowView matrixRow )
@@ -365,10 +365,10 @@ class EntitySeedMatrix< MeshConfig, EntityTopology, true >
    using MeshTraitsType = MeshTraits< MeshConfig, Devices::Host >;
 
 public:
-   using GlobalIndexType = MeshTraitsType::GlobalIndexType;
-   using LocalIndexType = MeshTraitsType::LocalIndexType;
-   using SubentityMatrixType = MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
-   using NeighborCountsArray = MeshTraitsType::NeighborCountsArray;
+   using GlobalIndexType = typename MeshTraitsType::GlobalIndexType;
+   using LocalIndexType = typename MeshTraitsType::LocalIndexType;
+   using SubentityMatrixType = typename MeshTraitsType::template SubentityMatrixType< EntityTopology::dimension >;
+   using NeighborCountsArray = typename MeshTraitsType::NeighborCountsArray;
 
    EntitySeedMatrix() = default;
 
@@ -384,7 +384,7 @@ public:
 
    class EntitySeedMatrixSeed
    {
-      using RowView = SubentityMatrixType::RowView;
+      using RowView = typename SubentityMatrixType::RowView;
 
    public:
       EntitySeedMatrixSeed( RowView matrixRow, LocalIndexType corners )
@@ -422,7 +422,7 @@ public:
 
    class ConstEntitySeedMatrixSeed
    {
-      using ConstRowView = SubentityMatrixType::ConstRowView;
+      using ConstRowView = typename SubentityMatrixType::ConstRowView;
 
    public:
       ConstEntitySeedMatrixSeed( ConstRowView matrixRow, LocalIndexType corners )
