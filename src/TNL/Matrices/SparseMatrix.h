@@ -338,6 +338,28 @@ public:
    setDimensions( Index rows, Index columns, SegmentsType segments );
 
    /**
+    * \brief Set number of rows and columns of this matrix and allocates
+    * the rows with the given capacities.
+    *
+    * The number of rows is the size of `rowCapacities`.
+    * It is equivalent to \ref setDimensions followed by \ref setRowCapacities,
+    * but the empty rows are not created in between,
+    * which saves a temporary allocation and one pass over the rows.
+    *
+    * \tparam RowCapacitiesVector is a type of vector or array holding
+    *    the row capacities, it may be on any device.
+    *
+    * \param rowCapacities is a vector telling the number of required non-zero
+    *    matrix elements in each row.
+    * \param columns is the number of matrix columns.
+    * \param initializeElements tells whether the elements of the rows are
+    *    initialized as empty, see \ref setRowCapacities.
+    */
+   template< typename RowCapacitiesVector, std::enable_if_t< TNL::IsArrayType< RowCapacitiesVector >::value, int > = 0 >
+   void
+   setDimensions( const RowCapacitiesVector& rowCapacities, Index columns, bool initializeElements = true );
+
+   /**
     * \brief Set number of columns of this matrix.
     *
     * Unlike \ref setDimensions, the storage is not reset in this operation.
@@ -374,6 +396,17 @@ public:
     *
     * \param rowCapacities is a vector telling the number of required non-zero
     *    matrix elements in each row.
+    * \param initializeElements tells whether the elements of the rows are
+    *    initialized as empty, i.e. with the column index \ref paddingIndex and
+    *    the value zero.
+    *    `false` saves one pass over the allocated memory,
+    *    but then the caller must set the column index and the value of every
+    *    element of every row before the matrix is used,
+    *    e.g. by \ref TNL::Matrices::forAllElements,
+    *    which also visits the padding elements
+    *    of the formats with padding.
+    *    Elements of the storage which do not belong to any row
+    *    (e.g. the padding rows of some formats) are always initialized.
     *
     * \par Example
     * \include Matrices/SparseMatrix/SparseMatrixExample_setRowCapacities.cpp
@@ -382,7 +415,7 @@ public:
     */
    template< typename RowCapacitiesVector >
    void
-   setRowCapacities( const RowCapacitiesVector& rowCapacities );
+   setRowCapacities( const RowCapacitiesVector& rowCapacities, bool initializeElements = true );
 
    /**
     * \brief This method sets the sparse matrix elements from initializer list.

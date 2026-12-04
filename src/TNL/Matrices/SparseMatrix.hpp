@@ -270,6 +270,29 @@ template<
    typename ComputeReal,
    typename RealAllocator,
    typename IndexAllocator >
+template< typename RowCapacitiesVector, std::enable_if_t< TNL::IsArrayType< RowCapacitiesVector >::value, int > >
+void
+SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::setDimensions(
+   const RowCapacitiesVector& rowCapacities,
+   Index columns,
+   bool initializeElements )
+{
+   this->values.reset();
+   this->columnIndexes.reset();
+   // the segments are set in setRowCapacities, the base must know the dimensions before
+   Base::bind( rowCapacities.getSize(), columns, values.getView(), columnIndexes.getView(), segments.getView() );
+   this->setRowCapacities( rowCapacities, initializeElements );
+}
+
+template<
+   typename Real,
+   typename Device,
+   typename Index,
+   typename MatrixType,
+   template< typename, typename, typename > class Segments,
+   typename ComputeReal,
+   typename RealAllocator,
+   typename IndexAllocator >
 void
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::setColumnsWithoutReset(
    Index columns )
@@ -310,7 +333,8 @@ template<
 template< typename RowCapacitiesVector >
 void
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::setRowCapacities(
-   const RowCapacitiesVector& rowCapacities )
+   const RowCapacitiesVector& rowCapacities,
+   bool initializeElements )
 {
    if( static_cast< Index >( rowCapacities.getSize() ) != this->getRows() )
       throw std::invalid_argument( "setRowCapacities: size of the input vector does not match the number of matrix rows" );
@@ -324,12 +348,28 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
       thisRowCapacities = rowCapacities;
       this->segments.setSegmentsSizes( thisRowCapacities );
    }
-   if constexpr( ! Base::isBinary() ) {
+   if constexpr( ! Base::isBinary() )
       this->values.setSize( this->segments.getStorageSize() );
-      this->values = 0;
-   }
    this->columnIndexes.setSize( this->segments.getStorageSize() );
-   this->columnIndexes = paddingIndex< Index >;
+
+   if( ! initializeElements ) {
+      // the elements can be left uninitialized only if all of them belong to some row
+      const auto segmentsView = this->segments.getConstView();
+      const Index rowsStorageSize = Algorithms::reduce< Device >(
+         static_cast< Index >( 0 ),
+         segmentsView.getSegmentCount(),
+         [ = ] __cuda_callable__( Index segmentIdx ) -> Index
+         {
+            return segmentsView.getSegmentSize( segmentIdx );
+         },
+         TNL::Plus{} );
+      initializeElements = rowsStorageSize != this->segments.getStorageSize();
+   }
+   if( initializeElements ) {
+      if constexpr( ! Base::isBinary() )
+         this->values = 0;
+      this->columnIndexes = paddingIndex< Index >;
+   }
 
    // update the base
    Base::bind( this->getRows(), this->getColumns(), values.getView(), columnIndexes.getView(), segments.getView() );
