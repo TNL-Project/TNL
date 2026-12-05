@@ -66,8 +66,8 @@ linearCombination( const std::array< Vector, Coefficients::getSize() >& vectors 
  * \param vectors Input vectors that will be combined with `Coefficients`.
  * \return An expression object representing the linear combination.
  */
-template< class Coefficients, typename... Vectors >
-   requires IsArrayType< decltype( Containers::detail::get_from_pack< 0 >( std::declval< Vectors >()... ) ) >::value
+// NOLINTBEGIN(modernize-use-constraints)
+template< class Coefficients, typename... Vectors, std::enable_if_t< ( IsArrayType< Vectors >::value && ... ), bool > = true >
 constexpr auto
 linearCombination( const Vectors&... vectors ) -> detail::LinearCombinationReturnType<
    Coefficients,
@@ -81,5 +81,6 @@ linearCombination( const Vectors&... vectors ) -> detail::LinearCombinationRetur
       std::integral_constant< std::size_t, 0 >,
       std::integral_constant< std::size_t, Coefficients::getSize() > >::evaluate( vectors... );
 }
+// NOLINTEND(modernize-use-constraints)
 
 }  // namespace TNL::Containers
