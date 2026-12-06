@@ -41,7 +41,13 @@ getGinkgoExecutor()
    #endif
 }
 
-//! \brief Converts a Ginkgo matrix to CSR on the host and compares it with the exact matrix.
+/**
+ * \brief Converts a Ginkgo matrix to CSR on the host and compares it with the exact matrix.
+ *
+ * The matrix is copied to the host first and converted there. Ginkgo converts on the executor of the source
+ * matrix and Ginkgo 1.11 fails silently to convert Ell matrices with more than about 2 million rows on GPUs
+ * (the grid of the kernel counting the elements per row exceeds the limit of 65535 blocks).
+ */
 template< typename Format, typename Problem >
 std::string
 compareGinkgoMatrix( const Problem& problem, const Format& matrix )
@@ -50,8 +56,11 @@ compareGinkgoMatrix( const Problem& problem, const Format& matrix )
    using Index = typename Problem::IndexType;
 
    using Csr = gko::matrix::Csr< Real, Index >;
-   auto csr = Csr::create( matrix.get_executor()->get_master() );
-   matrix.convert_to( csr );
+   const auto hostExec = matrix.get_executor()->get_master();
+   auto hostMatrix = Format::create( hostExec );
+   hostMatrix->copy_from( &matrix );
+   auto csr = Csr::create( hostExec );
+   hostMatrix->convert_to( csr );
    return problem.compareCSR(
       csr->get_size()[ 0 ], csr->get_num_stored_elements(), csr->get_row_ptrs(), csr->get_col_idxs(), csr->get_values() );
 }
