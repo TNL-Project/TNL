@@ -136,7 +136,9 @@ foreach(target backend IN ZIP_LISTS targets backends)
             # the HIP compiler is always Clang, so it must be linked with its own OpenMP runtime
             target_link_options(${target} PUBLIC -fopenmp)
         else()
-            target_link_libraries(${target} PUBLIC OpenMP::OpenMP_CXX)
+            # OpenMP::OpenMP_CXX is not linked: Thrust from CUDA 12.x adds the invalid option
+            # "-Xcompiler=SHELL:-fopenmp" for CUDA sources to this target
+            target_link_libraries(${target} PUBLIC ${OpenMP_CXX_LIBRARIES})
         endif()
     endif()
 endforeach()

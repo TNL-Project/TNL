@@ -31,7 +31,7 @@ template<
    typename Device,
    typename Index,
    typename IndexAllocator = typename Allocators::Default< Device >::template Allocator< Index >,
-   ElementsOrganization Organization = DefaultElementsOrganization< Device >::getOrganization() >
+   ElementsOrganization Organization = Algorithms::Segments::DefaultElementsOrganization< Device >::getOrganization() >
 class ChunkedEllpack : public ChunkedEllpackBase< Device, Index, Organization >
 {
    using Base = ChunkedEllpackBase< Device, Index, Organization >;
