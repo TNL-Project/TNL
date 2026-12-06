@@ -279,8 +279,8 @@ public:
       auto device = parameters.getParameter< TNL::String >( "device" );
       const std::string orientation = parameters.getParameter< TNL::String >( "orientation" );
       verifyMode = parameters.getParameter< TNL::String >( "verify" );
-      loops = parameters.getParameter< int >( "loops" );
-      warmupLoops = parameters.getParameter< int >( "warmup-loops" );
+      loops = parameters.getParameter< std::size_t >( "loops" );
+      warmupLoops = parameters.getParameter< std::size_t >( "warmup-loops" );
       trials = parameters.getParameter< int >( "trials" );
       if( trials <= 0 )
          trials = detail::DefaultTrials< Derived >::value > 0 ? detail::DefaultTrials< Derived >::value : loops;
