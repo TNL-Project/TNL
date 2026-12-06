@@ -157,8 +157,16 @@ def get_boost_time(pivot, base):
 
 
 def get_gapbs_time(pivot, base):
-    """Time of the GAP reference code; gapbs has a single configuration per problem."""
+    """Time of the GAP reference code.
+
+    BFS of gapbs runs in the top-down and direction-optimizing modes; the top-down
+    mode is preferred, since it is the same algorithm as the top-down modes of TNL.
+    The other problems have a single configuration per problem.
+    """
     cols = [c for c in pivot.columns if c[0] == base and c[1] == "gapbs"]
+    top_down = [c for c in cols if c[3].endswith("[top-down]")]
+    if top_down:
+        cols = top_down
     return pivot[cols].min(axis=1) if cols else None
 
 

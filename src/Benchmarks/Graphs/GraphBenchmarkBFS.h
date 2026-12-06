@@ -157,38 +157,38 @@ struct GraphBenchmarkBFS : public GraphBenchmarkBase< Real, Index, GraphBenchmar
             return Gapbs::BFS( hostGraph.getVertexCount(), csrOffsets, csrColumns, directed );
          };
          Gapbs::BFS gapbs = makeGapbs();
-         setOtherSolverMetadata( benchmark, hostGraph, directed, "gapbs", "direction-optimizing" );
          std::vector< std::int32_t > parents;
-         auto reset = [ & ]()
-         {
-            gapbs.release();
-         };
-         auto compute = [ & ]( Index source )
-         {
-            gapbs.run( source );
-         };
-         auto check = [ & ]( Index source )
-         {
-            gapbs.getParents( parents );
-            return checkOutputSize(
-               parents.size(),
-               hostGraph,
-               [ & ]()
-               {
-                  return verifyBFSParents( matrix, source, parents.data() );
-               } );
-         };
-         this->template timeSingleSourceTrials< TNL::Devices::Host >(
-            benchmark,
-            "gapbs",
-            directed,
-            "gapbs " + problemName( directed ),
-            reset,
-            compute,
-            check,
-            "N/A",
-            "",
-            "direction-optimizing" );
+         // The top-down and bottom-up modes are the same algorithms as the corresponding modes of TNL,
+         // direction-optimizing is the default BFS of gapbs.
+         for( const std::string mode : { "top-down", "bottom-up", "direction-optimizing" } ) {
+            setOtherSolverMetadata( benchmark, hostGraph, directed, "gapbs", mode );
+            auto reset = [ & ]()
+            {
+               gapbs.release();
+            };
+            auto compute = [ & ]( Index source )
+            {
+               if( mode == "top-down" )
+                  gapbs.runTopDown( source );
+               else if( mode == "bottom-up" )
+                  gapbs.runBottomUp( source );
+               else
+                  gapbs.run( source );
+            };
+            auto check = [ & ]( Index source )
+            {
+               gapbs.getParents( parents );
+               return checkOutputSize(
+                  parents.size(),
+                  hostGraph,
+                  [ & ]()
+                  {
+                     return verifyBFSParents( matrix, source, parents.data() );
+                  } );
+            };
+            this->template timeSingleSourceTrials< TNL::Devices::Host >(
+               benchmark, "gapbs", directed, "gapbs " + problemName( directed ) + " " + mode, reset, compute, check, "N/A", "", mode );
+         }
       }
       catch( const std::exception& e ) {
          std::cerr << "gapbs BFS failed: " << e.what() << '\n';

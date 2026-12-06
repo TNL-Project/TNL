@@ -34,6 +34,10 @@ implementation for all graphs.
   "Average Time" of gapbs, GTEPS is the total number of traversed edges divided by the total time.
 - **Baselines:** the GAP reference code (gapbs) on CPU, Gunrock on GPU, and Boost (sequential, only
   for graphs up to `--max-boost-edges` edges since its adjacency list needs tens of bytes per edge).
+  BFS of gapbs runs in three modes: `direction-optimizing` (its default `DOBFS` kernel), `top-down`
+  and `bottom-up` (the same loop with the top-down or bottom-up steps only). The top-down mode is the
+  same algorithm as the top-down modes of TNL and as Gunrock, so the speedup table compares TNL with
+  the top-down mode of gapbs.
 - **Orientation:** the directed graphs (twitter, web, road) are benchmarked as directed (`<graph>.sg`)
   and undirected (`<graph>U.sg`); `--orientation directed|undirected|both` selects the variants.
   CC uses the undirected graph.

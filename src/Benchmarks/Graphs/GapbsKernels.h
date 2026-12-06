@@ -22,7 +22,7 @@
  */
 namespace TNL::Benchmarks::Graphs::Gapbs {
 
-//! \brief Direction-optimizing BFS (`DOBFS` from `bfs.cc`), computes the BFS parents.
+//! \brief BFS from `bfs.cc`, direction-optimizing (`DOBFS`), top-down or bottom-up only, computes the BFS parents.
 class BFS
 {
 public:
@@ -53,6 +53,23 @@ public:
 
    void
    run( std::int32_t source );
+
+   /**
+    * \brief Runs the top-down BFS: the loop of `DOBFS` with the top-down steps (`TDStep`) only.
+    *
+    * It is the same algorithm as the top-down modes of TNL and as Gunrock, so it serves for comparing
+    * the implementations rather than the algorithms.
+    */
+   void
+   runTopDown( std::int32_t source );
+
+   /**
+    * \brief Runs the bottom-up BFS: the loop of `DOBFS` with the bottom-up steps (`BUStep`) only.
+    *
+    * Each step scans the incoming edges of all unvisited vertices, so the BFS works also for directed graphs.
+    */
+   void
+   runBottomUp( std::int32_t source );
 
    //! \brief Returns the parents of the last run, -1 for unreached vertices.
    void

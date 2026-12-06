@@ -98,6 +98,46 @@ makeGraph(
    return { n, outIndex, outNeighbors, inIndex, inNeighbors };
 }
 
+// Top-down BFS composed of the gapbs building blocks: it is DOBFS which never switches to the bottom-up steps.
+pvector< NodeID >
+TDBFS( const Graph& g, NodeID source )
+{
+   pvector< NodeID > parent = InitParent( g );
+   parent[ source ] = source;
+   SlidingQueue< NodeID > queue( g.num_nodes() );
+   queue.push_back( source );
+   queue.slide_window();
+   while( ! queue.empty() ) {
+      TDStep( g, parent, queue );
+      queue.slide_window();
+   }
+#pragma omp parallel for
+   for( NodeID v = 0; v < g.num_nodes(); v++ )
+      if( parent[ v ] < -1 )
+         parent[ v ] = -1;
+   return parent;
+}
+
+// Bottom-up BFS composed of the gapbs building blocks: it is DOBFS which uses the bottom-up steps from the start.
+pvector< NodeID >
+BUBFS( const Graph& g, NodeID source )
+{
+   pvector< NodeID > parent = InitParent( g );
+   parent[ source ] = source;
+   Bitmap curr( g.num_nodes() );
+   curr.reset();
+   Bitmap front( g.num_nodes() );
+   front.reset();
+   front.set_bit( source );
+   while( BUStep( g, parent, front, curr ) > 0 )
+      front.swap( curr );
+#pragma omp parallel for
+   for( NodeID v = 0; v < g.num_nodes(); v++ )
+      if( parent[ v ] < -1 )
+         parent[ v ] = -1;
+   return parent;
+}
+
 }  // namespace
 
 struct BFS::Impl
@@ -142,6 +182,18 @@ void
 BFS::run( std::int32_t source )
 {
    impl->parents = DOBFS( impl->graph, source );
+}
+
+void
+BFS::runTopDown( std::int32_t source )
+{
+   impl->parents = TDBFS( impl->graph, source );
+}
+
+void
+BFS::runBottomUp( std::int32_t source )
+{
+   impl->parents = BUBFS( impl->graph, source );
 }
 
 void
