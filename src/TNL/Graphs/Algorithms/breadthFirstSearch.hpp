@@ -73,7 +73,8 @@ breadthFirstSearchParallel(
    Containers::Vector< IndexType, DeviceType, IndexType > nextMarks( marksSize, 0 );
    // buffers of the top-down expand-contract mode
    detail::ExpandContractBuffers< DeviceType, IndexType > expandContractBuffers;
-   if( topDownMode == BFSTopDownMode::ExpandContract )
+   // the host version of the expand-contract step uses thread-local queues without the frontier offsets
+   if( topDownMode == BFSTopDownMode::ExpandContract && ! std::is_same_v< DeviceType, Devices::Host > )
       expandContractBuffers.frontierOffsets.setSize( n );
    frontier.setElement( 0, start );
    IndexType frontierSize( 1 );
@@ -279,8 +280,11 @@ breadthFirstSearchParallel(
                   (void) predecessorsView;
                   (void) atomicPredView;
 
-                  IndexType prev = -1;
-                  const bool i_am_winner = detail::hostAtomicCompareExchange( atomicDistancesView[ targetIdx ], prev, i + 1 );
+                  // Most targets are visited already, the plain load avoids the expensive compare-exchange
+                  // for them.  If the load sees the distance, prev holds it as after a failed compare-exchange.
+                  IndexType prev = detail::hostAtomicLoadRelaxed( atomicDistancesView[ targetIdx ] );
+                  const bool i_am_winner =
+                     prev == -1 && detail::hostAtomicCompareExchange( atomicDistancesView[ targetIdx ], prev, i + 1 );
 
                   if( i_am_winner )
                      visitor( targetIdx, i + 1 );

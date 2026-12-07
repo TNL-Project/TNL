@@ -7,16 +7,19 @@
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <vector>
 
 #include <TNL/Algorithms/compress.h>
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Algorithms/scan.h>
 #include <TNL/Algorithms/uncompress.h>
 #include <TNL/Algorithms/Segments/LaunchConfiguration.h>
+#include <TNL/Assert.h>
 #include <TNL/Backend/Macros.h>
 #include <TNL/Containers/Array.h>
 #include <TNL/Containers/Vector.h>
 #include <TNL/Devices/GPU.h>
+#include <TNL/Devices/Host.h>
 #include <TNL/Graphs/SubGraph.h>
 #include <TNL/Graphs/traverse.h>
 #include <TNL/Matrices/MatrixBase.h>
@@ -89,6 +92,18 @@ struct IsSubGraph< MaskedSubGraph< Graph_, EdgeFilter > > : std::true_type
 {};
 
 /**
+ * \brief Queue of the vertices discovered by one host thread in the top-down expand-contract step.
+ *
+ * The queues are aligned to the cache lines, so that the threads pushing into their own queues do not
+ * share the cache lines with the size and the capacity of the other queues.
+ */
+template< typename IndexType >
+struct alignas( 64 ) HostThreadQueue
+{
+   std::vector< IndexType > vertices;
+};
+
+/**
  * \brief Buffers of the top-down expand-contract step, reused across the BFS iterations.
  */
 template< typename DeviceType, typename IndexType >
@@ -111,7 +126,105 @@ struct ExpandContractBuffers
 
    //! \brief The number of selected slots written by the CUB/hipCUB select.
    Containers::Array< IndexType, DeviceType, IndexType > selectedCount;
+
+   //! \brief The queues of the host threads (used on host only).
+   std::vector< HostThreadQueue< IndexType > > threadQueues;
+
+   //! \brief The positions of the thread queues in the next frontier (used on host only).
+   std::vector< IndexType > threadQueueOffsets;
 };
+
+// The lambdas passed to the edge traversals must be __cuda_callable__ even for Devices::Host (see
+// hostAtomics.hpp), this wrapper of the host-only push suppresses the nvcc warning.
+TNL_NVCC_HD_WARNING_DISABLE
+template< typename IndexType >
+__cuda_callable__
+void
+hostThreadQueuePush( HostThreadQueue< IndexType >* queues, IndexType vertex )
+{
+   queues[ Devices::Host::getThreadIdx() ].vertices.push_back( vertex );
+}
+
+/**
+ * \brief Performs one top-down step on a sparse vertex frontier on the host with thread-local queues.
+ *
+ * Each thread pushes the vertices for which \e visit returns \c true into its own queue, so the
+ * traversal needs neither the edge frontier nor any synchronization besides the atomic operations
+ * in \e visit.  Then the queues are concatenated into \e frontier.  The work is proportional to the
+ * number of frontier edges and, unlike the expand-contract scheme for GPUs, it needs one traversal
+ * of the frontier edges and one copy of the discovered vertices, without any scan over the edges.
+ * This corresponds to the top-down step of the GAP benchmark suite (gapbs).
+ *
+ * The parameters are the same as of \ref expandContractFrontier.
+ */
+template< typename Graph, typename Visit >
+typename Graph::IndexType
+hostQueueFrontier(
+   const Graph& graph,
+   Containers::Vector< typename Graph::IndexType, Devices::Host, typename Graph::IndexType >& frontier,
+   typename Graph::IndexType frontierSize,
+   ExpandContractBuffers< Devices::Host, typename Graph::IndexType >& buffers,
+   Visit visit,
+   const TNL::Algorithms::Segments::LaunchConfiguration& launchConfig )
+{
+   using IndexType = typename Graph::IndexType;
+   using ValueType = typename Graph::ValueType;
+
+   if( frontierSize == 0 )
+      return 0;
+
+   // the traversal runs in the parallel regions with at most getMaxThreadsCount() threads
+   const int threadsCount = Devices::Host::getMaxThreadsCount();
+   auto& queues = buffers.threadQueues;
+   if( static_cast< int >( queues.size() ) < threadsCount )
+      queues.resize( threadsCount );
+   for( auto& queue : queues )
+      queue.vertices.clear();
+   HostThreadQueue< IndexType >* queuesData = queues.data();
+
+   forEdges(
+      graph,
+      frontier,
+      0,
+      frontierSize,
+      [ = ] __cuda_callable__( IndexType sourceIdx, IndexType localIdx, IndexType targetIdx, const ValueType& weight ) mutable
+      {
+         if( targetIdx == Matrices::paddingIndex< IndexType > )
+            return;
+         if( visit( sourceIdx, targetIdx ) )
+            hostThreadQueuePush( queuesData, targetIdx );
+      },
+      launchConfig );
+
+   // Concatenate the queues into the next frontier.  The input frontier is not needed any more.
+   const int queuesCount = queues.size();
+   auto& offsets = buffers.threadQueueOffsets;
+   offsets.resize( queuesCount + 1 );
+   offsets[ 0 ] = 0;
+   for( int t = 0; t < queuesCount; t++ )
+      offsets[ t + 1 ] = offsets[ t ] + static_cast< IndexType >( queues[ t ].vertices.size() );
+   const IndexType nextFrontierSize = offsets[ queuesCount ];
+   TNL_ASSERT_LE( nextFrontierSize, frontier.getSize(), "the next frontier is larger than the number of vertices" );
+   IndexType* frontierData = frontier.getData();
+   const auto copyQueue = [ & ]( int t )
+   {
+      std::copy( queues[ t ].vertices.begin(), queues[ t ].vertices.end(), frontierData + offsets[ t ] );
+   };
+#ifdef HAVE_OPENMP
+   // a parallel region costs more than copying a small frontier
+   if( Devices::Host::isOMPEnabled() && nextFrontierSize > 4096 ) {
+   #pragma omp parallel for schedule( static, 1 )
+      for( int t = 0; t < queuesCount; t++ )
+         copyQueue( t );
+   }
+   else
+#endif
+   {
+      for( int t = 0; t < queuesCount; t++ )
+         copyQueue( t );
+   }
+   return nextFrontierSize;
+}
 
 /**
  * \brief Enlarges \e buffer to hold at least \e size elements.
@@ -270,7 +383,7 @@ selectValidSlots(
  * returns \c true, or \c -1 otherwise.  Contract: the valid slots are compacted back into
  * \e frontier.  The work is proportional to the number of frontier edges, not to the number of
  * vertices.  This corresponds to the advance and filter operators of Gunrock and to the
- * expand-contract scheme of Merrill et al.
+ * expand-contract scheme of Merrill et al.  On the host, the step is performed by \ref hostQueueFrontier.
  *
  * \param graph        – the graph
  * \param frontier     – input and output vertex frontier (must have capacity for all vertices)
@@ -294,6 +407,11 @@ expandContractFrontier(
    using DeviceType = typename Graph::DeviceType;
    using IndexType = typename Graph::IndexType;
    using ValueType = typename Graph::ValueType;
+
+   if constexpr( std::is_same_v< DeviceType, Devices::Host > ) {
+      // on the host, the thread-local queues need neither the edge frontier nor the scans
+      return hostQueueFrontier( graph, frontier, frontierSize, buffers, visit, launchConfig );
+   }
 
    if( frontierSize == 0 )
       return 0;

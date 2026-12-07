@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #include <TNL/Backend/Macros.h>
 
 namespace TNL::Graphs::Algorithms::detail {
@@ -19,6 +21,15 @@ bool
 hostAtomicCompareExchange( Atomic& atomic, Value& expected, const Value& desired )
 {
    return atomic.compare_exchange_strong( expected, desired );
+}
+
+TNL_NVCC_HD_WARNING_DISABLE
+template< typename Atomic >
+__cuda_callable__
+auto
+hostAtomicLoadRelaxed( const Atomic& atomic )
+{
+   return atomic.load( std::memory_order_relaxed );
 }
 
 TNL_NVCC_HD_WARNING_DISABLE
