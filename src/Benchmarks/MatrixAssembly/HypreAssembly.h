@@ -154,14 +154,61 @@ struct HypreAssembler
    /**
     * \brief Generates new values and sets them to the matrix which has already been assembled.
     *
-    * The arrays describing the structure of the matrix are reused.
+    * The arrays describing the structure of the matrix are reused. In the host memory, the values are written
+    * directly into the matrix, see \ref refillHost.
     */
    void
    refill()
    {
+      if( memoryLocation == HYPRE_MEMORY_HOST ) {
+         refillHost();
+         return;
+      }
       TNL_HYPRE_CALL( HYPRE_IJMatrixInitialize_v2( matrix, memoryLocation ) );
       problem.writeCOO( offsets, (HYPRE_BigInt*) nullptr, (HYPRE_BigInt*) nullptr, values.getData() );
       setValues();
+   }
+
+   /**
+    * \brief Writes new values directly into the diagonal block of the assembled matrix in the host memory.
+    *
+    * `HYPRE_IJMatrixSetValues2` on an assembled matrix in the host memory searches every column linearly
+    * in its row, so its cost grows with the square of the row length (e.g. 100 s for the hierarchical FEM
+    * problem with 10 million rows). In the host memory, Hypre stores the elements of each row in the order in
+    * which they were set and `HYPRE_IJMatrixAssemble` swaps the diagonal element with the first element of
+    * the row, so the values are written in the same way. The refill is verified by the benchmark.
+    */
+   void
+   refillHost()
+   {
+      using Real = typename Problem::RealType;
+      hypre_ParCSRMatrix* parcsr = nullptr;
+      TNL_HYPRE_CALL( HYPRE_IJMatrixGetObject( matrix, (void**) &parcsr ) );
+      hypre_CSRMatrix* diag = hypre_ParCSRMatrixDiag( parcsr );
+      const HYPRE_Int* rowPointers = hypre_CSRMatrixI( diag );
+      HYPRE_Complex* data = hypre_CSRMatrixData( diag );
+      const auto problemView = problem.template getView< Devices::Host >();
+      Algorithms::parallelFor< Devices::Host >(
+         0,
+         problem.getRows(),
+         [ = ]( Index row ) mutable
+         {
+            const HYPRE_Int begin = rowPointers[ row ];
+            Index diagonal = -1;
+            problemView.forRowElements(
+               row,
+               [ & ]( Index localIdx, Index column, Real value )
+               {
+                  data[ begin + localIdx ] = value;
+                  if( column == row )
+                     diagonal = localIdx;
+               } );
+            if( diagonal > 0 ) {
+               const HYPRE_Complex first = data[ begin ];
+               data[ begin ] = data[ begin + diagonal ];
+               data[ begin + diagonal ] = first;
+            }
+         } );
    }
 
    //! \brief Sets the values of all rows at once and assembles the matrix.
@@ -232,8 +279,11 @@ compareHypreMatrix( const Problem& problem, HYPRE_IJMatrix matrix, HYPRE_MemoryL
  *   builds of Hypre do not use them), `HYPRE_IJMatrixInitialize` and allocating the input
  *   arrays for `HYPRE_IJMatrixSetValues2`) and filling (generating the input arrays on the device,
  *   `HYPRE_IJMatrixSetValues2` and `HYPRE_IJMatrixAssemble`),
- * - `refill`: generating new values and `HYPRE_IJMatrixInitialize`, `HYPRE_IJMatrixSetValues2` and
- *   `HYPRE_IJMatrixAssemble` on the same matrix with the same arrays of the row lengths and column indexes.
+ * - `refill`: on the GPU, generating new values and `HYPRE_IJMatrixInitialize`, `HYPRE_IJMatrixSetValues2` and
+ *   `HYPRE_IJMatrixAssemble` on the same matrix with the same arrays of the row lengths and column indexes;
+ *   in the host memory, writing new values directly into the array of values of the matrix, because
+ *   `HYPRE_IJMatrixSetValues2` on an assembled matrix is quadratic in the row length there
+ *   (see \ref HypreAssembler::refillHost).
  *
  * For GPU builds of Hypre, the assembly in the host memory followed by `HYPRE_IJMatrixMigrate`
  * to the device memory is measured in addition (see \ref timeHostAssemblyAndTransfer).
