@@ -22,7 +22,8 @@ GPUQuicksortKernelCompleteTasks(
    Containers::ArrayView< QuicksortTask< Index >, Devices::GPU > newTasks,
    int* newTasksCnt,
    Containers::ArrayView< QuicksortTask< Index >, Devices::GPU > secondPhaseTasks,
-   int* secondPhaseTasksCnt )
+   int* secondPhaseTasksCnt,
+   int* newTasksDemand )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    extern __shared__ int externMem[];
@@ -55,7 +56,8 @@ GPUQuicksortKernelCompleteTasks(
          newTasks,
          newTasksCnt,
          secondPhaseTasks,
-         secondPhaseTasksCnt );
+         secondPhaseTasksCnt,
+         newTasksDemand );
    }
 
    if( rightEnd - rightBegin > 0 ) {
@@ -67,7 +69,8 @@ GPUQuicksortKernelCompleteTasks(
          newTasks,
          newTasksCnt,
          secondPhaseTasks,
-         secondPhaseTasksCnt );
+         secondPhaseTasksCnt,
+         newTasksDemand );
    }
 #endif
 }

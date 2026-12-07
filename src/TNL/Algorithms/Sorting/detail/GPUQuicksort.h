@@ -48,10 +48,11 @@ public:
    getElementsPerBlock() const;
 
    /**
-    * \brief Returns the amount of blocks needed to start phase 1 while also initializing all tasks.
+    * \brief Initializes the tasks of one first-phase round and launches the kernels
+    * preparing the partitioning (the block demand scan and the task preparation).
     */
    template< typename Compare >
-   int
+   void
    initTasks( int elementsPerBlock, const Compare& compare );
 
    /**
@@ -97,8 +98,8 @@ protected:
     * destructs its elements. This is sound because `QuicksortTask` is
     * trivially constructible and trivially destructible (enforced by the
     * static assertions below) and only the task slots claimed by the task
-    * counters are ever read - the initial task is written by the host in
-    * \ref GPUQuicksort::init, every other slot is written by
+    * counters are ever read - the initial task is written by
+    * `GPUQuicksortKernelInitSort` in \ref GPUQuicksort::init, every other slot is written by
     * `enqueueChildTask` when it is claimed, and the helper variables of an
     * active first-phase task are set by `QuicksortTask::init` in
     * `GPUQuicksortKernelPrepareTasks` before the kernels of the same round
@@ -162,7 +163,8 @@ protected:
 
    Containers::ArrayView< QuicksortTask< IndexType >, Devices::GPU > tasks, newTasks, secondPhaseTasks;
    // task counters, [0] = first-phase tasks of the next round, [1] = second
-   // phase tasks; kept in one array so that the host reads both with a
+   // phase tasks, [2] = block demand of the next round's first-phase tasks;
+   // kept in one array so that the host reads all of them with a
    // single device-to-host transfer
    Containers::Array< int, Devices::GPU > taskCounters;
 
@@ -170,6 +172,8 @@ protected:
    Containers::Array< int, Devices::GPU > reductionTaskInitMem;
 
    int host_firstPhaseTasksAmount = 0, host_secondPhaseTasksAmount = 0;
+   // block demand of the current round's first-phase tasks, see firstPhase
+   int host_blocksNeeded = 0;
    int iteration = 0;
 };
 
