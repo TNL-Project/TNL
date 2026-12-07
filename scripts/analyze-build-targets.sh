@@ -209,7 +209,7 @@ analyze_target() {
         BINARY_SIZE_KB=$(du -k "$BINARY_PATH" | cut -f1)
 
         CUOBJDUMP_OUTPUT=$(cuobjdump -all "$BINARY_PATH" 2>&1 || true)
-        if echo "$CUOBJDUMP_OUTPUT" | grep -q "Fatbin"; then
+        if grep -q "Fatbin" <<< "$CUOBJDUMP_OUTPUT"; then
             IS_CUDA=true
         fi
 
