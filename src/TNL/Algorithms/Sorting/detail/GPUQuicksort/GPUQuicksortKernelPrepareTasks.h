@@ -103,14 +103,18 @@ GPUQuicksortKernelPrepareTasks(
    Compare compare,
    int nSamples,
    bool canBufferSamples,
-   int* firstPhaseTaskCount )
+   int* firstPhaseTaskCount,
+   int* blocksDemand )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
-   // reset the first-phase task counter for the completion kernel of this
-   // round (stream-ordered before it), saving a host-to-device transfer and
-   // its synchronization per round
-   if( blockIdx.x == 0 && threadIdx.x == 0 )
+   // reset the counters accumulated by the completion kernel of the previous
+   // round (stream-ordered before the kernels of this round), saving a
+   // host-to-device transfer and its synchronization per round: the first-phase
+   // task count and the block demand of the new tasks
+   if( blockIdx.x == 0 && threadIdx.x == 0 ) {
       *firstPhaseTaskCount = 0;
+      *blocksDemand = 0;
+   }
 
    if( blockIdx.x >= tasks.getSize() )
       return;

@@ -7,12 +7,12 @@
 #include <TNL/DiscreteMath.h>
 #include <TNL/Functional.h>
 #include <TNL/Algorithms/parallelFor.h>
-#include <TNL/Algorithms/reduce.h>
 #include <TNL/Algorithms/scan.h>
-#include "GPUQuicksort/QuicksortTask.h"
 #include "GPUQuicksort/GPUQuicksortKernelCompleteTasks.h"
+#include "GPUQuicksort/GPUQuicksortKernelInitSort.h"
 #include "GPUQuicksort/GPUQuicksortKernelPartitionTasks.h"
 #include "GPUQuicksort/GPUQuicksortKernelPrepareTasks.h"
+#include "GPUQuicksort/GPUQuicksortKernelScanTaskBlocks.h"
 #include "GPUQuicksort/GPUQuicksortKernelSortTaskLists.h"
 #include "GPUQuicksort/GPUQuicksortKernelSortTasks.h"
 #include "GPUQuicksort.h"
@@ -21,6 +21,9 @@ namespace TNL::Algorithms::Sorting::detail {
 
 // Number of elements sampled to estimate the median of a partitioned range.
 constexpr int maxPivotSamples = 64;
+
+// Block size of the one-block kernel that scans the block demand of the tasks.
+constexpr int quicksortScanTaskBlocksBlockSize = 512;
 
 template< typename Value, typename Index >
 template< typename Array, typename Compare >
@@ -106,7 +109,7 @@ GPUQuicksort< Value, Index >::init(
    this->tasks.bind( taskStorage.getView( 0, maxTasks ) );
    this->newTasks.bind( taskStorage.getView( maxTasks, 2 * maxTasks ) );
    this->secondPhaseTasks.bind( taskStorage.getView( 2 * maxTasks, 3 * maxTasks ) );
-   this->taskCounters.setSize( 2 );
+   this->taskCounters.setSize( 3 );
    /*
     * Capacity of the block-to-task map. Every first-phase task holds more than
     * elementsPerBlock elements (smaller children go to the second phase), so
@@ -126,16 +129,28 @@ GPUQuicksort< Value, Index >::init(
    this->blockToTask.setSize( blockToTaskCapacity );
    this->reductionTaskInitMem.setSize( maxTasks );
 
-   if( arr.getSize() > static_cast< Index >( desiredSecondPhaseElementsPerBlock ) ) {
-      tasks.setElement( 0, QuicksortTask< Index >::make( 0, arr.getSize(), 0 ) );
-      host_firstPhaseTasksAmount = 1;
-   }
-   else {
-      secondPhaseTasks.setElement( 0, QuicksortTask< Index >::make( 0, arr.getSize(), 0 ) );
-      host_secondPhaseTasksAmount = 1;
-   }
+   /*
+    * The initial task and the zeroed task counters are written by one
+    * asynchronous kernel: a synchronous host-to-device transfer of the task
+    * plus a value-initialization kernel for the counters would synchronize
+    * the host twice before the first round even starts.
+    */
+   Backend::LaunchConfiguration initConfig;
+   initConfig.gridSize.x = 1;
+   initConfig.blockSize.x = 1;
+   Backend::launchKernelAsync(
+      GPUQuicksortKernelInitSort< Index >,
+      initConfig,
+      tasks,
+      secondPhaseTasks,
+      taskCounters,
+      arr.getSize(),
+      desiredSecondPhaseElementsPerBlock );
 
-   taskCounters.setValue( 0 );
+   if( arr.getSize() > static_cast< Index >( desiredSecondPhaseElementsPerBlock ) )
+      host_firstPhaseTasksAmount = 1;
+   else
+      host_secondPhaseTasksAmount = 1;
 }
 
 template< typename Value, typename Index >
@@ -189,16 +204,29 @@ GPUQuicksort< Value, Index >::firstPhase( const Compare& compare )
       }
 
       int elementsPerBlock = getElementsPerBlock();
+      /*
+       * Grid size for the partition kernel = the block demand of this round's
+       * tasks. For the initial task it is computed directly (the host knows
+       * the input size); for every later round the completion kernel
+       * accumulated ceil(size/elementsPerBlock) for each new task into the
+       * third task counter, which was read together with the task counters
+       * at the end of the previous round - no dedicated device-to-host
+       * transfer and no synchronization is needed for it.
+       */
+      if( iteration == 0 )
+         host_blocksNeeded = elementsPerBlock > 0
+                              ? static_cast< int >( roundUpDivision( arr.getSize(), static_cast< Index >( elementsPerBlock ) ) )
+                              : 1;
+
+      // not enough or too many blocks needed, switch to second phase
+      if( host_blocksNeeded <= 1 || host_blocksNeeded > blockToTask.getSize() )
+         break;
 
       /*
        * initializes tasks so that each block knows which task to work on and which part of array to split
        * also sets pivot needed for partitioning, this is why compare is needed
        */
-      int blocksCnt = initTasks( elementsPerBlock, compare );
-
-      // not enough or too many blocks needed, switch to second phase
-      if( blocksCnt <= 1 || blocksCnt > blockToTask.getSize() )
-         break;
+      initTasks( elementsPerBlock, compare );
 
       // do the partitioning
 
@@ -206,7 +234,7 @@ GPUQuicksort< Value, Index >::firstPhase( const Compare& compare )
 
       Backend::LaunchConfiguration launch_config;
       launch_config.blockSize.x = threadsPerBlock;
-      launch_config.gridSize.x = blocksCnt;
+      launch_config.gridSize.x = host_blocksNeeded;
       launch_config.dynamicSharedMemorySize = elementsPerBlock * sizeof( Value ) + sizeof( Value );  // elements + 1 for pivot
 
       /*
@@ -252,7 +280,8 @@ GPUQuicksort< Value, Index >::firstPhase( const Compare& compare )
          newTask,
          taskCounters.getData(),
          secondPhaseTasks,
-         taskCounters.getData() + 1 );
+         taskCounters.getData() + 1,
+         taskCounters.getData() + 2 );
 
       // reads the task counters, which also waits for the kernels launched above
       processNewTasks();
@@ -310,40 +339,55 @@ GPUQuicksort< Value, Index >::getElementsPerBlock() const
 
 template< typename Value, typename Index >
 template< typename Compare >
-int
+void
 GPUQuicksort< Value, Index >::initTasks( int elementsPerBlock, const Compare& compare )
 {
    auto& src = iteration % 2 == 0 ? arr : aux;
    auto& activeTasks = iteration % 2 == 0 ? tasks : newTasks;
+   const int nTasks = host_firstPhaseTasksAmount;
 
-   {
-      const auto& taskView = activeTasks.getConstView( 0, host_firstPhaseTasksAmount );
-      auto blocksNeeded = reductionTaskInitMem.getView( 0, host_firstPhaseTasksAmount );
+   /*
+    * Compute how many partitioning blocks each task needs and scan the counts
+    * in place, so `reductionTaskInitMem[i]` is the total demand of the tasks
+    * 0..i. With few tasks, one asynchronous kernel does both and the host does
+    * not synchronize at all. With many tasks (only at large input sizes), a
+    * single block would serialize the task-list loads, so the grid-wide
+    * parallelFor plus inplaceInclusiveScan stay faster and their host
+    * synchronization is amortized by the round's work.
+    */
+   if( nTasks <= quicksortScanTaskBlocksBlockSize ) {
+      Backend::LaunchConfiguration scanConfig;
+      scanConfig.gridSize.x = 1;
+      scanConfig.blockSize.x = quicksortScanTaskBlocksBlockSize;
+      Backend::launchKernelAsync(
+         GPUQuicksortKernelScanTaskBlocks< Index, quicksortScanTaskBlocksBlockSize >,
+         scanConfig,
+         activeTasks.getView( 0, nTasks ),
+         reductionTaskInitMem.getView( 0, nTasks ),
+         elementsPerBlock );
+   }
+   else {
+      const auto& taskView = activeTasks.getConstView( 0, nTasks );
+      auto blocksNeeded = reductionTaskInitMem.getView( 0, nTasks );
       parallelFor< Devices::GPU >(
          0,
-         host_firstPhaseTasksAmount,
+         nTasks,
          [ = ] __cuda_callable__( int i ) mutable
          {
             const QuicksortTask< Index >& task = taskView[ i ];
             Index size = task.getSize();
             blocksNeeded[ i ] = TNL::roundUpDivision( size, static_cast< Index >( elementsPerBlock ) );
          } );
+      inplaceInclusiveScan( reductionTaskInitMem, 0, nTasks );
    }
-   // reductionTaskInitMem[i] == how many blocks task i needs
 
-   // only the active prefix is scanned (and read afterwards)
-   inplaceInclusiveScan( reductionTaskInitMem, 0, host_firstPhaseTasksAmount );
-   // reductionTaskInitMem[i] == how many blocks task [0..i] need
-
-   int blocksNeeded = reductionTaskInitMem.getElement( host_firstPhaseTasksAmount - 1 );
-
-   // need too many blocks, give back control
-   if( blocksNeeded > blockToTask.getSize() )
-      return blocksNeeded;
-
+   /*
+    * The demand of this round is known exactly (see firstPhase), so the
+    * prepare kernel receives the block map view of exactly that size.
+    */
    Backend::LaunchConfiguration launch_config;
    launch_config.blockSize.x = threadsPerBlock;
-   launch_config.gridSize.x = host_firstPhaseTasksAmount;
+   launch_config.gridSize.x = nTasks;
    const int nSamples = TNL::min( threadsPerBlock, maxPivotSamples );
    const std::size_t sampleBufferSize = static_cast< std::size_t >( nSamples ) * sizeof( Value );
    const bool canBufferSamples = sampleBufferSize <= maxSharable;
@@ -353,28 +397,28 @@ GPUQuicksort< Value, Index >::initTasks( int elementsPerBlock, const Compare& co
    Backend::launchKernelAsync(
       GPUQuicksortKernelPrepareTasks< Value, Index, Compare >,
       launch_config,
-      activeTasks.getView( 0, host_firstPhaseTasksAmount ),           // task to read from
-      blockToTask.getView( 0, blocksNeeded ),                         // maps block to a certain task
-      reductionTaskInitMem.getView( 0, host_firstPhaseTasksAmount ),  // has how many each task need blocks precalculated
+      activeTasks.getView( 0, nTasks ),             // task to read from
+      blockToTask.getView( 0, host_blocksNeeded ),  // maps block to a certain task
+      reductionTaskInitMem.getView( 0, nTasks ),    // has how many each task need blocks precalculated
       src,
       compare,  // used to pick pivot
       nSamples,
       canBufferSamples,
-      taskCounters.getData() );
-
-   return blocksNeeded;
+      taskCounters.getData(),
+      taskCounters.getData() + 2 );
 }
 
 template< typename Value, typename Index >
 void
 GPUQuicksort< Value, Index >::processNewTasks()
 {
-   // both counters are read with one synchronous transfer, which also waits
+   // all counters are read with one synchronous transfer, which also waits
    // for all kernels launched in this round
-   int counters[ 2 ];
-   Backend::memcpy( counters, taskCounters.getData(), 2 * sizeof( int ), Backend::MemcpyDeviceToHost );
+   int counters[ 3 ];
+   Backend::memcpy( counters, taskCounters.getData(), 3 * sizeof( int ), Backend::MemcpyDeviceToHost );
    host_firstPhaseTasksAmount = min( counters[ 0 ], maxTasks );
    host_secondPhaseTasksAmount = min( counters[ 1 ], maxTasks );
+   host_blocksNeeded = counters[ 2 ];
 }
 
 }  // namespace TNL::Algorithms::Sorting::detail
