@@ -86,6 +86,15 @@ configSetup( TNL::Config::ConfigDescription& config )
       "BiEllpack, the same formats with the prefix Sorted, e.g. SortedCSR, or all).",
       { "all" } );
    config.addEntry< bool >( "verify", "Verify the assembled matrices.", true );
+   config.addEntry< std::string >(
+      "tnl-spmv",
+      "Measure the SpMV with the matrices assembled by TNL (by rows) to compare the cost of the assembly "
+      "with the cost of its use: with all launch configurations, the default one, or none.",
+      "all" );
+   config.addEntryEnum( "all" );
+   config.addEntryEnum( "default" );
+   config.addEntryEnum( "none" );
+   config.addEntry< int >( "tnl-spmv-loops", "Maximal number of iterations of the SpMV (see --tnl-spmv).", 100 );
 
    config.addDelimiter( "Device settings:" );
    TNL::Devices::Host::configSetup( config );

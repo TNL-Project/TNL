@@ -119,6 +119,13 @@ struct TNLSettings
    bool byElements = true;
    //! \brief Benchmark the assembly by elements with all launch configurations, not only the default one.
    bool allLaunchConfigs = true;
+   //! \brief Measure the SpMV with the matrices assembled by rows (see \ref benchmarkTNLSpMV).
+   bool spmv = true;
+   //! \brief Measure the SpMV with all launch configurations, not only the default one.
+   bool spmvAllLaunchConfigs = true;
+   //! \brief Maximal number of iterations of the SpMV and of the other operations.
+   std::size_t spmvLoops = 100;
+   std::size_t loops = 10;
 };
 
 //! \brief Benchmarks the TNL sparse matrix with the given segments if the format is selected.
@@ -145,7 +152,8 @@ runTNLFormat(
          "TNL",
          [ & ]()
          {
-            benchmarkTNL< Real, Device, Index, Segments >( benchmark, problem, format, verify );
+            benchmarkTNL< Real, Device, Index, Segments >(
+               benchmark, problem, format, verify, settings.spmv, settings.spmvAllLaunchConfigs, settings.spmvLoops, settings.loops );
          } );
    if( settings.byElements )
       runSafely(
@@ -266,6 +274,11 @@ runProblem( Benchmark& benchmark, const Config::ParameterContainer& parameters, 
    const auto formats = resolveList( parameters.getList< std::string >( "formats" ), validFormats, "formats" );
    TNLSettings tnlSettings;
    tnlSettings.allLaunchConfigs = parameters.getParameter< std::string >( "tnl-launch-configs" ) == "all";
+   const auto& spmv = parameters.getParameter< std::string >( "tnl-spmv" );
+   tnlSettings.spmv = spmv != "none";
+   tnlSettings.spmvAllLaunchConfigs = spmv == "all";
+   tnlSettings.spmvLoops = parameters.getParameter< int >( "tnl-spmv-loops" );
+   tnlSettings.loops = parameters.getParameter< std::size_t >( "loops" );
 
    benchmark.setMetadataColumns(
       Benchmark::MetadataColumns(

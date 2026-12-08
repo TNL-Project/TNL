@@ -3,11 +3,14 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cmath>
 #include <limits>
 #include <string>
 #include <type_traits>
 
 #include <TNL/Algorithms/Segments/LaunchConfiguration.h>
+#include <TNL/Algorithms/Segments/ReductionLaunchConfigurations.h>
 #include <TNL/Algorithms/Segments/TraversingLaunchConfigurations.h>
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Benchmarks/Benchmark.h>
@@ -173,6 +176,70 @@ checkTNLFormatSize( Benchmark& benchmark, const Problem& problem, const std::str
 }
 
 /**
+ * \brief Measures the SpMV `y = A x` with an assembled matrix (operation `spmv`).
+ *
+ * Together with the operation `assembly`, it gives the cost of the assembly in the units of the SpMV, i.e. how many
+ * products amortize a more expensive assembly of a format. The SpMV is measured with the launch configurations
+ * given by \ref Algorithms::Segments::reductionLaunchConfigurations (only with the default one if \e allLaunchConfigs
+ * is `false`), the performer is `TNL <launch configuration>`. If \e verify is `true`, the results of all launch
+ * configurations are compared with the result of the default one. The SpMV is much faster than the assembly, so it
+ * is repeated at most \e spmvLoops times, the maximal number of iterations is reset to \e loops at the end.
+ */
+template< typename Matrix >
+void
+benchmarkTNLSpMV(
+   Benchmark& benchmark,
+   const Matrix& matrix,
+   bool verify,
+   bool allLaunchConfigs,
+   std::size_t spmvLoops,
+   std::size_t loops )
+{
+   using Real = typename Matrix::RealType;
+   using Device = typename Matrix::DeviceType;
+   using Index = typename Matrix::IndexType;
+
+   Containers::Vector< Real, Device, Index > x( matrix.getColumns() );
+   Containers::Vector< Real, Device, Index > y( matrix.getRows() );
+   Containers::Vector< Real, Device, Index > reference;
+   // deterministic input vector with values of different magnitudes
+   x.forAllElements(
+      [] __cuda_callable__( Index i, Real & value )
+      {
+         value = 1 + ( i % 7 ) * Real( 0.25 );
+      } );
+
+   auto launchConfigs = Algorithms::Segments::reductionLaunchConfigurations( matrix.getSegments() );
+   if( ! allLaunchConfigs )
+      launchConfigs.resize( 1 );
+   benchmark.setLoops( spmvLoops );
+   for( const auto& [ launchConfig, configName ] : launchConfigs ) {
+      const std::string performer = "TNL " + configName;
+      const auto config = launchConfig;
+      auto spmv = [ & ]()
+      {
+         matrix.vectorProduct( x, y, config );
+      };
+      y.setValue( 0 );
+      if( ! timeOperation< Device >( benchmark, "spmv", performer, noReset, spmv ) || ! verify )
+         continue;
+      if( reference.getSize() == 0 ) {
+         // the first configuration is the default one
+         reference = y;
+         continue;
+      }
+      const Real scale = max( abs( reference ) );
+      const Real diff = max( abs( y - reference ) );
+      if( diff > 1e-12 * std::max( scale, Real( 1 ) ) ) {
+         failedVerifications++;
+         benchmark.addErrorMessage( performer + ": the result of the SpMV differs from the default launch configuration by "
+                                    + std::to_string( diff ) );
+      }
+   }
+   benchmark.setLoops( loops );
+}
+
+/**
  * \brief Benchmarks the assembly of a TNL sparse matrix with the given segments (format).
  *
  * Measured operations:
@@ -180,6 +247,8 @@ checkTNLFormatSize( Benchmark& benchmark, const Problem& problem, const std::str
  * - `assembly`: allocation (setting the dimensions and the row capacities) and filling (writing
  *   the column indexes and the values of the non-zero elements),
  * - `refill`: writing new values into the assembled matrix.
+ *
+ * If \e spmv is `true`, the SpMV with the assembled matrix is measured as well (see \ref benchmarkTNLSpMV).
  *
  * For GPU devices, the assembly on the host followed by the transfer to the GPU is measured
  * in addition (see \ref timeHostAssemblyAndTransfer). The operation `array transfer` measures only copying the
@@ -192,7 +261,15 @@ template<
    template< typename, typename, typename > class Segments,
    typename Problem >
 void
-benchmarkTNL( Benchmark& benchmark, const Problem& problem, const std::string& format, bool verify )
+benchmarkTNL(
+   Benchmark& benchmark,
+   const Problem& problem,
+   const std::string& format,
+   bool verify,
+   bool spmv = false,
+   bool spmvAllLaunchConfigs = false,
+   std::size_t spmvLoops = 100,
+   std::size_t loops = 10 )
 {
    using Matrix = Matrices::SparseMatrix< Real, Device, Index, Matrices::GeneralMatrix, Segments >;
 
@@ -231,6 +308,8 @@ benchmarkTNL( Benchmark& benchmark, const Problem& problem, const std::string& f
          refill();
          verifyMatrix( benchmark, "TNL", "refill", compare );
       }
+      if( spmv )
+         benchmarkTNLSpMV( benchmark, matrix, verify, spmvAllLaunchConfigs, spmvLoops, loops );
    }
 
    if constexpr( ! std::is_same_v< Device, Devices::Host > ) {
