@@ -13,6 +13,59 @@
 
 namespace TNL::Matrices {
 
+namespace detail {
+
+// Tells whether the segments `SourceSegments` (possibly on another device and with another index type) have the same
+// layout as `TargetSegments`, including the organization of the elements, and can be assigned to `TargetSegments`.
+template< typename SourceSegments, typename TargetSegments, typename = void >
+struct HasSameSegmentsLayout : std::false_type
+{};
+
+template< typename SourceSegments, typename TargetSegments >
+struct HasSameSegmentsLayout<
+   SourceSegments,
+   TargetSegments,
+   std::void_t< typename SourceSegments::
+                   template ViewTemplate< typename TargetSegments::DeviceType, typename TargetSegments::IndexType > > >
+: std::bool_constant<
+     std::is_same_v<
+        typename SourceSegments::
+           template ViewTemplate< typename TargetSegments::DeviceType, typename TargetSegments::IndexType >,
+        typename TargetSegments::ViewType >
+     && std::is_assignable_v< TargetSegments&, const SourceSegments& > >
+{};
+
+// Tells whether `RHSMatrix` is a sparse matrix of the given matrix type, binary if `Binary` is true, whose segments have
+// the same layout as `TargetSegments`, i.e. it differs from a sparse matrix with the segments `TargetSegments` only in
+// the real and index types, the device, and the allocators. The segments are compared as types, since the same segments
+// can be given by different (alias) templates.
+template< typename MatrixType, bool Binary, typename TargetSegments, typename RHSMatrix >
+struct IsSparseMatrixWithLayout : std::false_type
+{};
+
+template<
+   typename MatrixType,
+   bool Binary,
+   typename TargetSegments,
+   typename Real,
+   typename Device,
+   typename Index,
+   template< typename, typename, typename > class Segments,
+   typename ComputeReal,
+   typename RealAllocator,
+   typename IndexAllocator >
+struct IsSparseMatrixWithLayout<
+   MatrixType,
+   Binary,
+   TargetSegments,
+   SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator > >
+: std::bool_constant<
+     std::is_same_v< std::decay_t< Real >, bool > == Binary
+     && HasSameSegmentsLayout< Segments< Device, Index, IndexAllocator >, TargetSegments >::value >
+{};
+
+}  // namespace detail
+
 template<
    typename Real,
    typename Device,
@@ -660,7 +713,17 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::operator=(
    const RHSMatrix& matrix )
 {
-   copySparseToSparseMatrix( *this, matrix );
+   if constexpr( detail::IsSparseMatrixWithLayout< MatrixType, Base::isBinary(), SegmentsType, RHSMatrix >::value ) {
+      // the same storage format: copy the arrays as they are, which keeps the explicit zeros
+      this->values = matrix.getValues();
+      this->columnIndexes = matrix.getColumnIndexes();
+      this->segments = matrix.segments;
+      // update the base
+      Base::bind( matrix.getRows(), matrix.getColumns(), values.getView(), columnIndexes.getView(), segments.getView() );
+   }
+   else {
+      copySparseToSparseMatrix( *this, matrix );
+   }
    return *this;
 }
 

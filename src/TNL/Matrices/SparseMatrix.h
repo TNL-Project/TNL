@@ -539,6 +539,11 @@ public:
     * part. On the other hand, if this matrix is symmetric and the source matrix is general, only the lower part of the source
     * matrix is assigned, i.e. the source matrix is assumed to be symmetric.
     *
+    * If the source matrix is a sparse matrix of the same matrix type and with the same segments, including the organization
+    * of the elements, which differs only in the device, the real or index types, or the allocators, its arrays are copied as
+    * they are, so the matrix keeps the explicit zero elements of the source matrix. Otherwise, the zero elements of the
+    * source matrix are not copied.
+    *
     * \param matrix is input matrix for the assignment.
     * \return reference to this matrix.
     */
@@ -571,6 +576,10 @@ protected:
 
    //! \brief Instance of the segments used for indexing in the sparse matrix.
    SegmentsType segments;
+
+   // the assignment of a sparse matrix with the same layout copies the segments of the source matrix
+   template< typename, typename, typename, typename, template< typename, typename, typename > class, typename, typename, typename >
+   friend class SparseMatrix;
 };
 
 /**

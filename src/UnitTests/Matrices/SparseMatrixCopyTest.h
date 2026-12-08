@@ -27,6 +27,14 @@ using SE_host =
 using SE_cuda =
    TNL::Matrices::SparseMatrix< int, TNL::Devices::Cuda, int, TNL::Matrices::GeneralMatrix, SlicedEllpackSegments >;
 
+// Ellpack with the same organization of the elements on all devices
+template< typename Device, typename Index, typename IndexAllocator >
+using RowMajorEllpackSegments = TNL::Algorithms::Segments::RowMajorEllpack< Device, Index, IndexAllocator >;
+using RME_host =
+   TNL::Matrices::SparseMatrix< int, TNL::Devices::Host, int, TNL::Matrices::GeneralMatrix, RowMajorEllpackSegments >;
+using RME_cuda =
+   TNL::Matrices::SparseMatrix< int, TNL::Devices::Cuda, int, TNL::Matrices::GeneralMatrix, RowMajorEllpackSegments >;
+
 /*
  * Sets up the following 10x6 sparse matrix:
  *
@@ -386,6 +394,49 @@ testCopyAssignment()
    }
 }
 
+/*
+ * Copies a matrix with explicit zero elements to a matrix with the same format and the same organization of the
+ * elements, possibly on another device. The copy must keep the layout, i.e. the explicit zeros, as the copy-assignment
+ * does:
+ *
+ *    /  1  0  2 \
+ *    |  0     3 |
+ *    \     4  0 /
+ */
+template< typename Matrix1, typename Matrix2 >
+void
+testExplicitZerosCopy()
+{
+   using HostMatrix = typename Matrix1::template Self< typename Matrix1::RealType, TNL::Devices::Host >;
+   HostMatrix hostMatrix( 3, 3 );
+   hostMatrix.setRowCapacities( TNL::Containers::Vector< int, TNL::Devices::Host, int >{ 3, 2, 2 } );
+   auto row = hostMatrix.getRow( 0 );
+   row.setElement( 0, 0, 1 );
+   row.setElement( 1, 1, 0 );
+   row.setElement( 2, 2, 2 );
+   row = hostMatrix.getRow( 1 );
+   row.setElement( 0, 0, 0 );
+   row.setElement( 1, 2, 3 );
+   row = hostMatrix.getRow( 2 );
+   row.setElement( 0, 1, 4 );
+   row.setElement( 1, 2, 0 );
+
+   Matrix1 matrix1;
+   matrix1 = hostMatrix;
+   Matrix2 matrix2;
+   matrix2 = matrix1;
+
+   EXPECT_EQ( matrix1.getColumnIndexes(), hostMatrix.getColumnIndexes() );
+   EXPECT_EQ( matrix1.getValues(), hostMatrix.getValues() );
+   EXPECT_EQ( matrix2.getColumnIndexes(), hostMatrix.getColumnIndexes() );
+   EXPECT_EQ( matrix2.getValues(), hostMatrix.getValues() );
+   EXPECT_EQ( matrix2.getNonzeroElementsCount(), 4 );
+   EXPECT_EQ( matrix2.getElement( 0, 0 ), 1 );
+   EXPECT_EQ( matrix2.getElement( 0, 2 ), 2 );
+   EXPECT_EQ( matrix2.getElement( 1, 2 ), 3 );
+   EXPECT_EQ( matrix2.getElement( 2, 1 ), 4 );
+}
+
 template< typename Matrix1, typename Matrix2 >
 void
 testConversion()
@@ -638,6 +689,24 @@ TEST( SparseMatrixCopyTest, SlicedEllpack_CudaToHost )
 TEST( SparseMatrixCopyTest, SlicedEllpack_CudaToCuda )
 {
    testCopyAssignment< SE_cuda, SE_cuda >();
+}
+#endif
+
+TEST( SparseMatrixCopyTest, ExplicitZeros_host )
+{
+   testExplicitZerosCopy< CSR_host, CSR_host >();
+   testExplicitZerosCopy< E_host, E_host >();
+   testExplicitZerosCopy< SE_host, SE_host >();
+}
+
+#if defined( __CUDACC__ ) || defined( __HIP__ )
+TEST( SparseMatrixCopyTest, ExplicitZeros_cuda )
+{
+   testExplicitZerosCopy< CSR_host, CSR_cuda >();
+   testExplicitZerosCopy< CSR_cuda, CSR_host >();
+   testExplicitZerosCopy< CSR_cuda, CSR_cuda >();
+   testExplicitZerosCopy< RME_host, RME_cuda >();
+   testExplicitZerosCopy< RME_cuda, RME_host >();
 }
 #endif
 
