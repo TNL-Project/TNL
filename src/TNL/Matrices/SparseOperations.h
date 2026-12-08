@@ -51,6 +51,12 @@ reorderSparseMatrix( const Matrix1& matrix1, Matrix2& matrix2, const Permutation
  * This method is especially useful for removing of explicitly coded zero elements but it
  * also removes unnecessary padding elements.
  *
+ * The flag \ref SparseMatrixBase::isPaddingFree is not detected. If the matrix contains no zero
+ * elements, it is not changed and the flag is kept. Otherwise, the matrix is rebuilt and the flag
+ * is reset. It is the responsibility of the user to set it, e.g. by
+ * \ref SparseMatrixBase::detectPaddingFree, so that the matrix-vector product skips the test of
+ * the padding elements.
+ *
  * \tparam Matrix is the matrix type.
  * \param A is the matrix to be compressed.
  */
