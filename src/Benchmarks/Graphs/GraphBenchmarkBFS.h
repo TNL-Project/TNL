@@ -6,6 +6,8 @@
 #include <climits>
 #include <cstdint>
 #include <exception>
+#include <fstream>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -58,6 +60,16 @@ struct GraphBenchmarkBFS : public GraphBenchmarkBase< Real, Index, GraphBenchmar
       config.addEntry< bool >( "with-compact", "Benchmark the top-down compact mode.", true );
       config.addEntry< bool >( "with-expand-contract", "Benchmark the top-down expand-contract mode.", true );
       config.addEntry< bool >(
+         "with-predicate", "Benchmark the top-down predicate mode (forAllEdgesIf over the frontier bitmap).", false );
+      config.addEntry< bool >(
+         "with-full-traversal",
+         "Benchmark the top-down full traversal (forAllEdges with the activity check of the source vertex).",
+         false );
+      config.addEntry< TNL::String >(
+         "level-histogram-file",
+         "Append the number of vertices at each BFS level for every graph and source to this file (empty = disabled).",
+         "" );
+      config.addEntry< bool >(
          "with-predecessors", "Benchmark BFS with predecessor tracking, which is the BFS kernel of the GAP benchmark.", true );
       config.addEntry< bool >( "with-visitor", "Benchmark BFS with a visitor callback.", false );
       config.addEntry< bool >( "deterministic", "Use deterministic predecessor selection (smallest source per layer).", false );
@@ -74,6 +86,9 @@ struct GraphBenchmarkBFS : public GraphBenchmarkBase< Real, Index, GraphBenchmar
       bottomUpThreshold = this->parameters.template getParameter< double >( "bottomup-threshold" );
       withCompact = this->parameters.template getParameter< bool >( "with-compact" );
       withExpandContract = this->parameters.template getParameter< bool >( "with-expand-contract" );
+      withPredicate = this->parameters.template getParameter< bool >( "with-predicate" );
+      withFullTraversal = this->parameters.template getParameter< bool >( "with-full-traversal" );
+      levelHistogramFile = this->parameters.template getParameter< TNL::String >( "level-histogram-file" );
       withPredecessors = this->parameters.template getParameter< bool >( "with-predecessors" );
       withVisitor = this->parameters.template getParameter< bool >( "with-visitor" );
       deterministic = this->parameters.template getParameter< bool >( "deterministic" );
@@ -355,6 +370,42 @@ struct GraphBenchmarkBFS : public GraphBenchmarkBase< Real, Index, GraphBenchmar
       return verify();
    }
 
+   // Appends one JSON line with the number of vertices and the number of their edges at each BFS level,
+   // i.e., the frontier sizes and the edges traversed by the top-down iterations, once per graph and source.
+   template< typename HostMatrix >
+   void
+   writeLevelHistogram( const HostMatrix& matrix, bool directed, Index source, const HostIndexVector& distances )
+   {
+      if( levelHistogramFile.empty() || distances.getSize() != matrix.getRows() )
+         return;
+      if( ! levelHistogramWritten.insert( { directed, source } ).second )
+         return;
+      std::vector< std::int64_t > vertices;
+      std::vector< std::int64_t > edges;
+      for( Index v = 0; v < distances.getSize(); v++ ) {
+         const Index level = distances[ v ];
+         if( level < 0 )
+            continue;
+         if( static_cast< std::size_t >( level ) >= vertices.size() ) {
+            vertices.resize( level + 1, 0 );
+            edges.resize( level + 1, 0 );
+         }
+         vertices[ level ]++;
+         edges[ level ] += matrix.getRowCapacity( v );
+      }
+      std::ofstream file( levelHistogramFile.getString(), std::ios::app );
+      file << "{\"graph\": \"" << this->parameters.template getParameter< TNL::String >( "input-file" ) << "\", "
+           << "\"problem\": \"" << problemName( directed ) << "\", \"source\": " << source << ", "
+           << "\"vertex count\": " << matrix.getRows() << ", \"stored edges\": " << matrix.getNonzeroElementsCount()
+           << ", \"vertices\": [";
+      for( std::size_t i = 0; i < vertices.size(); i++ )
+         file << ( i ? ", " : "" ) << vertices[ i ];
+      file << "], \"edges\": [";
+      for( std::size_t i = 0; i < edges.size(); i++ )
+         file << ( i ? ", " : "" ) << edges[ i ];
+      file << "]}\n";
+   }
+
    struct TNLMode
    {
       const char* tag;
@@ -372,6 +423,11 @@ struct GraphBenchmarkBFS : public GraphBenchmarkBase< Real, Index, GraphBenchmar
          modes.push_back( { "top-down compact", 0.0, 0.0, BFSTopDownMode::Compact } );
       if( withExpandContract )
          modes.push_back( { "top-down expand-contract", 0.0, 0.0, BFSTopDownMode::ExpandContract } );
+      if( withPredicate )
+         modes.push_back( { "top-down predicate", 0.0, 0.0, BFSTopDownMode::Predicate } );
+      // the frontier fraction is always below the threshold 2, so all iterations are top-down bitmap iterations
+      if( withFullTraversal )
+         modes.push_back( { "top-down full", 2.0, 0.0, BFSTopDownMode::Compact } );
       if( bitmapThreshold > 0.0 )
          modes.push_back( { "top-down bitmap", bitmapThreshold, 0.0, BFSTopDownMode::Compact } );
       if( ! directed && bottomUpThreshold > 0.0 )
@@ -460,6 +516,7 @@ struct GraphBenchmarkBFS : public GraphBenchmarkBase< Real, Index, GraphBenchmar
             {
                hostDistances = distances;
                hostPredecessors = predecessors;
+               writeLevelHistogram( matrix, directed, source, hostDistances );
                return checkOutputSize(
                   hostDistances.getSize(),
                   hostGraph,
@@ -546,6 +603,10 @@ protected:
    double bottomUpThreshold;
    bool withCompact;
    bool withExpandContract;
+   bool withPredicate;
+   bool withFullTraversal;
+   TNL::String levelHistogramFile;
+   std::set< std::pair< bool, Index > > levelHistogramWritten;
    bool withPredecessors;
    bool withVisitor;
    bool deterministic;

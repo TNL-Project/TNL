@@ -130,7 +130,10 @@ breadthFirstSearchParallel(
 
          // When the frontier is small, skip the O(n) compactFrontier (prefix
          // scan + scatter) and instead scan all edges with a cheap marks check.
-         const bool useTopDownBitmap = ! useBottomUp && bitmapThreshold > 0.0 && frontierFraction < bitmapThreshold;
+         // The predicate mode works with the bitmap frontier in every iteration.
+         const bool useTopDownBitmap =
+            ! useBottomUp
+            && ( topDownMode == BFSTopDownMode::Predicate || ( bitmapThreshold > 0.0 && frontierFraction < bitmapThreshold ) );
 
          if( ( useBottomUp || useTopDownBitmap ) && marksAreStale ) {
             detail::frontierToMarks< DeviceType, IndexType >( frontier, frontierSize, marks );
@@ -214,46 +217,57 @@ breadthFirstSearchParallel(
             auto marksView_bitmap = marks.getView();
             auto nextMarksView = nextMarks.getView();
 
-            forAllEdges(
-               graph,
-               [ = ] __cuda_callable__(
-                  IndexType sourceIdx, IndexType localIdx, IndexType targetIdx, const ValueType& weight ) mutable
-               {
-                  // NVCC forbids first-capture of variables inside if constexpr
-                  // in extended lambdas.  These (void) casts force early capture.
-                  (void) deterministic;
-                  (void) predecessorsView;
-                  (void) atomicPredView;
+            // The full traversal checks the activity of the source vertex for every edge, the predicate
+            // mode selects the segments of the active vertices by forAllEdgesIf.
+            const bool usePredicate = topDownMode == BFSTopDownMode::Predicate;
+            auto visitEdge = [ = ] __cuda_callable__(
+                                IndexType sourceIdx, IndexType localIdx, IndexType targetIdx, const ValueType& weight ) mutable
+            {
+               // NVCC forbids first-capture of variables inside if constexpr
+               // in extended lambdas.  These (void) casts force early capture.
+               (void) deterministic;
+               (void) predecessorsView;
+               (void) atomicPredView;
 
-                  if( marksView_bitmap[ sourceIdx ] != 1 )
-                     return;
+               if( ! usePredicate && marksView_bitmap[ sourceIdx ] != 1 )
+                  return;
 
-                  if( targetIdx == Matrices::paddingIndex< IndexType > )
-                     return;
+               if( targetIdx == Matrices::paddingIndex< IndexType > )
+                  return;
 
-                  IndexType prev = -1;
-                  const bool i_am_winner = detail::hostAtomicCompareExchange( atomicDistancesView[ targetIdx ], prev, i + 1 );
+               IndexType prev = -1;
+               const bool i_am_winner = detail::hostAtomicCompareExchange( atomicDistancesView[ targetIdx ], prev, i + 1 );
 
-                  if( i_am_winner ) {
-                     nextMarksView[ targetIdx ] = 1;
-                     visitor( targetIdx, i + 1 );
+               if( i_am_winner ) {
+                  nextMarksView[ targetIdx ] = 1;
+                  visitor( targetIdx, i + 1 );
+               }
+
+               // Deterministic mode: all threads that observe the vertex at
+               // distance i+1 compete via fetch_min, so the smallest source
+               // index wins.  This must run even for non-winners (prev == i+1),
+               // hence it cannot be nested inside the i_am_winner block above.
+               if constexpr( WithPredecessors ) {
+                  if( deterministic ) {
+                     if( i_am_winner || prev == i + 1 )
+                        detail::hostAtomicFetchMin( atomicPredView[ targetIdx ], sourceIdx );
                   }
-
-                  // Deterministic mode: all threads that observe the vertex at
-                  // distance i+1 compete via fetch_min, so the smallest source
-                  // index wins.  This must run even for non-winners (prev == i+1),
-                  // hence it cannot be nested inside the i_am_winner block above.
-                  if constexpr( WithPredecessors ) {
-                     if( deterministic ) {
-                        if( i_am_winner || prev == i + 1 )
-                           detail::hostAtomicFetchMin( atomicPredView[ targetIdx ], sourceIdx );
-                     }
-                     else if( i_am_winner ) {
-                        predecessorsView[ targetIdx ] = sourceIdx;
-                     }
+                  else if( i_am_winner ) {
+                     predecessorsView[ targetIdx ] = sourceIdx;
                   }
-               },
-               launchConfig );
+               }
+            };
+            if( usePredicate )
+               forAllEdgesIf(
+                  graph,
+                  [ = ] __cuda_callable__( IndexType vertexIdx ) -> bool
+                  {
+                     return marksView_bitmap[ vertexIdx ] == 1;
+                  },
+                  visitEdge,
+                  launchConfig );
+            else
+               forAllEdges( graph, visitEdge, launchConfig );
 
             frontierSize = sum( nextMarks );
 
@@ -398,7 +412,10 @@ breadthFirstSearchParallel(
 
          // When the frontier is small, skip the O(n) compactFrontier (prefix
          // scan + scatter) and instead scan all edges with a cheap marks check.
-         const bool useTopDownBitmap = ! useBottomUp && bitmapThreshold > 0.0 && frontierFraction < bitmapThreshold;
+         // The predicate mode works with the bitmap frontier in every iteration.
+         const bool useTopDownBitmap =
+            ! useBottomUp
+            && ( topDownMode == BFSTopDownMode::Predicate || ( bitmapThreshold > 0.0 && frontierFraction < bitmapThreshold ) );
 
          if( ( useBottomUp || useTopDownBitmap ) && marksAreStale ) {
             detail::frontierToMarks< DeviceType, IndexType >( frontier, frontierSize, marks );
@@ -485,51 +502,62 @@ breadthFirstSearchParallel(
             auto marksView_bitmap = marks.getView();
             auto nextMarksView = nextMarks.getView();
 
-            forAllEdges(
-               graph,
-               [ = ] __cuda_callable__(
-                  IndexType sourceIdx, IndexType localIdx, IndexType targetIdx, const ValueType& weight ) mutable
-               {
-                  // NVCC forbids first-capture of variables inside if constexpr
-                  // in extended lambdas.  These (void) casts force early capture.
-                  (void) deterministic;
-                  (void) predecessorsView;
+            // The full traversal checks the activity of the source vertex for every edge, the predicate
+            // mode selects the segments of the active vertices by forAllEdgesIf.
+            const bool usePredicate = topDownMode == BFSTopDownMode::Predicate;
+            auto visitEdge = [ = ] __cuda_callable__(
+                                IndexType sourceIdx, IndexType localIdx, IndexType targetIdx, const ValueType& weight ) mutable
+            {
+               // NVCC forbids first-capture of variables inside if constexpr
+               // in extended lambdas.  These (void) casts force early capture.
+               (void) deterministic;
+               (void) predecessorsView;
 
-                  TNL_ASSERT_GE( sourceIdx, 0, "" );
-                  TNL_ASSERT_LT( sourceIdx, distancesView.getSize(), "" );
+               TNL_ASSERT_GE( sourceIdx, 0, "" );
+               TNL_ASSERT_LT( sourceIdx, distancesView.getSize(), "" );
 
-                  if( marksView_bitmap[ sourceIdx ] != 1 )
-                     return;
+               if( ! usePredicate && marksView_bitmap[ sourceIdx ] != 1 )
+                  return;
 
-                  if( targetIdx == Matrices::paddingIndex< IndexType > )
-                     return;
+               if( targetIdx == Matrices::paddingIndex< IndexType > )
+                  return;
 
-                  TNL_ASSERT_GE( targetIdx, 0, "" );
-                  TNL_ASSERT_LT( targetIdx, distancesView.getSize(), "" );
+               TNL_ASSERT_GE( targetIdx, 0, "" );
+               TNL_ASSERT_LT( targetIdx, distancesView.getSize(), "" );
 
-                  const IndexType old = atomicCAS( &distancesView[ targetIdx ], -1, i + 1 );
-                  const bool i_am_winner = ( old == -1 );
+               const IndexType old = atomicCAS( &distancesView[ targetIdx ], -1, i + 1 );
+               const bool i_am_winner = ( old == -1 );
 
-                  if( i_am_winner ) {
-                     nextMarksView[ targetIdx ] = 1;
-                     visitor( targetIdx, i + 1 );
+               if( i_am_winner ) {
+                  nextMarksView[ targetIdx ] = 1;
+                  visitor( targetIdx, i + 1 );
+               }
+
+               // Deterministic mode: all threads that observe the vertex at
+               // distance i+1 compete via atomicMin, so the smallest source
+               // index wins.  This must run even for non-winners (old == i+1),
+               // hence it cannot be nested inside the i_am_winner block above.
+               if constexpr( WithPredecessors ) {
+                  if( deterministic ) {
+                     if( i_am_winner || old == i + 1 )
+                        atomicMin( &predecessorsView[ targetIdx ], sourceIdx );
                   }
-
-                  // Deterministic mode: all threads that observe the vertex at
-                  // distance i+1 compete via atomicMin, so the smallest source
-                  // index wins.  This must run even for non-winners (old == i+1),
-                  // hence it cannot be nested inside the i_am_winner block above.
-                  if constexpr( WithPredecessors ) {
-                     if( deterministic ) {
-                        if( i_am_winner || old == i + 1 )
-                           atomicMin( &predecessorsView[ targetIdx ], sourceIdx );
-                     }
-                     else if( i_am_winner ) {
-                        predecessorsView[ targetIdx ] = sourceIdx;
-                     }
+                  else if( i_am_winner ) {
+                     predecessorsView[ targetIdx ] = sourceIdx;
                   }
-               },
-               launchConfig );
+               }
+            };
+            if( usePredicate )
+               forAllEdgesIf(
+                  graph,
+                  [ = ] __cuda_callable__( IndexType vertexIdx ) -> bool
+                  {
+                     return marksView_bitmap[ vertexIdx ] == 1;
+                  },
+                  visitEdge,
+                  launchConfig );
+            else
+               forAllEdges( graph, visitEdge, launchConfig );
 
             frontierSize = sum( nextMarks );
 

@@ -105,7 +105,10 @@ enum class BFSTopDownMode : std::uint8_t
    //! Top-down compact: marks the discovered vertices and compacts the marks of all vertices into the next frontier.
    Compact,
    //! Top-down expand-contract: expands the frontier into an edge frontier and contracts it into the next frontier.
-   ExpandContract
+   ExpandContract,
+   //! Top-down predicate: traverses the segments of all vertices selected by the predicate "the vertex is in the
+   //! frontier" (\ref TNL::Graphs::forAllEdgesIf), the frontier is kept as a bitmap and no index array is built.
+   Predicate
 };
 
 /**
