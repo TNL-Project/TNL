@@ -423,6 +423,7 @@ struct LinearSolversBenchmark
       }
       TNL::Matrices::compressSparseMatrix( *matrixPointer );
       matrixPointer->sortColumnIndexes();
+      matrixPointer->detectPaddingFree();
 
       // check matrix dimensions
       if( matrixPointer->getRows() == 0 ) {
@@ -489,6 +490,7 @@ struct LinearSolversBenchmark
          x0_perm.setLike( x0 );
          b_perm.setLike( b );
          TNL::Matrices::reorderSparseMatrix( *matrixPointer, *matrix_perm, perm, iperm );
+         matrix_perm->detectPaddingFree();
          TNL::Matrices::reorderArray( x0, x0_perm, perm );
          TNL::Matrices::reorderArray( b, b_perm, perm );
          if( TNL::MPI::GetSize() > 1 )
@@ -545,6 +547,8 @@ struct LinearSolversBenchmark
          for( IndexType j = 0; j < global_row.getSize(); j++ )
             local_row.setElement( j, global_row.getColumnIndex( j ), global_row.getValue( j ) );
       }
+      // the same SpMV kernel as for the non-distributed matrix must be used
+      distMatrixPointer->getLocalMatrix().detectPaddingFree();
 
       if( parameters.getParameter< bool >( "with-iterative" ) ) {
          std::cout << "Iterative solvers:\n";

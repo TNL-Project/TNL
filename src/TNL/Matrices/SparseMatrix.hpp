@@ -98,7 +98,13 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
   segments( matrix.segments )
 {
    // update the base
-   Base::bind( matrix.getRows(), matrix.getColumns(), values.getView(), columnIndexes.getView(), segments.getView() );
+   Base::bind(
+      matrix.getRows(),
+      matrix.getColumns(),
+      values.getView(),
+      columnIndexes.getView(),
+      segments.getView(),
+      matrix.isPaddingFree() );
 }
 
 template<
@@ -231,13 +237,15 @@ template<
 auto
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::getView() -> ViewType
 {
-   return {
+   ViewType view{
       this->getRows(),
       this->getColumns(),
       this->getValues().getView(),
       this->getColumnIndexes().getView(),
       this->getSegments().getView(),
    };
+   view.setPaddingFree( this->isPaddingFree() );
+   return view;
 }
 
 template<
@@ -253,13 +261,15 @@ auto
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::getConstView() const
    -> ConstViewType
 {
-   return {
+   ConstViewType view{
       this->getRows(),
       this->getColumns(),
       this->getValues().getConstView(),
       this->getColumnIndexes().getConstView(),
       this->getSegments().getConstView(),
    };
+   view.setPaddingFree( this->isPaddingFree() );
+   return view;
 }
 
 template<
@@ -328,7 +338,7 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
    Index columns )
 {
    // update the base
-   Base::bind( this->getRows(), columns, values.getView(), columnIndexes.getView(), segments.getView() );
+   Base::bind( this->getRows(), columns, values.getView(), columnIndexes.getView(), segments.getView(), this->isPaddingFree() );
 }
 
 template<
@@ -656,7 +666,13 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
    this->columnIndexes = matrix.columnIndexes;
    this->segments = matrix.segments;
    // update the base
-   Base::bind( matrix.getRows(), matrix.getColumns(), values.getView(), columnIndexes.getView(), segments.getView() );
+   Base::bind(
+      matrix.getRows(),
+      matrix.getColumns(),
+      values.getView(),
+      columnIndexes.getView(),
+      segments.getView(),
+      matrix.isPaddingFree() );
    return *this;
 }
 
@@ -677,7 +693,13 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
    this->columnIndexes = std::move( matrix.columnIndexes );
    this->segments = std::move( matrix.segments );
    // update the base
-   Base::bind( matrix.getRows(), matrix.getColumns(), values.getView(), columnIndexes.getView(), segments.getView() );
+   Base::bind(
+      matrix.getRows(),
+      matrix.getColumns(),
+      values.getView(),
+      columnIndexes.getView(),
+      segments.getView(),
+      matrix.isPaddingFree() );
    return *this;
 }
 
@@ -718,8 +740,14 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
       this->values = matrix.getValues();
       this->columnIndexes = matrix.getColumnIndexes();
       this->segments = matrix.segments;
-      // update the base
-      Base::bind( matrix.getRows(), matrix.getColumns(), values.getView(), columnIndexes.getView(), segments.getView() );
+      // update the base, the copy contains padding elements only if the source matrix does
+      Base::bind(
+         matrix.getRows(),
+         matrix.getColumns(),
+         values.getView(),
+         columnIndexes.getView(),
+         segments.getView(),
+         matrix.isPaddingFree() );
    }
    else {
       copySparseToSparseMatrix( *this, matrix );

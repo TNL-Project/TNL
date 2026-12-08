@@ -35,7 +35,8 @@ __cuda_callable__
 void
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::bind( SparseMatrixView& view )
 {
-   Base::bind( view.getRows(), view.getColumns(), view.getValues(), view.getColumnIndexes(), view.getSegments() );
+   Base::bind(
+      view.getRows(), view.getColumns(), view.getValues(), view.getColumnIndexes(), view.getSegments(), view.isPaddingFree() );
 }
 
 template<
@@ -49,7 +50,8 @@ __cuda_callable__
 void
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::bind( SparseMatrixView&& view )
 {
-   Base::bind( view.getRows(), view.getColumns(), view.getValues(), view.getColumnIndexes(), view.getSegments() );
+   Base::bind(
+      view.getRows(), view.getColumns(), view.getValues(), view.getColumnIndexes(), view.getSegments(), view.isPaddingFree() );
 }
 
 template<
@@ -63,13 +65,15 @@ __cuda_callable__
 auto
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getView() -> ViewType
 {
-   return {
+   ViewType view{
       this->getRows(),
       this->getColumns(),
       this->getValues().getView(),
       this->getColumnIndexes().getView(),
       this->getSegments().getView(),
    };
+   view.setPaddingFree( this->isPaddingFree() );
+   return view;
 }
 
 template<
@@ -83,13 +87,15 @@ __cuda_callable__
 auto
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getConstView() const -> ConstViewType
 {
-   return {
+   ConstViewType view{
       this->getRows(),
       this->getColumns(),
       this->getValues().getConstView(),
       this->getColumnIndexes().getConstView(),
       this->getSegments().getConstView(),
    };
+   view.setPaddingFree( this->isPaddingFree() );
+   return view;
 }
 
 template<
@@ -122,6 +128,8 @@ operator>>( File& file, SparseMatrixView< Real, Device, Index, MatrixType, Segme
             + ")." );
    matrix.getSegments().load( file );
    file >> matrix.getValues() >> matrix.getColumnIndexes();
+   // the loaded matrix may contain padding elements
+   matrix.setPaddingFree( false );
    return file;
 }
 

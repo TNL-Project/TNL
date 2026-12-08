@@ -28,6 +28,7 @@ set(TESTS
     SparseMatrixVectorProductTest_ChunkedEllpack
     SparseMatrixVectorProductTest_BiEllpack
     SparseMatrixCopyTest
+    SparseMatrixPaddingFreeTest
     BinarySparseMatrixTest_CSR
     BinarySparseMatrixTest_AdaptiveCSR
     BinarySparseMatrixTest_Ellpack

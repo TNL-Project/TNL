@@ -12,6 +12,7 @@
 #include <TNL/Algorithms/Segments/reduce.h>
 #include "SparseMatrixBase.h"
 #include "detail/SparseMatrix.h"
+#include "detail/SparseMatrixVectorProduct.h"
 
 namespace TNL::Matrices {
 
@@ -23,11 +24,37 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    IndexType columns,
    typename Base::ValuesViewType values,
    ColumnIndexesViewType columnIndexes,
-   SegmentsViewType segments )
+   SegmentsViewType segments,
+   bool paddingFree )
 {
    Base::bind( rows, columns, std::move( values ) );
    this->columnIndexes.bind( std::move( columnIndexes ) );
    this->segments.bind( std::move( segments ) );
+   this->paddingFree = paddingFree;
+}
+
+template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
+__cuda_callable__
+bool
+SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::isPaddingFree() const
+{
+   return this->paddingFree;
+}
+
+template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
+__cuda_callable__
+void
+SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::setPaddingFree( bool paddingFree )
+{
+   this->paddingFree = paddingFree;
+}
+
+template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
+bool
+SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::detectPaddingFree()
+{
+   this->paddingFree = all( notEqualTo( this->getColumnIndexes(), paddingIndex< Index > ) );
+   return this->paddingFree;
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
@@ -299,96 +326,33 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
    if constexpr( Base::isSymmetric() ) {
       if( outVectorMultiplicator != ComputeRealType{ 1 } )
          outVector *= outVectorMultiplicator;
-      auto fetch = [ valuesView, columnIndexesView, inVectorView, outVectorView, matrixMultiplicator ] __cuda_callable__(
-                      IndexType row, IndexType localIdx, IndexType globalIdx ) mutable -> ComputeRealType
-      {
-         TNL_ASSERT_GE( globalIdx, 0, "Global index must be non-negative." );
-         TNL_ASSERT_LT( globalIdx, columnIndexesView.getSize(), "Global index must be smaller than the number of elements." );
-         const IndexType column = columnIndexesView[ globalIdx ];
-         if( column == paddingIndex< IndexType > )
-            return 0;
-         if( column < row ) {
-            if constexpr( Base::isBinary() )
-               Algorithms::AtomicOperations< DeviceType >::add(
-                  outVectorView[ column ], static_cast< OutVectorReal >( matrixMultiplicator * inVectorView[ row ] ) );
-            else
-               Algorithms::AtomicOperations< DeviceType >::add(
-                  outVectorView[ column ],
-                  static_cast< OutVectorReal >( matrixMultiplicator * valuesView[ globalIdx ] * inVectorView[ row ] ) );
-         }
-         if constexpr( Base::isBinary() )
-            return inVectorView[ column ];
-         return valuesView[ globalIdx ] * inVectorView[ column ];
-      };
-      auto keep = [ = ] __cuda_callable__( IndexType row, const ComputeRealType& value ) mutable
-      {
-         typename OutVector::RealType aux = matrixMultiplicator * value;
-         Algorithms::AtomicOperations< DeviceType >::add( outVectorView[ row ], aux );
-      };
-      Algorithms::Segments::reduceSegments(
-         this->segments, begin, end, fetch, Plus(), keep, static_cast< ComputeRealType >( 0.0 ), launchConfig );
    }
-   else {
-      auto fetch =
-         [ inVectorView, valuesView, columnIndexesView ] __cuda_callable__( IndexType globalIdx ) mutable -> ComputeRealType
-      {
-         TNL_ASSERT_GE( globalIdx, 0, "Global index must be non-negative." );
-         TNL_ASSERT_LT( globalIdx, columnIndexesView.getSize(), "Global index must be smaller than the number of elements." );
-         const IndexType column = columnIndexesView[ globalIdx ];
-         TNL_ASSERT_TRUE( column >= 0 || column == paddingIndex< Index >, "Wrong column index." );
-         TNL_ASSERT_LT( column, inVectorView.getSize(), "Wrong column index." );
-         if( column == paddingIndex< Index > )
-            return 0;
-         TNL_ASSERT_TRUE( column >= 0, "Wrong column index." );
-         if constexpr( Base::isBinary() )
-            return inVectorView[ column ];
-         return valuesView[ globalIdx ] * inVectorView[ column ];
-      };
-      if( outVectorMultiplicator == ComputeRealType{ 0 } ) {
-         if( matrixMultiplicator == ComputeRealType{ 1 } ) {
-            auto keep = [ = ] __cuda_callable__( IndexType row, const ComputeRealType& value ) mutable
-            {
-               TNL_ASSERT_GE( row, 0, "Row index must be non-negative." );
-               TNL_ASSERT_LT( row, outVectorView.getSize(), "Row index must be smaller than the number of elements." );
-               outVectorView[ row ] = value;
-            };
-            Algorithms::Segments::reduceSegments(
-               this->segments, begin, end, fetch, Plus(), keep, static_cast< ComputeRealType >( 0.0 ), launchConfig );
-         }
-         else {
-            auto keep = [ = ] __cuda_callable__( IndexType row, const ComputeRealType& value ) mutable
-            {
-               TNL_ASSERT_GE( row, 0, "Row index must be non-negative." );
-               TNL_ASSERT_LT( row, outVectorView.getSize(), "Row index must be smaller than the number of elements." );
-               outVectorView[ row ] = matrixMultiplicator * value;
-            };
-            Algorithms::Segments::reduceSegments(
-               this->segments, begin, end, fetch, Plus(), keep, static_cast< ComputeRealType >( 0.0 ), launchConfig );
-         }
-      }
-      else {
-         if( matrixMultiplicator == ComputeRealType{ 1 } ) {
-            auto keep = [ = ] __cuda_callable__( IndexType row, const ComputeRealType& value ) mutable
-            {
-               TNL_ASSERT_GE( row, 0, "Row index must be non-negative." );
-               TNL_ASSERT_LT( row, outVectorView.getSize(), "Row index must be smaller than the number of elements." );
-               outVectorView[ row ] = outVectorMultiplicator * outVectorView[ row ] + value;
-            };
-            Algorithms::Segments::reduceSegments(
-               this->segments, begin, end, fetch, Plus(), keep, static_cast< ComputeRealType >( 0.0 ), launchConfig );
-         }
-         else {
-            auto keep = [ = ] __cuda_callable__( IndexType row, const ComputeRealType& value ) mutable
-            {
-               TNL_ASSERT_GE( row, 0, "Row index must be non-negative." );
-               TNL_ASSERT_LT( row, outVectorView.getSize(), "Row index must be smaller than the number of elements." );
-               outVectorView[ row ] = outVectorMultiplicator * outVectorView[ row ] + matrixMultiplicator * value;
-            };
-            Algorithms::Segments::reduceSegments(
-               this->segments, begin, end, fetch, Plus(), keep, static_cast< ComputeRealType >( 0.0 ), launchConfig );
-         }
-      }
-   }
+
+   // the test of the padding elements is expensive for short rows, so it is skipped when the matrix has none
+   if( this->paddingFree )
+      detail::sparseMatrixVectorProduct< false, Base::isSymmetric(), Base::isBinary(), ComputeRealType >(
+         this->segments,
+         valuesView,
+         columnIndexesView,
+         inVectorView,
+         outVectorView,
+         matrixMultiplicator,
+         outVectorMultiplicator,
+         begin,
+         end,
+         launchConfig );
+   else
+      detail::sparseMatrixVectorProduct< true, Base::isSymmetric(), Base::isBinary(), ComputeRealType >(
+         this->segments,
+         valuesView,
+         columnIndexesView,
+         inVectorView,
+         outVectorView,
+         matrixMultiplicator,
+         outVectorMultiplicator,
+         begin,
+         end,
+         launchConfig );
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >

@@ -1015,6 +1015,9 @@ public:
     * \param end is the end of the rows range for which the vector product
     *    is computed. It is number if the matrix rows by default.
     * \param launchConfig is an instance of the launch configurations allowing to control the threads mapping.
+    *
+    * The padding elements are skipped by testing the column indexes, unless the matrix is known to contain no padding
+    * elements, see \ref isPaddingFree.
     */
    template< typename InVector, typename OutVector >
    void
@@ -1191,10 +1194,60 @@ public:
    ColumnIndexesViewType&
    getColumnIndexes();
 
+   /**
+    * \brief Tells whether the matrix is known to contain no padding elements.
+    *
+    * If it is true, no column index of the matrix is equal to \ref paddingIndex and \ref vectorProduct does not test
+    * the column indexes for the padding index, which makes it faster. The flag is false by default, it is reset by the
+    * operations of \ref SparseMatrix which may create padding elements (e.g. \ref SparseMatrix::setDimensions or
+    * \ref SparseMatrix::setRowCapacities), it is copied by the copy-assignment, and it is passed to the views of the
+    * matrix. It is never detected automatically, since the detection requires a pass over the column indexes: it is the
+    * responsibility of the user to set it by \ref setPaddingFree or \ref detectPaddingFree.
+    *
+    * \return \e true if the matrix is known to contain no padding elements, \e false if it may contain them.
+    */
+   [[nodiscard]] __cuda_callable__
+   bool
+   isPaddingFree() const;
+
+   /**
+    * \brief Sets whether the matrix is known to contain no padding elements.
+    *
+    * See \ref isPaddingFree for the meaning of the flag.
+    *
+    * The caller is responsible for the correctness of the flag. If it is set to \e true for a matrix which contains
+    * padding elements, \ref vectorProduct reads the input vector out of bounds. Changes of the column indexes made through
+    * \ref getColumnIndexes, row views, views of the matrix, or \ref forElements are not tracked, so the flag must be reset
+    * or detected again (\ref detectPaddingFree) after them.
+    *
+    * \param paddingFree is \e true if the matrix contains no padding elements.
+    */
+   __cuda_callable__
+   void
+   setPaddingFree( bool paddingFree );
+
+   /**
+    * \brief Checks whether the matrix contains padding elements and sets the padding-free flag accordingly.
+    *
+    * See \ref isPaddingFree for the meaning of the flag. The detection requires one pass over the column indexes of the
+    * matrix.
+    *
+    * \return The new value of the flag, i.e. \e true if the matrix contains no padding elements.
+    */
+   bool
+   detectPaddingFree();
+
 protected:
    ColumnIndexesViewType columnIndexes;
 
    SegmentsViewType segments;
+
+   /**
+    * \brief \e true if the matrix is known to contain no padding elements.
+    *
+    * See \ref isPaddingFree.
+    */
+   bool paddingFree = false;
 
    /**
     * \brief Re-initializes the internal attributes of the base class.
@@ -1203,6 +1256,9 @@ protected:
     * modify the base class of a matrix. For the same reason, in future code
     * development we also need to make sure that all non-const functions in
     * the base class return by value and not by reference.
+    *
+    * The flag \ref isPaddingFree is set to \e paddingFree, i.e. it is reset unless the caller knows that the matrix
+    * contains no padding elements.
     */
    __cuda_callable__
    void
@@ -1211,7 +1267,8 @@ protected:
       IndexType columns,
       typename Base::ValuesViewType values,
       ColumnIndexesViewType columnIndexes,
-      SegmentsViewType segments );
+      SegmentsViewType segments,
+      bool paddingFree = false );
 };
 
 /**
