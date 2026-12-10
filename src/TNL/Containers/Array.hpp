@@ -150,8 +150,8 @@ void
 Array< Value, Device, Index, Allocator >::releaseData()
 {
    if( this->data ) {
-      if constexpr( ! std::is_fundamental_v< ValueType > )
-         // call the destructor of each element
+      // a trivial destructor is a no-op, so it must not launch a GPU kernel
+      if constexpr( ! std::is_trivially_destructible_v< ValueType > )
          detail::MemoryOperations< Device >::destruct( this->data, this->size );
       allocator.deallocate( this->data, this->size );
    }

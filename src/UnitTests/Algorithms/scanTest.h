@@ -802,6 +802,71 @@ TYPED_TEST( ScanTest, empty_range )
    this->template checkResult< ScanType::Inclusive >( this->a );
 }
 
+TYPED_TEST( ScanTest, small_arrays )
+{
+   using IndexType = typename TestFixture::IndexType;
+   using ValueType = typename TestFixture::ValueType;
+
+   // sizes covering empty and tiny arrays, small non-power-of-two and power-of-two sizes,
+   // and the boundary of one tile (blockSize * valuesPerThread, 1792 for 4-byte and 896 for 8-byte value types),
+   // where the single-block kernel switches to the multi-block paths
+   const IndexType sizes[] = {
+      0,   1,   2,   3,   4,   5,   7,   8,    9,    15,   16,   17,   31,   32,   33,   63,   64,
+      127, 128, 255, 256, 257, 511, 512, 1023, 1024, 1025, 1791, 1792, 1793, 2047, 2048, 2049,
+   };
+
+   for( IndexType size : sizes ) {
+      this->input_host.setSize( size );
+      for( IndexType i = 0; i < size; i++ )
+         this->input_host[ i ] = static_cast< ValueType >( i % 7 );
+
+      // reference for the exclusive scan
+      this->expected_host.setSize( size );
+      ValueType sum = 0;
+      for( IndexType i = 0; i < size; i++ ) {
+         this->expected_host[ i ] = sum;
+         sum = sum + this->input_host[ i ];
+      }
+
+      this->a.setSize( size );
+      this->b.setSize( size );
+
+      // out-of-place exclusive scan
+      this->a = this->input_host;
+      exclusiveScan( this->a, this->b, 0, size, 0 );
+      this->array_host = this->b;
+      for( IndexType i = 0; i < size; i++ )
+         EXPECT_EQ( this->array_host[ i ], this->expected_host[ i ] ) << "size = " << size << ", i = " << i;
+      EXPECT_EQ( this->a, this->input_host );
+
+      // in-place exclusive scan
+      this->a = this->input_host;
+      inplaceExclusiveScan( this->a, 0, size );
+      this->array_host = this->a;
+      for( IndexType i = 0; i < size; i++ )
+         EXPECT_EQ( this->array_host[ i ], this->expected_host[ i ] ) << "size = " << size << ", i = " << i;
+
+      // reference for the inclusive scan
+      for( IndexType i = 0; i < size; i++ )
+         this->expected_host[ i ] = this->expected_host[ i ] + this->input_host[ i ];
+
+      // out-of-place inclusive scan
+      this->a = this->input_host;
+      inclusiveScan( this->a, this->b, 0, size, 0 );
+      this->array_host = this->b;
+      for( IndexType i = 0; i < size; i++ )
+         EXPECT_EQ( this->array_host[ i ], this->expected_host[ i ] ) << "size = " << size << ", i = " << i;
+      EXPECT_EQ( this->a, this->input_host );
+
+      // in-place inclusive scan
+      this->a = this->input_host;
+      inplaceInclusiveScan( this->a, 0, size );
+      this->array_host = this->a;
+      for( IndexType i = 0; i < size; i++ )
+         EXPECT_EQ( this->array_host[ i ], this->expected_host[ i ] ) << "size = " << size << ", i = " << i;
+   }
+}
+
 TYPED_TEST( ScanTest, vector_expression )
 {
    this->a.setValue( 2 );
