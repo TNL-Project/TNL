@@ -170,6 +170,84 @@ TYPED_TEST( RadixSortTest, noLostElement_bigSizedArray )
    EXPECT_TRUE( view == sortedArr.getView() );
 }
 
+// The 4-byte values use the chunked 1024 x 12 wave64 configuration above
+// 2^23 elements and the 8-byte values the chunked 1024 x 8 configuration
+// above 2^18 elements; the chosen sizes end with partial tiles that cross
+// the 4096- and 2048-element chunk boundaries.
+
+TYPED_TEST( RadixSortTest, bigTileArrays )
+{
+   if constexpr( sizeof( TypeParam ) != 4 && sizeof( TypeParam ) != 8 ) {
+      GTEST_SKIP() << "the large-tile kernels handle only 4- and 8-byte values";
+   }
+   else {
+      const int size = ( 1 << 23 ) + 4097;
+      std::vector< TypeParam > vec = makeRandomVector< TypeParam >( size, 50711 );
+
+      TNL::Containers::Array< TypeParam, TNL::Devices::GPU > arr( vec );
+      auto view = arr.getView();
+      Sorting::RadixSort::sort( view );
+
+      std::sort( vec.begin(), vec.end() );
+      TNL::Containers::Array< TypeParam, TNL::Devices::GPU > sortedArr( vec );
+      EXPECT_TRUE( view == sortedArr.getView() ) << "failed for size " << size;
+   }
+}
+
+TEST( RadixSortLargeTileTest, chunkBoundaries4Byte )
+{
+   for( const int size : { ( 1 << 23 ) + 1, ( 1 << 23 ) + 4097, ( 1 << 23 ) + 8192 } ) {
+      std::vector< int > vec = makeRandomVector< int >( size, 90210 );
+      TNL::Containers::Array< int, TNL::Devices::GPU > arr( vec );
+      auto view = arr.getView();
+      Sorting::RadixSort::sort( view );
+      std::sort( vec.begin(), vec.end() );
+      TNL::Containers::Array< int, TNL::Devices::GPU > sortedArr( vec );
+      EXPECT_TRUE( view == sortedArr.getView() ) << "ascending failed for size " << size;
+   }
+
+   const int size = ( 1 << 23 ) + 4097;
+   std::vector< int > vec = makeRandomVector< int >( size, 90211 );
+   TNL::Containers::Array< int, TNL::Devices::GPU > arr( vec );
+   auto view = arr.getView();
+   Sorting::RadixSort::sort( view, std::greater{} );
+   std::sort( vec.begin(), vec.end(), std::greater<>{} );
+   TNL::Containers::Array< int, TNL::Devices::GPU > sortedArr( vec );
+   EXPECT_TRUE( view == sortedArr.getView() ) << "descending failed for size " << size;
+}
+
+TEST( RadixSortLargeTileTest, chunkBoundaries8Byte )
+{
+   for( const std::size_t size :
+        {
+           ( static_cast< std::size_t >( 1 ) << 18 ) + 1,
+           ( static_cast< std::size_t >( 1 ) << 18 ) + 2047,
+           ( static_cast< std::size_t >( 1 ) << 18 ) + 2048,
+           ( static_cast< std::size_t >( 1 ) << 18 ) + 2049,
+        } )
+   {
+      std::vector< std::uint64_t > vec = makeRandomVector< std::uint64_t >( size, 90212 );
+      TNL::Containers::Array< std::uint64_t, TNL::Devices::GPU > arr( vec );
+      auto view = arr.getView();
+      Sorting::RadixSort::sort( view );
+      std::sort( vec.begin(), vec.end() );
+      TNL::Containers::Array< std::uint64_t, TNL::Devices::GPU > sortedArr( vec );
+      EXPECT_TRUE( view == sortedArr.getView() ) << "failed for size " << size;
+   }
+}
+
+TEST( RadixSortLargeTileTest, twoPhaseRankingSub4Byte )
+{
+   const std::size_t size = ( static_cast< std::size_t >( 1 ) << 25 ) + 1;
+   std::vector< std::uint8_t > vec = makeRandomVector< std::uint8_t >( size, 90213 );
+   TNL::Containers::Array< std::uint8_t, TNL::Devices::GPU > arr( vec );
+   auto view = arr.getView();
+   Sorting::RadixSort::sort( view );
+   std::sort( vec.begin(), vec.end() );
+   TNL::Containers::Array< std::uint8_t, TNL::Devices::GPU > sortedArr( vec );
+   EXPECT_TRUE( view == sortedArr.getView() ) << "failed for size " << size;
+}
+
 // Duplicate-heavy tests (many equal digits per pass)
 
 TYPED_TEST( RadixSortTest, duplicates_smallAlphabet )
@@ -409,14 +487,19 @@ checkSortAroundSingleTileThreshold( int size )
    EXPECT_TRUE( view == expectedArr.getView() ) << "descending (plain) failed for size " << size;
 
    // workspace overloads (the workspace must stay empty on the single-tile
-   // path and grow only above the threshold)
+   // path and grow only above the threshold; on wave64 the block-merge path
+   // covers these sizes instead of the single-tile fast path)
    Workspace workspace;
    arr = vec;
    Sorting::RadixSort::sort( view, workspace );
    std::sort( expected.begin(), expected.end() );
    expectedArr = expected;
    EXPECT_TRUE( view == expectedArr.getView() ) << "ascending (workspace) failed for size " << size;
-   EXPECT_EQ( workspace.aux.getSize(), size <= 2048 ? 0 : size );
+   bool singleTilePath = size <= 2048;
+   #if TNL_RADIX_SORT_BLOCK_MERGE_SMALL
+   singleTilePath = singleTilePath && Backend::getWarpSize( Backend::getDevice() ) != 64;
+   #endif
+   EXPECT_EQ( workspace.aux.getSize(), singleTilePath ? 0 : size );
 
    arr = vec;
    Sorting::RadixSort::sort( view, workspace, std::greater{} );

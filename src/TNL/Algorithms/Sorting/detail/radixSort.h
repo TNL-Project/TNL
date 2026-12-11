@@ -49,6 +49,24 @@ constexpr int radixSortItemsPerThread = 8;
 //! kernel.
 constexpr int radixSortTileSize = radixSortBlockSize * radixSortItemsPerThread;
 
+/**
+ * \brief Number of warps of a block of \p blockThreads threads on the target
+ * device.
+ *
+ * The per-warp shared-memory tables of the block sort and the sweep are sized
+ * by this value. It must follow the wavefront width of the target: gfx8/gfx9
+ * (wave64) have half as many warps as wave32 devices at the same block size,
+ * and sizing their tables for 32 threads would waste half of the shared
+ * memory and, in the sweep, drop the occupancy of the large tiles to a single
+ * block per multiprocessor. The function is meant for device code, where
+ * \ref Backend::getWarpSize() is exact for the compiled architecture.
+ */
+constexpr int
+radixSortWarpsPerBlock( int blockThreads )
+{
+   return blockThreads / Backend::getWarpSize();
+}
+
 //! \brief Number of threads per block of \ref radixSortOnesweepKernel.
 //!
 //! Unlike the per-digit kernels, the sweep kernel does not require the block
@@ -62,16 +80,23 @@ constexpr int radixSortOnesweepBlockSize = 384;
 //! \brief Number of elements processed by one thread in one tile of
 //! \ref radixSortOnesweepKernel.
 //!
-//! The items fill the staging tile to about 24 KiB of shared memory for any
-//! value type: the remaining shared-memory budget of a thread block (the
-//! per-warp rank counters and the digit bases) then keeps three blocks
-//! resident on a streaming multiprocessor for both 4-byte and 8-byte values.
+//! For values of at most 4 bytes the items fill the staging tile to about
+//! 24 KiB of shared memory, which keeps three blocks resident on a streaming
+//! multiprocessor. On HIP the 8-byte values use 8 items per thread: their
+//! 24 KiB staging tiles keep three blocks resident as well, while the 16-item
+//! tiles halve the block parallelism and measured slower on wave32 GPUs
+//! (gfx1100). CUDA keeps 16 items for both widths.
 template< typename Value >
-constexpr int radixSortOnesweepItemsPerThread = ( sizeof( Value ) <= 4 ) ? 16 : 8;
+constexpr int radixSortOnesweepItemsPerThread =
+#if defined( __HIP__ )
+   ( sizeof( Value ) <= 4 ) ? 16 : 8;
+#else
+   16;
+#endif
 
 //! \brief Number of elements processed by one tile of
-//! \ref radixSortOnesweepKernel (6,144 for values of at most 4 bytes,
-//! 3,072 for 8-byte values).
+//! \ref radixSortOnesweepKernel (6,144 elements, or 3,072 for the 8-item
+//! tiles of 8-byte values on HIP).
 template< typename Value >
 constexpr int radixSortOnesweepTileSize = radixSortOnesweepBlockSize * radixSortOnesweepItemsPerThread< Value >;
 
@@ -86,6 +111,63 @@ constexpr int radixSortOnesweepMediumItemsPerThread = 8;
 //! \brief Number of elements in one medium tile of \ref radixSortOnesweepKernel.
 constexpr int radixSortOnesweepMediumTileSize = radixSortOnesweepMediumBlockSize * radixSortOnesweepMediumItemsPerThread;
 
+/**
+ * \brief Big-tile configuration of \ref radixSortOnesweepKernel on wave64
+ * devices (gfx8/gfx9).
+ *
+ * The wave32 big configuration uses 384 threads with 16 items per thread.
+ * Its 24 KiB staging tile for 4-byte values keeps three blocks resident on
+ * a wave32 multiprocessor, but leaves room for only one block in the 64 KiB
+ * shared memory of a gfx90a compute unit. The 8-byte values are staged in
+ * chunks, so their larger tiles do not have this shared-memory footprint.
+ * The wave64 configuration uses 1024 threads with 12 items for 4-byte values
+ * and 8 items for 8-byte values (two resident blocks with 32 waves when the
+ * registers allow it) and keeps the 384 x 8 configuration for the remaining
+ * types.
+ *
+ * The wave64 kernels are dispatched only on wave64 devices, but every build
+ * instantiates the same template. The host selects the tile size from the
+ * runtime warp size, so the wave32 dispatch (CUDA and gfx10+) never chooses
+ * these kernels: the CUDA instantiations use 512 threads to stay within the
+ * static shared-memory limits, while the HIP instantiations use 1024 threads
+ * on every target (the chunked staging keeps them within the limits even
+ * where they are never dispatched).
+ */
+template< typename Value >
+constexpr int
+radixSortOnesweepWave64BigBlockSize()
+{
+   if constexpr( sizeof( Value ) == 4 || sizeof( Value ) == 8 )
+      return ( Backend::getMaxWarpSize() == 64 ) ? 1024 : 512;
+   else
+      return 384;
+}
+
+template< typename Value >
+constexpr int
+radixSortOnesweepWave64BigItemsPerThread()
+{
+   if constexpr( sizeof( Value ) == 4 )
+      return 12;
+   else if constexpr( sizeof( Value ) == 8 )
+      return 8;
+   else
+      return 16;
+}
+
+template< typename Value >
+constexpr int radixSortOnesweepWave64BigTileSize =
+   radixSortOnesweepWave64BigBlockSize< Value >() * radixSortOnesweepWave64BigItemsPerThread< Value >();
+
+/**
+ * \brief Array size threshold below which the wave64 sweep uses medium tiles.
+ *
+ * The 4,096-element medium tiles (512 threads, 8 items) keep two blocks
+ * resident on gfx90a and win over the big configuration up to about 8M
+ * 4-byte elements; 8-byte values switch at the wave32 threshold.
+ */
+template< typename Value >
+constexpr int radixSortOnesweepWave64MediumTileLimit = ( sizeof( Value ) == 4 ) ? ( 1 << 23 ) : ( 1 << 18 );
 /**
  * \brief Array size threshold below which the sweep uses the small tile
  * configuration of the histogram and single-tile kernels
@@ -105,18 +187,35 @@ constexpr int radixSortOnesweepSmallTileLimit = ( sizeof( Value ) <= 4 ) ? 10000
  *
  * Above this threshold, the deeper ranking phases of the big configuration
  * are amortized over enough elements to outweigh its lower block parallelism.
+ * On HIP the 8-byte values switch at the same threshold as the 4-byte ones:
+ * with the 8-item big tiles of the HIP path the big configuration wins from
+ * 2^18 elements up, while the 4,096-element medium tiles win in between. CUDA
+ * keeps the 8-byte medium configuration up to 2^23 elements, where its 16-item
+ * big tiles are efficient only once the grid is large enough to amortize the
+ * lower occupancy.
  */
-constexpr int radixSortOnesweepMediumTileLimit = 1 << 18;
+template< typename Value >
+constexpr int radixSortOnesweepMediumTileLimit =
+#if defined( __HIP__ )
+   1 << 18;
+#else
+   ( sizeof( Value ) == 8 ) ? ( 1 << 23 ) : ( 1 << 18 );
+#endif
 
 //! \brief Number of elements processed by one tile of
-//! \ref radixSortOnesweepKernel for the given array size.
+//! \ref radixSortOnesweepKernel for the given array size and wavefront width.
 template< typename Value, typename Index >
 constexpr Index
-radixSortOnesweepTileSizeFor( const Index n )
+radixSortOnesweepTileSizeFor( const Index n, const int waveSize )
 {
    if( n <= static_cast< Index >( radixSortOnesweepSmallTileLimit< Value > ) )
       return static_cast< Index >( radixSortTileSize );
-   if( n <= static_cast< Index >( radixSortOnesweepMediumTileLimit ) )
+   if( waveSize == 64 ) {
+      if( n <= static_cast< Index >( radixSortOnesweepWave64MediumTileLimit< Value > ) )
+         return static_cast< Index >( radixSortOnesweepMediumTileSize );
+      return static_cast< Index >( radixSortOnesweepWave64BigTileSize< Value > );
+   }
+   if( n <= static_cast< Index >( radixSortOnesweepMediumTileLimit< Value > ) )
       return static_cast< Index >( radixSortOnesweepMediumTileSize );
    return static_cast< Index >( radixSortOnesweepTileSize< Value > );
 }
@@ -265,7 +364,7 @@ radixSortDeferredLookbackLimit( int device )
    // measurements above do not transfer to the AMD cache hierarchy with a
    // separate L3
    (void) device;
-   return radixSortDeferredLookbackDefaultLimit;
+   return SIZE_MAX;
 }
 
 #endif
@@ -395,6 +494,78 @@ constexpr int radixSortBlockMergeSmallLimit = 4096;
 #else
 constexpr int radixSortBlockMergeSmallLimit = 16384;
 #endif
+
+#if ! defined( __CUDACC__ )
+//! \brief Maximum array size sorted by the block-sort + merge path on wave64
+//! devices (measured on gfx90a, where the path stays ahead of the sweep up
+//! to 131,072 elements).
+constexpr int radixSortBlockMergeSmallWave64Limit = 131072;
+
+/**
+ * \brief Maximum array size sorted by the block-sort + merge path for 8-byte
+ * values on wave32 HIP devices.
+ *
+ * The sweep's 2,048-element small tiles spread a 32k-64k 8-byte sort over
+ * only 16-32 blocks, a fraction of the CUs of gfx1100, and the lookback-bound
+ * sweeps do not get faster with narrower tiles. The block-sort + merge path
+ * keeps 32-64 blocks busy there and measured faster for doubles (0.885 at
+ * 32,768 elements), while the 4-byte paths keep the lower limit (the merge
+ * path regresses for floats at 32,768).
+ */
+constexpr int radixSortBlockMergeSmallWave32Byte8Limit = 131072;
+#endif
+
+//! \brief Returns the block-sort + merge size limit for the given wavefront
+//! width, keeping the wave32 limits of \ref radixSortBlockMergeSmallLimit.
+constexpr int
+radixSortBlockMergeSmallLimitFor( const int waveSize )
+{
+#if defined( __CUDACC__ )
+   (void) waveSize;
+   return radixSortBlockMergeSmallLimit;
+#else
+   return waveSize == 64 ? radixSortBlockMergeSmallWave64Limit : radixSortBlockMergeSmallLimit;
+#endif
+}
+
+//! \brief Tells whether the wave64 block-sort + merge path is used for the
+//! given value type and array size. Only the 4- and 8-byte paths are tuned
+//! for wave64; the other value types keep their wave32-style dispatch.
+template< typename Value, typename Index >
+constexpr bool
+radixSortUseWave64BlockMerge( const Index n, const int waveSize )
+{
+   return waveSize == 64 && ( sizeof( Value ) == 4 || sizeof( Value ) == 8 )
+       && n <= static_cast< Index >( radixSortBlockMergeSmallLimitFor( waveSize ) );
+}
+
+//! \brief Returns the number of merge passes of the block-sort + merge path
+//! with the given number of sorted blocks.
+template< typename Index >
+constexpr int
+radixSortBlockMergePasses( const Index blocks )
+{
+   int passes = 0;
+   for( Index covered = 1; covered < blocks; covered *= 2 )
+      ++passes;
+   return passes;
+}
+
+//! \brief Returns the block-sort + merge size limit of the wave32 path for
+//! the given value type.
+template< typename Value >
+constexpr int
+radixSortBlockMergeSmallWave32Limit()
+{
+#if defined( __CUDACC__ )
+   return radixSortBlockMergeSmallLimit;
+#else
+   if constexpr( sizeof( Value ) == 8 )
+      return radixSortBlockMergeSmallWave32Byte8Limit;
+   else
+      return radixSortBlockMergeSmallLimit;
+#endif
+}
 
 // the per-digit kernels are launched with one thread per bucket (see the
 // comment on radixSortBlockSize)
@@ -568,6 +739,27 @@ radixSortPopcount( RadixSortWarpMask mask )
       return __popc( mask );
    else
       return __popcll( mask );
+}
+
+/**
+ * \brief Returns the number of set bits below the calling lane in a warp mask.
+ *
+ * On HIP the count is computed by the `mbcnt` instructions, which directly
+ * count the bits below the lane; on CUDA it falls back to a masked popcount.
+ */
+[[nodiscard]] __device__
+__forceinline__ int
+radixSortLaneRank( RadixSortWarpMask mask, int lane )
+{
+   #if defined( __HIP__ )
+   int count = __builtin_amdgcn_mbcnt_lo( static_cast< unsigned int >( mask ), 0 );
+   if constexpr( sizeof( RadixSortWarpMask ) == 8 )
+      count = __builtin_amdgcn_mbcnt_hi( static_cast< unsigned int >( mask >> 32 ), count );
+   return count;
+   #else
+   const RadixSortWarpMask laneMaskLt = ( static_cast< RadixSortWarpMask >( 1 ) << lane ) - 1;
+   return radixSortPopcount( mask & laneMaskLt );
+   #endif
 }
 
 /**
@@ -780,11 +972,9 @@ radixSortPaddingValue()
  * \brief Shared-memory union of the tile-local digit starts and the staging
  * tile of \ref radixSortOnesweepKernel.
  *
- * The digit starts are folded into the running per-(warp, digit) rank
- * counters and into the shifted digit bases before the re-ranking (and the
- * lookback) consumes them for the last time, so the staging tile written
- * afterwards can share their storage, keeping the block's shared memory
- * low enough for three resident blocks per streaming multiprocessor.
+ * The digit starts are consumed before the staging writes, so the staging
+ * tile can share their storage, keeping the block's shared memory low
+ * enough for multiple resident blocks per streaming multiprocessor.
  */
 template< typename Value, int blockThreads, int itemsPerThread >
 union RadixSortOnesweepStage
@@ -795,6 +985,24 @@ union RadixSortOnesweepStage
 
    //! \brief Staging tile of the scattered items, grouped by digit.
    Value tile[ blockThreads * itemsPerThread ];
+};
+
+/**
+ * \brief Staging tile of \ref radixSortOnesweepKernel when the tile is
+ * scattered in chunks.
+ *
+ * The large 4-byte tiles of the wave64 sweep are staged in chunks of
+ * \p elements so that the shared-memory footprint leaves room for more
+ * resident blocks per multiprocessor.
+ */
+template< typename Value, int elements >
+union RadixSortOnesweepStageChunk
+{
+   //! \brief Tile-local starts of the digit runs.
+   unsigned short digitStarts[ radixSortBuckets + 1 ];
+
+   //! \brief Staging chunk of the scattered items, grouped by digit.
+   Value tile[ elements ];
 };
 
 #endif
@@ -907,12 +1115,66 @@ radixSortTotalHistogramKernel(
          if( ( valid[ j ] = i < tileSize ) )
             values[ j ] = tileInput[ i ];
       }
-      #pragma unroll
-      for( int j = 0; j < itemsPerThread; j++ ) {
-         if( valid[ j ] ) {
-            #pragma unroll
-            for( int p = 0; p < passes; p++ )
-               atomicAdd( &s_counts[ p ][ radixSortDigit< Value, descending >( values[ j ], p ) ], 1U );
+      if( tileSize == histogramTileSize ) {
+         // All lanes of the warp hold an item. When they all map to the same
+         // digit of a pass (sorted data, the high bytes of any input), one
+         // atomic of the whole warp replaces one atomic per lane: the
+         // per-lane atomics would serialize on the single shared counter
+         // and dominate the histogram of sorted-like inputs. The first item
+         // probes the warp so that random inputs pay one uniformity check
+         // per pass instead of one per item.
+         const auto fullMask = Backend::getWarpFullMask();
+         const int lane = static_cast< int >( threadIdx.x ) % Backend::getWarpSize();
+         #pragma unroll
+         for( int p = 0; p < passes; p++ ) {
+            const unsigned int firstDig = radixSortDigit< Value, descending >( values[ 0 ], p );
+            const unsigned int leaderDig = __shfl_sync( fullMask, firstDig, 0 );
+            if( __all_sync( fullMask, firstDig == leaderDig ) ) {
+               bool uniform = true;
+               #pragma unroll
+               for( int j = 1; j < itemsPerThread; j++ ) {
+                  const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], p );
+                  if( ! __all_sync( fullMask, dig == leaderDig ) ) {
+                     uniform = false;
+                     break;
+                  }
+               }
+               if( uniform ) {
+                  if( lane == 0 )
+                     atomicAdd(
+                        &s_counts[ p ][ leaderDig ], static_cast< unsigned int >( Backend::getWarpSize() * itemsPerThread ) );
+                  continue;
+               }
+               // The first item was uniform but the others are not: keep the
+               // per-item fast path for the remaining items.
+               #pragma unroll
+               for( int j = 0; j < itemsPerThread; j++ ) {  // NOLINT(modernize-loop-convert)
+                  const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], p );
+                  const unsigned int itemLeaderDig = __shfl_sync( fullMask, dig, 0 );
+                  if( __all_sync( fullMask, dig == itemLeaderDig ) ) {
+                     if( lane == 0 )
+                        atomicAdd( &s_counts[ p ][ itemLeaderDig ], static_cast< unsigned int >( Backend::getWarpSize() ) );
+                  }
+                  else {
+                     atomicAdd( &s_counts[ p ][ dig ], 1U );
+                  }
+               }
+            }
+            else {
+               #pragma unroll
+               for( int j = 0; j < itemsPerThread; j++ )  // NOLINT(modernize-loop-convert)
+                  atomicAdd( &s_counts[ p ][ radixSortDigit< Value, descending >( values[ j ], p ) ], 1U );
+            }
+         }
+      }
+      else {
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ ) {
+            if( valid[ j ] ) {
+               #pragma unroll
+               for( int p = 0; p < passes; p++ )
+                  atomicAdd( &s_counts[ p ][ radixSortDigit< Value, descending >( values[ j ], p ) ], 1U );
+            }
          }
       }
    }
@@ -1089,20 +1351,35 @@ constexpr unsigned int radixSortTileAggregate = 1U << 30;
 constexpr unsigned int radixSortTilePrefix = 1U << 31;
 constexpr unsigned int radixSortTileValueMask = ( 1U << 30 ) - 1;
 
-// the launch bounds keep the occupancy of the binning kernel from silently
+// The launch bounds keep the occupancy of the binning kernel from silently
 // dropping when a change grows the register count: the medium configuration
 // (512 threads, 2 blocks per multiprocessor = 1,024 of 1,536 threads) allows
-// at most 64 registers per thread, and the big configuration (384 threads,
-// 3 blocks = 1,152 threads) allows at most 56; their shared-memory usage
-// stays below the respective block budgets as well; HIP is not guarded
-// because the attribute was not verified there
+// at most 64 registers per thread. The big configuration of values of at most
+// 4 bytes (384 threads, 3 blocks = 1,152 threads) allows at most 56; the
+// 8-byte big configuration uses 16 items per thread and two blocks (768
+// threads), which allows 85 registers and avoids the spills of the 3-block
+// request. The shared-memory usage stays below the respective block budgets;
+// HIP is not guarded because the attribute was not verified there. The 384 x
+// 16 configuration needs 80 registers and the 8-byte kernels need about 90,
+// which do not fit the blocks requested below; Hopper's register allocator
+// rejects such kernels instead of spilling, so those configurations request
+// fewer blocks there (two for 16 items, one for 8 items).
 #if defined( __CUDACC__ )
-   #define RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemCount ) \
-      __launch_bounds__(                                       \
-         blockThreads,                                         \
-         blockThreads == radixSortOnesweepMediumBlockSize ? 2  \
-         : blockThreads == radixSortOnesweepBlockSize     ? 3  \
-                                                          : ( sizeof( Value ) <= 4 ? 4 : 2 ) )
+   #if defined( __CUDA_ARCH__ ) && __CUDA_ARCH__ >= 900
+      #define RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemCount )                        \
+         __launch_bounds__(                                                              \
+            blockThreads,                                                                \
+            blockThreads == radixSortOnesweepMediumBlockSize ? ( itemCount > 8 ? 2 : 1 ) \
+            : blockThreads == radixSortOnesweepBlockSize     ? ( itemCount > 8 ? 2 : 1 ) \
+                                                             : ( sizeof( Value ) <= 4 ? 4 : 2 ) )
+   #else
+      #define RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemCount )                                                \
+         __launch_bounds__(                                                                                      \
+            blockThreads,                                                                                        \
+            blockThreads == radixSortOnesweepMediumBlockSize ? 2                                                 \
+            : blockThreads == radixSortOnesweepBlockSize     ? ( sizeof( Value ) == 8 && itemCount > 8 ? 2 : 3 ) \
+                                                             : ( sizeof( Value ) <= 4 ? 4 : 2 ) )
+   #endif
 #else
    #define RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemCount )
 #endif
@@ -1205,6 +1482,10 @@ constexpr unsigned int radixSortTileValueMask = ( 1U << 30 ) - 1;
  *                      threads by default).
  * \tparam itemsPerThread is the number of items per thread of the tile
  *                        configuration.
+ * \tparam singlePassRankingMode requests the one-pass ranking on wave64
+ *                                devices with deferred lookback.
+ * \tparam forceOneTile requests a compile-time exit after one claimed tile;
+ *                      the caller must launch at least one block per tile.
  */
 template<
    typename Value,
@@ -1212,7 +1493,9 @@ template<
    bool descending,
    bool deferLookback,
    int blockThreads = radixSortOnesweepBlockSize,
-   int itemsPerThread = radixSortOnesweepItemsPerThread< Value > >
+   int itemsPerThread = radixSortOnesweepItemsPerThread< Value >,
+   bool singlePassRankingMode = true,
+   bool forceOneTile = false >
 __global__
 void
 RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemsPerThread ) radixSortOnesweepKernel(
@@ -1244,14 +1527,59 @@ RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemsPerThread ) radixSortOnesweepKernel
    auto output = srcIsB ? arrA : arrB;
 
    constexpr int tileElements = blockThreads * itemsPerThread;
-   // the per-(warp, digit) counters are packed two per 32-bit word, so one
-   // word covers the two digits `2 * word` and `2 * word + 1`
+   // The wave64 deferred-lookback path ranks the items in one match pass
+   // and keeps one 16-bit counter per (warp, digit); the other paths use
+   // the packed 32-bit counters of the two-phase ranking. The union keeps
+   // the shared-memory footprint of both layouts identical.
+   constexpr bool singlePassRanking = singlePassRankingMode && deferLookback && Backend::getWarpSize() == 64;
    constexpr int counterWords = radixSortBuckets / 2;
-   constexpr int counterBlock = ( blockThreads / 32 ) * counterWords;
+   // With 8-byte values the one-pass counters use a digit-major layout padded
+   // to an odd warp stride, which spreads the lanes of a warp across all
+   // shared-memory banks even when they access different digits. The 4-byte
+   // path keeps the warp-major layout, which measured better for its smaller
+   // counters.
+   constexpr bool padRankCounters = sizeof( Value ) == 8;
+   constexpr int counterWarps = radixSortWarpsPerBlock( blockThreads ) | ( padRankCounters ? 1 : 0 );
+   constexpr int counterBlock = radixSortWarpsPerBlock( blockThreads ) * counterWords;
+   constexpr int rankCounterBlock =
+      singlePassRanking ? counterWarps * radixSortBuckets : radixSortWarpsPerBlock( blockThreads ) * radixSortBuckets;
+   union RadixSortRankCounters
+   {
+      unsigned short byDigit[ rankCounterBlock ];
+      unsigned int packed[ counterBlock ];
+   };
+   const auto rankCounterIndex = [ & ]( const int warp, const unsigned int dig )
+   {
+      if constexpr( padRankCounters )
+         return dig * counterWarps + warp;
+      else
+         return warp * radixSortBuckets + dig;
+   };
+
+   // The large 4- and 8-byte tiles are staged in chunks so that two blocks
+   // stay resident on a multiprocessor, and so that the builds which
+   // instantiate but never dispatch this kernel (CUDA and gfx10+, which are
+   // wave32) stay within their static shared-memory limits: without
+   // chunking, the whole tile takes 48 KiB for 4-byte values and 64 KiB for
+   // 8-byte values, which exceeds the limits once the counters are added.
+   // The 8-byte chunks are half the size so that their counters, which are
+   // padded to a digit-major layout, still leave room for two blocks. The
+   // wave64 configuration processes one tile per block, which avoids the
+   // work-counter loop and its register pressure.
+   constexpr int stageChunk = ( sizeof( Value ) == 8 ) ? 2048 : 4096;
+   constexpr bool chunkedStage =
+      ( sizeof( Value ) == 4 || sizeof( Value ) == 8 ) && blockThreads * itemsPerThread > 2 * stageChunk;
+   constexpr bool oneTilePerBlock = forceOneTile
+                                 || ( deferLookback && ( sizeof( Value ) == 4 || sizeof( Value ) == 8 )
+                                      && Backend::getWarpSize() == 64 && blockThreads * itemsPerThread > 4096 );
+   using Stage = std::conditional_t<
+      chunkedStage,
+      RadixSortOnesweepStageChunk< Value, stageChunk >,
+      RadixSortOnesweepStage< Value, blockThreads, itemsPerThread > >;
 
    __shared__ Index s_base[ radixSortBuckets ];
-   __shared__ unsigned int s_warpCounters[ counterBlock ];
-   __shared__ RadixSortOnesweepStage< Value, blockThreads, itemsPerThread > s_stage;
+   __shared__ RadixSortRankCounters s_rankCounters;
+   __shared__ Stage s_stage;
    __shared__ int s_singleDigit;
    __shared__ Index s_claimedTile;
 
@@ -1272,8 +1600,11 @@ RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemsPerThread ) radixSortOnesweepKernel
    // collectives below always run unmasked on full warps
    const Value padValue = radixSortPaddingValue< Value, descending >();
 
-   // the work counter assigns tile indices in increasing order, so the block
-   // processing a tile can rely on all its predecessors being claimed
+   // The work counter assigns the tile indices in increasing order, so the
+   // block processing a tile can rely on all its predecessors being claimed
+   // even when it owns a single tile. The ordered dispatch of blockIdx is not
+   // guaranteed by the programming model, hence the tiles are always claimed
+   // from the counter, including in the one-tile-per-block configuration.
    while( true ) {
       if( threadIdx.x == 0 )
          s_claimedTile = static_cast< Index >( atomicAdd( workCounter, 1U ) );
@@ -1315,70 +1646,146 @@ RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemsPerThread ) radixSortOnesweepKernel
          }
       }
 
-      // zero the packed per-(warp, digit) counters of this tile and the
-      // anchor of the digit starts (the staging tile of the previous tile
-      // of this block aliases the digit starts and may have clobbered it)
-      for( int i = digit; i < warps * counterWords; i += static_cast< int >( blockDim.x ) )
-         s_warpCounters[ i ] = 0;
-      s_stage.digitStarts[ 0 ] = 0;
+      // zero the per-(warp, digit) counters of this tile and the anchor of
+      // the digit starts
+      if constexpr( singlePassRanking ) {
+         for( int i = digit; i < counterWarps * radixSortBuckets; i += static_cast< int >( blockDim.x ) )
+            s_rankCounters.byDigit[ i ] = 0;
+      }
+      else {
+         for( int i = digit; i < warps * counterWords; i += static_cast< int >( blockDim.x ) )
+            s_rankCounters.packed[ i ] = 0;
+      }
+      if( digit == 0 )
+         s_stage.digitStarts[ 0 ] = 0;
       __syncthreads();
 
-      // accumulate each item into its warp's shared per-digit histogram;
-      // the first phase of the ranking ends here, giving the tile's digit
-      // counts early for the lookback publishing below
-      if( tileSize == tileElements ) {
-         #pragma unroll
-         for( int j = 0; j < itemsPerThread; j++ ) {
-            const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], pass );
-            (void) radixSortPackedCounterAdd( &s_warpCounters[ warpId * counterWords + ( dig >> 1 ) ], dig, 1 );
+      unsigned short ranks[ itemsPerThread ];
+      if constexpr( singlePassRanking ) {
+         // rank the items of each warp by a warp match: the elected lane of
+         // each group of equal digits updates the warp's running counter
+         // with the group size, and the previous counter value plus the rank
+         // within the group is the item's position in the warp's digit run.
+         // The same counter pass gives the per-(warp, digit) counts, so no
+         // separate histogram phase is needed.
+         const auto rankItem = [ & ]( const int j, const unsigned int dig )
+         {
+            const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
+            // The large 4-byte wave64 tiles use the mbcnt-based lane rank;
+            // the other configurations keep the portable popcount.
+            const int rank = [ & ]
+            {
+               if constexpr( oneTilePerBlock )
+                  return radixSortLaneRank( match, lane );
+               else
+                  return radixSortPopcount( match & laneMaskLt );
+            }();
+            unsigned short* const counter = &s_rankCounters.byDigit[ rankCounterIndex( warpId, dig ) ];
+            const unsigned int prefix = *counter;
+            __syncwarp( fullMask );
+            if( rank == 0 )
+               *counter = static_cast< unsigned short >( prefix + radixSortPopcount( match ) );
+            __syncwarp( fullMask );
+            ranks[ j ] = static_cast< unsigned short >( prefix + rank );
+         };
+         if( tileSize == tileElements ) {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ )
+               rankItem( j, radixSortDigit< Value, descending >( values[ j ], pass ) );
+         }
+         else {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
+               const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
+               // the rounded-up rounds go to the last bucket regardless of
+               // the padding value (which lands in the staged tile but is
+               // never written out)
+               rankItem(
+                  j,
+                  idxInTile < tileSize ? radixSortDigit< Value, descending >( values[ j ], pass )
+                                       : static_cast< unsigned int >( radixSortBuckets - 1 ) );
+            }
+         }
+         __syncthreads();
+
+         // exclusive scan of the per-warp counters of each digit (in place,
+         // one thread per digit); the per-warp offsets stay in place for the
+         // staging below and the totals become the tile's digit counts
+         if( digit < radixSortBuckets ) {
+            unsigned int exclusive = 0;
+            for( int w = 0; w < warps; w++ ) {
+               const int idx = rankCounterIndex( w, digit );
+               const unsigned int count = s_rankCounters.byDigit[ idx ];
+               s_rankCounters.byDigit[ idx ] = static_cast< unsigned short >( exclusive );
+               exclusive += count;
+            }
+            s_stage.digitStarts[ digit + 1 ] = static_cast< unsigned short >( exclusive );
+            // the last digit's count includes the padding items; publish only
+            // the real counts so that the exchanged strip counters hold no
+            // padding
+            const unsigned int realCount = exclusive - ( digit == radixSortBuckets - 1 ? padCount : 0 );
+            // publish the tile's aggregate counts before waiting on any
+            // predecessor, which guarantees that the lookback of all blocks
+            // always makes progress
+            atomicExch( &tileStatus[ tile * radixSortBuckets + digit ], radixSortTileAggregate | realCount );
          }
       }
       else {
-         #pragma unroll
-         for( int j = 0; j < itemsPerThread; j++ ) {
-            const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
-            // the rounded-up rounds go to the last bucket regardless of the
-            // padding value (which lands in the staged tile but is never
-            // written out)
-            const unsigned int dig =
-               idxInTile < tileSize ? radixSortDigit< Value, descending >( values[ j ], pass ) : radixSortBuckets - 1;
-            (void) radixSortPackedCounterAdd( &s_warpCounters[ warpId * counterWords + ( dig >> 1 ) ], dig, 1 );
+         // accumulate each item into its warp's shared per-digit histogram;
+         // the first phase of the ranking ends here, giving the tile's digit
+         // counts early for the lookback publishing below
+         if( tileSize == tileElements ) {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
+               const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], pass );
+               (void) radixSortPackedCounterAdd( &s_rankCounters.packed[ warpId * counterWords + ( dig >> 1 ) ], dig, 1 );
+            }
          }
-      }
-      __syncthreads();
+         else {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
+               const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
+               // the rounded-up rounds go to the last bucket regardless of
+               // the padding value (which lands in the staged tile but is
+               // never written out)
+               const unsigned int dig =
+                  idxInTile < tileSize ? radixSortDigit< Value, descending >( values[ j ], pass ) : radixSortBuckets - 1;
+               (void) radixSortPackedCounterAdd( &s_rankCounters.packed[ warpId * counterWords + ( dig >> 1 ) ], dig, 1 );
+            }
+         }
+         __syncthreads();
 
-      // exclusive scan of the packed per-warp counters of each digit pair
-      // (in place, one thread per counter word); the packed counts of the
-      // digits stay in registers for the lookback publishing and the digit
-      // starts written below
-      if( digit < counterWords ) {
-         unsigned int exclusive = 0;
-         for( int w = 0; w < warps; w++ ) {
-            const int idx = w * counterWords + digit;
-            const unsigned int count = s_warpCounters[ idx ];
-            s_warpCounters[ idx ] = exclusive;
-            exclusive += count;
+         // exclusive scan of the packed per-warp counters of each digit pair
+         // (in place, one thread per counter word); the per-warp offsets stay
+         // in place for the staging below and the totals become the tile's
+         // digit counts
+         if( digit < counterWords ) {
+            unsigned int exclusive = 0;
+            for( int w = 0; w < warps; w++ ) {
+               const int idx = w * counterWords + digit;
+               const unsigned int count = s_rankCounters.packed[ idx ];
+               s_rankCounters.packed[ idx ] = exclusive;
+               exclusive += count;
+            }
+            const int countLow = static_cast< int >( exclusive & 0xFFFFU );
+            const int countHigh = static_cast< int >( exclusive >> 16 );
+            s_stage.digitStarts[ 2 * digit + 1 ] = static_cast< unsigned short >( countLow );
+            s_stage.digitStarts[ 2 * digit + 2 ] = static_cast< unsigned short >( countHigh );
+            // the last digit's count includes the padding items; publish only
+            // the real counts so that the exchanged strip counters hold no
+            // padding
+            const int realLow = countLow;
+            const int realHigh = countHigh - ( 2 * digit + 1 == radixSortBuckets - 1 ? padCount : 0 );
+            // publish the tile's aggregate counts before waiting on any
+            // predecessor, which guarantees that the lookback of all blocks
+            // always makes progress
+            atomicExch(
+               &tileStatus[ tile * radixSortBuckets + 2 * digit ],
+               radixSortTileAggregate | static_cast< unsigned int >( realLow ) );
+            atomicExch(
+               &tileStatus[ tile * radixSortBuckets + 2 * digit + 1 ],
+               radixSortTileAggregate | static_cast< unsigned int >( realHigh ) );
          }
-         // the last digit's count includes the padding items; it is fixed
-         // before publishing so that the exchanged strip counters hold only
-         // the counts of the real items (the staging below still uses the
-         // padded counts, which place the padding at the tail of the last
-         // digit's run)
-         const int countLow = static_cast< int >( exclusive & 0xFFFFU );
-         const int countHigh = static_cast< int >( exclusive >> 16 );
-         s_stage.digitStarts[ 2 * digit + 1 ] = static_cast< unsigned short >( countLow );
-         s_stage.digitStarts[ 2 * digit + 2 ] = static_cast< unsigned short >( countHigh );
-         const int realLow = countLow;
-         const int realHigh = countHigh - ( 2 * digit + 1 == radixSortBuckets - 1 ? padCount : 0 );
-         // publish the tile's aggregate counts before waiting on any
-         // predecessor, which guarantees that the lookback of all blocks
-         // always makes progress
-         atomicExch(
-            &tileStatus[ tile * radixSortBuckets + 2 * digit ],
-            radixSortTileAggregate | static_cast< unsigned int >( realLow ) );
-         atomicExch(
-            &tileStatus[ tile * radixSortBuckets + 2 * digit + 1 ],
-            radixSortTileAggregate | static_cast< unsigned int >( realHigh ) );
       }
       __syncthreads();
 
@@ -1442,15 +1849,26 @@ RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemsPerThread ) radixSortOnesweepKernel
          }
       }
 
-      // fold the tile-local digit starts into the running per-(warp, digit)
-      // counters (packed two per word, one thread per word); the digit
+      // fold the tile-local starts of the digit runs into the per-(warp,
+      // digit) counters, turning them into positions in the staged tile; the
       // starts are consumed here and by the lookback, so the staging tile
       // written afterwards may clobber them (see the union)
-      if( s_singleDigit < 0 && digit < counterWords ) {
-         const unsigned int packedStart = static_cast< unsigned int >( s_stage.digitStarts[ 2 * digit ] )
-                                        | static_cast< unsigned int >( s_stage.digitStarts[ 2 * digit + 1 ] ) << 16;
-         for( int w = 0; w < warps; w++ )
-            s_warpCounters[ w * counterWords + digit ] += packedStart;
+      if( s_singleDigit < 0 ) {
+         if constexpr( singlePassRanking ) {
+            if( digit < radixSortBuckets ) {
+               const unsigned int start = s_stage.digitStarts[ digit ];
+               for( int w = 0; w < warps; w++ )
+                  s_rankCounters.byDigit[ rankCounterIndex( w, digit ) ] += static_cast< unsigned short >( start );
+            }
+         }
+         else {
+            if( digit < counterWords ) {
+               const unsigned int packedStart = static_cast< unsigned int >( s_stage.digitStarts[ 2 * digit ] )
+                                              | static_cast< unsigned int >( s_stage.digitStarts[ 2 * digit + 1 ] ) << 16;
+               for( int w = 0; w < warps; w++ )
+                  s_rankCounters.packed[ w * counterWords + digit ] += packedStart;
+            }
+         }
       }
       if constexpr( deferLookback )
          __syncthreads();
@@ -1531,65 +1949,186 @@ RADIX_SORT_LAUNCH_BOUNDS( blockThreads, itemsPerThread ) radixSortOnesweepKernel
          }
       }
       else {
-         // re-rank the items and stage them into the shared tile in a
-         // single pass: the lowest lane of each group of equal digits (the
-         // lane with no lower-lane peer) atomically adds the group size to
-         // the running per-(warp, digit) counter and the returned offset,
-         // broadcast within the group, gives each item its staged position
-         // directly - the rank is consumed by the staging write, so no
-         // per-item rank or digit arrays are kept in registers (the
-         // warp-crossing between the rounds is ordered by the shared
-         // counter: rounds of a warp are issued in order and the running
-         // counters of each warp are private to it); the rounded-up rounds
-         // of a partial tile are forced to the last bucket regardless of
-         // the padding value
-         if( tileSize == tileElements ) {
-            #pragma unroll
-            for( int j = 0; j < itemsPerThread; j++ ) {
-               const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], pass );
-               const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
-               const int rank = radixSortPopcount( match & laneMaskLt );
-               int staged = 0;
-               if( rank == 0 )
-                  staged = static_cast< int >( radixSortPackedCounterAdd(
-                     &s_warpCounters[ warpId * counterWords + ( dig >> 1 ) ], dig, radixSortPopcount( match ) ) );
-               staged = __shfl_sync( fullMask, staged, radixSortWarpFirstLane( match ) );
-               s_stage.tile[ staged + rank ] = values[ j ];
+         if constexpr( chunkedStage ) {
+            // The staging tile holds only a chunk of the tile, so the chunks
+            // are scattered and written out one after another. The lookback
+            // must precede the staging because every chunk's writeout needs
+            // the digit bases.
+            if constexpr( deferLookback )
+               lookback();
+            __syncthreads();
+
+            if constexpr( singlePassRanking ) {
+               // Fold the per-warp counters into the rank registers once, so
+               // that the chunk loop below does not recompute the digits and
+               // the counter lookups for every chunk.
+               #pragma unroll
+               for( int j = 0; j < itemsPerThread; j++ ) {
+                  const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
+                  const unsigned int dig = ( tileSize == tileElements || idxInTile < tileSize )
+                                            ? radixSortDigit< Value, descending >( values[ j ], pass )
+                                            : static_cast< unsigned int >( radixSortBuckets - 1 );
+                  ranks[ j ] = static_cast< unsigned short >(
+                     static_cast< int >( s_rankCounters.byDigit[ rankCounterIndex( warpId, dig ) ] )
+                     + static_cast< int >( ranks[ j ] ) );
+               }
+               for( int chunkBase = 0; chunkBase < tileSize; chunkBase += stageChunk ) {
+                  #pragma unroll
+                  for( int j = 0; j < itemsPerThread; j++ ) {
+                     const int staged = static_cast< int >( ranks[ j ] );
+                     if( staged >= chunkBase && staged < chunkBase + stageChunk )
+                        s_stage.tile[ staged - chunkBase ] = values[ j ];
+                  }
+                  __syncthreads();
+                  for( int i = digit; i < stageChunk; i += static_cast< int >( blockDim.x ) ) {
+                     const int pos = chunkBase + i;
+                     if( pos < tileSize ) {
+                        const Value value = s_stage.tile[ i ];
+                        output[ s_base[ static_cast< int >( radixSortDigit< Value, descending >( value, pass ) ) ] + pos ] =
+                           value;
+                     }
+                  }
+                  __syncthreads();
+               }
+            }
+            else {
+               // Re-rank the items once and keep their staged positions in
+               // registers; each chunk then scatters the items whose position
+               // falls into it. The per-item positions cost a few registers,
+               // which the one-tile-per-block kernel can afford.
+               int positions[ itemsPerThread ];
+               if( tileSize == tileElements ) {
+                  #pragma unroll
+                  for( int j = 0; j < itemsPerThread; j++ ) {
+                     const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], pass );
+                     const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
+                     const int rank = radixSortPopcount( match & laneMaskLt );
+                     int staged = 0;
+                     if( rank == 0 )
+                        staged = static_cast< int >( radixSortPackedCounterAdd(
+                           &s_rankCounters.packed[ warpId * counterWords + ( dig >> 1 ) ], dig, radixSortPopcount( match ) ) );
+                     staged = __shfl_sync( fullMask, staged, radixSortWarpFirstLane( match ) );
+                     positions[ j ] = staged + rank;
+                  }
+               }
+               else {
+                  #pragma unroll
+                  for( int j = 0; j < itemsPerThread; j++ ) {
+                     const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
+                     const unsigned int dig = idxInTile < tileSize ? radixSortDigit< Value, descending >( values[ j ], pass )
+                                                                   : static_cast< unsigned int >( radixSortBuckets - 1 );
+                     const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
+                     const int rank = radixSortPopcount( match & laneMaskLt );
+                     int staged = 0;
+                     if( rank == 0 )
+                        staged = static_cast< int >( radixSortPackedCounterAdd(
+                           &s_rankCounters.packed[ warpId * counterWords + ( dig >> 1 ) ], dig, radixSortPopcount( match ) ) );
+                     staged = __shfl_sync( fullMask, staged, radixSortWarpFirstLane( match ) );
+                     positions[ j ] = staged + rank;
+                  }
+               }
+               for( int chunkBase = 0; chunkBase < tileSize; chunkBase += stageChunk ) {
+                  #pragma unroll
+                  for( int j = 0; j < itemsPerThread; j++ )
+                     if( positions[ j ] >= chunkBase && positions[ j ] < chunkBase + stageChunk )
+                        s_stage.tile[ positions[ j ] - chunkBase ] = values[ j ];
+                  __syncthreads();
+                  for( int i = digit; i < stageChunk; i += static_cast< int >( blockDim.x ) ) {
+                     const int pos = chunkBase + i;
+                     if( pos < tileSize ) {
+                        const Value value = s_stage.tile[ i ];
+                        output[ s_base[ static_cast< int >( radixSortDigit< Value, descending >( value, pass ) ) ] + pos ] =
+                           value;
+                     }
+                  }
+                  __syncthreads();
+               }
             }
          }
          else {
-            #pragma unroll
-            for( int j = 0; j < itemsPerThread; j++ ) {
-               const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
-               const unsigned int dig = idxInTile < tileSize ? radixSortDigit< Value, descending >( values[ j ], pass )
-                                                             : static_cast< unsigned int >( radixSortBuckets - 1 );
-               const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
-               const int rank = radixSortPopcount( match & laneMaskLt );
-               int staged = 0;
-               if( rank == 0 )
-                  staged = static_cast< int >( radixSortPackedCounterAdd(
-                     &s_warpCounters[ warpId * counterWords + ( dig >> 1 ) ], dig, radixSortPopcount( match ) ) );
-               staged = __shfl_sync( fullMask, staged, radixSortWarpFirstLane( match ) );
-               s_stage.tile[ staged + rank ] = values[ j ];
+            if constexpr( singlePassRanking ) {
+               // the ranking pass kept the item ranks in registers and the
+               // per-warp counters already include the tile-local digit starts,
+               // so staging is a plain shared-memory scatter
+               #pragma unroll
+               for( int j = 0; j < itemsPerThread; j++ ) {
+                  const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
+                  const unsigned int dig = ( tileSize == tileElements || idxInTile < tileSize )
+                                            ? radixSortDigit< Value, descending >( values[ j ], pass )
+                                            : static_cast< unsigned int >( radixSortBuckets - 1 );
+                  const int staged = static_cast< int >( s_rankCounters.byDigit[ rankCounterIndex( warpId, dig ) ] )
+                                   + static_cast< int >( ranks[ j ] );
+                  s_stage.tile[ staged ] = values[ j ];
+               }
+            }
+            else {
+               // re-rank the items and stage them into the shared tile in a
+               // single pass: the lowest lane of each group of equal digits (the
+               // lane with no lower-lane peer) atomically adds the group size to
+               // the running per-(warp, digit) counter and the returned offset,
+               // broadcast within the group, gives each item its staged position
+               // directly - the rank is consumed by the staging write, so no
+               // per-item rank or digit arrays are kept in registers (the
+               // warp-crossing between the rounds is ordered by the shared
+               // counter: rounds of a warp are issued in order and the running
+               // counters of each warp are private to it); the rounded-up rounds
+               // of a partial tile are forced to the last bucket regardless of
+               // the padding value
+               if( tileSize == tileElements ) {
+                  #pragma unroll
+                  for( int j = 0; j < itemsPerThread; j++ ) {
+                     const unsigned int dig = radixSortDigit< Value, descending >( values[ j ], pass );
+                     const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
+                     const int rank = radixSortPopcount( match & laneMaskLt );
+                     int staged = 0;
+                     if( rank == 0 )
+                        staged = static_cast< int >( radixSortPackedCounterAdd(
+                           &s_rankCounters.packed[ warpId * counterWords + ( dig >> 1 ) ], dig, radixSortPopcount( match ) ) );
+                     staged = __shfl_sync( fullMask, staged, radixSortWarpFirstLane( match ) );
+                     s_stage.tile[ staged + rank ] = values[ j ];
+                  }
+               }
+               else {
+                  #pragma unroll
+                  for( int j = 0; j < itemsPerThread; j++ ) {
+                     const int idxInTile = warpBase + j * static_cast< int >( warpSize ) + lane;
+                     const unsigned int dig = idxInTile < tileSize ? radixSortDigit< Value, descending >( values[ j ], pass )
+                                                                   : static_cast< unsigned int >( radixSortBuckets - 1 );
+                     const RadixSortWarpMask match = radixSortWarpMatchAny( dig );
+                     const int rank = radixSortPopcount( match & laneMaskLt );
+                     int staged = 0;
+                     if( rank == 0 )
+                        staged = static_cast< int >( radixSortPackedCounterAdd(
+                           &s_rankCounters.packed[ warpId * counterWords + ( dig >> 1 ) ], dig, radixSortPopcount( match ) ) );
+                     staged = __shfl_sync( fullMask, staged, radixSortWarpFirstLane( match ) );
+                     s_stage.tile[ staged + rank ] = values[ j ];
+                  }
+               }
+            }
+            if constexpr( deferLookback )
+               lookback();
+            __syncthreads();
+
+            // write the tile out with coalesced stores: consecutive positions
+            // of the staged tile belong to the same digit run (or to adjacent
+            // runs), so the global stores are consecutive as well; the digit
+            // owning each position is recomputed from the staged value
+            // instead of searching the digit starts - it is a pure function
+            // of the value and the pass; the padding stays past the written
+            // positions of the last digit's run and is never written out
+            for( int i = digit; i < tileSize; i += static_cast< int >( blockDim.x ) ) {
+               const Value value = s_stage.tile[ i ];
+               output[ s_base[ static_cast< int >( radixSortDigit< Value, descending >( value, pass ) ) ] + i ] = value;
             }
          }
-         if constexpr( deferLookback )
-            lookback();
-         __syncthreads();
-
-         // write the tile out with coalesced stores: consecutive positions
-         // of the staged tile belong to the same digit run (or to adjacent
-         // runs), so the global stores are consecutive as well; the digit
-         // owning each position is recomputed from the staged value
-         // instead of searching the digit starts - it is a pure function
-         // of the value and the pass; the padding stays past the written
-         // positions of the last digit's run and is never written out
-         for( int i = digit; i < tileSize; i += static_cast< int >( blockDim.x ) ) {
-            const Value value = s_stage.tile[ i ];
-            output[ s_base[ static_cast< int >( radixSortDigit< Value, descending >( value, pass ) ) ] + i ] = value;
-         }
       }
+      // the one-tile variants exit before the trailing barrier: no next tile
+      // needs the shared-memory writes of this tile to be visible
+      if constexpr( forceOneTile )
+         break;
       __syncthreads();
+      if constexpr( oneTilePerBlock )
+         break;
    }
    Backend::triggerProgrammaticLaunchCompletion();
 #endif
@@ -1754,8 +2293,8 @@ radixSortBlockSortExchangeBytes()
  * \param s_exchange is the key exchange tile of the caller
  *                   (`blockThreads * itemsPerThread` radix sort keys).
  * \param s_warpOffsets are the per-(warp, digit) ranking offsets of the
- *                      caller (`blockThreads / 32 * radixSortBuckets`
- *                      entries).
+ *                      caller (`radixSortWarpsPerBlock( blockThreads ) *
+ *                      radixSortBuckets` entries).
  * \param s_digitStart are the tile-local digit-run starts of the caller
  *                     (`radixSortBuckets + 1` entries).
  * \param s_singleDigit is the single-digit flag of the caller.
@@ -1763,8 +2302,11 @@ radixSortBlockSortExchangeBytes()
  * \tparam blockThreads is the block size the caller launches.
  * \tparam itemsPerThread is the number of elements per thread of the
  *                        caller's tile geometry.
+ * \tparam fullTile tells whether the caller guarantees that the slice fills
+ *                 the whole tile, which lets the ranking skip the partial-tile
+ *                 masks and bounds.
  */
-template< typename Value, bool descending, int blockThreads, int itemsPerThread >
+template< typename Value, bool descending, int blockThreads, int itemsPerThread, bool fullTile = false >
 __device__
 __forceinline__ void
 radixSortBlockSortBody(
@@ -1778,7 +2320,7 @@ radixSortBlockSortBody(
 {
    using Key = RadixSortKey< Value >;
    constexpr int passes = static_cast< int >( sizeof( Value ) );
-   constexpr int maxWarps = blockThreads / 32;
+   constexpr int maxWarps = radixSortWarpsPerBlock( blockThreads );
 
    // the slice being sorted is at most one tile, so the tile size is the
    // slice size
@@ -1799,11 +2341,20 @@ radixSortBlockSortBody(
    // collective and store below is guarded by the item index, so the
    // padding value is never observed.
    Key keys[ itemsPerThread ]{};
-   #pragma unroll
-   for( int j = 0; j < itemsPerThread; j++ ) {
-      const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-      if( idxInTile < n )
+   if constexpr( fullTile ) {
+      #pragma unroll
+      for( int j = 0; j < itemsPerThread; j++ ) {
+         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
          keys[ j ] = radixSortKey< Value, descending >( input[ idxInTile ] );
+      }
+   }
+   else {
+      #pragma unroll
+      for( int j = 0; j < itemsPerThread; j++ ) {
+         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+         if( idxInTile < n )
+            keys[ j ] = radixSortKey< Value, descending >( input[ idxInTile ] );
+      }
    }
    s_digitStart[ 0 ] = 0;
 
@@ -1821,62 +2372,91 @@ radixSortBlockSortBody(
       // the warp
       int itemOffsets[ itemsPerThread ]{};
       unsigned char digits[ itemsPerThread ]{};
-      #pragma unroll
-      for( int j = 0; j < itemsPerThread; j++ ) {
-         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-         if( idxInTile < n )
+      if constexpr( fullTile ) {
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ )
             digits[ j ] = static_cast< unsigned char >( ( keys[ j ] >> ( radixSortBits * pass ) ) & ( radixSortBuckets - 1 ) );
-      }
-      #pragma unroll
-      for( int j = 0; j < itemsPerThread; j++ ) {
-         // active lanes of the warp form a prefix of the warp, so the mask
-         // of lanes participating in the warp match can be computed directly
-         const int activeInWarp = TNL::max(
-            0,
-            TNL::min(
-               static_cast< int >( warpSize ),
-               n - warpId * ( warpSize * itemsPerThread ) - j * static_cast< int >( warpSize ) ) );
-         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-         if( activeInWarp > 0 && idxInTile < n ) {
-            const RadixSortWarpMask activeMask =
-               activeInWarp >= static_cast< int >( warpSize )
-                  ? fullMask
-                  : ( static_cast< RadixSortWarpMask >( 1 ) << activeInWarp ) - static_cast< RadixSortWarpMask >( 1 );
-            const RadixSortWarpMask match = radixSortWarpMatchAny( activeMask, digits[ j ] );
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ ) {
+            const RadixSortWarpMask match = radixSortWarpMatchAny( digits[ j ] );
             const int rank = radixSortPopcount( match & laneMaskLt );
-            volatile int* counter = &s_warpOffsets[ warpId * radixSortBuckets + digits[ j ] ];
-            const int roundOffset = *counter;
-            __syncwarp( activeMask );
+            int roundOffset = 0;
             if( rank == 0 )
-               *counter = roundOffset + radixSortPopcount( match );
-            __syncwarp( activeMask );
+               roundOffset = atomicAdd( &s_warpOffsets[ warpId * radixSortBuckets + digits[ j ] ], radixSortPopcount( match ) );
+            roundOffset = __shfl_sync( fullMask, roundOffset, radixSortWarpFirstLane( match ) );
             itemOffsets[ j ] = roundOffset + rank;
+         }
+      }
+      else {
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ ) {
+            const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+            if( idxInTile < n )
+               digits[ j ] =
+                  static_cast< unsigned char >( ( keys[ j ] >> ( radixSortBits * pass ) ) & ( radixSortBuckets - 1 ) );
+         }
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ ) {
+            // active lanes of the warp form a prefix of the warp, so the mask
+            // of lanes participating in the warp match can be computed directly
+            const int activeInWarp = TNL::max(
+               0,
+               TNL::min(
+                  static_cast< int >( warpSize ),
+                  n - warpId * ( warpSize * itemsPerThread ) - j * static_cast< int >( warpSize ) ) );
+            const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+            if( activeInWarp > 0 && idxInTile < n ) {
+               const RadixSortWarpMask activeMask =
+                  activeInWarp >= static_cast< int >( warpSize )
+                     ? fullMask
+                     : ( static_cast< RadixSortWarpMask >( 1 ) << activeInWarp ) - static_cast< RadixSortWarpMask >( 1 );
+               const RadixSortWarpMask match = radixSortWarpMatchAny( activeMask, digits[ j ] );
+               const int rank = radixSortPopcount( match & laneMaskLt );
+               volatile int* counter = &s_warpOffsets[ warpId * radixSortBuckets + digits[ j ] ];
+               const int roundOffset = *counter;
+               __syncwarp( activeMask );
+               if( rank == 0 )
+                  *counter = roundOffset + radixSortPopcount( match );
+               __syncwarp( activeMask );
+               itemOffsets[ j ] = roundOffset + rank;
+            }
          }
       }
       __syncthreads();
 
       // exclusive scan of the warp offsets of each digit (in place), with
       // one thread per digit, and the per-digit counts into s_digitStart
-      int digitCount = 0;
-      #pragma unroll
-      for( int w = 0; w < maxWarps; w++ ) {
-         const int idx = w * radixSortBuckets + digit;
-         const int countInWarp = s_warpOffsets[ idx ];
-         s_warpOffsets[ idx ] = digitCount;
-         digitCount += countInWarp;
+      // with 512-thread blocks only the first radixSortBuckets threads
+      // own a digit of the scan
+      if( digit < radixSortBuckets ) {
+         int digitCount = 0;
+         #pragma unroll
+         for( int w = 0; w < maxWarps; w++ ) {
+            const int idx = w * radixSortBuckets + digit;
+            const int countInWarp = s_warpOffsets[ idx ];
+            s_warpOffsets[ idx ] = digitCount;
+            digitCount += countInWarp;
+         }
+         s_digitStart[ digit + 1 ] = digitCount;
       }
-      s_digitStart[ digit + 1 ] = digitCount;
       __syncthreads();
 
       // fold the warp part of the rank offsets into the items in THIS
       // window, before the raking barrier: it overlaps the raking scan of
       // the first warp (the rake touches only s_digitStart), so the other
       // warps hide the fold's latency behind it
-      #pragma unroll
-      for( int j = 0; j < itemsPerThread; j++ ) {
-         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-         if( idxInTile < n )
+      if constexpr( fullTile ) {
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ )
             itemOffsets[ j ] += s_warpOffsets[ warpId * radixSortBuckets + digits[ j ] ];
+      }
+      else {
+         #pragma unroll
+         for( int j = 0; j < itemsPerThread; j++ ) {
+            const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+            if( idxInTile < n )
+               itemOffsets[ j ] += s_warpOffsets[ warpId * radixSortBuckets + digits[ j ] ];
+         }
       }
 
       // turn the digit counts into the tile-local starts of the digit runs
@@ -1928,12 +2508,21 @@ radixSortBlockSortBody(
       if( s_singleDigit < 0 ) {
          // fold the digit starts and stage the register keys into the
          // exchange tile, grouped by digit
-         #pragma unroll
-         for( int j = 0; j < itemsPerThread; j++ ) {
-            const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-            if( idxInTile < n ) {
+         if constexpr( fullTile ) {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
                itemOffsets[ j ] += s_digitStart[ digits[ j ] ];
                s_exchange[ itemOffsets[ j ] ] = keys[ j ];
+            }
+         }
+         else {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
+               const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+               if( idxInTile < n ) {
+                  itemOffsets[ j ] += s_digitStart[ digits[ j ] ];
+                  s_exchange[ itemOffsets[ j ] ] = keys[ j ];
+               }
             }
          }
 
@@ -1942,11 +2531,20 @@ radixSortBlockSortBody(
          // counter zeroing of the next pass may overlap these reads without
          // a barrier between them
          __syncthreads();
-         #pragma unroll
-         for( int j = 0; j < itemsPerThread; j++ ) {
-            const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-            if( idxInTile < n )
+         if constexpr( fullTile ) {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
+               const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
                keys[ j ] = s_exchange[ idxInTile ];
+            }
+         }
+         else {
+            #pragma unroll
+            for( int j = 0; j < itemsPerThread; j++ ) {
+               const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+               if( idxInTile < n )
+                  keys[ j ] = s_exchange[ idxInTile ];
+            }
          }
       }
    }
@@ -1954,11 +2552,20 @@ radixSortBlockSortBody(
    // write the sorted keys back with coalesced stores, decoding them to the
    // values (the key mapping is a bit-pattern bijection, so the output is
    // identical to sorting the values directly)
-   #pragma unroll
-   for( int j = 0; j < itemsPerThread; j++ ) {
-      const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
-      if( idxInTile < n )
+   if constexpr( fullTile ) {
+      #pragma unroll
+      for( int j = 0; j < itemsPerThread; j++ ) {
+         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
          output[ idxInTile ] = radixSortKeyValue< Value, descending >( keys[ j ] );
+      }
+   }
+   else {
+      #pragma unroll
+      for( int j = 0; j < itemsPerThread; j++ ) {
+         const int idxInTile = warpId * ( warpSize * itemsPerThread ) + j * static_cast< int >( warpSize ) + lane;
+         if( idxInTile < n )
+            output[ idxInTile ] = radixSortKeyValue< Value, descending >( keys[ j ] );
+      }
    }
 }
 
@@ -1979,20 +2586,20 @@ radixSortBlockSortBody(
  * \param view is the view of the array to be sorted in place; its size must
  *              be at most \ref radixSortTileSize.
  */
-template< typename Value, typename Index, bool descending >
+template< typename Value, typename Index, bool descending, bool fullTile = false >
 __global__
 void
 radixSortSingleTileKernel( Containers::ArrayView< Value, Devices::GPU, Index > view )
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    constexpr int exchangeBytes = radixSortBlockSortExchangeBytes< Value, radixSortBlockSize, radixSortItemsPerThread >();
-   constexpr int maxWarps = radixSortBlockSize / 32;
+   constexpr int maxWarps = radixSortWarpsPerBlock( radixSortBlockSize );
    // the exchange tile is aligned for the radix sort key
    __shared__ __align__( 8 ) unsigned char s_exchange[ exchangeBytes ];
    __shared__ int s_warpOffsets[ maxWarps * radixSortBuckets ];
    __shared__ int s_digitStart[ radixSortBuckets + 1 ];
    __shared__ int s_singleDigit;
-   radixSortBlockSortBody< Value, descending, radixSortBlockSize, radixSortItemsPerThread >(
+   radixSortBlockSortBody< Value, descending, radixSortBlockSize, radixSortItemsPerThread, fullTile >(
       view.getData(),
       view.getData(),
       static_cast< int >( view.getSize() ),
@@ -2048,7 +2655,7 @@ radixSortBlockSortKernel(
    Backend::gridDependencySynchronize();
    constexpr int capacity = blockThreads * itemsPerThread;
    constexpr int exchangeBytes = radixSortBlockSortExchangeBytes< Value, blockThreads, itemsPerThread >();
-   constexpr int maxWarps = blockThreads / 32;
+   constexpr int maxWarps = radixSortWarpsPerBlock( blockThreads );
    const Index n = view.getSize();
    const Index begin = static_cast< Index >( blockIdx.x ) * static_cast< Index >( capacity );
    if( begin >= n )
@@ -2060,6 +2667,24 @@ radixSortBlockSortKernel(
    __shared__ int s_warpOffsets[ maxWarps * radixSortBuckets ];
    __shared__ int s_digitStart[ radixSortBuckets + 1 ];
    __shared__ int s_singleDigit;
+   #if defined( __CUDACC__ )
+   // the 4-byte blocks of the block-merge path are full except for the
+   // last one, so they can skip the partial-tile bounds and masks
+   if constexpr( sizeof( Value ) == 4 ) {
+      if( count == capacity ) {
+         radixSortBlockSortBody< Value, descending, blockThreads, itemsPerThread, true >(
+            view.getData() + begin,
+            dst + begin,
+            count,
+            reinterpret_cast< RadixSortKey< Value >* >( s_exchange ),
+            s_warpOffsets,
+            s_digitStart,
+            s_singleDigit );
+         Backend::triggerProgrammaticLaunchCompletion();
+         return;
+      }
+   }
+   #endif
    radixSortBlockSortBody< Value, descending, blockThreads, itemsPerThread >(
       view.getData() + begin,
       dst + begin,
@@ -2106,7 +2731,7 @@ radixSortBlockSortKernel(
  */
 template< typename Value, bool descending >
 __device__
-int
+__forceinline__ int
 radixSortPartnerRank( const Value* src, int start, int length, RadixSortKey< Value > key, bool equalPrecedes )
 {
    int lo = 0;
@@ -2127,6 +2752,48 @@ radixSortPartnerRank( const Value* src, int start, int length, RadixSortKey< Val
 }
 
 /**
+ * \brief Overload of \ref radixSortPartnerRank ranking against a run of
+ * already-transformed keys (the staged partner run of the merge kernel).
+ *
+ * \param src points to the staged radix sort keys of the partner run.
+ * \param length is the length of the run.
+ * \param key is the already-transformed radix sort key of the ranked item.
+ * \param equalPrecedes tells whether the partner items with an equal key
+ *                      precede the ranked item (the upper bound) or
+ *                      follow it (the lower bound).
+ *
+ * \return The number of run items that must precede the ranked item.
+ */
+template< typename Value >
+__device__
+__forceinline__ int
+radixSortPartnerRankKeys( const RadixSortKey< Value >* src, int length, RadixSortKey< Value > key, bool equalPrecedes )
+{
+   int lo = 0;
+   int hi = length;
+   while( lo < hi ) {
+      const int mid = ( lo + hi ) / 2;
+      const auto partnerKey = src[ mid ];
+      const bool advance = equalPrecedes ? partnerKey <= key : partnerKey < key;
+      if( advance )
+         lo = mid + 1;
+      else
+         hi = mid;
+   }
+   return lo;
+}
+
+//! \brief Returns the number of partner keys staged in shared memory by the
+//! merge kernel when partner staging is enabled (the 2,048-element runs of
+//! the 4-byte small-size path, 8 KiB).
+__cuda_callable__
+constexpr int
+radixSortMergeStagedPartnerKeys()
+{
+   return 2048;
+}
+
+/**
  * \brief Kernel merging adjacent sorted blocks of the block-sort + merge
  * path (the merge stage).
  *
@@ -2143,9 +2810,13 @@ radixSortPartnerRank( const Value* src, int start, int length, RadixSortKey< Val
  * empty second run, which cannot start a tile's run either). Every thread
  * loads its own item, transforms it to the radix sort key once, and ranks
  * it against the items of the *partner* run by one binary search (see
- * \ref radixSortPartnerRank) - no shared memory, no block
- * synchronization, one key transform per search step. The item is then
- * stored directly to its merged position:
+ * \ref radixSortPartnerRank). The basic variant re-reads the partner run
+ * from the global memory and transforms its items to keys at every search
+ * step - no shared memory and no block synchronization. When \p
+ * stagePartner is set, the block stages the keys of the partner run into
+ * the shared memory once, guarded by one block synchronization, and the
+ * searches rank against the staged keys. The item is then stored directly
+ * to its merged position:
  *
  * - an item of the first run goes to `own index + rank`, since the merged
  *   pair starts at the first run;
@@ -2171,13 +2842,18 @@ radixSortPartnerRank( const Value* src, int start, int length, RadixSortKey< Val
  *                        tile size `blockThreads * itemsPerThread` must
  *                        divide the block-sort capacity so that tiles
  *                        never cross merge-unit boundaries.
+ * \tparam stagePartner selects the staged variant of the ranking: the block
+ *                      loads the partner run's keys into the shared memory
+ *                      once and ranks against them instead of re-reading
+ *                      the global memory in every search step.
  */
 template<
    typename Value,
    typename Index,
    bool descending,
    int blockThreads = radixSortBlockSize,
-   int itemsPerThread = radixSortBlockMergeSmallMergeItemsPerThread >
+   int itemsPerThread = radixSortBlockMergeSmallMergeItemsPerThread,
+   bool stagePartner = false >
 __global__
 void
 radixSortMergeKernel(
@@ -2214,6 +2890,19 @@ radixSortMergeKernel(
    const Index partnerStart = tileInFirst ? second : first;
    const Index partnerLength = tileInFirst ? secondLength : firstLength;
 
+   // the partner run is shared by the whole block, so the staged path
+   // loads it once into shared memory and ranks against the keys there
+   // instead of re-reading the global memory in every search step
+   __shared__ RadixSortKey< Value > s_partner[ stagePartner ? radixSortMergeStagedPartnerKeys() : 1 ];
+   if constexpr( stagePartner ) {
+      const int stagedLength = static_cast< int >( partnerLength );
+      TNL_ASSERT_LE(
+         stagedLength, radixSortMergeStagedPartnerKeys(), "the staged partner run must fit into the shared-memory buffer" );
+      for( int i = static_cast< int >( threadIdx.x ); i < stagedLength; i += blockThreads )
+         s_partner[ i ] = radixSortKey< Value, descending >( src[ partnerStart + i ] );
+      __syncthreads();
+   }
+
    // place the block-strided items of the tile: each item is stored to
    // its merged position given by its rank in the partner run
    const int tileLength = static_cast< int >( tileEnd - tileStart );
@@ -2224,8 +2913,12 @@ radixSortMergeKernel(
          const Index ownAbsIndex = tileStart + static_cast< Index >( m );
          const Value ownValue = src[ ownAbsIndex ];
          const auto ownKey = radixSortKey< Value, descending >( ownValue );
-         const int rank = radixSortPartnerRank< Value, descending >(
-            src, static_cast< int >( partnerStart ), static_cast< int >( partnerLength ), ownKey, ! tileInFirst );
+         int rank;
+         if constexpr( stagePartner )
+            rank = radixSortPartnerRankKeys< Value >( s_partner, static_cast< int >( partnerLength ), ownKey, ! tileInFirst );
+         else
+            rank = radixSortPartnerRank< Value, descending >(
+               src, static_cast< int >( partnerStart ), static_cast< int >( partnerLength ), ownKey, ! tileInFirst );
          if( tileInFirst )
             dst[ ownAbsIndex + static_cast< Index >( rank ) ] = ownValue;
          else
@@ -2746,7 +3439,7 @@ struct RadixSortWorkspace
       // capped by the maximum strip size of 2^28 elements, so the buffer
       // stops growing once it can hold the counters of a full strip
       if( size > 0 ) {
-         const Index tileSize = radixSortOnesweepTileSizeFor< Value >( size );
+         const Index tileSize = radixSortOnesweepTileSizeFor< Value >( size, Backend::getWarpSize( Backend::getDevice() ) );
          // computed without rounding up to avoid overflow of the index
          // type when the size is close to its maximum; the tiles of a full
          // strip are rounded up (a partial tile of a strip gets its own
@@ -2897,21 +3590,41 @@ public:
  * is not null, the stream must be under graph capture and the kernels are
  * recorded as view-referencing nodes.
  */
-template< typename Value, typename Device, typename Index, bool descending >
+template<
+   int itemsPerThread,
+   typename Value,
+   typename Device,
+   typename Index,
+   bool descending,
+   int blockThreads = radixSortBlockSize,
+   bool stageMergePartner = false >
 void
-radixSortBlockMergeSmallSequence(
+radixSortBlockMergeSmallSequenceImpl(
    Containers::ArrayView< Value, Device, Index > view,
    RadixSortWorkspace< Value, Device, Index >& workspace,
    const Index n,
    Backend::stream_t stream,
    RadixSortGraphCache* cache )
 {
-   constexpr int capacity = radixSortBlockSize * radixSortBlockMergeSmallItemsPerThread< Value >;
+   static_assert(
+      itemsPerThread % radixSortBlockMergeSmallMergeItemsPerThread == 0, "the merge tile must divide the block-sort capacity" );
+   constexpr int capacity = blockThreads * itemsPerThread;
+   // the staged partner run of the merge kernel is bounded by the debug-only
+   // TNL_ASSERT_LE in radixSortMergeKernel, so the invariant must also hold
+   // at compile time: the block-sort capacity of the staged path is the whole
+   // staged-partner buffer
+   static_assert(
+      ! stageMergePartner || capacity <= radixSortMergeStagedPartnerKeys(),
+      "the staged partner run of the merge kernel must fit into the shared-memory buffer" );
    constexpr int mergeTileSize = radixSortBlockSize * radixSortBlockMergeSmallMergeItemsPerThread;
-   constexpr auto blockSortKernel =
-      radixSortBlockSortKernel< Value, Index, descending, radixSortBlockSize, radixSortBlockMergeSmallItemsPerThread< Value > >;
-   constexpr auto mergeKernel =
-      radixSortMergeKernel< Value, Index, descending, radixSortBlockSize, radixSortBlockMergeSmallMergeItemsPerThread >;
+   constexpr auto blockSortKernel = radixSortBlockSortKernel< Value, Index, descending, blockThreads, itemsPerThread >;
+   constexpr auto mergeKernel = radixSortMergeKernel<
+      Value,
+      Index,
+      descending,
+      radixSortBlockSize,
+      radixSortBlockMergeSmallMergeItemsPerThread,
+      stageMergePartner >;
    constexpr int maxBlocks = 1 << 20;
 
    // computed without rounding up to avoid overflow of the index type
@@ -2928,7 +3641,7 @@ radixSortBlockMergeSmallSequence(
    const auto aux = workspace.aux.getView( 0, n );
    Backend::LaunchConfiguration blockSortConfig;
    blockSortConfig.stream = stream;
-   blockSortConfig.blockSize.x = radixSortBlockSize;
+   blockSortConfig.blockSize.x = blockThreads;
    blockSortConfig.gridSize.x = static_cast< unsigned >( TNL::min( numBlocks, static_cast< Index >( maxBlocks ) ) );
    // the block sort reads the input produced before the sequence, so it
    // must serialize with it (like the first fill of the sweep sequence);
@@ -2939,6 +3652,7 @@ radixSortBlockMergeSmallSequence(
       radixSortRecordGraphViewNode( *cache, stream, blockSortKernel, blockSortConfig, view, aux, blockSortWritesAux ? 1 : 0 );
 
    Backend::LaunchConfiguration mergeConfig = blockSortConfig;
+   mergeConfig.blockSize.x = radixSortBlockSize;
    mergeConfig.programmaticStreamSerialization = true;
    const Index mergeTileCount = n / mergeTileSize + static_cast< Index >( n % mergeTileSize != 0 );
    mergeConfig.gridSize.x = static_cast< unsigned >( TNL::min( mergeTileCount, static_cast< Index >( maxBlocks ) ) );
@@ -2952,6 +3666,114 @@ radixSortBlockMergeSmallSequence(
       if( cache != nullptr )
          radixSortRecordGraphViewNode( *cache, stream, mergeKernel, mergeConfig, view, aux, runLength, writesAux ? 1 : 0 );
    }
+}
+
+/**
+ * \brief Launches the block-sort + merge sequence with the block-sort
+ * geometry selected for the array size, value type and wavefront width.
+ *
+ * On wave64 devices the small sorts spread over more blocks than the wave32
+ * geometry: one item per thread up to 4,096 elements (16,384 for 8-byte
+ * values), two up to 32,768 and the wave32 geometry above, which keeps the
+ * merge-pass count and the per-block work balanced for the 64-thread
+ * wavefronts. On the wave32 HIP devices the 8-byte values select their
+ * geometry by the merge-pass count (2 or 3 items per thread) up to the
+ * 131,072-element limit of their block-sort + merge path. On the wave32
+ * CUDA devices the 4-byte arrays just above the single-tile threshold
+ * (2,048 < n <= 4,096) use 512-thread blocks with 4 items per thread and
+ * the staged-partner merge. All the other wave32 sorts keep the
+ * compile-time geometry.
+ */
+template< typename Value, typename Device, typename Index, bool descending >
+void
+radixSortBlockMergeSmallSequence(
+   Containers::ArrayView< Value, Device, Index > view,
+   RadixSortWorkspace< Value, Device, Index >& workspace,
+   const Index n,
+   Backend::stream_t stream,
+   RadixSortGraphCache* cache )
+{
+   int itemsPerThread = radixSortBlockMergeSmallItemsPerThread< Value >;
+   if( Backend::getWarpSize( Backend::getDevice() ) == 64 ) {
+      if constexpr( sizeof( Value ) == 4 ) {
+         if( n <= 1024 )
+            itemsPerThread = 4;
+         else if( n <= 4096 )
+            itemsPerThread = 1;
+         else if( n <= 32768 )
+            itemsPerThread = 2;
+         else
+            itemsPerThread = 4;
+      }
+      else if constexpr( sizeof( Value ) == 8 ) {
+         if( n <= 16384 )
+            itemsPerThread = 1;
+         else if( n <= 32768 )
+            itemsPerThread = 2;
+         else
+            itemsPerThread = 4;
+      }
+   }
+      #if defined( __HIP__ )
+   else if constexpr( sizeof( Value ) == 8 ) {
+      // The wave32 HIP merge path sorts 512-element blocks (2 items per
+      // thread): the extra block parallelism outweighs the one additional
+      // merge pass over the 1,024-element geometry of the other wave32 paths.
+      // The 768-element blocks (3 items) win when they save a whole merge
+      // pass, e.g. at 10,000 elements (14 blocks and 4 merges instead of 20
+      // blocks and 5 merges).
+      constexpr Index capacity2 = 2 * radixSortBlockSize;
+      constexpr Index capacity3 = 3 * radixSortBlockSize;
+      const Index blocks2 = n / capacity2 + static_cast< Index >( n % capacity2 != 0 );
+      const Index blocks3 = n / capacity3 + static_cast< Index >( n % capacity3 != 0 );
+      itemsPerThread = radixSortBlockMergePasses( blocks3 ) < radixSortBlockMergePasses( blocks2 ) ? 3 : 2;
+   }
+      #endif
+      #if defined( __CUDACC__ )
+   // on wave32 the 4-byte arrays just above the single-tile threshold use
+   // 2,048-element block-sort tiles of 512 threads with 4 items: at 4,096
+   // elements this halves the block count and the merge passes (one
+   // instead of two), removing the fixed cost of a merge kernel from the
+   // sizes that just miss the single-tile path
+   if constexpr( sizeof( Value ) == 4 ) {
+      if( n > static_cast< Index >( radixSortTileSize ) ) {
+         radixSortBlockMergeSmallSequenceImpl< 4, Value, Device, Index, descending, 512, true >(
+            view, workspace, n, stream, cache );
+         return;
+      }
+   }
+      #endif
+   // the size-dependent geometries assume a merge tile of one key per thread;
+   // with a larger tile only the default geometry is guaranteed to divide it.
+   // One-byte values keep the default geometry as well, so that the narrow
+   // block-sort specializations are not instantiated (see the note on
+   // radixSortBlockMergeSmallItemsPerThread)
+   if constexpr( sizeof( Value ) == 1 || radixSortBlockMergeSmallMergeItemsPerThread != 1 )
+      radixSortBlockMergeSmallSequenceImpl< radixSortBlockMergeSmallItemsPerThread< Value >, Value, Device, Index, descending >(
+         view, workspace, n, stream, cache );
+   else
+      switch( itemsPerThread ) {
+         case 1:
+            radixSortBlockMergeSmallSequenceImpl< 1, Value, Device, Index, descending >( view, workspace, n, stream, cache );
+            break;
+         case 2:
+            radixSortBlockMergeSmallSequenceImpl< 2, Value, Device, Index, descending >( view, workspace, n, stream, cache );
+            break;
+         case 3:
+            radixSortBlockMergeSmallSequenceImpl< 3, Value, Device, Index, descending >( view, workspace, n, stream, cache );
+            break;
+         case 4:
+            radixSortBlockMergeSmallSequenceImpl< 4, Value, Device, Index, descending >( view, workspace, n, stream, cache );
+            break;
+         default:
+            radixSortBlockMergeSmallSequenceImpl<
+               radixSortBlockMergeSmallItemsPerThread< Value >,
+               Value,
+               Device,
+               Index,
+               descending >( view, workspace, n, stream, cache );
+            break;
+      }
 }
 
    #endif
@@ -2980,6 +3802,7 @@ radixSortLaunchSequence(
    RadixSortGraphCache* cache )
 {
    constexpr int passes = static_cast< int >( sizeof( Value ) );
+   const int waveSize = Backend::getWarpSize( Backend::getDevice() );
 
    #if TNL_RADIX_SORT_BLOCK_MERGE_SMALL
    // the block-sort + merge sequence replaces the whole sweep machinery
@@ -2987,7 +3810,9 @@ radixSortLaunchSequence(
    // with more than one tile of elements, so the block count is at least
    // two and the merge passes exist; the one-block case is dispatched
    // before the single-tile fast path in radixSortImpl)
-   if( n <= static_cast< Index >( radixSortBlockMergeSmallLimit ) ) {
+   if( n <= static_cast< Index >( radixSortBlockMergeSmallWave32Limit< Value >() )
+       || radixSortUseWave64BlockMerge< Value >( n, waveSize ) )
+   {
       radixSortBlockMergeSmallSequence< Value, Device, Index, descending >( view, workspace, n, stream, cache );
       return;
    }
@@ -2999,10 +3824,18 @@ radixSortLaunchSequence(
    // the index type is signed and n is close to its maximum; the small
    // arrays take the short-tile configuration of the sweep (see
    // radixSortOnesweepSmallTileLimit)
-   const Index tileSize = radixSortOnesweepTileSizeFor< Value >( n );
+   const Index tileSize = radixSortOnesweepTileSizeFor< Value >( n, waveSize );
    const Index numTiles = n / tileSize + static_cast< Index >( n % tileSize != 0 );
    const int multiprocessors = Backend::getDeviceMultiprocessors( Backend::getDevice() );
    const Index maxBlocks = static_cast< Index >( multiprocessors ) * 32;
+
+   // the input is processed in strips of up to 2^28 elements: the values
+   // exchanged by the decoupled lookback must fit into 30 bits, and the
+   // tile status array (half a byte per element, one counter per tile and
+   // digit) stays reasonably small
+   constexpr Index onesweepStripSize = ( static_cast< Index >( 1 ) << 28 );
+   const Index numStrips = n / onesweepStripSize + static_cast< Index >( n % onesweepStripSize != 0 );
+   const Index maxStripTiles = TNL::min( numTiles, ( onesweepStripSize + tileSize - 1 ) / tileSize );
 
    // the sweeps of the executed passes alternate between view and the
    // auxiliary array of the workspace
@@ -3021,6 +3854,21 @@ radixSortLaunchSequence(
    Backend::LaunchConfiguration onesweepConfig = launch_config;
    const bool deferLookback =
       2 * static_cast< std::size_t >( n ) * sizeof( Value ) <= radixSortDeferredLookbackLimit( Backend::getDevice() );
+   // The large 4- and 8-byte wave64 tiles are processed by one block per
+   // tile, so their grid must cover all tiles of the strip; the other
+   // configurations claim tiles from the work counter with a bounded grid.
+   const bool oneTilePerBlock =
+      deferLookback && ( sizeof( Value ) == 4 || sizeof( Value ) == 8 ) && waveSize == 64 && tileSize > 4096;
+   // On wave32 the grid normally covers all tiles of the small and medium
+   // sizes, but the sweep still pays the work-counter loop and its live
+   // ranges. Use the compile-time one-tile exit there whenever every strip
+   // fits into the maximum grid, which also covers 20M 8-byte elements.
+   // Keep the HIP wave32 path unchanged until it is measured separately.
+   #if defined( __CUDACC__ )
+   const bool wave32OneTile = waveSize == 32 && sizeof( Value ) == 8 && maxStripTiles <= maxBlocks;
+   #else
+   const bool wave32OneTile = false;
+   #endif
    constexpr auto onesweepKernelSmallEarly =
       radixSortOnesweepKernel< Value, Index, descending, false, radixSortBlockSize, radixSortItemsPerThread >;
    constexpr auto onesweepKernelSmallDeferred =
@@ -3041,15 +3889,90 @@ radixSortLaunchSequence(
       radixSortOnesweepMediumItemsPerThread >;
    constexpr auto onesweepKernelBigEarly = radixSortOnesweepKernel< Value, Index, descending, false >;
    constexpr auto onesweepKernelBigDeferred = radixSortOnesweepKernel< Value, Index, descending, true >;
+   constexpr auto onesweepKernelWave64BigEarly = radixSortOnesweepKernel<
+      Value,
+      Index,
+      descending,
+      false,
+      radixSortOnesweepWave64BigBlockSize< Value >(),
+      radixSortOnesweepWave64BigItemsPerThread< Value >() >;
+   constexpr auto onesweepKernelWave64BigDeferred = radixSortOnesweepKernel<
+      Value,
+      Index,
+      descending,
+      true,
+      radixSortOnesweepWave64BigBlockSize< Value >(),
+      radixSortOnesweepWave64BigItemsPerThread< Value >() >;
+   // The two-phase ranking reuses the packed per-(warp, digit) counters for
+   // the staging, which pays off for large tiles of 1- and 2-byte integral
+   // values where the one-pass ranking's register-resident ranks become
+   // expensive.
+   constexpr auto onesweepKernelWave64BigDeferredTwoPhase = radixSortOnesweepKernel<
+      Value,
+      Index,
+      descending,
+      true,
+      radixSortOnesweepWave64BigBlockSize< Value >(),
+      radixSortOnesweepWave64BigItemsPerThread< Value >(),
+      false >;
+   const Index mediumTileLimit = waveSize == 64 ? static_cast< Index >( radixSortOnesweepWave64MediumTileLimit< Value > )
+                                                : static_cast< Index >( radixSortOnesweepMediumTileLimit< Value > );
    auto onesweepKernel = deferLookback ? onesweepKernelBigDeferred : onesweepKernelBigEarly;
    onesweepConfig.blockSize.x = radixSortOnesweepBlockSize;
    if( n <= static_cast< Index >( radixSortOnesweepSmallTileLimit< Value > ) ) {
       onesweepKernel = deferLookback ? onesweepKernelSmallDeferred : onesweepKernelSmallEarly;
       onesweepConfig.blockSize.x = radixSortBlockSize;
    }
-   else if( n <= static_cast< Index >( radixSortOnesweepMediumTileLimit ) ) {
-      onesweepKernel = deferLookback ? onesweepKernelMediumDeferred : onesweepKernelMediumEarly;
+   else if( n <= mediumTileLimit ) {
+      if( wave32OneTile ) {
+         if constexpr( sizeof( Value ) == 8 ) {
+            constexpr auto oneTileEarly = radixSortOnesweepKernel<
+               Value,
+               Index,
+               descending,
+               false,
+               radixSortOnesweepMediumBlockSize,
+               radixSortOnesweepMediumItemsPerThread,
+               true,
+               true >;
+            constexpr auto oneTileDeferred = radixSortOnesweepKernel<
+               Value,
+               Index,
+               descending,
+               true,
+               radixSortOnesweepMediumBlockSize,
+               radixSortOnesweepMediumItemsPerThread,
+               true,
+               true >;
+            onesweepKernel = deferLookback ? oneTileDeferred : oneTileEarly;
+         }
+      }
+      else {
+         onesweepKernel = deferLookback ? onesweepKernelMediumDeferred : onesweepKernelMediumEarly;
+      }
       onesweepConfig.blockSize.x = radixSortOnesweepMediumBlockSize;
+   }
+   else if( waveSize == 64 ) {
+      // The large 4- and 8-byte tiles use the one-pass ranking for all sizes;
+      // for the 1- and 2-byte integral types the two-phase ranking is faster
+      // above 32M elements.
+      constexpr Index twoPhaseRankingThreshold = static_cast< Index >( 1 ) << 25;
+      if( ! deferLookback )
+         onesweepKernel = onesweepKernelWave64BigEarly;
+      else if( std::is_integral_v< Value > && sizeof( Value ) < 4 && n > twoPhaseRankingThreshold )
+         onesweepKernel = onesweepKernelWave64BigDeferredTwoPhase;
+      else
+         onesweepKernel = onesweepKernelWave64BigDeferred;
+      onesweepConfig.blockSize.x = radixSortOnesweepWave64BigBlockSize< Value >();
+   }
+   else if( wave32OneTile ) {
+      if constexpr( sizeof( Value ) == 8 ) {
+         constexpr auto oneTileEarly =
+            radixSortOnesweepKernel< Value, Index, descending, false, radixSortOnesweepBlockSize, 16, true, true >;
+         constexpr auto oneTileDeferred =
+            radixSortOnesweepKernel< Value, Index, descending, true, radixSortOnesweepBlockSize, 16, true, true >;
+         onesweepKernel = deferLookback ? oneTileDeferred : oneTileEarly;
+      }
    }
 
    // launch configuration for zero-filling the work buffers: the fills are
@@ -3058,14 +3981,6 @@ radixSortLaunchSequence(
    Devices::GPU::LaunchConfiguration fillConfig;
    fillConfig.stream = stream;
    fillConfig.blockHostUntilFinished = false;
-
-   // the input is processed in strips of up to 2^28 elements: the values
-   // exchanged by the decoupled lookback must fit into 30 bits, and the
-   // tile status array (half a byte per element, one counter per tile and
-   // digit) stays reasonably small
-   constexpr Index onesweepStripSize = ( static_cast< Index >( 1 ) << 28 );
-   const Index numStrips = n / onesweepStripSize + static_cast< Index >( n % onesweepStripSize != 0 );
-   const Index maxStripTiles = TNL::min( numTiles, ( onesweepStripSize + tileSize - 1 ) / tileSize );
 
    // each pass owns one region of the tile status buffer, holding one
    // status counter per (tile, digit) of a strip plus the work counter;
@@ -3115,11 +4030,19 @@ radixSortLaunchSequence(
    fillConfig.programmaticStreamSerialization = usePdl;
 
    constexpr auto totalHistogramKernel = radixSortTotalHistogramKernel< Value, Index, descending >;
+   // The histogram blocks accumulate their per-block counters into the same
+   // global counters, so the grid only needs enough blocks to fill the
+   // multiprocessors: a full sweep-sized grid would multiply the contended
+   // global atomics without adding parallelism (measured on gfx90a).
+   Backend::LaunchConfiguration histogramConfig = launch_config;
+   const Index histogramBlocksPerMultiprocessor = waveSize == 64 ? 4 : 32;
+   histogramConfig.gridSize.x = static_cast< unsigned >(
+      TNL::min( numTiles, static_cast< Index >( multiprocessors ) * histogramBlocksPerMultiprocessor ) );
    Backend::launchKernelAsyncWithAttributes(
-      totalHistogramKernel, launch_config, view, digitBase.getView(), passFlags.getView() );
+      totalHistogramKernel, histogramConfig, view, digitBase.getView(), passFlags.getView() );
    if( cache != nullptr )
       radixSortRecordGraphViewNode(
-         *cache, stream, totalHistogramKernel, launch_config, view, digitBase.getView(), passFlags.getView() );
+         *cache, stream, totalHistogramKernel, histogramConfig, view, digitBase.getView(), passFlags.getView() );
 
    // scan the digit histograms of all passes and detect the skippable
    // passes together with the source/target buffer parity of each sweep in
@@ -3176,7 +4099,8 @@ radixSortLaunchSequence(
          if( ! aggregateFill || strip > 0 )
             Algorithms::fill< Devices::GPU >( tileStatus.getData() + regionBegin, 0U, tileStatusSize, fillConfig );
    #endif
-         onesweepConfig.gridSize.x = static_cast< unsigned >( TNL::min( stripNumTiles, maxBlocks ) );
+         onesweepConfig.gridSize.x =
+            static_cast< unsigned >( oneTilePerBlock ? stripNumTiles : TNL::min( stripNumTiles, maxBlocks ) );
          Backend::launchKernelAsyncWithAttributes(
             onesweepKernel,
             onesweepConfig,
@@ -3252,15 +4176,20 @@ radixSortImpl(
    const Index n = view.getSize();
 
    #if TNL_RADIX_SORT_BLOCK_MERGE_SMALL
+   const int waveSize = Backend::getWarpSize( Backend::getDevice() );
+   const bool wave64BlockMerge = radixSortUseWave64BlockMerge< Value >( n, waveSize );
    // the block-sort + merge path sorts an array that fits one block of the
    // small capacity with a single block-sort kernel straight into the view -
    // the same single-launch structure as the single-tile path below (no
    // workspace, no graph), but with the smaller block-sort geometry, which
    // ranks fewer rounds per pass. The one-block case of the full capacity is
-   // exactly the single-tile path, which keeps covering it.
+   // exactly the single-tile path, which keeps covering it. On wave64 the
+   // 8-byte block-merge geometry is selected per size, so the one-block
+   // shortcut is left to the block-merge sequence below; the 4-byte path
+   // keeps the direct one-block kernel up to 1024 elements.
    if constexpr( radixSortBlockMergeSmallItemsPerThread< Value > < radixSortItemsPerThread ) {
       constexpr int capacity = radixSortBlockSize * radixSortBlockMergeSmallItemsPerThread< Value >;
-      if( n <= static_cast< Index >( capacity ) ) {
+      if( n <= static_cast< Index >( capacity ) && ( ! wave64BlockMerge || sizeof( Value ) == 4 ) ) {
          constexpr auto blockSortKernel = radixSortBlockSortKernel<
             Value,
             Index,
@@ -3279,10 +4208,21 @@ radixSortImpl(
    // memory, which replaces the whole machinery below with one kernel
    // launch and needs no temporary buffers, so the workspace is left
    // untouched (see radixSortSingleTileKernel)
-   if( n <= radixSortTileSize ) {
-      constexpr auto singleTileKernel = radixSortSingleTileKernel< Value, Index, descending >;
+   if( n <= radixSortTileSize
+   #if TNL_RADIX_SORT_BLOCK_MERGE_SMALL
+       && ! wave64BlockMerge
+   #endif
+   )
+   {
       Backend::LaunchConfiguration launch_config( 1, radixSortBlockSize );
-      Backend::launchKernelAsync( singleTileKernel, launch_config, view );
+      if( n == static_cast< Index >( radixSortTileSize ) ) {
+         constexpr auto singleTileKernel = radixSortSingleTileKernel< Value, Index, descending, true >;
+         Backend::launchKernelAsync( singleTileKernel, launch_config, view );
+      }
+      else {
+         constexpr auto singleTileKernel = radixSortSingleTileKernel< Value, Index, descending >;
+         Backend::launchKernelAsync( singleTileKernel, launch_config, view );
+      }
       Backend::streamSynchronize( launch_config.stream );
       return;
    }
