@@ -1197,8 +1197,9 @@ public:
    /**
     * \brief Tells whether the matrix is known to contain no padding elements.
     *
-    * If it is true, no column index of the matrix is equal to \ref paddingIndex and \ref vectorProduct does not test
-    * the column indexes for the padding index, which makes it faster. The flag is false by default, it is reset by the
+    * If it is true, no column index of the matrix is equal to \ref paddingIndex, so algorithms working with the matrix
+    * elements do not need to test the column indexes for the padding index, which makes them faster. For example,
+    * \ref vectorProduct skips this test. The flag is false by default, it is reset by the
     * operations of \ref SparseMatrix which may create padding elements (e.g. \ref SparseMatrix::setDimensions or
     * \ref SparseMatrix::setRowCapacities), it is copied by the copy-assignment, and it is passed to the views of the
     * matrix. It is never detected automatically, since the detection requires a pass over the column indexes: it is the
@@ -1216,7 +1217,8 @@ public:
     * See \ref isPaddingFree for the meaning of the flag.
     *
     * The caller is responsible for the correctness of the flag. If it is set to \e true for a matrix which contains
-    * padding elements, \ref vectorProduct reads the input vector out of bounds. Changes of the column indexes made through
+    * padding elements, the algorithms relying on the flag access memory out of bounds, e.g. \ref vectorProduct reads
+    * the input vector at the padding index. Changes of the column indexes made through
     * \ref getColumnIndexes, row views, views of the matrix, or \ref forElements are not tracked, so the flag must be reset
     * or detected again (\ref detectPaddingFree) after them.
     *

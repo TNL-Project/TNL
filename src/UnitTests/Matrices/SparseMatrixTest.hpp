@@ -1781,6 +1781,18 @@ test_SaveAndLoad( const char* filename )
    EXPECT_EQ( savedMatrix.getElement( 3, 2 ), RealType{ 10 } );
    EXPECT_EQ( savedMatrix.getElement( 3, 3 ), RealType{ 11 } );
 
+   // the matrix view is loaded in place, so it needs a matrix with the same structure
+   Matrix viewMatrix( savedMatrix );
+   viewMatrix.getValues() = 0;
+   auto view = viewMatrix.getView();
+   ASSERT_NO_THROW( TNL::File( filename, std::ios_base::in ) >> view );
+   EXPECT_FALSE( view.isPaddingFree() );
+   for( IndexType i = 0; i < m_rows; i++ )
+      for( IndexType j = 0; j < m_cols; j++ ) {
+         EXPECT_EQ( view.getElement( i, j ), savedMatrix.getElement( i, j ) ) << "i = " << i << ", j = " << j;
+         EXPECT_EQ( viewMatrix.getElement( i, j ), savedMatrix.getElement( i, j ) ) << "i = " << i << ", j = " << j;
+      }
+
    EXPECT_EQ( std::remove( filename ), 0 );
 }
 

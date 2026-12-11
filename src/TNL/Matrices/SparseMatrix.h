@@ -576,10 +576,6 @@ protected:
 
    //! \brief Instance of the segments used for indexing in the sparse matrix.
    SegmentsType segments;
-
-   // the assignment of a sparse matrix with the same layout copies the segments of the source matrix
-   template< typename, typename, typename, typename, template< typename, typename, typename > class, typename, typename, typename >
-   friend class SparseMatrix;
 };
 
 /**

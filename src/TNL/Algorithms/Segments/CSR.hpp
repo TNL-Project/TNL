@@ -65,9 +65,9 @@ CSR< Device, Index, IndexAllocator >::operator=( CSR&& segments ) noexcept( fals
 }
 
 template< typename Device, typename Index, typename IndexAllocator >
-template< typename Device_, typename Index_, typename IndexAllocator_ >
+template< typename Device_, typename Index_ >
 CSR< Device, Index, IndexAllocator >&
-CSR< Device, Index, IndexAllocator >::operator=( const CSR< Device_, Index_, IndexAllocator_ >& segments )
+CSR< Device, Index, IndexAllocator >::operator=( const CSRBase< Device_, Index_ >& segments )
 {
    this->offsets = segments.getOffsets();
    // update the base

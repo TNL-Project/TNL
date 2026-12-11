@@ -67,9 +67,27 @@ template< typename Device_, typename Index_, typename IndexAllocator_ >
 AdaptiveCSR< Device, Index, IndexAllocator >&
 AdaptiveCSR< Device, Index, IndexAllocator >::operator=( const AdaptiveCSR< Device_, Index_, IndexAllocator_ >& segments )
 {
+   assignSegments( segments );
+   return *this;
+}
+
+template< typename Device, typename Index, typename IndexAllocator >
+template< typename Device_, typename Index_ >
+AdaptiveCSR< Device, Index, IndexAllocator >&
+AdaptiveCSR< Device, Index, IndexAllocator >::operator=( const AdaptiveCSRView< Device_, Index_ >& segments )
+{
+   assignSegments( segments );
+   return *this;
+}
+
+template< typename Device, typename Index, typename IndexAllocator >
+template< typename Segments_ >
+void
+AdaptiveCSR< Device, Index, IndexAllocator >::assignSegments( const Segments_& segments )
+{
    Base::operator=( segments );
    // The blocks exist only on GPUs, so they are copied only between GPUs
-   if constexpr( std::is_same_v< Device, Devices::GPU > && std::is_same_v< Device_, Devices::GPU > ) {
+   if constexpr( std::is_same_v< Device, Devices::GPU > && std::is_same_v< typename Segments_::DeviceType, Devices::GPU > ) {
       for( int i = 0; i < MaxValueSizeLog(); i++ )
          this->blocksArray[ i ] = segments.getBlocks()[ i ];
       this->view.bind( Base::getOffsets(), this->blocksArray );
@@ -77,7 +95,6 @@ AdaptiveCSR< Device, Index, IndexAllocator >::operator=( const AdaptiveCSR< Devi
    else {
       this->initBlocks();
    }
-   return *this;
 }
 
 template< typename Device, typename Index, typename IndexAllocator >

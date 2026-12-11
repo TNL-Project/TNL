@@ -45,10 +45,10 @@ Ellpack< Device, Index, IndexAllocator, Organization, Alignment >::operator=( El
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int Alignment >
-template< typename Device_, typename Index_, typename IndexAllocator_, ElementsOrganization Organization_, int Alignment_ >
+template< typename Device_, typename Index_, ElementsOrganization Organization_, int Alignment_ >
 Ellpack< Device, Index, IndexAllocator, Organization, Alignment >&
 Ellpack< Device, Index, IndexAllocator, Organization, Alignment >::operator=(
-   const Ellpack< Device_, Index_, IndexAllocator_, Organization_, Alignment_ >& segments )
+   const EllpackBase< Device_, Index_, Organization_, Alignment_ >& segments )
 {
    setSegmentsSizes( segments.getSegmentCount(), segments.getSegmentSize( 0 ) );
    return *this;

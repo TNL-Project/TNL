@@ -118,10 +118,10 @@ public:
    SortedSegments&
    operator=( SortedSegments&& ) noexcept( false );
 
-   //! \brief Copy-assignment operator for segments with different template parameters.
-   template< typename EmbeddedSegments_, typename IndexAllocator_ >
+   //! \brief Copy-assignment operator for segments or segments views with different template parameters.
+   template< typename EmbeddedSegmentsView_ >
    SortedSegments&
-   operator=( const SortedSegments< EmbeddedSegments_, IndexAllocator_ >& segments ) noexcept( false );
+   operator=( const SortedSegmentsBase< EmbeddedSegmentsView_ >& segments ) noexcept( false );
 
    //! \brief Move-assignment operator for segments with different template parameters.
    template< typename EmbeddedSegments_, typename IndexAllocator_ >

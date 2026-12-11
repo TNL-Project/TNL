@@ -99,10 +99,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=( Chunke
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
-template< typename Device_, typename Index_, typename IndexAllocator_, ElementsOrganization Organization_ >
+template< typename Device_, typename Index_, ElementsOrganization Organization_ >
 ChunkedEllpack< Device, Index, IndexAllocator, Organization >&
 ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=(
-   const ChunkedEllpack< Device_, Index_, IndexAllocator_, Organization_ >& segments )
+   const ChunkedEllpackBase< Device_, Index_, Organization_ >& segments )
 {
    this->segmentToChunkMapping = segments.getSegmentToChunkMappingView();
    this->segmentToSliceMapping = segments.getSegmentToSliceMappingView();

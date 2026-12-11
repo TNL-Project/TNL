@@ -65,13 +65,12 @@ __cuda_callable__
 auto
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getView() -> ViewType
 {
-   ViewType view{
+   ViewType view(
       this->getRows(),
       this->getColumns(),
       this->getValues().getView(),
       this->getColumnIndexes().getView(),
-      this->getSegments().getView(),
-   };
+      this->getSegments().getView() );
    view.setPaddingFree( this->isPaddingFree() );
    return view;
 }
@@ -87,13 +86,12 @@ __cuda_callable__
 auto
 SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getConstView() const -> ConstViewType
 {
-   ConstViewType view{
+   ConstViewType view(
       this->getRows(),
       this->getColumns(),
       this->getValues().getConstView(),
       this->getColumnIndexes().getConstView(),
-      this->getSegments().getConstView(),
-   };
+      this->getSegments().getConstView() );
    view.setPaddingFree( this->isPaddingFree() );
    return view;
 }

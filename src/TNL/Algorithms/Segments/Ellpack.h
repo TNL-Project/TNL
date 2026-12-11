@@ -145,23 +145,22 @@ public:
    operator=( Ellpack&& ) noexcept;
 
    /**
-    * \brief Assignment operator for segments with different template parameters.
+    * \brief Assignment operator for segments or segments views with different template parameters.
     *
     * Performs a deep copy of the source segments.
     *
     * \tparam Device_ The device type of the source segments.
     * \tparam Index_ The index type of the source segments.
-    * \tparam IndexAllocator_ The index allocator type of the source segments.
     * \tparam Organization_ The organization of the elements in the source
     * segments.
     * \tparam Alignment_ The alignment of the number of segments in the
     * source segments.
-    * \param segments The source segments object.
+    * \param segments The source segments or segments view.
     * \return A reference to this instance.
     */
-   template< typename Device_, typename Index_, typename IndexAllocator_, ElementsOrganization Organization_, int Alignment_ >
+   template< typename Device_, typename Index_, ElementsOrganization Organization_, int Alignment_ >
    Ellpack&
-   operator=( const Ellpack< Device_, Index_, IndexAllocator_, Organization_, Alignment_ >& segments );
+   operator=( const EllpackBase< Device_, Index_, Organization_, Alignment_ >& segments );
 
    //! \brief Returns a view for this instance of segments which can by used
    //! for example in lambda functions running in GPU kernels.

@@ -154,6 +154,20 @@ public:
    operator=( const AdaptiveCSR< Device_, Index_, IndexAllocator_ >& segments );
 
    /**
+    * \brief Assignment operator for segments views with different template parameters.
+    *
+    * Performs a deep copy of the source segments.
+    *
+    * \tparam Device_ The device type of the source segments.
+    * \tparam Index_ The index type of the source segments.
+    * \param segments The source segments view.
+    * \return A reference to this instance.
+    */
+   template< typename Device_, typename Index_ >
+   AdaptiveCSR&
+   operator=( const AdaptiveCSRView< Device_, Index_ >& segments );
+
+   /**
     * \brief Returns string with the serialization type.
     *
     * \par Example
@@ -250,6 +264,11 @@ protected:
    //! \brief Initializes the blocks on GPUs and resets them on the other devices.
    void
    initBlocks();
+
+   //! \brief Makes a deep copy of the source segments or segments view.
+   template< typename Segments_ >
+   void
+   assignSegments( const Segments_& segments );
 
    /**
     * \brief  blocksArray[ i ] stores blocks for sizeof( Value ) == 2^i.

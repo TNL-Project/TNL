@@ -72,14 +72,14 @@ SortedSegments< EmbeddedSegments, IndexAllocator >::operator=( SortedSegments&& 
 }
 
 template< typename EmbeddedSegments, typename IndexAllocator >
-template< typename EmbeddedSegments_, typename IndexAllocator_ >
+template< typename EmbeddedSegmentsView_ >
 SortedSegments< EmbeddedSegments, IndexAllocator >&
 SortedSegments< EmbeddedSegments, IndexAllocator >::operator=(
-   const SortedSegments< EmbeddedSegments_, IndexAllocator_ >& segments_ ) noexcept( false )
+   const SortedSegmentsBase< EmbeddedSegmentsView_ >& segments_ ) noexcept( false )
 {
-   this->embeddedSegments = segments_.getEmbeddedSegments();
-   this->segmentsPermutation = segments_.getSegmentsPermutation();
-   this->inverseSegmentsPermutation = segments_.getInverseSegmentsPermutation();
+   this->embeddedSegments = segments_.getEmbeddedSegmentsView();
+   this->segmentsPermutation = segments_.getSegmentsPermutationView();
+   this->inverseSegmentsPermutation = segments_.getInverseSegmentsPermutationView();
 
    // update the base
    Base::bind(

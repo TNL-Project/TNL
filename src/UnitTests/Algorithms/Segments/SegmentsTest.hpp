@@ -37,6 +37,62 @@ test_getView()
 
 template< typename Segments >
 void
+test_assignFromView()
+{
+   using DeviceType = typename Segments::DeviceType;
+   using IndexType = typename Segments::IndexType;
+   using HostSegments = typename HostSegmentsGetter< Segments >::type;
+
+   const IndexType segmentsCount = 37;
+   TNL::Containers::Vector< IndexType, DeviceType, IndexType > segmentsSizes( segmentsCount );
+   segmentsSizes.forAllElements(
+      [] __cuda_callable__( IndexType i, IndexType& size )
+      {
+         size = i % 7 + 1;
+      } );
+   Segments segments( segmentsSizes );
+   HostSegments expected;
+   expected = segments;
+
+   const auto check = [ & ]( const Segments& deviceResult )
+   {
+      HostSegments result;
+      result = deviceResult;
+      ASSERT_EQ( result.getSegmentCount(), expected.getSegmentCount() );
+      EXPECT_EQ( result.getElementCount(), expected.getElementCount() );
+      EXPECT_EQ( result.getStorageSize(), expected.getStorageSize() );
+      for( IndexType i = 0; i < segmentsCount; i++ ) {
+         ASSERT_EQ( result.getSegmentSize( i ), expected.getSegmentSize( i ) );
+         for( IndexType j = 0; j < expected.getSegmentSize( i ); j++ )
+            EXPECT_EQ( result.getGlobalIndex( i, j ), expected.getGlobalIndex( i, j ) ) << "i = " << i << ", j = " << j;
+      }
+   };
+
+   // the same device
+   Segments fromView;
+   fromView = segments.getView();
+   check( fromView );
+
+   Segments fromConstView;
+   fromConstView = segments.getConstView();
+   check( fromConstView );
+
+   // the host, checked after copying back to the device
+   HostSegments hostFromView;
+   hostFromView = segments.getView();
+   Segments fromHostFromView;
+   fromHostFromView = hostFromView;
+   check( fromHostFromView );
+
+   HostSegments hostFromConstView;
+   hostFromConstView = segments.getConstView();
+   Segments fromHostFromConstView;
+   fromHostFromConstView = hostFromConstView.getConstView();
+   check( fromHostFromConstView );
+}
+
+template< typename Segments >
+void
 test_setSegmentsSizes_EqualSizes()
 {
    using DeviceType = typename Segments::DeviceType;

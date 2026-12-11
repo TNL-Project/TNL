@@ -79,10 +79,10 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::operato
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
-template< typename Device_, typename Index_, typename IndexAllocator_, ElementsOrganization Organization_ >
+template< typename Device_, typename Index_, ElementsOrganization Organization_ >
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >&
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::operator=(
-   const SlicedEllpack< Device_, Index_, IndexAllocator_, Organization_, SliceSize >& segments )
+   const SlicedEllpackBase< Device_, Index_, Organization_, SliceSize >& segments )
 {
    this->sliceOffsets = segments.getSliceOffsetsView();
    this->sliceSegmentSizes = segments.getSliceSegmentSizesView();

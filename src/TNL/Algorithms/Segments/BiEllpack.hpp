@@ -74,10 +74,10 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::operator=( B
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
-template< typename Device_, typename Index_, typename IndexAllocator_, ElementsOrganization Organization_ >
+template< typename Device_, typename Index_, ElementsOrganization Organization_ >
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >&
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::operator=(
-   const BiEllpack< Device_, Index_, IndexAllocator_, Organization_, WarpSize >& segments )
+   const BiEllpackBase< Device_, Index_, Organization_, WarpSize >& segments )
 {
    this->segmentsPermutation = segments.getSegmentsPermutationView();
    this->groupPointers = segments.getGroupPointersView();

@@ -15,6 +15,11 @@ TYPED_TEST_P( SegmentsTest, getView )
    test_getView< typename TestFixture::SegmentsType >();
 }
 
+TYPED_TEST_P( SegmentsTest, assignFromView )
+{
+   test_assignFromView< typename TestFixture::SegmentsType >();
+}
+
 TYPED_TEST_P( SegmentsTest, setSegmentsSizes_EqualSizes )
 {
    test_setSegmentsSizes_EqualSizes< typename TestFixture::SegmentsType >();
@@ -75,6 +80,7 @@ REGISTER_TYPED_TEST_SUITE_P(
    SegmentsTest,
    isSegments,
    getView,
+   assignFromView,
    setSegmentsSizes_EqualSizes,
    setSegmentsSizes_Overflow,
    findInSegments,
