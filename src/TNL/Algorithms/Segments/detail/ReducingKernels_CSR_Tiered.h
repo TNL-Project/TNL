@@ -107,6 +107,8 @@ reduceSegments_CSR_Tiered(
       __syncthreads();
       if( *scheduled_segment == none_scheduled )
          break;
+      // the scheduled segment, read here since thread 0 resets the shared variable at the end of the iteration
+      const Index processed = *scheduled_segment;
 
       ReturnType result = identity;
       Index globalIdx = offsets[ *scheduled_segment ] + threadIdx.x;
@@ -140,11 +142,12 @@ reduceSegments_CSR_Tiered(
       }
       __syncthreads();
 
-      // Mark segment as processed
-      if( segmentIdx == *scheduled_segment ) {
+      // Mark segment as processed. The owner compares with the local copy and only thread 0 resets the shared
+      // variable, so that no thread reads it while it is written.
+      if( segmentIdx == processed )
          reduce_segment = false;
+      if( threadIdx.x == 0 )
          *scheduled_segment = none_scheduled;
-      }
       __syncthreads();
    }
 
@@ -282,6 +285,8 @@ reduceSegments_CSR_Tiered_WithIndexes(
       __syncthreads();
       if( scheduled_segment_idx[ 0 ] == none_scheduled )
          break;
+      // the scheduled segment, read here since thread 0 resets the shared variable at the end of the iteration
+      const Index processed = scheduled_segment_idx[ 0 ];
 
       result = identity;
       TNL_ASSERT_LT( scheduled_segment_idx[ 0 ], segmentIndexes.getSize(), "" );
@@ -316,11 +321,12 @@ reduceSegments_CSR_Tiered_WithIndexes(
          store( scheduled_segment_idx[ 0 ], scheduled_segment, result );
       __syncthreads();
 
-      // Mark segment as processed
-      if( segmentIdx_idx == scheduled_segment_idx[ 0 ] ) {
+      // Mark segment as processed. The owner compares with the local copy and only thread 0 resets the shared
+      // variable, so that no thread reads it while it is written.
+      if( segmentIdx_idx == processed )
          reduce_segment = false;
+      if( threadIdx.x == 0 )
          scheduled_segment_idx[ 0 ] = none_scheduled;
-      }
       __syncthreads();
    }
 
@@ -461,6 +467,8 @@ reduceSegments_CSR_Tiered_WithArgument(
       __syncthreads();
       if( scheduled_segment[ 0 ] == none_scheduled )
          break;
+      // the scheduled segment, read here since thread 0 resets the shared variable at the end of the iteration
+      const Index processed = scheduled_segment[ 0 ];
 
       result = identity;
       argument = 0;
@@ -493,11 +501,12 @@ reduceSegments_CSR_Tiered_WithArgument(
       }
       __syncthreads();
 
-      // Mark segment as processed
-      if( segmentIdx == scheduled_segment[ 0 ] ) {
+      // Mark segment as processed. The owner compares with the local copy and only thread 0 resets the shared
+      // variable, so that no thread reads it while it is written.
+      if( segmentIdx == processed )
          reduce_segment = false;
+      if( threadIdx.x == 0 )
          scheduled_segment[ 0 ] = none_scheduled;
-      }
       __syncthreads();
    }
 
@@ -635,6 +644,8 @@ reduceSegments_CSR_Tiered_WithIndexesAndArgument(
       __syncthreads();
       if( scheduled_segment_idx[ 0 ] == none_scheduled )
          break;
+      // the scheduled segment, read here since thread 0 resets the shared variable at the end of the iteration
+      const Index processed = scheduled_segment_idx[ 0 ];
 
       result = identity;
       argument = 0;
@@ -669,11 +680,12 @@ reduceSegments_CSR_Tiered_WithIndexesAndArgument(
       }
       __syncthreads();
 
-      // Mark segment as processed
-      if( segmentIdx_idx == scheduled_segment_idx[ 0 ] ) {
+      // Mark segment as processed. The owner compares with the local copy and only thread 0 resets the shared
+      // variable, so that no thread reads it while it is written.
+      if( segmentIdx_idx == processed )
          reduce_segment = false;
+      if( threadIdx.x == 0 )
          scheduled_segment_idx[ 0 ] = none_scheduled;
-      }
       __syncthreads();
    }
 

@@ -57,6 +57,8 @@ forElements_CSR_Tiered_impl( const OffsetsView offsets, bool traverse_segment, c
       __syncthreads();
       if( scheduled_segment[ 0 ] == none_scheduled )
          break;
+      // the scheduled segment, read here since thread 0 resets the shared variable at the end of the iteration
+      const Index processed = scheduled_segment[ 0 ];
 
       Index globalIdx = offsets[ scheduled_segment[ 0 ] ] + threadIdx.x;
       const Index endIdx = offsets[ scheduled_segment[ 0 ] + 1 ];
@@ -78,11 +80,12 @@ forElements_CSR_Tiered_impl( const OffsetsView offsets, bool traverse_segment, c
       // All threads must finish reading scheduled_segment before it is reset
       __syncthreads();
 
-      // Mark segment as processed
-      if( segmentIdx == scheduled_segment[ 0 ] ) {
+      // Mark segment as processed. The owner compares with the local copy and only thread 0 resets the shared
+      // variable, so that no thread reads it while it is written.
+      if( segmentIdx == processed )
          traverse_segment = false;
+      if( threadIdx.x == 0 )
          scheduled_segment[ 0 ] = none_scheduled;
-      }
       __syncthreads();
    }
 
