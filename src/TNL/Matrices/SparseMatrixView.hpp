@@ -105,6 +105,34 @@ template<
    typename MatrixType,
    template< typename, typename > class SegmentsView,
    typename ComputeReal >
+__cuda_callable__
+auto
+SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getSegments() -> SegmentsViewType&
+{
+   return this->segments;
+}
+
+template<
+   typename Real,
+   typename Device,
+   typename Index,
+   typename MatrixType,
+   template< typename, typename > class SegmentsView,
+   typename ComputeReal >
+__cuda_callable__
+auto
+SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getSegments() const -> const SegmentsViewType&
+{
+   return this->segments;
+}
+
+template<
+   typename Real,
+   typename Device,
+   typename Index,
+   typename MatrixType,
+   template< typename, typename > class SegmentsView,
+   typename ComputeReal >
 File&
 operator>>( File& file, SparseMatrixView< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >& matrix )
 {

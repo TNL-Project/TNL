@@ -237,13 +237,12 @@ template<
 auto
 SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::getView() -> ViewType
 {
-   ViewType view{
+   ViewType view(
       this->getRows(),
       this->getColumns(),
       this->getValues().getView(),
       this->getColumnIndexes().getView(),
-      this->getSegments().getView(),
-   };
+      this->getSegmentsView() );
    view.setPaddingFree( this->isPaddingFree() );
    return view;
 }
@@ -270,6 +269,22 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
    };
    view.setPaddingFree( this->isPaddingFree() );
    return view;
+}
+
+template<
+   typename Real,
+   typename Device,
+   typename Index,
+   typename MatrixType,
+   template< typename, typename, typename > class Segments,
+   typename ComputeReal,
+   typename RealAllocator,
+   typename IndexAllocator >
+auto
+SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAllocator, IndexAllocator >::getSegments() const
+   -> const SegmentsType&
+{
+   return this->segments;
 }
 
 template<
@@ -739,7 +754,7 @@ SparseMatrix< Real, Device, Index, MatrixType, Segments, ComputeReal, RealAlloca
       // the same storage format: copy the arrays as they are, which keeps the explicit zeros
       this->values = matrix.getValues();
       this->columnIndexes = matrix.getColumnIndexes();
-      this->segments = matrix.segments;
+      this->segments = matrix.getSegments();
       // update the base, the copy contains padding elements only if the source matrix does
       Base::bind(
          matrix.getRows(),

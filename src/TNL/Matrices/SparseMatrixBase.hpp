@@ -1084,7 +1084,7 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
 __cuda_callable__
 auto
-SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getSegments() const -> const SegmentsViewType&
+SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getSegmentsView() -> SegmentsViewType
 {
    return this->segments;
 }
@@ -1092,9 +1092,9 @@ SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
 __cuda_callable__
 auto
-SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getSegments() -> SegmentsViewType&
+SparseMatrixBase< Real, Device, Index, MatrixType, SegmentsView, ComputeReal >::getSegmentsView() const -> ConstSegmentsViewType
 {
-   return this->segments;
+   return this->segments.getConstView();
 }
 
 template< typename Real, typename Device, typename Index, typename MatrixType, typename SegmentsView, typename ComputeReal >
@@ -1123,7 +1123,7 @@ operator<<( File& file, const SparseMatrixBase< Real, Device, Index, MatrixType,
    const std::size_t columns = matrix.getColumns();
    file.save( &rows );
    file.save( &columns );
-   matrix.getSegments().save( file );
+   matrix.segments.save( file );
    file << matrix.getValues() << matrix.getColumnIndexes();
    return file;
 }

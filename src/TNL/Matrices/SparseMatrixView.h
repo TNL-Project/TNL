@@ -75,6 +75,9 @@ public:
    template< typename Device_, typename Index_ >
    using SegmentsViewTemplate = SegmentsView< Device_, Index_ >;
 
+   //! \brief Type of the view of the segments used by this matrix view.
+   using SegmentsViewType = typename Base::SegmentsViewType;
+
    /**
     * \brief Helper type for getting self type or its modifications.
     */
@@ -198,6 +201,30 @@ public:
    [[nodiscard]] __cuda_callable__
    ConstViewType
    getConstView() const;
+
+   /**
+    * \brief Getter of segments for non-constant instances.
+    *
+    * \e Segments are a structure for addressing the matrix elements columns and values.
+    * In fact, \e Segments represent the sparse matrix format.
+    *
+    * \return Non-constant reference to the view of the segments.
+    */
+   [[nodiscard]] __cuda_callable__
+   SegmentsViewType&
+   getSegments();
+
+   /**
+    * \brief Getter of segments for constant instances.
+    *
+    * \e Segments are a structure for addressing the matrix elements columns and values.
+    * In fact, \e Segments represent the sparse matrix format.
+    *
+    * \return Constant reference to the view of the segments.
+    */
+   [[nodiscard]] __cuda_callable__
+   const SegmentsViewType&
+   getSegments() const;
 };
 
 /**

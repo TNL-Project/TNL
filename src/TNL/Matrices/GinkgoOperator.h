@@ -25,7 +25,7 @@ getGinkgoMatrixCsrView( std::shared_ptr< const gko::Executor > exec, Matrix& mat
       gko::dim< 2 >{ static_cast< std::size_t >( matrix.getRows() ), static_cast< std::size_t >( matrix.getColumns() ) },
       gko::make_array_view( exec, matrix.getNonzeroElementsCount(), matrix.getValues().getData() ),
       gko::make_array_view( exec, matrix.getNonzeroElementsCount(), matrix.getColumnIndexes().getData() ),
-      gko::make_array_view( exec, matrix.getRows() + 1, matrix.getSegments().getOffsets().getData() ) );
+      gko::make_array_view( exec, matrix.getRows() + 1, matrix.getSegmentsView().getOffsets().getData() ) );
 }
 
 /**
@@ -47,7 +47,8 @@ getGinkgoMatrixCsr( std::shared_ptr< const gko::Executor > exec, Matrix& matrix 
    auto values = gko::make_array_view( exec, matrix_csr.getNonzeroElementsCount(), matrix_csr.getValues().getData() );
    auto column_indexes =
       gko::make_array_view( exec, matrix_csr.getNonzeroElementsCount(), matrix_csr.getColumnIndexes().getData() );
-   auto row_offsets = gko::make_array_view( exec, matrix_csr.getRows() + 1, matrix_csr.getSegments().getOffsets().getData() );
+   auto row_offsets =
+      gko::make_array_view( exec, matrix_csr.getRows() + 1, matrix_csr.getSegmentsView().getOffsets().getData() );
 
    // create gko::matrix::Csr by cloning the arrays
    return gko::matrix::Csr< typename Matrix::RealType, typename Matrix::IndexType >::create(

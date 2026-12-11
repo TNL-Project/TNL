@@ -89,7 +89,7 @@ TYPED_TEST( MatrixTest, WrapMatrix )
 
    auto csrMatrixValues = csrMatrix.getValues().getData();
    auto csrMatrixColumnIndexes = csrMatrix.getColumnIndexes().getData();
-   auto csrMatrixRowPointers = csrMatrix.getSegments().getOffsets().getData();
+   auto csrMatrixRowPointers = csrMatrix.getSegmentsView().getOffsets().getData();
 
    auto ellpackMatrixValues = ellpackMatrix.getValues().getData();
    auto ellpackMatrixColumnIndexes = ellpackMatrix.getColumnIndexes().getData();

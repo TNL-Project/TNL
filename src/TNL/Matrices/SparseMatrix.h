@@ -317,6 +317,19 @@ public:
    getConstView() const;
 
    /**
+    * \brief Getter of segments.
+    *
+    * \e Segments are a structure for addressing the matrix elements columns and values.
+    * In fact, \e Segments represent the sparse matrix format.
+    *
+    * The segments of the matrix can be changed only by the methods of the matrix, e.g. by \ref setRowCapacities.
+    *
+    * \return Constant reference to the segments.
+    */
+   [[nodiscard]] const SegmentsType&
+   getSegments() const;
+
+   /**
     * \brief Set number of rows and columns of this matrix.
     *
     * \param rows is the number of matrix rows.
@@ -576,10 +589,6 @@ protected:
 
    //! \brief Instance of the segments used for indexing in the sparse matrix.
    SegmentsType segments;
-
-   // the assignment of a sparse matrix with the same layout copies the segments of the source matrix
-   template< typename, typename, typename, typename, template< typename, typename, typename > class, typename, typename, typename >
-   friend class SparseMatrix;
 };
 
 /**

@@ -115,7 +115,7 @@ copySparseMatrixElementsAcrossDevices(
    // Local indexes of the next free elements in rows of A, needed only when reconstructing the upper part of A
    Containers::Vector< Index, Device, Index > aLocalIndexes( symmetricToGeneral ? A.getRows() : 0, 0 );
    auto aLocalIndexes_view = aLocalIndexes.getView();
-   const auto segments_view = A.getSegments().getView();
+   const auto segments_view = A.getSegmentsView();
    auto columns_view = A.getColumnIndexes().getView();
    auto values_view = A.getValues().getView();
 
@@ -243,7 +243,7 @@ copySparseToSparseMatrix( TargetMatrix& A, const SourceMatrix& B )
    columns_view = paddingIndex< Index >;
 
    if constexpr( std::is_same_v< Device, SourceDeviceType > ) {
-      const auto segments_view = A.getSegments().getView();
+      const auto segments_view = A.getSegmentsView();
       const auto b_view = B.getConstView();
 
       auto f = [ = ] __cuda_callable__( SourceIndexType rowIdx ) mutable
@@ -313,7 +313,7 @@ copySymmetricSparseToGeneralSparseMatrix( TargetMatrix& A, const SourceMatrix& B
    columns_view = paddingIndex< Index >;
 
    if constexpr( std::is_same_v< Device, SourceDeviceType > ) {
-      const auto segments_view = A.getSegments().getView();
+      const auto segments_view = A.getSegmentsView();
       Containers::Vector< Index, Device, Index > aLocalIndexes( A.getRows(), 0 );
       auto aLocalIndexes_view = aLocalIndexes.getView();
 

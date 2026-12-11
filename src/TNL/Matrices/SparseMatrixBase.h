@@ -96,6 +96,9 @@ public:
     */
    using SegmentsViewType = SegmentsView;
 
+   //! \brief Type of constant view of the segments.
+   using ConstSegmentsViewType = typename SegmentsViewType::ConstViewType;
+
    /**
     * \brief Type for accessing matrix rows.
     */
@@ -1153,28 +1156,28 @@ public:
    print( std::ostream& str ) const;
 
    /**
-    * \brief Getter of segments for non-constant instances.
+    * \brief Returns a modifiable view of the segments of the matrix.
     *
     * \e Segments are a structure for addressing the matrix elements columns and values.
     * In fact, \e Segments represent the sparse matrix format.
     *
-    * \return Non-constant reference to segments.
+    * \return View of the segments.
     */
    [[nodiscard]] __cuda_callable__
-   SegmentsViewType&
-   getSegments();
+   SegmentsViewType
+   getSegmentsView();
 
    /**
-    * \brief Getter of segments for constant instances.
+    * \brief Returns a non-modifiable view of the segments of the matrix.
     *
     * \e Segments are a structure for addressing the matrix elements columns and values.
     * In fact, \e Segments represent the sparse matrix format.
     *
-    * \return Constant reference to segments.
+    * \return Constant view of the segments.
     */
    [[nodiscard]] __cuda_callable__
-   const SegmentsViewType&
-   getSegments() const;
+   ConstSegmentsViewType
+   getSegmentsView() const;
 
    /**
     * \brief Getter of column indexes for constant instances.
@@ -1238,6 +1241,19 @@ public:
    detectPaddingFree();
 
 protected:
+   // the serialization is common for matrices and views, which provide different getters of the segments
+   template<
+      typename Real_,
+      typename Device_,
+      typename Index_,
+      typename MatrixType__,
+      typename SegmentsView_,
+      typename ComputeReal_ >
+   friend File&
+   operator<<(
+      File& file,
+      const SparseMatrixBase< Real_, Device_, Index_, MatrixType__, SegmentsView_, ComputeReal_ >& matrix );
+
    ColumnIndexesViewType columnIndexes;
 
    SegmentsViewType segments;

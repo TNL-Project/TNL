@@ -134,7 +134,7 @@ copyDenseToSparseMatrix( Matrix1& A, const Matrix2& B )
    columns_view = paddingIndex< Index >;
 
    if constexpr( std::is_same_v< Device, RHSDeviceType > ) {
-      const auto segments_view = A.getSegments().getView();
+      const auto segments_view = A.getSegmentsView();
       auto B_view = B.getConstView();
       auto f = [ = ] __cuda_callable__( RHSIndexType rowIdx ) mutable
       {
