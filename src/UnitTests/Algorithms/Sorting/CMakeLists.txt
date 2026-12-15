@@ -26,3 +26,6 @@ tnl_add_test_executables(
     CUDA_LINK_LIBRARIES CCCL::CCCL
     HIP_LINK_LIBRARIES hip::hipcub
 )
+
+# special test for MancaQuicksort - a reference algorithm of the sorting benchmark
+tnl_add_test_executables(MancaQuicksortTest SOURCES MancaQuicksortTest.h BACKENDS CUDA HIP SINGLE)

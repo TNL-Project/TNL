@@ -1,7 +1,9 @@
 #pragma once
 
+#include <cstddef>
 #include <limits>
 #include <stdexcept>
+#include <string>
 
 #include <TNL/Atomic.h>
 #include <TNL/Backend.h>
@@ -50,6 +52,19 @@ struct Partition
 };
 
 using uint = unsigned int;
+
+/*
+ * Limit on the total memory footprint of the bucket bookkeeping arrays
+ * (dbucket, npartitions1 and npartitions2) of manca_qsort.
+ * A skewed distribution can keep one bucket active for many partitioning iterations,
+ * doubling the bucket capacity every iteration.
+ * The limit makes such inputs fail with an explicit error
+ * instead of growing the arrays toward 2^31 bucket entries (tens of GiB of bookkeeping),
+ * where 2 * nbucket would wrap around zero and skip the growth.
+ * The limit is far above the initial heuristic capacity of any array that fits into the device memory,
+ * so it can only be reached by distributions which drive the bucket tree much deeper than any regular sort needs.
+ */
+constexpr std::size_t mancaQsortBucketBookkeepingLimit = static_cast< std::size_t >( 1 ) << 30;
 
 template< typename Type >
 __device__
@@ -490,14 +505,20 @@ manca_qsort( Type* ddata, uint size )
    uint blocks = ( size + SHARED_LIMIT - 1 ) / SHARED_LIMIT;
    uint nblock = 10 * blocks;
    uint nblock_max = TNL::max( nblock, SHARED_LIMIT );
-   uint partition_max = nblock;  //TNL::min( 262144, size );
+   // The bucket array is indexed as a binary tree: bucketAssign writes the
+   // children of bucket i to i + nbucket, so it must hold 2*nbucket entries.
+   // Start with the historical heuristic, capped so that the kernels launched
+   // with one block per bucket stay within the grid limits of the device
+   // (including the total number of threads per grid that the AMD GPUs impose),
+   // and grow it below if a skewed data distribution needs more partitioning iterations.
+   uint bucket_capacity = static_cast< uint >( TNL::min( nblock, TNL::Backend::getMaxGridXSize( 1024 ) ) );
 
    // Allocate CUDA arrays
    TNL::Containers::Array< Type, TNL::Devices::Cuda, uint > dbuffer( size );
-   TNL::Containers::Array< Block< Type >, TNL::Devices::Cuda, uint > dbucket( partition_max );
+   TNL::Containers::Array< Block< Type >, TNL::Devices::Cuda, uint > dbucket( bucket_capacity );
    TNL::Containers::Array< Partition< Type >, TNL::Devices::Cuda, uint > partition( nblock_max );
-   TNL::Containers::Array< uint, TNL::Devices::Cuda, uint > npartitions1( partition_max );
-   TNL::Containers::Array< uint, TNL::Devices::Cuda, uint > npartitions2( partition_max );
+   TNL::Containers::Array< uint, TNL::Devices::Cuda, uint > npartitions1( bucket_capacity );
+   TNL::Containers::Array< uint, TNL::Devices::Cuda, uint > npartitions2( bucket_capacity );
    npartitions1.setValue( 0 );
 
    //setting GPU Cache
@@ -510,7 +531,7 @@ manca_qsort( Type* ddata, uint size )
 
    // Initialize the bucket array: initial attributes for each bucket
    // clang-format off
-   init<Type><<<(nblock + 255) / 256, 256>>>(ddata, dbucket.getData(), npartitions1.getData(), size, partition_max);
+   init<Type><<<(nblock + 255) / 256, 256>>>(ddata, dbucket.getData(), npartitions1.getData(), size, bucket_capacity);
    // clang-format on
 
    uint nbucket = 1;
@@ -543,6 +564,50 @@ manca_qsort( Type* ddata, uint size )
 
       if( cudaBlocks.x == 0 )
          break;
+
+      // bucketAssign writes the children of bucket i to i + nbucket,
+      // so the bucket arrays must hold 2*nbucket entries.
+      // Grow them if a skewed distribution needs more partitioning iterations
+      // than the initial heuristic capacity allows.
+      // The growth is checked against explicit resource limits
+      // and must fail before any of it is violated:
+      // once nbucket reaches 2^31, 2 * nbucket wraps around zero, the growth is skipped
+      // and bucketAssign writes past the arrays
+      // while the kernels launched with one block per bucket exceed the grid x-dimension.
+      if( nbucket > std::numeric_limits< uint >::max() / 2 )
+         throw std::runtime_error(
+            "MancaQuicksort exceeded the maximum bucket count: doubling nbucket would overflow "
+            "the unsigned range and let bucketAssign write out of bounds." );
+      if( 2 * nbucket > bucket_capacity ) {
+         const uint new_capacity = 2 * nbucket;
+         // the projected footprint of the whole bucket bookkeeping
+         // (dbucket, npartitions1, npartitions2) must stay within the limit,
+         // which is far below the tens of GiB the unbounded doubling would
+         // allocate from an input of a few thousand elements
+         const std::size_t entry_bytes = sizeof( Block< Type > ) + 2 * sizeof( uint );
+         const std::size_t projected_bytes = static_cast< std::size_t >( new_capacity ) * entry_bytes;
+         if( projected_bytes > mancaQsortBucketBookkeepingLimit )
+            throw std::runtime_error(
+               "MancaQuicksort exceeded the bucket bookkeeping limit: growing the bucket arrays to "
+               + std::to_string( new_capacity ) + " entries would need " + std::to_string( projected_bytes )
+               + " bytes for the bucket bookkeeping, more than the limit of "
+               + std::to_string( mancaQsortBucketBookkeepingLimit )
+               + " bytes. The input distribution needs too many partitioning iterations for the bucket tree." );
+         // nbucket is also the grid x-dimension of the partitionAssign,
+         // insertPivot and globalBitonicSort launches (new_capacity becomes
+         // nbucket of the next iteration and bounds the final one).
+         // The binding constraint is partitionAssign with 1024 threads per block,
+         // whose grid must also respect the limit on the total number of threads per grid
+         // that the AMD GPUs impose.
+         if( static_cast< std::size_t >( new_capacity ) > TNL::Backend::getMaxGridXSize( 1024 ) )
+            throw std::runtime_error( "MancaQuicksort cannot grow the bucket count to " + std::to_string( new_capacity )
+                                       + ": the kernels launched with one block per bucket would exceed the maximum "
+                                         "grid size of the device for their launch geometry." );
+         dbucket.resize( new_capacity );
+         npartitions1.resize( new_capacity, 0 );
+         npartitions2.resize( new_capacity );
+         bucket_capacity = new_capacity;
+      }
 
       /*
        *  ---------------------     step 1    ---------------------
@@ -597,27 +662,17 @@ manca_qsort( Type* ddata, uint size )
 
       inputSelect = ! inputSelect;
       numIterations++;
-
-      // bucketAssign writes to bucket[i + nbucket], so we need nbucket <= partition_max / 2
-      if( nbucket > partition_max / 2 )
-         break;
    }
 
-   /*
-    * start second phase:
-    * now the size of the buckets is such that they can be entirely processed by a thread block
-    */
-   if( nbucket > TNL::Backend::getMaxGridXSize() ) {
-      throw std::runtime_error(
-         "MancaQuicksort can't terminate sorting as the block threads needed to finish it are more than the Maximum "
-         "x-dimension of GPU thread blocks." );
-   }
-   else {
-      // clang-format off
-      globalBitonicSort<Type><<<nbucket, 512, 0>>>(ddata, dbuffer.getData(), dbucket.getData(), inputSelect);
-      // clang-format on
-      TNL::Backend::deviceSynchronize();
-   }
+   // start second phase:
+   // now the size of the buckets is such that they can be entirely processed by a thread block
+   // (nbucket is bounded by the capacity clamped above
+   // and by the grid-size check in the growth guard,
+   // so the launch geometry is always valid)
+   // clang-format off
+   globalBitonicSort<Type><<<nbucket, 512, 0>>>(ddata, dbuffer.getData(), dbucket.getData(), inputSelect);
+   // clang-format on
+   TNL::Backend::deviceSynchronize();
 }
 
 struct MancaQuicksort
