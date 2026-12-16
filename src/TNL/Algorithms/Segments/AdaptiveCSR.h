@@ -243,9 +243,10 @@ protected:
    Index
    findLimit( Index start, const Offsets& offsets, Index size, detail::Type& type );
 
+   //! \brief Initializes the blocks for sizeof( Value ) == SizeOfValue from the offsets in the host memory.
    template< int SizeOfValue, typename Offsets >
    void
-   initValueSize( const Offsets& offsets );
+   initValueSize( const Offsets& hostOffsets );
 
    //! \brief Initializes the blocks on GPUs and resets them on the other devices.
    void
