@@ -240,7 +240,7 @@ TYPED_TEST( ODEStaticSolverTest, EOCTest_iterate )
    using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
 
    if constexpr( std::is_same_v< DofContainerType, StaticVector< 1, double > > )
-      ODEStaticSolverTest_EOCTest< DofContainerType, SolverType >();
+      ODEStaticSolverTest_EOCTest_iterate< DofContainerType, SolverType >();
 }
 
 // For u' = exp( -t ), the error of each step decreases with time, so adaptive
