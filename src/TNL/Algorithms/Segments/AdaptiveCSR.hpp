@@ -187,12 +187,14 @@ AdaptiveCSR< Device, Index, IndexAllocator >::findLimit( Index start, const Offs
 template< typename Device, typename Index, typename IndexAllocator >
 template< int SizeOfValue, typename Offsets >
 void
-AdaptiveCSR< Device, Index, IndexAllocator >::initValueSize( const Offsets& offsets )
+AdaptiveCSR< Device, Index, IndexAllocator >::initValueSize( const Offsets& hostOffsets )
 {
-   using HostOffsetsType = Containers::Vector< typename Offsets::IndexType, Devices::Host, typename Offsets::IndexType >;
-   HostOffsetsType hostOffsets;
-   hostOffsets = offsets;
-   const Index rows = offsets.getSize();
+   static_assert(
+      std::is_same_v< typename Offsets::DeviceType, Devices::Host >,
+      "The blocks are computed from the offsets in the host memory." );
+   const Index rows = hostOffsets.getSize();
+   const Index warpsPerBlock =
+      detail::CSRAdaptiveKernelParameters< SizeOfValue >::BlockSize() / Backend::getWarpSize( Backend::getDevice() );
    Index start = 0;
    Index nextStart = 0;
 
@@ -205,8 +207,6 @@ AdaptiveCSR< Device, Index, IndexAllocator >::initValueSize( const Offsets& offs
       nextStart = findLimit< SizeOfValue >( start, hostOffsets, rows, type );
       if( type == detail::Type::LONG ) {
          const Index blocksCount = inBlocks.size();
-         const Index warpsPerBlock =
-            detail::CSRAdaptiveKernelParameters< SizeOfValue >::BlockSize() / Backend::getWarpSize( Backend::getDevice() );
          Index warpsLeft = roundUpDivision( blocksCount, warpsPerBlock ) * warpsPerBlock - blocksCount;
          if( warpsLeft == 0 )
             warpsLeft = warpsPerBlock;
@@ -214,7 +214,7 @@ AdaptiveCSR< Device, Index, IndexAllocator >::initValueSize( const Offsets& offs
             inBlocks.emplace_back( start, detail::Type::LONG, index, warpsLeft );
       }
       else {
-         inBlocks.emplace_back( start, type, nextStart, offsets.getElement( nextStart ), offsets.getElement( start ) );
+         inBlocks.emplace_back( start, type, nextStart, hostOffsets[ nextStart ], hostOffsets[ start ] );
       }
       start = nextStart;
    }
@@ -234,12 +234,17 @@ AdaptiveCSR< Device, Index, IndexAllocator >::initBlocks()
       const auto& offsets = this->getOffsets();
       hasBlocks = max( offsets ) != 0;
       if( hasBlocks ) {
-         this->template initValueSize< 1 >( offsets );
-         this->template initValueSize< 2 >( offsets );
-         this->template initValueSize< 4 >( offsets );
-         this->template initValueSize< 8 >( offsets );
-         this->template initValueSize< 16 >( offsets );
-         this->template initValueSize< 32 >( offsets );
+         // The blocks are computed sequentially from the offsets, so they are
+         // copied to the host once. Reading the elements of the offsets on the
+         // GPU one by one costs a transfer each.
+         Containers::Vector< Index, Devices::Host, Index > hostOffsets;
+         hostOffsets = offsets;
+         this->template initValueSize< 1 >( hostOffsets );
+         this->template initValueSize< 2 >( hostOffsets );
+         this->template initValueSize< 4 >( hostOffsets );
+         this->template initValueSize< 8 >( hostOffsets );
+         this->template initValueSize< 16 >( hostOffsets );
+         this->template initValueSize< 32 >( hostOffsets );
       }
    }
    if( ! hasBlocks )
