@@ -240,7 +240,47 @@ TYPED_TEST( ODEStaticSolverTest, EOCTest_iterate )
    using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
 
    if constexpr( std::is_same_v< DofContainerType, StaticVector< 1, double > > )
-      ODEStaticSolverTest_EOCTest< DofContainerType, SolverType >();
+      ODEStaticSolverTest_EOCTest_iterate< DofContainerType, SolverType >();
+}
+
+// For u' = exp( -t ), the error of each step decreases with time, so adaptive
+// methods must increase the time step and need fewer steps than with the
+// fixed initial time step.
+template< typename DofContainerType, typename SolverType >
+void
+ODEStaticSolverTest_AdaptiveTimeStepTest()
+{
+   using StaticVectorType = DofContainerType;
+   using RealType = typename DofContainerType::RealType;
+
+   const RealType final_time = 10.0;
+   const RealType initial_tau = 0.005;
+   SolverType solver;
+   solver.setTime( 0.0 );
+   solver.setStopTime( final_time );
+   solver.setTau( initial_tau );
+   solver.setConvergenceResidue( 0.0 );
+
+   DofContainerType u( 0.0 );
+   EXPECT_TRUE( solver.solve(
+      u,
+      [] __cuda_callable__( const RealType& time, const RealType& tau, const StaticVectorType& u, StaticVectorType& fu )
+      {
+         fu = TNL::exp( -time );
+      } ) );
+
+   EXPECT_EQ( solver.getTime(), final_time );
+   EXPECT_LT( solver.getIterations(), final_time / initial_tau );
+}
+
+TYPED_TEST( ODEStaticSolverTest, AdaptiveTimeStepTest )
+{
+   using DofContainerType = typename TestFixture::DofContainerType;
+   using ODEMethodType = typename TestFixture::ODEMethodType;
+   using SolverType = TNL::Solvers::ODE::ODESolver< ODEMethodType, DofContainerType >;
+
+   if constexpr( ODEMethodType::isAdaptive() )
+      ODEStaticSolverTest_AdaptiveTimeStepTest< DofContainerType, SolverType >();
 }
 
 #include "../../main.h"

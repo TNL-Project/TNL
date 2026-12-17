@@ -112,12 +112,16 @@ ODESolver< Method, Value, SolverMonitor, true >::iterate( VectorType& u, RHSFunc
 
    TNL_ASSERT_GT( this->getTau(), 0, "The time step for the ODE solver must be positive." );
 
-   RealType currentTau = min( this->getTau(), this->getMaxTau() );
-   RealType finalTau = currentTau;
+   // Time step proposed for the next iteration, it is not shortened by stopTime
+   RealType nextTau = min( this->getTau(), this->getMaxTau() );
+
+   // Time step of the current iteration, shortened so that it does not overshoot stopTime
+   RealType currentTau = nextTau;
    if( this->getTime() + currentTau > this->getStopTime() )
       currentTau = this->getStopTime() - this->getTime();
    if( currentTau <= 0 )
       return;
+
    RealType residue = this->getResidue();
 
    auto updateSolutionAndResidue = [ & ]()
@@ -128,8 +132,6 @@ ODESolver< Method, Value, SolverMonitor, true >::iterate( VectorType& u, RHSFunc
       // Go to the next time step with the step size used in the update
       this->setTau( currentTau );
       this->nextIteration();
-      // Restore the larger step size for next iterations
-      this->setTau( finalTau );
    };
 
    // Adaptivity works by estimating the error of a single iteration using two
@@ -141,27 +143,29 @@ ODESolver< Method, Value, SolverMonitor, true >::iterate( VectorType& u, RHSFunc
          k_vectors, this->getTime(), currentTau, u, kAux, rhsFunction, params... );
 
       if constexpr( Method::isAdaptive() ) {
-         RealType error = 0;
-
-         if( this->adaptivity > 0 )
-            error = currentTau * max( abs( linearCombination< ErrorCoefficients >( k_vectors ) ) );
-
-         if( this->adaptivity == 0 || error < this->adaptivity ) {
+         if( this->adaptivity == 0 ) {
             // Update the solution vector and compute the residue
             updateSolutionAndResidue();
-         }
-
-         if( this->adaptivity > 0 && error > 0 ) {
-            // Compute the new time step
-            const RealType newTau = currentTau * 0.8 * TNL::pow( this->adaptivity / error, 0.2 );
-            finalTau = currentTau = min( newTau, this->getMaxTau() );
-            if( this->getTime() + currentTau > this->getStopTime() )
-               // keep finalTau unchanged, we don't want to keep such tau
-               currentTau = this->getStopTime() - this->getTime();
-         }
-
-         if( this->adaptivity == 0 || error < this->adaptivity )
             break;
+         }
+
+         const RealType error = currentTau * max( abs( linearCombination< ErrorCoefficients >( k_vectors ) ) );
+
+         // Compute the new time step from the error estimate (keep the current one if the error is zero)
+         RealType newTau = nextTau;
+         if( error > 0 )
+            newTau = min( currentTau * 0.8 * TNL::pow( this->adaptivity / error, 0.2 ), this->getMaxTau() );
+
+         if( error < this->adaptivity ) {
+            // Accept the step and use the new time step in the next iteration
+            updateSolutionAndResidue();
+            nextTau = newTau;
+            break;
+         }
+
+         // Reject the step and repeat it with a smaller time step
+         // (error >= adaptivity > 0 implies newTau < currentTau, so it does not overshoot stopTime)
+         nextTau = currentTau = newTau;
       }
       else {
          // Update the solution vector and compute the residue
@@ -169,6 +173,8 @@ ODESolver< Method, Value, SolverMonitor, true >::iterate( VectorType& u, RHSFunc
          break;
       }
    }
+   // Store the time step for the next iteration
+   this->setTau( nextTau );
 
    // When time is close to stopTime the new residue may be inaccurate significantly.
    // In that case we do not update the residue and keep the old value.
@@ -276,12 +282,16 @@ ODESolver< Method, Vector, SolverMonitor, false >::iterate( VectorType& u, RHSFu
       k_views[ i ].bind( k_vectors[ i ] );
    }
 
-   RealType currentTau = min( this->getTau(), this->getMaxTau() );
-   RealType finalTau = currentTau;
+   // Time step proposed for the next iteration, it is not shortened by stopTime
+   RealType nextTau = min( this->getTau(), this->getMaxTau() );
+
+   // Time step of the current iteration, shortened so that it does not overshoot stopTime
+   RealType currentTau = nextTau;
    if( this->getTime() + currentTau > this->getStopTime() )
       currentTau = this->getStopTime() - this->getTime();
    if( currentTau <= 0 )
       return;
+
    RealType residue = this->getResidue();
 
    auto updateSolutionAndResidue = [ & ]()
@@ -292,8 +302,6 @@ ODESolver< Method, Vector, SolverMonitor, false >::iterate( VectorType& u, RHSFu
       // Go to the next time step with the step size used in the update
       this->setTau( currentTau );
       this->nextIteration();
-      // Restore the larger step size for next iterations
-      this->setTau( finalTau );
    };
 
    // Adaptivity works by estimating the error of a single iteration using two
@@ -305,27 +313,29 @@ ODESolver< Method, Vector, SolverMonitor, false >::iterate( VectorType& u, RHSFu
          k_views, this->getTime(), currentTau, u.getView(), kAux.getView(), rhsFunction, params... );
 
       if constexpr( Method::isAdaptive() ) {
-         RealType error = 0;
-
-         if( this->adaptivity > 0 )
-            error = currentTau * max( abs( linearCombination< ErrorCoefficients >( k_vectors ) ) );
-
-         if( this->adaptivity == 0 || error < this->adaptivity ) {
+         if( this->adaptivity == 0 ) {
             // Update the solution vector and compute the residue
             updateSolutionAndResidue();
-         }
-
-         if( this->adaptivity > 0 && error > 0 ) {
-            // Compute the new time step
-            const RealType newTau = currentTau * 0.8 * TNL::pow( this->adaptivity / error, 0.2 );
-            finalTau = currentTau = min( newTau, this->getMaxTau() );
-            if( this->getTime() + currentTau > this->getStopTime() )
-               // keep finalTau unchanged, we don't want to keep such tau
-               currentTau = this->getStopTime() - this->getTime();
-         }
-
-         if( this->adaptivity == 0 || error < this->adaptivity )
             break;
+         }
+
+         const RealType error = currentTau * max( abs( linearCombination< ErrorCoefficients >( k_vectors ) ) );
+
+         // Compute the new time step from the error estimate (keep the current one if the error is zero)
+         RealType newTau = nextTau;
+         if( error > 0 )
+            newTau = min( currentTau * 0.8 * TNL::pow( this->adaptivity / error, 0.2 ), this->getMaxTau() );
+
+         if( error < this->adaptivity ) {
+            // Accept the step and use the new time step in the next iteration
+            updateSolutionAndResidue();
+            nextTau = newTau;
+            break;
+         }
+
+         // Reject the step and repeat it with a smaller time step
+         // (error >= adaptivity > 0 implies newTau < currentTau, so it does not overshoot stopTime)
+         nextTau = currentTau = newTau;
       }
       else {
          // Update the solution vector and compute the residue
@@ -333,6 +343,8 @@ ODESolver< Method, Vector, SolverMonitor, false >::iterate( VectorType& u, RHSFu
          break;
       }
    }
+   // Store the time step for the next iteration
+   this->setTau( nextTau );
 
    // When time is close to stopTime the new residue may be inaccurate significantly.
    // In that case we do not update the residue and keep the old value.
