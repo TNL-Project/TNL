@@ -2,8 +2,12 @@
 
 default:
     image: "registry.gitlab.com/tnl-project/container-images/archlinux-tnl-cuda:latest"
+    id_tokens:
+        # generate auth token for Jacamar CI executor on GPX cluster
+        JACAMAR_ID_TOKEN:
+            aud: https://gitlab.com
     tags:
-        - docker
+        - slurm
     retry:
         max: 1
         when:
@@ -57,6 +61,7 @@ workflow:
     CMAKE_SHARED_LINKER_FLAGS: ""
     # avoid Open MPI abort on dual-accelerator hosts (both CUDA and ROCm detected)
     OMPI_MCA_accelerator: "null"
+    SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16"
 
 # base for GCC builds
 .gcc:
@@ -69,9 +74,6 @@ workflow:
 # base for NVCC builds
 .nvcc:
     stage: build:cuda
-    tags:
-        - docker
-        - nvidia
     variables:
         <<: *default_cmake_flags
         USE_CUDA: "yes"
@@ -79,6 +81,7 @@ workflow:
         CMAKE_CUDA_FLAGS: "-Xcompiler=-march=x86-64-v3"
         # CUDA builds run on runners with GPU passthrough
         OMPI_MCA_accelerator: "cuda"
+        SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16 --gres=gpu:1"
 
 # base for NVHPC builds
 .nvhpc:
@@ -95,6 +98,7 @@ workflow:
         CMAKE_CUDA_FLAGS: "-Xcompiler=-march=x86-64-v3"
         # CUDA builds run on runners with GPU passthrough
         OMPI_MCA_accelerator: "cuda"
+        SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16 --gres=gpu:1"
 
 # base for Clang builds
 .clang:
@@ -113,9 +117,6 @@ workflow:
 # base for Clang CUDA builds
 .clang_cuda:
     stage: build:cuda
-    tags:
-        - docker
-        - nvidia
     extends: .clang
     variables:
         CUDACXX: clang++
@@ -128,6 +129,7 @@ workflow:
         USE_CUDA: "yes"
         # CUDA builds run on runners with GPU passthrough
         OMPI_MCA_accelerator: "cuda"
+        SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16 --gres=gpu:1"
 
 # base for Intel oneAPI builds
 .icpx:
@@ -142,15 +144,13 @@ workflow:
 .hip_rocm:
     stage: build:hip_rocm
     image: "registry.gitlab.com/tnl-project/container-images/archlinux-tnl-rocm:latest"
-    tags:
-        - docker
-        - hip-rocm
     variables:
         <<: *default_cmake_flags
         USE_HIP: "yes"
         USE_OPENMP: "no"   # TODO: enabling OpenMP leads to false warnings due to unused variable
         # ROCm builds run on runners with AMD GPU passthrough
         OMPI_MCA_accelerator: "rocm"
+        SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16 --gres=amdgpu:1"
 
 # template for environment setup before build
 .env_setup: &env_setup
@@ -214,6 +214,14 @@ workflow:
                   exit 1;
               };
           fi
+        # GPU architecture detection needs the GPU, so compile-only jobs pass explicit architectures
+        - CMAKE_EXTRA_ARGS=()
+        - if [[ -n ${CUDA_ARCHITECTURES:-} && ${USE_CUDA} == "yes" ]]; then
+                CMAKE_EXTRA_ARGS+=("-DCMAKE_CUDA_ARCHITECTURES=${CUDA_ARCHITECTURES}");
+          fi
+        - if [[ -n ${HIP_ARCHITECTURES:-} && ${USE_HIP} == "yes" ]]; then
+                CMAKE_EXTRA_ARGS+=("-DCMAKE_HIP_ARCHITECTURES=${HIP_ARCHITECTURES}");
+          fi
         # Write access to the shared cache is limited to the upstream project. Fork pipelines
         # run in the fork, which never sees this project's CI/CD variables, so this guard is
         # defense in depth (group/instance-level credentials, fork MRs run in this project).
@@ -257,6 +265,7 @@ workflow:
                 -DTNL_USE_MARCH_NATIVE_FLAG=${TNL_USE_MARCH_NATIVE_FLAG}
                 -DTNL_BUILD_COVERAGE=${BUILD_COVERAGE}
                 -DTNL_USE_CI_FLAGS=yes
+                "${CMAKE_EXTRA_ARGS[@]}"
         # build the given targets
         - cmake --build "./build/$CI_JOB_NAME_SLUG" --parallel ${NUM_CORES} --target "${BUILD_TARGETS[@]}"
         # The documentation examples are executed on the single GPU of the runner, so they are
@@ -278,7 +287,7 @@ workflow:
           fi
         - popd
     rules:
-        - changes:
+        - changes: &build_changes
             - src/**/*.{h,hpp,cpp,cu,hip}
             - "**/CMakeLists.txt"
             - cmake/*
@@ -295,6 +304,19 @@ workflow:
               BUILD_TYPE:
                 - Debug
                 - Release
+
+# Rules for GPU build jobs: the nontests target is compile-only and does not need a GPU.
+# Explicit GPU architectures are required because the default architecture detection probes
+# the GPU, which is not allocated to these jobs.
+.gpu_rules:
+    rules:
+        - if: $MATRIX_TARGET == "nontests"
+          changes: *build_changes
+          variables:
+              SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16"
+              CUDA_ARCHITECTURES: "86"
+              HIP_ARCHITECTURES: "gfx1100"
+        - changes: *build_changes
 
 # template for collecting code coverage
 .coverage_template:
@@ -379,16 +401,15 @@ nvcc:
         - .build_template
         - .matrix_template
         - .nvcc
+        - .gpu_rules
 
 nvhpc:
     stage: build:cuda
-    tags:
-        - docker
-        - nvidia
     extends:
         - .build_template
         #- .matrix_template
         - .nvhpc
+        - .gpu_rules
     # NOTE: nvc++ has huge memory requirements in Release mode, so we skip it from the matrix
     parallel:
         matrix:
@@ -404,6 +425,7 @@ clang_cuda:
         - .build_template
         - .matrix_template
         - .clang_cuda
+        - .gpu_rules
 
 
 hip_rocm:
@@ -411,6 +433,7 @@ hip_rocm:
         - .build_template
         - .matrix_template
         - .hip_rocm
+        - .gpu_rules
 
 # The examples included in the documentation are built and run separately from
 # the nontests jobs, which verify compilation only and do not require a GPU.
@@ -468,6 +491,9 @@ alpine:
     # NOTE: library/alpine does not have bash, so the .build_template script fails
     #image: "docker.io/library/alpine:latest"
     image: "docker.io/library/bash:latest"
+    tags:
+        # Jacamar requires /bin/bash in the image, Alpine does not have it
+        - docker
     before_script:
         - apk add build-base git cmake ninja openmpi-dev zlib-dev
         # instruct mpirun to not use ssh
@@ -543,9 +569,6 @@ debian:
 documentation:
     extends: .build_template
     stage: build:cuda
-    tags:
-        - docker
-        - nvidia
     variables:
         <<: *default_cmake_flags
         USE_OPENMP: "yes"
@@ -556,6 +579,7 @@ documentation:
         BUILD_DOC: "yes"
         # CUDA builds run on runners with GPU passthrough
         OMPI_MCA_accelerator: "cuda"
+        SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16 --gres=gpu:1"
     rules:
         - changes:
             - Documentation/**/*
@@ -631,6 +655,7 @@ clangd-tidy:
         - just check-clangd-tidy
     variables:
         FORCE_COLOR: 1
+        SCHEDULER_PARAMETERS: "--comment=jacamar-cpu-8-16"
     interruptible: true
 
 cmake-format:
