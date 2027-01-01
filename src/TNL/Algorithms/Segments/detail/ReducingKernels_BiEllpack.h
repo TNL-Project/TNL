@@ -112,7 +112,11 @@ reduceSegments_BiEllpack_impl(
 {
 #if defined( __CUDACC__ ) || defined( __HIP__ )
    using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
-   Index segmentIdx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x + begin;
+   // Every block processes BlockDim / warpSize whole strips aligned like in the reduction of all
+   // segments, which the shared group pointers and the permutation of the results rely on,
+   // so the threads start at `begin` rounded down to a multiple of BlockDim.
+   const Index firstSegment = begin - begin % BlockDim;
+   Index segmentIdx = Backend::getGlobalBlockIdx_x( blockOffset ) * blockDim.x + threadIdx.x + firstSegment;
 
    const Index strip = segmentIdx >> SegmentsView::getLogWarpSize();
    const Index warpStart = strip << SegmentsView::getLogWarpSize();
@@ -204,7 +208,7 @@ reduceSegments_BiEllpack_impl(
    __syncthreads();
 
    // Store the results - only active threads with valid segment index
-   const bool storeActive = active && ( warpStart + inWarpIdx < end );
+   const bool storeActive = active && warpStart + inWarpIdx >= begin && warpStart + inWarpIdx < end;
    if( storeActive ) {
       storer(
          warpStart + inWarpIdx,

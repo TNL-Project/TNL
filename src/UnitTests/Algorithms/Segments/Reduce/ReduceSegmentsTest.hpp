@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <utility>
+
 #include <TNL/Containers/Vector.h>
 #include <TNL/Containers/VectorView.h>
 #include <TNL/Algorithms/AtomicOperations.h>
@@ -326,6 +329,121 @@ test_reduceSegments_StoreOncePerSegment()
          },
          launch_config );
       check( false );
+   }
+}
+
+// Segments with tens of thousands of elements next to short and empty segments. Some
+// formats split such segments among several blocks, e.g. the heavy slices of
+// ChunkedEllpack and the heavy strips of BiEllpack, and combine the partial results
+// in another kernel. The element with the local index j has the value j + 1, so the
+// maximum of a segment is its size, and the sum of ones over a segment is its size.
+template< typename Segments >
+void
+test_reduceSegments_VeryLongSegments()
+{
+   using DeviceType = typename Segments::DeviceType;
+   using IndexType = typename Segments::IndexType;
+   using VectorType = TNL::Containers::Vector< IndexType, DeviceType, IndexType >;
+   using HostVectorType = TNL::Containers::Vector< IndexType, TNL::Devices::Host, IndexType >;
+   using CountsType = TNL::Containers::Vector< int, DeviceType, IndexType >;
+   using HostCountsType = TNL::Containers::Vector< int, TNL::Devices::Host, IndexType >;
+
+   // Only a few segments are very long, so that the formats splitting the reduction of the
+   // groups of segments much longer than the typical ones (e.g. SlicedEllpack, BiEllpack) really do it.
+   const IndexType segmentsCount = 640;
+   const HostVectorType sizesPattern{ 40000, 3, 0, 70000, 1, 500, 33000, 2, 9000, 17 };
+   HostVectorType hostSegmentsSizes( segmentsCount );
+   for( IndexType segmentIdx = 0; segmentIdx < segmentsCount; segmentIdx++ ) {
+      const IndexType patternIdx = segmentIdx % 256;
+      hostSegmentsSizes[ segmentIdx ] = patternIdx < sizesPattern.getSize() ? sizesPattern[ patternIdx ] : segmentIdx % 7;
+   }
+   const VectorType segmentsSizes( hostSegmentsSizes );
+
+   Segments segments( segmentsSizes );
+
+   for( const auto& [ launch_config, tag ] : reductionLaunchConfigurations( segments ) ) {
+      SCOPED_TRACE( tag );
+
+      // padding elements, if any, keep the value 0
+      VectorType v( segments.getStorageSize(), 0 );
+      auto view = v.getView();
+      const auto sizesView = segmentsSizes.getConstView();
+      TNL::Algorithms::Segments::forAllElements(
+         segments,
+         [ = ] __cuda_callable__( const IndexType segmentIdx, const IndexType localIdx, const IndexType globalIdx ) mutable
+         {
+            if( localIdx < sizesView[ segmentIdx ] )
+               view[ globalIdx ] = localIdx + 1;
+         } );
+      const auto v_view = v.getConstView();
+
+      VectorType result( segmentsCount, -1 );
+      CountsType calls( segmentsCount, 0 );
+      auto result_view = result.getView();
+      auto calls_view = calls.getView();
+
+      auto check = [ & ]( IndexType begin, IndexType end )
+      {
+         const HostVectorType hostResult( result );
+         const HostCountsType hostCalls( calls );
+         for( IndexType segmentIdx = 0; segmentIdx < segmentsCount; segmentIdx++ ) {
+            const IndexType size = hostSegmentsSizes[ segmentIdx ];
+            if( segmentIdx < begin || segmentIdx >= end ) {
+               EXPECT_EQ( hostCalls[ segmentIdx ], 0 ) << "segmentIdx = " << segmentIdx;
+               EXPECT_EQ( hostResult[ segmentIdx ], -1 ) << "segmentIdx = " << segmentIdx;
+               continue;
+            }
+            if( size == 0 ) {
+               EXPECT_LE( hostCalls[ segmentIdx ], 1 ) << "segmentIdx = " << segmentIdx;
+               continue;
+            }
+            EXPECT_EQ( hostCalls[ segmentIdx ], 1 ) << "segmentIdx = " << segmentIdx;
+            EXPECT_EQ( hostResult[ segmentIdx ], size ) << "segmentIdx = " << segmentIdx;
+         }
+         result = -1;
+         calls = 0;
+      };
+
+      auto store = [ = ] __cuda_callable__( IndexType segmentIdx, IndexType res ) mutable
+      {
+         result_view[ segmentIdx ] = res;
+         TNL::Algorithms::AtomicOperations< DeviceType >::add( calls_view[ segmentIdx ], 1 );
+      };
+      // The value is fetched only if the local index passed to the fetch matches the global
+      // index, so a wrong local index makes the maximum smaller than the segment size.
+      auto fetchMax = [ = ] __cuda_callable__( IndexType segmentIdx, IndexType localIdx, IndexType globalIdx ) -> IndexType
+      {
+         return v_view[ globalIdx ] == localIdx + 1 ? v_view[ globalIdx ] : 0;
+      };
+      auto fetchOne = [ = ] __cuda_callable__( IndexType globalIdx ) -> IndexType
+      {
+         return v_view[ globalIdx ] > 0 ? 1 : 0;
+      };
+
+      TNL::Algorithms::Segments::reduceAllSegments( segments, fetchMax, TNL::Max{}, store, launch_config );
+      check( 0, segmentsCount );
+
+      TNL::Algorithms::Segments::reduceAllSegments( segments.getConstView(), fetchOne, TNL::Plus{}, store, launch_config );
+      check( 0, segmentsCount );
+
+      for( const auto& [ begin, end ] : { std::pair< IndexType, IndexType >{ 3, 4 },
+                                          std::pair< IndexType, IndexType >{ 4, 27 },
+                                          std::pair< IndexType, IndexType >{ 2, 69 },
+                                          std::pair< IndexType, IndexType >{ 33, 36 },
+                                          std::pair< IndexType, IndexType >{ 250, 270 },
+                                          std::pair< IndexType, IndexType >{ 515, 640 } } )
+      {
+         SCOPED_TRACE( "begin = " + std::to_string( begin ) + ", end = " + std::to_string( end ) );
+         TNL::Algorithms::Segments::reduceSegments( segments, begin, end, fetchMax, TNL::Max{}, store, launch_config );
+         check( begin, end );
+         TNL::Algorithms::Segments::reduceSegments( segments, begin, end, fetchOne, TNL::Plus{}, store, launch_config );
+         check( begin, end );
+      }
+
+      // a copy of the segments must reduce the same way
+      const Segments segmentsCopy( segments );
+      TNL::Algorithms::Segments::reduceAllSegments( segmentsCopy, fetchMax, TNL::Max{}, store, launch_config );
+      check( 0, segmentsCount );
    }
 }
 

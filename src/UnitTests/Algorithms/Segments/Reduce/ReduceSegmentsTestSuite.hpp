@@ -25,6 +25,12 @@ TYPED_TEST_P( ReduceSegmentsTest, reduceSegments_StoreOncePerSegment )
       test_reduceSegments_StoreOncePerSegment< typename TestFixture::SegmentsType > );
 }
 
+TYPED_TEST_P( ReduceSegmentsTest, reduceSegments_VeryLongSegments )
+{
+   runWithMultipleGrids< typename TestFixture::SegmentsType::DeviceType >(
+      test_reduceSegments_VeryLongSegments< typename TestFixture::SegmentsType >, 4 );
+}
+
 TYPED_TEST_P( ReduceSegmentsTest, reduceSegments_MaximumInTriangularSegments )
 {
    runWithMultipleGrids< typename TestFixture::SegmentsType::DeviceType >(
@@ -79,6 +85,7 @@ REGISTER_TYPED_TEST_SUITE_P(
    reduceSegments_MaximumInSegments,
    reduceSegments_LongSegments,
    reduceSegments_StoreOncePerSegment,
+   reduceSegments_VeryLongSegments,
    reduceSegments_MaximumInTriangularSegments,
    reduceSegments_MaximumInSegments_short_fetch,
    reduceSegmentsWithArgument_MaximumInSegments,

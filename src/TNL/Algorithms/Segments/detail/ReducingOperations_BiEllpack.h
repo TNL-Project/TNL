@@ -85,11 +85,15 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
          Backend::LaunchConfiguration launch_config;
          constexpr int BlockDim = 256;
          launch_config.blockSize.x = BlockDim;
-         const IndexType stripsCount = roundUpDivision(
-            static_cast< IndexType >( end - begin ), static_cast< IndexType >( SegmentsViewType::getWarpSize() ) );
-         const IndexType blocksCount = roundUpDivision(
-            static_cast< IndexType >( stripsCount * SegmentsViewType::getWarpSize() ),
-            static_cast< IndexType >( launch_config.blockSize.x ) );
+         // The kernel for fetch taking only the global index processes whole blocks of strips,
+         // so its threads start at `begin` rounded down to a multiple of BlockDim.
+         const IndexType firstSegment = callableArgumentCount< std::remove_reference_t< Fetch > >() == 3
+                                         ? begin
+                                         : static_cast< IndexType >( begin - begin % BlockDim );
+         const IndexType blocksCount = begin < end ? roundUpDivision(
+                                                        static_cast< IndexType >( end - firstSegment ),
+                                                        static_cast< IndexType >( launch_config.blockSize.x ) )
+                                                   : 0;
          if( SegmentsViewType::getOrganization() == Segments::ColumnMajorOrder )
             launch_config.dynamicSharedMemorySize = launch_config.blockSize.x * sizeof( ReturnType );
 
