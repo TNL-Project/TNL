@@ -173,6 +173,39 @@ public:
    void
    setSegmentsSizes( const SizesContainer& segmentsSizes );
 
+   /**
+    * \brief Sets the number of chunks in a slice.
+    *
+    * The default value is 256. On GPU, the chunks of a slice are reduced by
+    * the threads of a block, and the slices with fewer chunks are reduced by
+    * one warp each, several slices per block. The smaller slices balance the
+    * work better for matrices with very irregular row lengths, but they may be
+    * slower for regular matrices.
+    *
+    * The new value takes effect at the next call of \ref setSegmentsSizes.
+    *
+    * \param chunksInSlice is the number of chunks in a slice. It must be
+    *    32, 64, 128 or 256.
+    * \throws std::invalid_argument if the value is not supported.
+    */
+   void
+   setChunksInSlice( typename Base::IndexType chunksInSlice );
+
+   /**
+    * \brief Sets the desired chunk size.
+    *
+    * The default value is 16. The slices are filled with segments until
+    * they have about `chunksInSlice * desiredChunkSize` elements.
+    *
+    * The new value takes effect at the next call of \ref setSegmentsSizes.
+    *
+    * \param desiredChunkSize is the desired number of elements in a chunk,
+    *    it must be positive.
+    * \throws std::invalid_argument if the value is not positive.
+    */
+   void
+   setDesiredChunkSize( typename Base::IndexType desiredChunkSize );
+
    //! \brief Reset the segments to empty states (it means that there is no segment in the segments).
    void
    reset();
@@ -202,6 +235,11 @@ protected:
    bool
    setSlice( SizesContainer& segmentsSizes, Index sliceIndex, Index& elementsToAllocation );
 
+   //! \brief Finds the heavy slices, see \ref ChunkedEllpackBase::getMaxLightChunkSize, and
+   //! distributes the GPU blocks among them.
+   void
+   setHeavySlices();
+
    //! \brief For each segment, this keeps index of the first chunk within a slice.
    OffsetsContainer segmentToChunkMapping;
 
@@ -214,6 +252,12 @@ protected:
    OffsetsContainer segmentPointers;
 
    SliceInfoContainer slices;
+
+   //! \brief Indexes of the heavy slices.
+   OffsetsContainer heavySlices;
+
+   //! \brief Offsets of the GPU blocks reducing the heavy slices.
+   OffsetsContainer heavySliceBlockOffsets;
 };
 
 /**

@@ -3,7 +3,10 @@
 
 #pragma once
 
+#include <cstdint>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 #include <TNL/Algorithms/reduce.h>
 #include <TNL/Algorithms/scan.h>
@@ -19,7 +22,9 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::ChunkedEllpack( c
   segmentToSliceMapping( segments.segmentToSliceMapping ),
   chunksToSegmentsMapping( segments.chunksToSegmentsMapping ),
   segmentPointers( segments.segmentPointers ),
-  slices( segments.slices )
+  slices( segments.slices ),
+  heavySlices( segments.heavySlices ),
+  heavySliceBlockOffsets( segments.heavySliceBlockOffsets )
 {
    // update the base
    Base::bind(
@@ -32,7 +37,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::ChunkedEllpack( c
       this->segmentToSliceMapping.getView(),
       this->chunksToSegmentsMapping.getView(),
       this->segmentPointers.getView(),
-      this->slices.getView() );
+      this->slices.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView() );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
@@ -59,6 +67,8 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=( const 
    this->segmentPointers = segments.segmentPointers;
    this->chunksToSegmentsMapping = segments.chunksToSegmentsMapping;
    this->slices = segments.slices;
+   this->heavySlices = segments.heavySlices;
+   this->heavySliceBlockOffsets = segments.heavySliceBlockOffsets;
    // update the base
    Base::bind(
       segments.getElementCount(),
@@ -70,7 +80,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=( const 
       this->segmentToSliceMapping.getView(),
       this->chunksToSegmentsMapping.getView(),
       this->segmentPointers.getView(),
-      this->slices.getView() );
+      this->slices.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView() );
    return *this;
 }
 
@@ -83,6 +96,8 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=( Chunke
    this->segmentPointers = std::move( segments.segmentPointers );
    this->chunksToSegmentsMapping = std::move( segments.chunksToSegmentsMapping );
    this->slices = std::move( segments.slices );
+   this->heavySlices = std::move( segments.heavySlices );
+   this->heavySliceBlockOffsets = std::move( segments.heavySliceBlockOffsets );
    // update the base
    Base::bind(
       segments.getElementCount(),
@@ -94,7 +109,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=( Chunke
       this->segmentToSliceMapping.getView(),
       this->chunksToSegmentsMapping.getView(),
       this->segmentPointers.getView(),
-      this->slices.getView() );
+      this->slices.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView() );
    return *this;
 }
 
@@ -109,6 +127,8 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=(
    this->segmentPointers = segments.getSegmentPointersView();
    this->chunksToSegmentsMapping = segments.getChunksToSegmentsMappingView();
    this->slices = segments.getSlicesView();
+   this->heavySlices = segments.getHeavySlicesView();
+   this->heavySliceBlockOffsets = segments.getHeavySliceBlockOffsetsView();
    // update the base
    Base::bind(
       segments.getElementCount(),
@@ -120,7 +140,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::operator=(
       this->segmentToSliceMapping.getView(),
       this->chunksToSegmentsMapping.getView(),
       this->segmentPointers.getView(),
-      this->slices.getView() );
+      this->slices.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView() );
    return *this;
 }
 
@@ -139,6 +162,9 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::getView()
       this->getChunksToSegmentsMappingView(),
       this->getSegmentPointersView(),
       this->getSlicesView(),
+      this->getHeavyBlocksCount(),
+      this->getHeavySlicesView(),
+      this->getHeavySliceBlockOffsetsView(),
    };
 }
 
@@ -157,6 +183,9 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::getConstView() co
       this->getChunksToSegmentsMappingView(),
       this->getSegmentPointersView(),
       this->getSlicesView(),
+      this->getHeavyBlocksCount(),
+      this->getHeavySlicesView(),
+      this->getHeavySliceBlockOffsetsView(),
    };
 }
 
@@ -200,6 +229,7 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setSegmentsSizes(
          for( Index i = 0; i < segmentChunksCount; i++ )
             this->chunksToSegmentsMapping[ chunkIdx++ ] = segmentIdx;
       }
+      this->setHeavySlices();
 
       // update the base
       Base::bind(
@@ -212,7 +242,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setSegmentsSizes(
          this->segmentToSliceMapping.getView(),
          this->chunksToSegmentsMapping.getView(),
          this->segmentPointers.getView(),
-         this->slices.getView() );
+         this->slices.getView(),
+         this->heavyBlocksCount,
+         this->heavySlices.getView(),
+         this->heavySliceBlockOffsets.getView() );
    }
    else {
       ChunkedEllpack<
@@ -221,11 +254,33 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setSegmentsSizes(
          typename Allocators::Default< Devices::Host >::template Allocator< Index >,
          Organization >
          hostSegments;
+      hostSegments.setChunksInSlice( this->chunksInSlice );
+      hostSegments.setDesiredChunkSize( this->desiredChunkSize );
       Containers::Vector< Index, Devices::Host, Index > hostSegmentsSizes;
       hostSegmentsSizes = segmentsSizes;
       hostSegments.setSegmentsSizes( hostSegmentsSizes );
       *this = hostSegments;
    }
+}
+
+template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
+void
+ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setChunksInSlice( typename Base::IndexType chunksInSlice )
+{
+   // The reduction kernels on GPU need the slices fitting in whole warps or blocks.
+   if( chunksInSlice != 32 && chunksInSlice != 64 && chunksInSlice != 128 && chunksInSlice != 256 )
+      throw std::invalid_argument(
+         "The number of chunks in a slice must be 32, 64, 128 or 256, got " + std::to_string( chunksInSlice ) + "." );
+   this->chunksInSlice = chunksInSlice;
+}
+
+template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
+void
+ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setDesiredChunkSize( typename Base::IndexType desiredChunkSize )
+{
+   if( desiredChunkSize <= 0 )
+      throw std::invalid_argument( "The desired chunk size must be positive, got " + std::to_string( desiredChunkSize ) + "." );
+   this->desiredChunkSize = desiredChunkSize;
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
@@ -237,6 +292,9 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::reset()
    this->chunksToSegmentsMapping.reset();
    this->segmentPointers.reset();
    this->slices.reset();
+   this->heavySlices.reset();
+   this->heavySliceBlockOffsets.reset();
+   this->heavyBlocksCount = 0;
 
    // update the base
    Base::bind(
@@ -249,7 +307,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::reset()
       this->segmentToSliceMapping.getView(),
       this->chunksToSegmentsMapping.getView(),
       this->segmentPointers.getView(),
-      this->slices.getView() );
+      this->slices.getView(),
+      0,
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView() );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
@@ -276,6 +337,7 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::load( File& file 
    file.load( &this->desiredChunkSize );
    file >> this->segmentToChunkMapping >> this->segmentToSliceMapping >> this->chunksToSegmentsMapping >> this->segmentPointers
       >> this->slices;
+   this->setHeavySlices();
 
    // update the base
    Base::bind(
@@ -288,7 +350,10 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::load( File& file 
       this->segmentToSliceMapping.getView(),
       this->chunksToSegmentsMapping.getView(),
       this->segmentPointers.getView(),
-      this->slices.getView() );
+      this->slices.getView(),
+      this->heavyBlocksCount,
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView() );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
@@ -296,33 +361,77 @@ template< typename SegmentsSizes >
 void
 ChunkedEllpack< Device, Index, IndexAllocator, Organization >::resolveSliceSizes( SegmentsSizes& segmentsSizes )
 {
-   // Iterate over segments and allocate slices so that each slice has
-   // approximately the same number of allocated elements
-   const Index desiredElementsInSlice = this->chunksInSlice * this->desiredChunkSize;
+   // Iterate over the segments and add them to the current slice until it
+   // holds the desired number of elements. Every segment of a slice occupies
+   // at least one chunk and all chunks of the slice have the same size, so we
+   // keep the smallest chunk size for which the segments of the slice fit into
+   // its chunks. A segment is not added if this would make the slice store
+   // too many padding elements, e.g. a short segment that would need a whole
+   // chunk next to a long segment that needs many chunks, or a long segment
+   // that would enlarge the chunks of many short segments. The chunks which
+   // are not occupied yet are not counted, since the next segments may fill
+   // them.
+   const std::int64_t desiredElementsInSlice = static_cast< std::int64_t >( this->chunksInSlice ) * this->desiredChunkSize;
+   // The number of padding elements tolerated in the chunks occupied by the
+   // segments of a slice. It allows e.g. empty segments, which need a whole chunk.
+   const std::int64_t paddingTolerance = this->chunksInSlice;
 
-   Index segmentIdx = 0;
-   Index sliceSize = 0;
-   Index allocatedElementsInSlice = 0;
+   const Index segmentsCount = segmentsSizes.getSize();
+   // The number of chunks needed by the segments [first, last) for the given chunk size.
+   auto getChunksCount = [ & ]( Index first, Index last, Index chunkSize ) -> std::int64_t
+   {
+      std::int64_t chunks = 0;
+      for( Index i = first; i < last; i++ )
+         chunks += TNL::max( roundUpDivision( segmentsSizes[ i ], chunkSize ), static_cast< Index >( 1 ) );
+      return chunks;
+   };
+   // The smallest chunk size not smaller than `lower` for which the segments [first, last) fit into one slice.
+   auto getMinimalChunkSize = [ & ]( Index first, Index last, Index lower ) -> Index
+   {
+      Index upper = lower;
+      for( Index i = first; i < last; i++ )
+         upper = TNL::max( upper, segmentsSizes[ i ] );
+      // with chunk size `upper`, every segment occupies exactly one chunk
+      while( lower < upper ) {
+         const Index middle = lower + ( upper - lower ) / 2;
+         if( getChunksCount( first, last, middle ) <= this->chunksInSlice )
+            upper = middle;
+         else
+            lower = middle + 1;
+      }
+      return lower;
+   };
+
    this->numberOfSlices = 0;
-   while( segmentIdx < segmentsSizes.getSize() ) {
-      // Add one segment to the current slice until we reach the desired
-      // number of elements in a slice.
-      // The number of elements in the slice is used only to distribute the
-      // chunks among the segments, so it may saturate. The overflow of the
-      // storage size is detected in setSlice.
-      allocatedElementsInSlice = saturatingAdd( allocatedElementsInSlice, segmentsSizes[ segmentIdx ] );
-      sliceSize++;
-      segmentIdx++;
-      if( allocatedElementsInSlice < desiredElementsInSlice )
-         if( segmentIdx < segmentsSizes.getSize() && sliceSize < this->chunksInSlice )
-            continue;
-      TNL_ASSERT_GT( sliceSize, 0, "" );
-      this->slices[ this->numberOfSlices ].size = sliceSize;
-      this->slices[ this->numberOfSlices ].firstSegment = segmentIdx - sliceSize;
-      this->slices[ this->numberOfSlices ].pointer = allocatedElementsInSlice;  // this is only temporary
-      sliceSize = 0;
+   Index first = 0;
+   while( first < segmentsCount ) {
+      Index chunkSize = TNL::max( roundUpDivision( segmentsSizes[ first ], this->chunksInSlice ), static_cast< Index >( 1 ) );
+      std::int64_t elements = segmentsSizes[ first ];
+      std::int64_t usedChunks = getChunksCount( first, first + 1, chunkSize );
+      Index last = first + 1;
+      while( last < segmentsCount && last - first < this->chunksInSlice && elements < desiredElementsInSlice ) {
+         const Index segmentSize = segmentsSizes[ last ];
+         Index newChunkSize = chunkSize;
+         std::int64_t newUsedChunks = usedChunks + getChunksCount( last, last + 1, chunkSize );
+         if( newUsedChunks > this->chunksInSlice ) {
+            newChunkSize = getMinimalChunkSize( first, last + 1, chunkSize + 1 );
+            newUsedChunks = getChunksCount( first, last + 1, newChunkSize );
+         }
+         const std::int64_t usedStorage = static_cast< std::int64_t >( newChunkSize ) * newUsedChunks;
+         if( usedStorage > elements + segmentSize + paddingTolerance )
+            break;
+         chunkSize = newChunkSize;
+         usedChunks = newUsedChunks;
+         elements += segmentSize;
+         last++;
+      }
+      TNL_ASSERT_LE( usedChunks, this->chunksInSlice, "" );
+      this->slices[ this->numberOfSlices ].size = last - first;
+      this->slices[ this->numberOfSlices ].firstSegment = first;
+      this->slices[ this->numberOfSlices ].chunkSize = chunkSize;  // this is only temporary, it is finished in setSlice
+      this->slices[ this->numberOfSlices ].pointer = 0;
       this->numberOfSlices++;
-      allocatedElementsInSlice = 0;
+      first = last;
    }
 }
 
@@ -334,34 +443,28 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setSlice(
    Index sliceIndex,
    Index& elementsToAllocation )
 {
-   /* Now, compute the number of chunks per each segment. Each segment gets one chunk
-    * by default. Then each segment will get additional chunks with respect to the
-    * number of the elements in the segment. If there are some free chunks left,
-    * repeat it again.
+   /* Now, compute the number of chunks per each segment. resolveSliceSizes
+    * stored the smallest chunk size for which all segments of the slice fit
+    * into its chunks. Each segment gets the number of chunks it needs for this
+    * chunk size (at least one), the remaining chunks are given to the longest
+    * segments.
     */
    const Index sliceSize = this->slices[ sliceIndex ].size;
    const Index sliceBegin = this->slices[ sliceIndex ].firstSegment;
-   const Index allocatedElementsInSlice = this->slices[ sliceIndex ].pointer;
    const Index sliceEnd = sliceBegin + sliceSize;
+   const Index chunkSize = this->slices[ sliceIndex ].chunkSize;
+   TNL_ASSERT_GT( chunkSize, 0, "" );
 
-   Index freeChunks = this->chunksInSlice - sliceSize;
-   for( Index i = sliceBegin; i < sliceEnd; i++ )
-      this->segmentToChunkMapping.setElement( i, 1 );
-
-   int totalAddedChunks = 0;
+   Index freeChunks = this->chunksInSlice;
    Index maxSegmentLength( segmentsSizes[ sliceBegin ] );
    for( Index i = sliceBegin; i < sliceEnd; i++ ) {
-      double segmentRatio = 0.0;
-      if( allocatedElementsInSlice != 0 )
-         segmentRatio = static_cast< double >( segmentsSizes[ i ] ) / static_cast< double >( allocatedElementsInSlice );
-      const Index addedChunks = freeChunks * segmentRatio;
-      totalAddedChunks += addedChunks;
-      this->segmentToChunkMapping[ i ] += addedChunks;
+      const Index chunks = TNL::max( roundUpDivision( segmentsSizes[ i ], chunkSize ), static_cast< Index >( 1 ) );
+      this->segmentToChunkMapping[ i ] = chunks;
+      freeChunks -= chunks;
       if( maxSegmentLength < segmentsSizes[ i ] )
          maxSegmentLength = segmentsSizes[ i ];
    }
-   TNL_ASSERT_GE( freeChunks, totalAddedChunks, "" );
-   freeChunks -= totalAddedChunks;
+   TNL_ASSERT_GE( freeChunks, 0, "" );
    while( freeChunks )
       for( Index i = sliceBegin; i < sliceEnd && freeChunks; i++ )
          if( segmentsSizes[ i ] == maxSegmentLength ) {
@@ -399,6 +502,18 @@ ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setSlice(
    for( Index j = sliceBegin + 1; j < sliceEnd; j++ )
       segmentToChunkMapping[ j ] += segmentToChunkMapping[ j - 1 ];
    return true;
+}
+
+template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization >
+void
+ChunkedEllpack< Device, Index, IndexAllocator, Organization >::setHeavySlices()
+{
+   std::vector< Index > heavy;
+   std::vector< Index > offsets;
+   Base::computeHeavySlices( this->slices.getConstView(), this->numberOfSlices, heavy, offsets );
+   this->heavySlices = heavy;
+   this->heavySliceBlockOffsets = offsets;
+   this->heavyBlocksCount = offsets.back();
 }
 
 }  // namespace TNL::Algorithms::Segments

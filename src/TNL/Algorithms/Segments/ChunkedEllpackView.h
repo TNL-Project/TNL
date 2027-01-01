@@ -64,7 +64,10 @@ public:
       typename Base::OffsetsView segmentToSliceMapping,
       typename Base::OffsetsView chunksToSegmentsMapping,
       typename Base::OffsetsView segmentPointers,
-      typename Base::SliceInfoContainerView slices );
+      typename Base::SliceInfoContainerView slices,
+      Index heavyBlocksCount,
+      typename Base::OffsetsView heavySlices,
+      typename Base::OffsetsView heavySliceBlockOffsets );
 
    //! \brief Copy-assignment operator.
    ChunkedEllpackView&

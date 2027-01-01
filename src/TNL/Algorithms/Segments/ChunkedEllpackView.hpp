@@ -21,7 +21,10 @@ ChunkedEllpackView< Device, Index, Organization >::ChunkedEllpackView(
    typename Base::OffsetsView segmentToSliceMapping,
    typename Base::OffsetsView chunksToSegmentsMapping,
    typename Base::OffsetsView segmentPointers,
-   typename Base::SliceInfoContainerView slices )
+   typename Base::SliceInfoContainerView slices,
+   Index heavyBlocksCount,
+   typename Base::OffsetsView heavySlices,
+   typename Base::OffsetsView heavySliceBlockOffsets )
 : Base(
      size,
      storageSize,
@@ -32,7 +35,10 @@ ChunkedEllpackView< Device, Index, Organization >::ChunkedEllpackView(
      std::move( segmentToSliceMapping ),
      std::move( chunksToSegmentsMapping ),
      std::move( segmentPointers ),
-     std::move( slices ) )
+     std::move( slices ),
+     heavyBlocksCount,
+     std::move( heavySlices ),
+     std::move( heavySliceBlockOffsets ) )
 {}
 
 template< typename Device, typename Index, ElementsOrganization Organization >
@@ -50,7 +56,10 @@ ChunkedEllpackView< Device, Index, Organization >::bind( ChunkedEllpackView view
       std::move( view.segmentToSliceMapping ),
       std::move( view.chunksToSegmentsMapping ),
       std::move( view.segmentPointers ),
-      std::move( view.slices ) );
+      std::move( view.slices ),
+      view.heavyBlocksCount,
+      std::move( view.heavySlices ),
+      std::move( view.heavySliceBlockOffsets ) );
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization >
@@ -69,6 +78,9 @@ ChunkedEllpackView< Device, Index, Organization >::getView()
       this->getChunksToSegmentsMappingView(),
       this->getSegmentPointersView(),
       this->getSlicesView(),
+      this->getHeavyBlocksCount(),
+      this->getHeavySlicesView(),
+      this->getHeavySliceBlockOffsetsView(),
    };
 }
 
@@ -88,6 +100,9 @@ ChunkedEllpackView< Device, Index, Organization >::getConstView() const -> Const
       this->getChunksToSegmentsMappingView(),
       this->getSegmentPointersView(),
       this->getSlicesView(),
+      this->getHeavyBlocksCount(),
+      this->getHeavySlicesView(),
+      this->getHeavySliceBlockOffsetsView(),
    };
 }
 
@@ -115,6 +130,7 @@ ChunkedEllpackView< Device, Index, Organization >::load( File& file )
    file.load( &this->desiredChunkSize );
    file >> this->segmentToChunkMapping >> this->segmentToSliceMapping >> this->chunksToSegmentsMapping >> this->segmentPointers
       >> this->slices;
+   this->updateHeavySlices();
 }
 
 }  // namespace TNL::Algorithms::Segments

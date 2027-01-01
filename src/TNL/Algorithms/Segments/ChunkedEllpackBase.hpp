@@ -3,7 +3,11 @@
 
 #pragma once
 
+#include <stdexcept>
+
 #include <TNL/Algorithms/parallelFor.h>
+#include <TNL/Containers/Array.h>
+#include <TNL/DiscreteMath.h>
 
 #include "ChunkedEllpackBase.h"
 
@@ -22,7 +26,10 @@ ChunkedEllpackBase< Device, Index, Organization >::bind(
    OffsetsView segmentToSliceMapping,
    OffsetsView chunksToSegmentsMapping,
    OffsetsView segmentPointers,
-   SliceInfoContainerView slices )
+   SliceInfoContainerView slices,
+   IndexType heavyBlocksCount,
+   OffsetsView heavySlices,
+   OffsetsView heavySliceBlockOffsets )
 {
    this->size = size;
    this->storageSize = storageSize;
@@ -34,6 +41,9 @@ ChunkedEllpackBase< Device, Index, Organization >::bind(
    this->chunksToSegmentsMapping.bind( std::move( chunksToSegmentsMapping ) );
    this->segmentPointers.bind( std::move( segmentPointers ) );
    this->slices.bind( std::move( slices ) );
+   this->heavyBlocksCount = heavyBlocksCount;
+   this->heavySlices.bind( std::move( heavySlices ) );
+   this->heavySliceBlockOffsets.bind( std::move( heavySliceBlockOffsets ) );
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization >
@@ -48,7 +58,10 @@ ChunkedEllpackBase< Device, Index, Organization >::ChunkedEllpackBase(
    OffsetsView segmentToSliceMapping,
    OffsetsView chunksToSegmentsMapping,
    OffsetsView segmentPointers,
-   SliceInfoContainerView slices )
+   SliceInfoContainerView slices,
+   IndexType heavyBlocksCount,
+   OffsetsView heavySlices,
+   OffsetsView heavySliceBlockOffsets )
 : size( size ),
   storageSize( storageSize ),
   numberOfSlices( numberOfSlices ),
@@ -58,7 +71,10 @@ ChunkedEllpackBase< Device, Index, Organization >::ChunkedEllpackBase(
   segmentToSliceMapping( std::move( segmentToSliceMapping ) ),
   chunksToSegmentsMapping( std::move( chunksToSegmentsMapping ) ),
   segmentPointers( std::move( segmentPointers ) ),
-  slices( std::move( slices ) )
+  slices( std::move( slices ) ),
+  heavyBlocksCount( heavyBlocksCount ),
+  heavySlices( std::move( heavySlices ) ),
+  heavySliceBlockOffsets( std::move( heavySliceBlockOffsets ) )
 {}
 
 template< typename Device, typename Index, ElementsOrganization Organization >
@@ -278,6 +294,102 @@ auto
 ChunkedEllpackBase< Device, Index, Organization >::getDesiredChunkSize() const -> IndexType
 {
    return desiredChunkSize;
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+__cuda_callable__
+auto
+ChunkedEllpackBase< Device, Index, Organization >::getHeavyBlocksCount() const -> IndexType
+{
+   return heavyBlocksCount;
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+__cuda_callable__
+auto
+ChunkedEllpackBase< Device, Index, Organization >::getHeavySlicesView() -> OffsetsView
+{
+   return heavySlices.getView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+__cuda_callable__
+auto
+ChunkedEllpackBase< Device, Index, Organization >::getHeavySlicesView() const -> ConstOffsetsView
+{
+   return heavySlices.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+__cuda_callable__
+auto
+ChunkedEllpackBase< Device, Index, Organization >::getHeavySliceBlockOffsetsView() -> OffsetsView
+{
+   return heavySliceBlockOffsets.getView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+__cuda_callable__
+auto
+ChunkedEllpackBase< Device, Index, Organization >::getHeavySliceBlockOffsetsView() const -> ConstOffsetsView
+{
+   return heavySliceBlockOffsets.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+void
+ChunkedEllpackBase< Device, Index, Organization >::computeHeavySlices(
+   ConstSliceInfoContainerView slices,
+   IndexType numberOfSlices,
+   std::vector< IndexType >& heavySlices,
+   std::vector< IndexType >& heavySliceBlockOffsets )
+{
+   // A heavy slice with the chunk size `chunkSize` is reduced by
+   // ceil( chunkSize / getMaxLightChunkSize() ) blocks on GPU.
+   auto compute = [ & ]( const auto& slicesView )
+   {
+      heavySlices.clear();
+      heavySliceBlockOffsets.assign( 1, 0 );
+      for( IndexType sliceIdx = 0; sliceIdx < numberOfSlices; sliceIdx++ ) {
+         const IndexType chunkSize = slicesView[ sliceIdx ].chunkSize;
+         if( chunkSize > getMaxLightChunkSize() ) {
+            heavySlices.push_back( sliceIdx );
+            heavySliceBlockOffsets.push_back(
+               heavySliceBlockOffsets.back() + roundUpDivision( chunkSize, getMaxLightChunkSize() ) );
+         }
+      }
+   };
+   if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > )
+      compute( slices );
+   else {
+      Containers::Array< SliceInfoType, Devices::Host, IndexType > hostSlices;
+      hostSlices = slices;
+      compute( hostSlices.getConstView() );
+   }
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization >
+void
+ChunkedEllpackBase< Device, Index, Organization >::updateHeavySlices()
+{
+   std::vector< IndexType > newHeavySlices;
+   std::vector< IndexType > newHeavySliceBlockOffsets;
+   computeHeavySlices( this->slices.getConstView(), this->numberOfSlices, newHeavySlices, newHeavySliceBlockOffsets );
+   if( newHeavySlices.empty() && this->heavySlices.getSize() == 0 ) {
+      // the offsets are not used when there are no heavy slices
+      this->heavyBlocksCount = 0;
+      return;
+   }
+   if( static_cast< std::size_t >( this->heavySlices.getSize() ) != newHeavySlices.size()
+       || static_cast< std::size_t >( this->heavySliceBlockOffsets.getSize() ) != newHeavySliceBlockOffsets.size() )
+      throw std::runtime_error(
+         "ChunkedEllpack: the loaded segments have a different number of heavy slices than the view, "
+         "load them into the segments instead of the view" );
+   this->heavySlices =
+      Containers::ArrayView< const IndexType, Devices::Host, IndexType >( newHeavySlices.data(), newHeavySlices.size() );
+   this->heavySliceBlockOffsets = Containers::ArrayView< const IndexType, Devices::Host, IndexType >(
+      newHeavySliceBlockOffsets.data(), newHeavySliceBlockOffsets.size() );
+   this->heavyBlocksCount = newHeavySliceBlockOffsets.back();
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization >

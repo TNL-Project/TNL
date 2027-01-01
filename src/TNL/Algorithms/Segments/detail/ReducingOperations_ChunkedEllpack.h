@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <TNL/Algorithms/CudaReductionBuffer.h>
 #include <TNL/Algorithms/Segments/ChunkedEllpackView.h>
 #include <TNL/Algorithms/Segments/ChunkedEllpack.h>
 #include "LaunchConfiguration.h"
@@ -81,8 +82,12 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
          Backend::LaunchConfiguration launch_config;
          // const IndexType chunksCount = segments.getNumberOfSlices() * segments.getChunksInSlice();
          //  TODO: This ignores parameters begin and end
-         const IndexType blocksCount = segments.getNumberOfSlices();
-         launch_config.blockSize.x = segments.getChunksInSlice();
+         // One block reduces several slices when the slices are small, see reduceSegments_ChunkedEllpack.
+         constexpr IndexType BlockSize = 256;
+         const IndexType chunksInSlice = segments.getChunksInSlice();
+         const IndexType slicesPerBlock = chunksInSlice < BlockSize ? BlockSize / chunksInSlice : 1;
+         const IndexType blocksCount = roundUpDivision( segments.getNumberOfSlices(), slicesPerBlock );
+         launch_config.blockSize.x = slicesPerBlock * chunksInSlice;
          launch_config.dynamicSharedMemorySize = launch_config.blockSize.x * sizeof( ReturnType );
 
          const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
@@ -100,7 +105,84 @@ struct ReducingOperations< ChunkedEllpackView< Device, Index, Organization > >
             Backend::launchKernelAsync(
                kernel, launch_config, segments.getConstView(), blockOffset, begin, end, fetch, reduction, storer, identity );
          }
+         if( segments.getHeavyBlocksCount() > 0 && begin < end )
+            reduceHeavySlices( segments, begin, end, fetch, reduction, storer, identity );
          Backend::streamSynchronize( launch_config.stream );
+      }
+   }
+
+   //! \brief Reduces the heavy slices skipped by \ref reduceSegments_ChunkedEllpack on GPU.
+   template< typename Fetch, typename Reduction, typename ResultStorer, typename Value >
+   static void
+   reduceHeavySlices(
+      const ConstViewType& segments,
+      IndexType begin,
+      IndexType end,
+      Fetch& fetch,
+      Reduction& reduction,
+      ResultStorer& storer,
+      const Value& identity )
+   {
+      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+      const IndexType heavyBlocksCount = segments.getHeavyBlocksCount();
+      const IndexType heavySlicesCount = segments.getHeavySlicesView().getSize();
+
+      // The partial results of the chunks computed by the blocks of the heavy slices.
+      const std::size_t bufferSize =
+         static_cast< std::size_t >( heavyBlocksCount ) * segments.getChunksInSlice() * sizeof( ReturnType );
+      CudaReductionBuffer& buffer = CudaReductionBuffer::getInstance();
+      buffer.setSize( bufferSize );
+      ReturnType* partialResults = buffer.template getData< ReturnType >();
+
+      Backend::LaunchConfiguration launch_config;
+      launch_config.blockSize.x = segments.getChunksInSlice();
+      const std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
+      for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( heavyBlocksCount );
+           blockOffset += maxGridSize )
+      {
+         launch_config.gridSize.x = Backend::getGridSize( heavyBlocksCount, blockOffset, maxGridSize );
+         constexpr auto kernel = reduceSegments_ChunkedEllpack_HeavySlices<
+            ConstSegmentsView,
+            IndexType,
+            std::remove_reference_t< Fetch >,
+            std::remove_reference_t< Reduction >,
+            ReturnType >;
+         Backend::launchKernelAsync(
+            kernel,
+            launch_config,
+            segments.getConstView(),
+            blockOffset,
+            begin,
+            end,
+            fetch,
+            reduction,
+            partialResults,
+            static_cast< ReturnType >( identity ) );
+      }
+
+      launch_config.dynamicSharedMemorySize = launch_config.blockSize.x * sizeof( ReturnType );
+      for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( heavySlicesCount );
+           blockOffset += maxGridSize )
+      {
+         launch_config.gridSize.x = Backend::getGridSize( heavySlicesCount, blockOffset, maxGridSize );
+         constexpr auto kernel = reduceSegments_ChunkedEllpack_HeavySlicesFinal<
+            ConstSegmentsView,
+            IndexType,
+            std::remove_reference_t< Reduction >,
+            std::remove_reference_t< ResultStorer >,
+            ReturnType >;
+         Backend::launchKernelAsync(
+            kernel,
+            launch_config,
+            segments.getConstView(),
+            blockOffset,
+            begin,
+            end,
+            reduction,
+            storer,
+            static_cast< const ReturnType* >( partialResults ),
+            static_cast< ReturnType >( identity ) );
       }
    }
 

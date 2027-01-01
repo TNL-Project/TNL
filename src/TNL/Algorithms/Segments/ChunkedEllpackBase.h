@@ -4,6 +4,7 @@
 #pragma once
 
 #include <type_traits>
+#include <vector>
 
 #include <TNL/Containers/VectorView.h>
 
@@ -92,7 +93,10 @@ public:
       OffsetsView segmentToSliceMapping,
       OffsetsView chunksToSegmentsMapping,
       OffsetsView segmentPointers,
-      SliceInfoContainerView slices );
+      SliceInfoContainerView slices,
+      IndexType heavyBlocksCount,
+      OffsetsView heavySlices,
+      OffsetsView heavySliceBlockOffsets );
 
    //! \brief Copy-assignment operator.
    ChunkedEllpackBase&
@@ -248,6 +252,50 @@ public:
    IndexType
    getDesiredChunkSize() const;
 
+   /**
+    * \brief Returns the largest chunk size of a slice which is reduced by a single block on GPU.
+    *
+    * The slices with larger chunks (typically the slices with very long segments) are
+    * reduced by several blocks, each of them reducing a contiguous part of every chunk
+    * of the slice.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getMaxLightChunkSize()
+   {
+      return 64;
+   }
+
+   //! \brief Returns the number of GPU blocks reducing the heavy slices, see \ref getMaxLightChunkSize.
+   [[nodiscard]] __cuda_callable__
+   IndexType
+   getHeavyBlocksCount() const;
+
+   //! \brief Returns a view of the indexes of the heavy slices, see \ref getMaxLightChunkSize.
+   [[nodiscard]] __cuda_callable__
+   OffsetsView
+   getHeavySlicesView();
+
+   //! \brief Returns a constant view of the indexes of the heavy slices, see \ref getMaxLightChunkSize.
+   [[nodiscard]] __cuda_callable__
+   ConstOffsetsView
+   getHeavySlicesView() const;
+
+   /**
+    * \brief Returns a view of the offsets of the blocks reducing the heavy slices.
+    *
+    * The heavy slice `getHeavySlicesView()[ i ]` is reduced by the blocks
+    * `getHeavySliceBlockOffsetsView()[ i ]`, ..., `getHeavySliceBlockOffsetsView()[ i + 1 ] - 1`.
+    */
+   [[nodiscard]] __cuda_callable__
+   OffsetsView
+   getHeavySliceBlockOffsetsView();
+
+   //! \brief Returns a constant view of the offsets of the blocks reducing the heavy slices.
+   [[nodiscard]] __cuda_callable__
+   ConstOffsetsView
+   getHeavySliceBlockOffsetsView() const;
+
    template< typename Function >
    [[deprecated( "Use TNL::Algorithms::Segments::forElements instead." )]] void
    forElements( IndexType begin, IndexType end, Function&& function ) const;
@@ -304,6 +352,32 @@ protected:
 
    SliceInfoContainerView slices;
 
+   //! \brief The number of GPU blocks reducing the heavy slices.
+   IndexType heavyBlocksCount = 0;
+
+   //! \brief Indexes of the slices with chunks larger than \ref getMaxLightChunkSize.
+   OffsetsView heavySlices;
+
+   //! \brief Offsets of the GPU blocks reducing the heavy slices.
+   OffsetsView heavySliceBlockOffsets;
+
+   //! \brief Computes the indexes of the heavy slices and the offsets of the GPU blocks reducing them.
+   static void
+   computeHeavySlices(
+      ConstSliceInfoContainerView slices,
+      IndexType numberOfSlices,
+      std::vector< IndexType >& heavySlices,
+      std::vector< IndexType >& heavySliceBlockOffsets );
+
+   /**
+    * \brief Recomputes the heavy slices in place after the slices were changed, e.g. loaded by a view.
+    *
+    * \throws std::runtime_error if the new number of heavy slices differs, since
+    * the arrays of heavy slices cannot be resized in place.
+    */
+   void
+   updateHeavySlices();
+
    /**
     * \brief Re-initializes the internal attributes of the base class.
     *
@@ -324,7 +398,10 @@ protected:
       OffsetsView segmentToSliceMapping,
       OffsetsView chunksToSegmentsMapping,
       OffsetsView segmentPointers,
-      SliceInfoContainerView slices );
+      SliceInfoContainerView slices,
+      IndexType heavyBlocksCount,
+      OffsetsView heavySlices,
+      OffsetsView heavySliceBlockOffsets );
 };
 
 }  // namespace TNL::Algorithms::Segments

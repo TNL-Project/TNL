@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include <TNL/Algorithms/Segments/detail/ChunkedEllpack.h>
 #include <TNL/Algorithms/Segments/detail/FetchLambdaAdapter.h>
 #include <TNL/Backend/LaunchHelpers.h>
@@ -17,13 +19,19 @@ namespace TNL::Algorithms::Segments::detail {
  * (see \ref TNL::Algorithms::Segments::ChunkedEllpack) splits the segments
  * into slices of `chunksInSlice` chunks
  * and every segment of a slice occupies one or more chunks of the same size.
- * One block processes one slice and every thread of the block one chunk:
+ * One block processes `blockDim.x / chunksInSlice` consecutive slices
+ * (one slice when `blockDim.x == chunksInSlice`)
+ * and every thread of the block one chunk:
  * it reduces the elements of its chunk
  * (contiguous for the row-major organization,
  * strided by `chunksInSlice` for the column-major organization)
  * and stores the partial result in shared memory.
  * Then one thread per segment of the slice reduces the partial
  * results of the chunks of its segment.
+ * When a slice fits in a warp, its threads are synchronized
+ * only within the warp on CUDA.
+ * The heavy slices (see `SegmentsView::getMaxLightChunkSize()`) are skipped,
+ * they are reduced by \ref reduceSegments_ChunkedEllpack_HeavySlices.
  * The shared memory size must be `blockDim.x * sizeof( ReturnType )`.
  */
 template< typename SegmentsView, typename Index, typename Fetch, typename Reduction, typename ResultStorer, typename Value >
@@ -45,61 +53,234 @@ reduceSegments_ChunkedEllpack(
    const Index firstSlice = segments.getSegmentToSliceMappingView()[ begin ];
    const Index lastSlice = segments.getSegmentToSliceMappingView()[ end - 1 ];
 
-   const Index sliceIdx = firstSlice + Backend::getGlobalBlockIdx_x( blockOffset );
-   if( sliceIdx > lastSlice )
+   // One block reduces blockDim.x / chunksInSlice consecutive slices, each by chunksInSlice consecutive threads,
+   // one thread per chunk. The threads of a slice synchronize only among themselves.
+   const Index chunksInSlice = segments.getChunksInSlice();
+   const Index slicesPerBlock = blockDim.x / chunksInSlice;
+   const Index localSlice = threadIdx.x / chunksInSlice;
+   const Index lane = threadIdx.x % chunksInSlice;  // the index of the chunk within the slice
+   const Index blockFirstSlice = firstSlice + Backend::getGlobalBlockIdx_x( blockOffset ) * slicesPerBlock;
+   if( blockFirstSlice > lastSlice )
       return;
+   const Index sliceIdx = blockFirstSlice + localSlice;
 
-   ReturnType* chunksResults = Backend::getSharedMemory< ReturnType >();
-   __shared__ Segments::detail::ChunkedEllpackSliceInfo< Index > sliceInfo;
+   ReturnType* chunksResults = Backend::getSharedMemory< ReturnType >() + localSlice * chunksInSlice;
 
-   if( threadIdx.x == 0 )
+   // All threads must reach the barrier below, the threads of the slices after the last one and of the heavy
+   // slices (reduced by reduceSegments_ChunkedEllpack_HeavySlices) are only inactive.
+   bool active = sliceIdx <= lastSlice;
+   Segments::detail::ChunkedEllpackSliceInfo< Index > sliceInfo{};
+   if( active ) {
       sliceInfo = segments.getSlicesView()[ sliceIdx ];
-   chunksResults[ threadIdx.x ] = identity;
-   __syncthreads();
-
+      active = sliceInfo.chunkSize <= SegmentsView::getMaxLightChunkSize();
+   }
    const Index sliceOffset = sliceInfo.pointer;
    const Index chunkSize = sliceInfo.chunkSize;
 
-   if constexpr( callableArgumentCount< Fetch >() == 3 ) {
-      const Index chunkIdx = sliceIdx * segments.getChunksInSlice() + threadIdx.x;
-      const Index segmentIdx = segments.getChunksToSegmentsMappingView()[ chunkIdx ];
-      Index firstChunkOfSegment = 0;
-      if( segmentIdx != sliceInfo.firstSegment )
-         firstChunkOfSegment = segments.getSegmentToChunkMappingView()[ segmentIdx - 1 ];
-      Index localIdx = ( threadIdx.x - firstChunkOfSegment ) * chunkSize;
+   // The partial result of the chunk is accumulated in a register, the shared
+   // memory is written only once.
+   ReturnType chunkResult = identity;
+   if( active ) {
+      if constexpr( callableArgumentCount< Fetch >() == 3 ) {
+         const Index chunkIdx = sliceIdx * chunksInSlice + lane;
+         const Index segmentIdx = segments.getChunksToSegmentsMappingView()[ chunkIdx ];
+         Index firstChunkOfSegment = 0;
+         if( segmentIdx != sliceInfo.firstSegment )
+            firstChunkOfSegment = segments.getSegmentToChunkMappingView()[ segmentIdx - 1 ];
+         Index localIdx = ( lane - firstChunkOfSegment ) * chunkSize;
 
+         if constexpr( SegmentsView::getOrganization() == Segments::RowMajorOrder ) {
+            const Index begin = sliceOffset + lane * chunkSize;
+            const Index end = begin + chunkSize;
+            for( Index j = begin; j < end; j++ )
+               chunkResult = reduction( chunkResult, fetch( segmentIdx, localIdx++, j ) );
+         }
+         else {
+            const Index begin = sliceOffset + lane;
+            const Index end = begin + chunksInSlice * chunkSize;
+            for( Index j = begin; j < end; j += chunksInSlice )
+               chunkResult = reduction( chunkResult, fetch( segmentIdx, localIdx++, j ) );
+         }
+      }
+      else {
+         if constexpr( SegmentsView::getOrganization() == Segments::RowMajorOrder ) {
+            const Index begin = sliceOffset + lane * chunkSize;
+            const Index end = begin + chunkSize;
+            for( Index j = begin; j < end; j++ )
+               chunkResult = reduction( chunkResult, fetch( j ) );
+         }
+         else {
+            const Index begin = sliceOffset + lane;
+            const Index end = begin + chunksInSlice * chunkSize;
+            for( Index j = begin; j < end; j += chunksInSlice )
+               chunkResult = reduction( chunkResult, fetch( j ) );
+         }
+      }
+   }
+   chunksResults[ lane ] = chunkResult;
+
+   #if defined( __CUDACC__ )
+   if( chunksInSlice <= warpSize )
+      __syncwarp();
+   else
+      __syncthreads();
+   #else
+   __syncthreads();
+   #endif
+
+   if( active && lane < sliceInfo.size ) {
+      const Index segment = sliceInfo.firstSegment + lane;
+      Index chunkIndex = 0;
+      if( lane != 0 )
+         chunkIndex = segments.getSegmentToChunkMappingView()[ segment - 1 ];
+      const Index lastChunk = segments.getSegmentToChunkMappingView()[ segment ];
+      ReturnType result = identity;
+      while( chunkIndex < lastChunk )
+         result = reduction( result, chunksResults[ chunkIndex++ ] );
+      if( segment >= begin && segment < end )
+         storer( segment, result );
+   }
+#endif
+}
+
+/**
+ * \brief Kernel computing partial results of the chunks of the heavy ChunkedEllpack slices.
+ *
+ * The slices with chunks larger than `SegmentsView::getMaxLightChunkSize()`,
+ * typically the slices with very long segments, would make one block
+ * of \ref reduceSegments_ChunkedEllpack much slower than the others.
+ * Therefore, every heavy slice is reduced by several blocks
+ * (see `SegmentsView::getHeavySliceBlockOffsetsView()`).
+ * Each of them reduces a contiguous part of every chunk of the slice,
+ * one thread per chunk, and stores the partial results of the chunks
+ * in `partialResults`, `chunksInSlice` values per block.
+ * They are combined by \ref reduceSegments_ChunkedEllpack_HeavySlicesFinal.
+ */
+template< typename SegmentsView, typename Index, typename Fetch, typename Reduction, typename ReturnType >
+__global__
+void
+reduceSegments_ChunkedEllpack_HeavySlices(
+   SegmentsView segments,
+   std::size_t blockOffset,
+   Index begin,
+   Index end,
+   Fetch fetch,
+   Reduction reduction,
+   ReturnType* partialResults,
+   ReturnType identity )
+{
+#if defined( __CUDACC__ ) || defined( __HIP__ )
+   const Index heavyBlockIdx = Backend::getGlobalBlockIdx_x( blockOffset );
+   if( heavyBlockIdx >= segments.getHeavyBlocksCount() )
+      return;
+
+   // Find the heavy slice of this block: the last one whose first block is not after this block.
+   const auto blockOffsets = segments.getHeavySliceBlockOffsetsView();
+   Index low = 0;
+   Index high = blockOffsets.getSize() - 2;
+   while( low < high ) {
+      const Index middle = ( low + high + 1 ) / 2;
+      if( blockOffsets[ middle ] <= heavyBlockIdx )
+         low = middle;
+      else
+         high = middle - 1;
+   }
+   const Index sliceIdx = segments.getHeavySlicesView()[ low ];
+   if( sliceIdx < segments.getSegmentToSliceMappingView()[ begin ]
+       || sliceIdx > segments.getSegmentToSliceMappingView()[ end - 1 ] )
+      return;
+
+   const Index part = heavyBlockIdx - blockOffsets[ low ];
+   const Index partsCount = blockOffsets[ low + 1 ] - blockOffsets[ low ];
+   const Index sliceOffset = segments.getSlicesView()[ sliceIdx ].pointer;
+   const Index chunkSize = segments.getSlicesView()[ sliceIdx ].chunkSize;
+   const Index chunksInSlice = segments.getChunksInSlice();
+   // the part of the chunk reduced by this block
+   const Index firstElement = static_cast< std::int64_t >( part ) * chunkSize / partsCount;
+   const Index lastElement = static_cast< std::int64_t >( part + 1 ) * chunkSize / partsCount;
+
+   ReturnType result = identity;
+   if constexpr( callableArgumentCount< Fetch >() == 3 ) {
+      const Index segmentIdx = segments.getChunksToSegmentsMappingView()[ sliceIdx * chunksInSlice + threadIdx.x ];
+      Index firstChunkOfSegment = 0;
+      if( segmentIdx != segments.getSlicesView()[ sliceIdx ].firstSegment )
+         firstChunkOfSegment = segments.getSegmentToChunkMappingView()[ segmentIdx - 1 ];
+      Index localIdx = ( threadIdx.x - firstChunkOfSegment ) * chunkSize + firstElement;
       if constexpr( SegmentsView::getOrganization() == Segments::RowMajorOrder ) {
-         Index begin = sliceOffset + threadIdx.x * chunkSize;  // threadIdx.x = chunkIdx within the slice
-         Index end = begin + chunkSize;
-         for( Index j = begin; j < end; j++ )
-            chunksResults[ threadIdx.x ] = reduction( chunksResults[ threadIdx.x ], fetch( segmentIdx, localIdx++, j ) );
+         const Index begin = sliceOffset + threadIdx.x * chunkSize;  // threadIdx.x = chunkIdx within the slice
+         for( Index j = begin + firstElement; j < begin + lastElement; j++ )
+            result = reduction( result, fetch( segmentIdx, localIdx++, j ) );
       }
       else {
          const Index begin = sliceOffset + threadIdx.x;  // threadIdx.x = chunkIdx within the slice
-         const Index end = begin + segments.getChunksInSlice() * chunkSize;
-         for( Index j = begin; j < end; j += segments.getChunksInSlice() )
-            chunksResults[ threadIdx.x ] = reduction( chunksResults[ threadIdx.x ], fetch( segmentIdx, localIdx++, j ) );
+         for( Index j = begin + firstElement * chunksInSlice; j < begin + lastElement * chunksInSlice; j += chunksInSlice )
+            result = reduction( result, fetch( segmentIdx, localIdx++, j ) );
       }
    }
    else {
       if constexpr( SegmentsView::getOrganization() == Segments::RowMajorOrder ) {
-         Index begin = sliceOffset + threadIdx.x * chunkSize;  // threadIdx.x = chunkIdx within the slice
-         Index end = begin + chunkSize;
-         for( Index j = begin; j < end; j++ )
-            chunksResults[ threadIdx.x ] = reduction( chunksResults[ threadIdx.x ], fetch( j ) );
+         const Index begin = sliceOffset + threadIdx.x * chunkSize;  // threadIdx.x = chunkIdx within the slice
+         for( Index j = begin + firstElement; j < begin + lastElement; j++ )
+            result = reduction( result, fetch( j ) );
       }
       else {
          const Index begin = sliceOffset + threadIdx.x;  // threadIdx.x = chunkIdx within the slice
-         const Index end = begin + segments.getChunksInSlice() * chunkSize;
-         for( Index j = begin; j < end; j += segments.getChunksInSlice() )
-            chunksResults[ threadIdx.x ] = reduction( chunksResults[ threadIdx.x ], fetch( j ) );
+         for( Index j = begin + firstElement * chunksInSlice; j < begin + lastElement * chunksInSlice; j += chunksInSlice )
+            result = reduction( result, fetch( j ) );
       }
    }
+   partialResults[ static_cast< std::size_t >( heavyBlockIdx ) * chunksInSlice + threadIdx.x ] = result;
+#endif
+}
 
+/**
+ * \brief Kernel finishing the reduction of the heavy ChunkedEllpack slices.
+ *
+ * One block processes one heavy slice and every thread of the block one chunk:
+ * it combines the partial results of the chunk computed by
+ * \ref reduceSegments_ChunkedEllpack_HeavySlices
+ * and stores the result in shared memory.
+ * Then one thread per segment of the slice reduces the results
+ * of the chunks of its segment, as in \ref reduceSegments_ChunkedEllpack.
+ * The shared memory size must be `blockDim.x * sizeof( ReturnType )`.
+ */
+template< typename SegmentsView, typename Index, typename Reduction, typename ResultStorer, typename ReturnType >
+__global__
+void
+reduceSegments_ChunkedEllpack_HeavySlicesFinal(
+   SegmentsView segments,
+   std::size_t blockOffset,
+   Index begin,
+   Index end,
+   Reduction reduction,
+   ResultStorer storer,
+   const ReturnType* partialResults,
+   ReturnType identity )
+{
+#if defined( __CUDACC__ ) || defined( __HIP__ )
+   const Index heavySliceIdx = Backend::getGlobalBlockIdx_x( blockOffset );
+   if( heavySliceIdx >= segments.getHeavySlicesView().getSize() )
+      return;
+   const Index sliceIdx = segments.getHeavySlicesView()[ heavySliceIdx ];
+   if( sliceIdx < segments.getSegmentToSliceMappingView()[ begin ]
+       || sliceIdx > segments.getSegmentToSliceMappingView()[ end - 1 ] )
+      return;
+
+   ReturnType* chunksResults = Backend::getSharedMemory< ReturnType >();
+   const Index chunksInSlice = segments.getChunksInSlice();
+   const Index firstBlock = segments.getHeavySliceBlockOffsetsView()[ heavySliceIdx ];
+   const Index lastBlock = segments.getHeavySliceBlockOffsetsView()[ heavySliceIdx + 1 ];
+   ReturnType chunkResult = identity;
+   for( Index block = firstBlock; block < lastBlock; block++ )
+      chunkResult =
+         reduction( chunkResult, partialResults[ static_cast< std::size_t >( block ) * chunksInSlice + threadIdx.x ] );
+   chunksResults[ threadIdx.x ] = chunkResult;
    __syncthreads();
 
-   if( threadIdx.x < sliceInfo.size ) {
-      const Index segment = sliceInfo.firstSegment + threadIdx.x;
+   const Index sliceSize = segments.getSlicesView()[ sliceIdx ].size;
+   const Index firstSegment = segments.getSlicesView()[ sliceIdx ].firstSegment;
+   if( threadIdx.x < sliceSize ) {
+      const Index segment = firstSegment + threadIdx.x;
       Index chunkIndex = 0;
       if( threadIdx.x != 0 )
          chunkIndex = segments.getSegmentToChunkMappingView()[ segment - 1 ];
