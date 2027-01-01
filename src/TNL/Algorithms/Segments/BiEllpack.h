@@ -204,6 +204,17 @@ protected:
    OffsetsContainer segmentsPermutation;
    OffsetsContainer groupPointers;
 
+   //! \brief Indexes of the heavy strips.
+   OffsetsContainer heavyStrips;
+
+   //! \brief Offsets of the GPU blocks reducing the heavy strips.
+   OffsetsContainer heavyStripBlockOffsets;
+
+   //! \brief Finds the heavy strips, see \ref BiEllpackBase::getLightStripSizeLimit, and
+   //! distributes the GPU blocks among them.
+   void
+   setHeavyStrips();
+
    template< typename SizesHolder >
    void
    initSegmentsPermutation( const SizesHolder& segmentsSize );

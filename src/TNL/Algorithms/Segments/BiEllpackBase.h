@@ -4,6 +4,8 @@
 #pragma once
 
 #include <type_traits>
+#include <limits>
+#include <vector>
 
 #include <TNL/Containers/VectorView.h>
 
@@ -82,7 +84,15 @@ public:
 
    //! \brief Constructor that initializes segments based all necessary data.
    __cuda_callable__
-   BiEllpackBase( IndexType size, IndexType storageSize, OffsetsView segmentsPermutation, OffsetsView groupPointers );
+   BiEllpackBase(
+      IndexType size,
+      IndexType storageSize,
+      OffsetsView segmentsPermutation,
+      OffsetsView groupPointers,
+      IndexType heavyBlocksCount,
+      OffsetsView heavyStrips,
+      OffsetsView heavyStripBlockOffsets,
+      IndexType lightStripSizeLimit = std::numeric_limits< IndexType >::max() );
 
    //! \brief Copy-assignment operator.
    BiEllpackBase&
@@ -193,6 +203,92 @@ public:
    ConstOffsetsView
    getGroupPointersView() const;
 
+   /**
+    * \brief Returns the smallest limit of the number of elements of the light strips, see \ref getLightStripSizeLimit.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getMaxLightStripSize()
+   {
+      return 2048;
+   }
+
+   //! \brief Returns the number of elements of a heavy strip reduced by one block on GPU.
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getHeavyPartStripSize()
+   {
+      return 4096;
+   }
+
+   /**
+    * \brief Returns the number of elements which the largest strip must exceed to make any strip heavy,
+    * see \ref getLightStripSizeLimit.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getMinHeavyStripSize()
+   {
+      return 8192;
+   }
+
+   /**
+    * \brief Returns the factor of the median number of elements of the strips defining the light strips,
+    * see \ref getLightStripSizeLimit.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getLightStripSizeMedianFactor()
+   {
+      return 8;
+   }
+
+   /**
+    * \brief Returns the largest number of elements of a strip which is reduced by a single warp on GPU.
+    *
+    * The strips with more elements, the heavy strips (typically the strips with very long segments),
+    * are reduced by several blocks, each of them reducing a contiguous part of every group of
+    * the strip. It applies only to the column-major organization.
+    * The limit is the larger of \ref getMaxLightStripSize and \ref getLightStripSizeMedianFactor
+    * times the median number of elements of the strips, but at most \ref getMinHeavyStripSize,
+    * so that only the strips much larger than the typical ones and the very large strips are heavy. It is the maximal value of
+    * the index type, i.e. there are no heavy strips, when no strip has more elements than \ref getMinHeavyStripSize or when the
+    * segments were not set up by \ref BiEllpack.
+    */
+   [[nodiscard]] __cuda_callable__
+   IndexType
+   getLightStripSizeLimit() const;
+
+   //! \brief Returns the number of GPU blocks reducing the heavy strips, see \ref getLightStripSizeLimit.
+   [[nodiscard]] __cuda_callable__
+   IndexType
+   getHeavyBlocksCount() const;
+
+   //! \brief Returns a view of the indexes of the heavy strips, see \ref getLightStripSizeLimit.
+   [[nodiscard]] __cuda_callable__
+   OffsetsView
+   getHeavyStripsView();
+
+   //! \brief Returns a constant view of the indexes of the heavy strips, see \ref getLightStripSizeLimit.
+   [[nodiscard]] __cuda_callable__
+   ConstOffsetsView
+   getHeavyStripsView() const;
+
+   /**
+    * \brief Returns a view of the offsets of the blocks reducing the heavy strips.
+    *
+    * The heavy strip `getHeavyStripsView()[ i ]` is reduced by the blocks
+    * `getHeavyStripBlockOffsetsView()[ i ]`, ..., `getHeavyStripBlockOffsetsView()[ i + 1 ] - 1`.
+    */
+   [[nodiscard]] __cuda_callable__
+   OffsetsView
+   getHeavyStripBlockOffsetsView();
+
+   //! \brief Returns a constant view of the offsets of the blocks reducing the heavy strips.
+   [[nodiscard]] __cuda_callable__
+   ConstOffsetsView
+   getHeavyStripBlockOffsetsView() const;
+
    [[nodiscard]] __cuda_callable__
    IndexType
    getVirtualSegments() const;
@@ -239,6 +335,38 @@ protected:
    OffsetsView segmentsPermutation;
    OffsetsView groupPointers;
 
+   //! \brief The number of GPU blocks reducing the heavy strips.
+   IndexType heavyBlocksCount = 0;
+
+   //! \brief Indexes of the strips with more elements than \ref getLightStripSizeLimit.
+   OffsetsView heavyStrips;
+
+   //! \brief Offsets of the GPU blocks reducing the heavy strips.
+   OffsetsView heavyStripBlockOffsets;
+
+   //! \brief The largest number of elements of the light strips, see \ref getLightStripSizeLimit.
+   IndexType lightStripSizeLimit = std::numeric_limits< IndexType >::max();
+
+   /**
+    * \brief Computes the limit of the number of elements of the light strips, the indexes of the heavy strips
+    * and the offsets of the GPU blocks reducing them.
+    */
+   static void
+   computeHeavyStrips(
+      ConstOffsetsView groupPointers,
+      IndexType& lightStripSizeLimit,
+      std::vector< IndexType >& heavyStrips,
+      std::vector< IndexType >& heavyStripBlockOffsets );
+
+   /**
+    * \brief Recomputes the heavy strips in place after the group pointers were changed, e.g. loaded by a view.
+    *
+    * \throws std::runtime_error if the new number of heavy strips differs, since
+    * the arrays of heavy strips cannot be resized in place.
+    */
+   void
+   updateHeavyStrips();
+
    /**
     * \brief Re-initializes the internal attributes of the base class.
     *
@@ -249,7 +377,14 @@ protected:
     */
    __cuda_callable__
    void
-   bind( IndexType size, IndexType storageSize, OffsetsView segmentsPermutation, OffsetsView groupPointers );
+   bind(
+      IndexType size,
+      IndexType storageSize,
+      OffsetsView segmentsPermutation,
+      OffsetsView groupPointers,
+      IndexType heavyBlocksCount,
+      OffsetsView heavyStrips,
+      OffsetsView heavyStripBlockOffsets );
 
    [[nodiscard]] __cuda_callable__
    IndexType

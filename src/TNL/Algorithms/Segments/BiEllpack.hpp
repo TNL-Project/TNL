@@ -5,6 +5,7 @@
 
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
 #include <TNL/Algorithms/parallelFor.h>
 #include <TNL/Algorithms/reduce.h>
@@ -18,14 +19,20 @@ namespace TNL::Algorithms::Segments {
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::BiEllpack( const BiEllpack& segments )
 : segmentsPermutation( segments.segmentsPermutation ),
-  groupPointers( segments.groupPointers )
+  groupPointers( segments.groupPointers ),
+  heavyStrips( segments.heavyStrips ),
+  heavyStripBlockOffsets( segments.heavyStripBlockOffsets )
 {
    // update the base
    Base::bind(
       segments.getElementCount(),
       segments.getStorageSize(),
       this->segmentsPermutation.getView(),
-      this->groupPointers.getView() );
+      this->groupPointers.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavyStrips.getView(),
+      this->heavyStripBlockOffsets.getView() );
+   this->lightStripSizeLimit = segments.getLightStripSizeLimit();
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
@@ -49,12 +56,18 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::operator=( c
 {
    this->segmentsPermutation = segments.segmentsPermutation;
    this->groupPointers = segments.groupPointers;
+   this->heavyStrips = segments.heavyStrips;
+   this->heavyStripBlockOffsets = segments.heavyStripBlockOffsets;
    // update the base
    Base::bind(
       segments.getElementCount(),
       segments.getStorageSize(),
       this->segmentsPermutation.getView(),
-      this->groupPointers.getView() );
+      this->groupPointers.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavyStrips.getView(),
+      this->heavyStripBlockOffsets.getView() );
+   this->lightStripSizeLimit = segments.getLightStripSizeLimit();
    return *this;
 }
 
@@ -64,12 +77,18 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::operator=( B
 {
    this->segmentsPermutation = std::move( segments.segmentsPermutation );
    this->groupPointers = std::move( segments.groupPointers );
+   this->heavyStrips = std::move( segments.heavyStrips );
+   this->heavyStripBlockOffsets = std::move( segments.heavyStripBlockOffsets );
    // update the base
    Base::bind(
       segments.getElementCount(),
       segments.getStorageSize(),
       this->segmentsPermutation.getView(),
-      this->groupPointers.getView() );
+      this->groupPointers.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavyStrips.getView(),
+      this->heavyStripBlockOffsets.getView() );
+   this->lightStripSizeLimit = segments.getLightStripSizeLimit();
    return *this;
 }
 
@@ -81,12 +100,18 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::operator=(
 {
    this->segmentsPermutation = segments.getSegmentsPermutationView();
    this->groupPointers = segments.getGroupPointersView();
+   this->heavyStrips = segments.getHeavyStripsView();
+   this->heavyStripBlockOffsets = segments.getHeavyStripBlockOffsetsView();
    // update the base
    Base::bind(
       segments.getElementCount(),
       segments.getStorageSize(),
       this->segmentsPermutation.getView(),
-      this->groupPointers.getView() );
+      this->groupPointers.getView(),
+      segments.getHeavyBlocksCount(),
+      this->heavyStrips.getView(),
+      this->heavyStripBlockOffsets.getView() );
+   this->lightStripSizeLimit = segments.getLightStripSizeLimit();
    return *this;
 }
 
@@ -94,14 +119,28 @@ template< typename Device, typename Index, typename IndexAllocator, ElementsOrga
 typename BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::ViewType
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::getView()
 {
-   return { this->getElementCount(), this->getStorageSize(), this->getSegmentsPermutationView(), this->getGroupPointersView() };
+   return { this->getElementCount(),
+            this->getStorageSize(),
+            this->getSegmentsPermutationView(),
+            this->getGroupPointersView(),
+            this->getHeavyBlocksCount(),
+            this->getHeavyStripsView(),
+            this->getHeavyStripBlockOffsetsView(),
+            this->getLightStripSizeLimit() };
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
 auto
 BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::getConstView() const -> ConstViewType
 {
-   return { this->getElementCount(), this->getStorageSize(), this->getSegmentsPermutationView(), this->getGroupPointersView() };
+   return { this->getElementCount(),
+            this->getStorageSize(),
+            this->getSegmentsPermutationView(),
+            this->getGroupPointersView(),
+            this->getHeavyBlocksCount(),
+            this->getHeavyStripsView(),
+            this->getHeavyStripBlockOffsetsView(),
+            this->getLightStripSizeLimit() };
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
@@ -207,10 +246,18 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::setSegmentsS
             "BiEllpack: overflow - the storage size required for the segments is larger "
             "than the maximal value of used index type." ) );
       inplaceExclusiveScan( this->groupPointers );
+      this->setHeavyStrips();
 
       const Index storageSize = this->groupPointers.getElement( strips * ( Base::getLogWarpSize() + 1 ) );
       // update the base
-      Base::bind( this->size, storageSize, this->segmentsPermutation.getView(), this->groupPointers.getView() );
+      Base::bind(
+         this->size,
+         storageSize,
+         this->segmentsPermutation.getView(),
+         this->groupPointers.getView(),
+         this->heavyBlocksCount,
+         this->heavyStrips.getView(),
+         this->heavyStripBlockOffsets.getView() );
 
 #ifndef NDEBUG
       // The tests can be called only after updating the VectorViews in the base
@@ -234,9 +281,20 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::reset()
 {
    segmentsPermutation.reset();
    groupPointers.reset();
+   heavyStrips.reset();
+   heavyStripBlockOffsets.reset();
+   this->heavyBlocksCount = 0;
+   this->lightStripSizeLimit = std::numeric_limits< Index >::max();
 
    // update the base
-   Base::bind( 0, 0, this->segmentsPermutation.getView(), this->groupPointers.getView() );
+   Base::bind(
+      0,
+      0,
+      this->segmentsPermutation.getView(),
+      this->groupPointers.getView(),
+      0,
+      this->heavyStrips.getView(),
+      this->heavyStripBlockOffsets.getView() );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
@@ -255,9 +313,29 @@ BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::load( File& 
    file.load( &this->size );
    file.load( &this->storageSize );
    file >> this->segmentsPermutation >> this->groupPointers;
+   this->setHeavyStrips();
 
    // update the base
-   Base::bind( this->size, this->storageSize, this->segmentsPermutation.getView(), this->groupPointers.getView() );
+   Base::bind(
+      this->size,
+      this->storageSize,
+      this->segmentsPermutation.getView(),
+      this->groupPointers.getView(),
+      this->heavyBlocksCount,
+      this->heavyStrips.getView(),
+      this->heavyStripBlockOffsets.getView() );
+}
+
+template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >
+void
+BiEllpack< Device, Index, IndexAllocator, Organization, WarpSize >::setHeavyStrips()
+{
+   std::vector< Index > heavy;
+   std::vector< Index > offsets;
+   Base::computeHeavyStrips( this->groupPointers.getConstView(), this->lightStripSizeLimit, heavy, offsets );
+   this->heavyStrips = heavy;
+   this->heavyStripBlockOffsets = offsets;
+   this->heavyBlocksCount = offsets.back();
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int WarpSize >

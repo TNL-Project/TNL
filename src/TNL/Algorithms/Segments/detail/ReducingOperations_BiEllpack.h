@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <TNL/Algorithms/CudaReductionBuffer.h>
 #include <TNL/Algorithms/Segments/BiEllpackView.h>
 #include <TNL/Algorithms/Segments/BiEllpack.h>
 #include "LaunchConfiguration.h"
@@ -113,7 +114,97 @@ struct ReducingOperations< BiEllpackView< Device, Index, Organization, WarpSize 
             Backend::launchKernelAsync(
                kernel, launch_config, segments.getConstView(), blockOffset, begin, end, fetch, reduction, storer, identity );
          }
+         // The heavy strips are skipped by reduceSegments_BiEllpack only for the column-major
+         // organization and for fetch taking only the global index.
+         if constexpr( SegmentsViewType::getOrganization() == Segments::ColumnMajorOrder
+                       && callableArgumentCount< std::remove_reference_t< Fetch > >() != 3 )
+         {
+            if( segments.getHeavyBlocksCount() > 0 )
+               reduceHeavyStrips< BlockDim >( segments, begin, end, fetch, reduction, storer, identity );
+         }
          Backend::streamSynchronize( launch_config.stream );
+      }
+   }
+
+   //! \brief Reduces the heavy strips skipped by \ref reduceSegments_BiEllpack on GPU.
+   template< int BlockDim, typename Fetch, typename Reduction, typename ResultStorer, typename Value >
+   static void
+   reduceHeavyStrips(
+      const ConstViewType& segments,
+      IndexType begin,
+      IndexType end,
+      Fetch& fetch,
+      Reduction& reduction,
+      ResultStorer& storer,
+      const Value& identity )
+   {
+      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      using ConstSegmentsView = typename SegmentsViewType::ConstViewType;
+      const IndexType heavyBlocksCount = segments.getHeavyBlocksCount();
+      const IndexType heavyStripsCount = segments.getHeavyStripsView().getSize();
+
+      // The partial results of the rows computed by the blocks of the heavy strips.
+      const std::size_t bufferSize =
+         static_cast< std::size_t >( heavyBlocksCount ) * SegmentsViewType::getWarpSize() * sizeof( ReturnType );
+      CudaReductionBuffer& buffer = CudaReductionBuffer::getInstance();
+      buffer.setSize( bufferSize );
+      ReturnType* partialResults = buffer.template getData< ReturnType >();
+
+      Backend::LaunchConfiguration launch_config;
+      launch_config.blockSize.x = BlockDim;
+      launch_config.dynamicSharedMemorySize = BlockDim * sizeof( ReturnType );
+      std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
+      for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( heavyBlocksCount );
+           blockOffset += maxGridSize )
+      {
+         launch_config.gridSize.x = Backend::getGridSize( heavyBlocksCount, blockOffset, maxGridSize );
+         constexpr auto kernel = reduceSegments_BiEllpack_HeavyStrips<
+            BlockDim,
+            ConstSegmentsView,
+            IndexType,
+            std::remove_reference_t< Fetch >,
+            std::remove_reference_t< Reduction >,
+            ReturnType >;
+         Backend::launchKernelAsync(
+            kernel,
+            launch_config,
+            segments.getConstView(),
+            blockOffset,
+            begin,
+            end,
+            fetch,
+            reduction,
+            partialResults,
+            static_cast< ReturnType >( identity ) );
+      }
+
+      // one block per heavy strip, the groups of warpSize threads reduce the partial results in parallel
+      constexpr int FinalGroups = 8;
+      launch_config.blockSize.x = FinalGroups * SegmentsViewType::getWarpSize();
+      launch_config.dynamicSharedMemorySize = 0;
+      maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
+      for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( heavyStripsCount );
+           blockOffset += maxGridSize )
+      {
+         launch_config.gridSize.x = Backend::getGridSize( heavyStripsCount, blockOffset, maxGridSize );
+         constexpr auto kernel = reduceSegments_BiEllpack_HeavyStripsFinal<
+            FinalGroups,
+            ConstSegmentsView,
+            IndexType,
+            std::remove_reference_t< Reduction >,
+            std::remove_reference_t< ResultStorer >,
+            ReturnType >;
+         Backend::launchKernelAsync(
+            kernel,
+            launch_config,
+            segments.getConstView(),
+            blockOffset,
+            begin,
+            end,
+            reduction,
+            storer,
+            static_cast< const ReturnType* >( partialResults ),
+            static_cast< ReturnType >( identity ) );
       }
    }
 

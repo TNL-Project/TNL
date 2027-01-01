@@ -3,7 +3,12 @@
 
 #pragma once
 
+#include <algorithm>
+#include <stdexcept>
+
 #include <TNL/Algorithms/parallelFor.h>
+#include <TNL/Containers/Vector.h>
+#include <TNL/DiscreteMath.h>
 
 #include "BiEllpackBase.h"
 #include "detail/BiEllpack.h"
@@ -17,12 +22,18 @@ BiEllpackBase< Device, Index, Organization, WarpSize >::bind(
    IndexType size,
    IndexType storageSize,
    OffsetsView segmentsPermutation,
-   OffsetsView groupPointers )
+   OffsetsView groupPointers,
+   IndexType heavyBlocksCount,
+   OffsetsView heavyStrips,
+   OffsetsView heavyStripBlockOffsets )
 {
    this->size = size;
    this->storageSize = storageSize;
    this->segmentsPermutation.bind( std::move( segmentsPermutation ) );
    this->groupPointers.bind( std::move( groupPointers ) );
+   this->heavyBlocksCount = heavyBlocksCount;
+   this->heavyStrips.bind( std::move( heavyStrips ) );
+   this->heavyStripBlockOffsets.bind( std::move( heavyStripBlockOffsets ) );
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
@@ -31,12 +42,28 @@ BiEllpackBase< Device, Index, Organization, WarpSize >::BiEllpackBase(
    IndexType size,
    IndexType storageSize,
    OffsetsView segmentsPermutation,
-   OffsetsView groupPointers )
+   OffsetsView groupPointers,
+   IndexType heavyBlocksCount,
+   OffsetsView heavyStrips,
+   OffsetsView heavyStripBlockOffsets,
+   IndexType lightStripSizeLimit )
 : size( size ),
   storageSize( storageSize ),
   segmentsPermutation( std::move( segmentsPermutation ) ),
-  groupPointers( std::move( groupPointers ) )
+  groupPointers( std::move( groupPointers ) ),
+  heavyBlocksCount( heavyBlocksCount ),
+  heavyStrips( std::move( heavyStrips ) ),
+  heavyStripBlockOffsets( std::move( heavyStripBlockOffsets ) ),
+  lightStripSizeLimit( lightStripSizeLimit )
 {}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+__cuda_callable__
+auto
+BiEllpackBase< Device, Index, Organization, WarpSize >::getLightStripSizeLimit() const -> IndexType
+{
+   return lightStripSizeLimit;
+}
 
 template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
 std::string
@@ -183,6 +210,133 @@ auto
 BiEllpackBase< Device, Index, Organization, WarpSize >::getGroupPointersView() const -> ConstOffsetsView
 {
    return groupPointers.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+__cuda_callable__
+auto
+BiEllpackBase< Device, Index, Organization, WarpSize >::getHeavyBlocksCount() const -> IndexType
+{
+   return heavyBlocksCount;
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+__cuda_callable__
+auto
+BiEllpackBase< Device, Index, Organization, WarpSize >::getHeavyStripsView() -> OffsetsView
+{
+   return heavyStrips.getView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+__cuda_callable__
+auto
+BiEllpackBase< Device, Index, Organization, WarpSize >::getHeavyStripsView() const -> ConstOffsetsView
+{
+   return heavyStrips.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+__cuda_callable__
+auto
+BiEllpackBase< Device, Index, Organization, WarpSize >::getHeavyStripBlockOffsetsView() -> OffsetsView
+{
+   return heavyStripBlockOffsets.getView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+__cuda_callable__
+auto
+BiEllpackBase< Device, Index, Organization, WarpSize >::getHeavyStripBlockOffsetsView() const -> ConstOffsetsView
+{
+   return heavyStripBlockOffsets.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+void
+BiEllpackBase< Device, Index, Organization, WarpSize >::computeHeavyStrips(
+   ConstOffsetsView groupPointers,
+   IndexType& lightStripSizeLimit,
+   std::vector< IndexType >& heavyStrips,
+   std::vector< IndexType >& heavyStripBlockOffsets )
+{
+   // A heavy strip with `stripSize` elements is reduced by
+   // ceil( stripSize / getHeavyPartStripSize() ) blocks on GPU.
+   // Only the reduction of the column-major organization supports it.
+   heavyStrips.clear();
+   heavyStripBlockOffsets.assign( 1, 0 );
+   lightStripSizeLimit = std::numeric_limits< IndexType >::max();
+   if constexpr( Organization == ColumnMajorOrder ) {
+      if( groupPointers.getSize() == 0 )
+         return;
+      auto compute = [ & ]( const auto& groupPointersView )
+      {
+         constexpr IndexType groupsInStrip = getLogWarpSize() + 1;
+         const IndexType strips = ( groupPointersView.getSize() - 1 ) / groupsInStrip;
+         if( strips == 0 )
+            return;
+         std::vector< IndexType > stripSizes( strips );
+         for( IndexType strip = 0; strip < strips; strip++ )
+            stripSizes[ strip ] =
+               groupPointersView[ ( strip + 1 ) * groupsInStrip ] - groupPointersView[ strip * groupsInStrip ];
+         // Splitting the strips pays off only for the strips much larger than the typical ones.
+         // If no strip is larger than getMinHeavyStripSize(), the light kernel reduces all
+         // strips fast enough and the additional kernels for the heavy strips would only cost time.
+         if( *std::max_element( stripSizes.begin(), stripSizes.end() ) <= getMinHeavyStripSize() )
+            return;
+         // The strips larger than getMinHeavyStripSize() are always heavy, because when there are
+         // only a few strips, e.g. for a matrix with few long rows, they would be reduced by too few warps.
+         std::vector< IndexType > sortedSizes( stripSizes );
+         auto median = sortedSizes.begin() + sortedSizes.size() / 2;
+         std::nth_element( sortedSizes.begin(), median, sortedSizes.end() );
+         const IndexType medianLimit = *median > getMinHeavyStripSize() / getLightStripSizeMedianFactor()
+                                        ? getMinHeavyStripSize()
+                                        : *median * getLightStripSizeMedianFactor();
+         lightStripSizeLimit = std::max( getMaxLightStripSize(), medianLimit );
+         for( IndexType strip = 0; strip < strips; strip++ ) {
+            const IndexType stripSize = stripSizes[ strip ];
+            if( stripSize > lightStripSizeLimit ) {
+               heavyStrips.push_back( strip );
+               heavyStripBlockOffsets.push_back(
+                  heavyStripBlockOffsets.back() + roundUpDivision( stripSize, getHeavyPartStripSize() ) );
+            }
+         }
+      };
+      if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > )
+         compute( groupPointers );
+      else {
+         Containers::Vector< IndexType, Devices::Host, IndexType > hostGroupPointers;
+         hostGroupPointers = groupPointers;
+         compute( hostGroupPointers.getConstView() );
+      }
+   }
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >
+void
+BiEllpackBase< Device, Index, Organization, WarpSize >::updateHeavyStrips()
+{
+   std::vector< IndexType > newHeavyStrips;
+   std::vector< IndexType > newHeavyStripBlockOffsets;
+   IndexType newLimit = 0;
+   computeHeavyStrips( this->groupPointers.getConstView(), newLimit, newHeavyStrips, newHeavyStripBlockOffsets );
+   if( newHeavyStrips.empty() && this->heavyStrips.getSize() == 0 ) {
+      // the offsets are not used when there are no heavy strips
+      this->heavyBlocksCount = 0;
+      this->lightStripSizeLimit = newLimit;
+      return;
+   }
+   if( static_cast< std::size_t >( this->heavyStrips.getSize() ) != newHeavyStrips.size()
+       || static_cast< std::size_t >( this->heavyStripBlockOffsets.getSize() ) != newHeavyStripBlockOffsets.size() )
+      throw std::runtime_error(
+         "BiEllpack: the loaded segments have a different number of heavy strips than the view, "
+         "load them into the segments instead of the view" );
+   this->heavyStrips =
+      Containers::ArrayView< const IndexType, Devices::Host, IndexType >( newHeavyStrips.data(), newHeavyStrips.size() );
+   this->heavyStripBlockOffsets = Containers::ArrayView< const IndexType, Devices::Host, IndexType >(
+      newHeavyStripBlockOffsets.data(), newHeavyStripBlockOffsets.size() );
+   this->heavyBlocksCount = newHeavyStripBlockOffsets.back();
+   this->lightStripSizeLimit = newLimit;
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization, int WarpSize >

@@ -60,7 +60,11 @@ public:
       Index size,
       Index storageSize,
       typename Base::OffsetsView segmentsPermutation,
-      typename Base::OffsetsView groupPointers );
+      typename Base::OffsetsView groupPointers,
+      Index heavyBlocksCount,
+      typename Base::OffsetsView heavyStrips,
+      typename Base::OffsetsView heavyStripBlockOffsets,
+      Index lightStripSizeLimit = std::numeric_limits< Index >::max() );
 
    //! \brief Copy-assignment operator.
    BiEllpackView&
