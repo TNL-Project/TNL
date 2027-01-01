@@ -3,7 +3,12 @@
 
 #pragma once
 
+#include <algorithm>
+#include <stdexcept>
+
 #include <TNL/Algorithms/parallelFor.h>
+#include <TNL/Containers/Vector.h>
+#include <TNL/DiscreteMath.h>
 
 #include "SlicedEllpackBase.h"
 
@@ -17,13 +22,21 @@ SlicedEllpackBase< Device, Index, Organization, SliceSize >::bind(
    IndexType storageSize,
    IndexType segmentsCount,
    OffsetsView sliceOffsets,
-   OffsetsView sliceSegmentSizes )
+   OffsetsView sliceSegmentSizes,
+   IndexType heavyBlocksCount,
+   OffsetsView heavySlices,
+   OffsetsView heavySliceBlockOffsets,
+   IndexType lightSegmentSizeLimit )
 {
    this->size = size;
    this->storageSize = storageSize;
    this->segmentsCount = segmentsCount;
    this->sliceOffsets.bind( std::move( sliceOffsets ) );
    this->sliceSegmentSizes.bind( std::move( sliceSegmentSizes ) );
+   this->heavyBlocksCount = heavyBlocksCount;
+   this->heavySlices.bind( std::move( heavySlices ) );
+   this->heavySliceBlockOffsets.bind( std::move( heavySliceBlockOffsets ) );
+   this->lightSegmentSizeLimit = lightSegmentSizeLimit;
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
@@ -33,13 +46,148 @@ SlicedEllpackBase< Device, Index, Organization, SliceSize >::SlicedEllpackBase(
    IndexType storageSize,
    IndexType segmentsCount,
    OffsetsView&& sliceOffsets,
-   OffsetsView&& sliceSegmentSizes )
+   OffsetsView&& sliceSegmentSizes,
+   IndexType heavyBlocksCount,
+   OffsetsView&& heavySlices,
+   OffsetsView&& heavySliceBlockOffsets,
+   IndexType lightSegmentSizeLimit )
 : size( size ),
   storageSize( storageSize ),
   segmentsCount( segmentsCount ),
   sliceOffsets( std::move( sliceOffsets ) ),
-  sliceSegmentSizes( std::move( sliceSegmentSizes ) )
+  sliceSegmentSizes( std::move( sliceSegmentSizes ) ),
+  heavyBlocksCount( heavyBlocksCount ),
+  heavySlices( std::move( heavySlices ) ),
+  heavySliceBlockOffsets( std::move( heavySliceBlockOffsets ) ),
+  lightSegmentSizeLimit( lightSegmentSizeLimit )
 {}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+__cuda_callable__
+auto
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::getLightSegmentSizeLimit() const -> IndexType
+{
+   return this->lightSegmentSizeLimit;
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+__cuda_callable__
+auto
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::getHeavyBlocksCount() const -> IndexType
+{
+   return this->heavyBlocksCount;
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+__cuda_callable__
+auto
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::getHeavySlicesView() -> OffsetsView
+{
+   return this->heavySlices.getView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+__cuda_callable__
+auto
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::getHeavySlicesView() const -> ConstOffsetsView
+{
+   return this->heavySlices.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+__cuda_callable__
+auto
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::getHeavySliceBlockOffsetsView() -> OffsetsView
+{
+   return this->heavySliceBlockOffsets.getView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+__cuda_callable__
+auto
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::getHeavySliceBlockOffsetsView() const -> ConstOffsetsView
+{
+   return this->heavySliceBlockOffsets.getConstView();
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+void
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::computeHeavySlices(
+   ConstOffsetsView sliceSegmentSizes,
+   IndexType& lightSegmentSizeLimit,
+   std::vector< IndexType >& heavySlices,
+   std::vector< IndexType >& heavySliceBlockOffsets )
+{
+   // A heavy slice with the segment size `segmentSize` is reduced by
+   // ceil( segmentSize / getHeavyPartSegmentSize() ) blocks on GPU.
+   heavySlices.clear();
+   heavySliceBlockOffsets.assign( 1, 0 );
+   lightSegmentSizeLimit = getMaxLightSegmentSize();
+   auto compute = [ & ]( const auto& sizesView )
+   {
+      if( sizesView.getSize() == 0 )
+         return;
+      // Splitting the slices pays off only for the slices much longer than the typical ones,
+      // a matrix with uniformly long rows is reduced faster by the light kernels.
+      // If no slice is longer than getMinHeavySegmentSize(), the light kernels reduce all
+      // slices fast enough and the additional kernels for the heavy slices would only cost time.
+      std::vector< IndexType > sizes( sizesView.getData(), sizesView.getData() + sizesView.getSize() );
+      if( *std::max_element( sizes.begin(), sizes.end() ) <= getMinHeavySegmentSize() ) {
+         lightSegmentSizeLimit = std::numeric_limits< IndexType >::max();
+         return;
+      }
+      // The slices longer than getMinHeavySegmentSize() are always heavy, because when there are
+      // only a few slices, e.g. for a matrix with few long rows, they would be reduced by too few blocks.
+      auto median = sizes.begin() + sizes.size() / 2;
+      std::nth_element( sizes.begin(), median, sizes.end() );
+      const IndexType medianLimit = *median > getMinHeavySegmentSize() / getLightSegmentSizeMedianFactor()
+                                     ? getMinHeavySegmentSize()
+                                     : *median * getLightSegmentSizeMedianFactor();
+      lightSegmentSizeLimit = std::max( lightSegmentSizeLimit, medianLimit );
+      for( IndexType sliceIdx = 0; sliceIdx < sizesView.getSize(); sliceIdx++ ) {
+         const IndexType segmentSize = sizesView[ sliceIdx ];
+         if( segmentSize > lightSegmentSizeLimit ) {
+            heavySlices.push_back( sliceIdx );
+            heavySliceBlockOffsets.push_back(
+               heavySliceBlockOffsets.back() + roundUpDivision( segmentSize, getHeavyPartSegmentSize() ) );
+         }
+      }
+   };
+   if constexpr( std::is_same_v< DeviceType, Devices::Host > || std::is_same_v< DeviceType, Devices::Sequential > )
+      compute( sliceSegmentSizes );
+   else {
+      Containers::Vector< IndexType, Devices::Host, IndexType > hostSizes;
+      hostSizes = sliceSegmentSizes;
+      compute( hostSizes.getConstView() );
+   }
+}
+
+template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
+void
+SlicedEllpackBase< Device, Index, Organization, SliceSize >::updateHeavySlices()
+{
+   std::vector< IndexType > newHeavySlices;
+   std::vector< IndexType > newHeavySliceBlockOffsets;
+   IndexType newLimit = 0;
+   computeHeavySlices( this->sliceSegmentSizes.getConstView(), newLimit, newHeavySlices, newHeavySliceBlockOffsets );
+   if( newHeavySlices.empty() && this->heavySlices.getSize() == 0 ) {
+      // the offsets are not used when there are no heavy slices
+      this->heavyBlocksCount = 0;
+      this->lightSegmentSizeLimit = newLimit;
+      return;
+   }
+   if( static_cast< std::size_t >( this->heavySlices.getSize() ) != newHeavySlices.size()
+       || static_cast< std::size_t >( this->heavySliceBlockOffsets.getSize() ) != newHeavySliceBlockOffsets.size() )
+      throw std::runtime_error(
+         "SlicedEllpack: the loaded segments have a different number of heavy slices than the view, "
+         "load them into the segments instead of the view" );
+   this->heavySlices =
+      Containers::ArrayView< const IndexType, Devices::Host, IndexType >( newHeavySlices.data(), newHeavySlices.size() );
+   this->heavySliceBlockOffsets = Containers::ArrayView< const IndexType, Devices::Host, IndexType >(
+      newHeavySliceBlockOffsets.data(), newHeavySliceBlockOffsets.size() );
+   this->heavyBlocksCount = newHeavySliceBlockOffsets.back();
+   this->lightSegmentSizeLimit = newLimit;
+}
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
 std::string

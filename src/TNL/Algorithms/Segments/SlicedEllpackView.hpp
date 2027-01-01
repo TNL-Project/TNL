@@ -14,8 +14,21 @@ SlicedEllpackView< Device, Index, Organization, SliceSize >::SlicedEllpackView(
    Index alignedSize,
    Index segmentsCount,
    typename Base::OffsetsView sliceOffsets,
-   typename Base::OffsetsView sliceSegmentSizes )
-: Base( size, alignedSize, segmentsCount, std::move( sliceOffsets ), std::move( sliceSegmentSizes ) )
+   typename Base::OffsetsView sliceSegmentSizes,
+   Index heavyBlocksCount,
+   typename Base::OffsetsView heavySlices,
+   typename Base::OffsetsView heavySliceBlockOffsets,
+   Index lightSegmentSizeLimit )
+: Base(
+     size,
+     alignedSize,
+     segmentsCount,
+     std::move( sliceOffsets ),
+     std::move( sliceSegmentSizes ),
+     heavyBlocksCount,
+     std::move( heavySlices ),
+     std::move( heavySliceBlockOffsets ),
+     lightSegmentSizeLimit )
 {}
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
@@ -28,7 +41,11 @@ SlicedEllpackView< Device, Index, Organization, SliceSize >::bind( SlicedEllpack
       view.getStorageSize(),
       view.getSegmentCount(),
       view.getSliceOffsetsView(),
-      view.getSliceSegmentSizesView() );
+      view.getSliceSegmentSizesView(),
+      view.getHeavyBlocksCount(),
+      view.getHeavySlicesView(),
+      view.getHeavySliceBlockOffsetsView(),
+      view.getLightSegmentSizeLimit() );
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
@@ -36,10 +53,11 @@ __cuda_callable__
 typename SlicedEllpackView< Device, Index, Organization, SliceSize >::ViewType
 SlicedEllpackView< Device, Index, Organization, SliceSize >::getView()
 {
-   return {
-      this->getElementCount(),     this->getStorageSize(),           this->getSegmentCount(),
-      this->getSliceOffsetsView(), this->getSliceSegmentSizesView(),
-   };
+   return { this->getElementCount(),          this->getStorageSize(),
+            this->getSegmentCount(),          this->getSliceOffsetsView(),
+            this->getSliceSegmentSizesView(), this->getHeavyBlocksCount(),
+            this->getHeavySlicesView(),       this->getHeavySliceBlockOffsetsView(),
+            this->getLightSegmentSizeLimit() };
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
@@ -47,10 +65,11 @@ __cuda_callable__
 auto
 SlicedEllpackView< Device, Index, Organization, SliceSize >::getConstView() const -> ConstViewType
 {
-   return {
-      this->getElementCount(),     this->getStorageSize(),           this->getSegmentCount(),
-      this->getSliceOffsetsView(), this->getSliceSegmentSizesView(),
-   };
+   return { this->getElementCount(),          this->getStorageSize(),
+            this->getSegmentCount(),          this->getSliceOffsetsView(),
+            this->getSliceSegmentSizesView(), this->getHeavyBlocksCount(),
+            this->getHeavySlicesView(),       this->getHeavySliceBlockOffsetsView(),
+            this->getLightSegmentSizeLimit() };
 }
 
 template< typename Device, typename Index, ElementsOrganization Organization, int SliceSize >
@@ -73,6 +92,7 @@ SlicedEllpackView< Device, Index, Organization, SliceSize >::load( File& file )
    file.load( &this->segmentsCount );
    file >> this->sliceOffsets;
    file >> this->sliceSegmentSizes;
+   this->updateHeavySlices();
 }
 
 }  // namespace TNL::Algorithms::Segments

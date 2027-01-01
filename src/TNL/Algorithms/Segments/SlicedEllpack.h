@@ -196,6 +196,20 @@ public:
 protected:
    OffsetsContainer sliceOffsets;
    OffsetsContainer sliceSegmentSizes;
+
+   //! \brief Indexes of the heavy slices, see \ref SlicedEllpackBase::getLightSegmentSizeLimit.
+   OffsetsContainer heavySlices;
+
+   //! \brief Offsets of the GPU blocks reducing the heavy slices.
+   OffsetsContainer heavySliceBlockOffsets;
+
+   //! \brief Finds the heavy slices from the sizes of the segments in the slices.
+   void
+   setHeavySlices();
+
+   //! \brief Binds the base to the containers of the segments.
+   void
+   bindBase( Index size, Index storageSize, Index segmentsCount );
 };
 
 /**

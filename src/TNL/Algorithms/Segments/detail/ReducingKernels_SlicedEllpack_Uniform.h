@@ -51,7 +51,11 @@ reduceSegments_SlicedEllpack_Uniform_RowMajor_impl(
 
    const Index segmentIdx =
       ( begin / SliceSize ) * SliceSize + Backend::getGlobalThreadIdx_x( blockOffset ) / ThreadsPerSegment;
-   const bool active = ( segmentIdx >= begin && segmentIdx < end );
+   // the heavy slices are reduced by reduceSegments_SlicedEllpack_HeavySlices
+   const bool active = segmentIdx >= begin && segmentIdx < end
+                    && ( segments.getHeavyBlocksCount() == 0
+                         || segments.getSliceSegmentSizesView()[ segmentIdx / SliceSize ]
+                               <= segments.getLightSegmentSizeLimit() );
 
    ReturnType result = identity;
    if( active ) {
@@ -187,8 +191,12 @@ reduceSegments_SlicedEllpack_Uniform_ColumnMajor_impl(
    const Index inSliceThreadIdx = threadIdx.x % ( SliceSize * ThreadsPerSegment );
    const Index inSliceSegmentIdx = inSliceThreadIdx % SliceSize;
    const Index segmentIdx = sliceIdx * SliceSize + inSliceSegmentIdx;
+   // the heavy slices are reduced by reduceSegments_SlicedEllpack_HeavySlices
+   const bool active = segmentIdx >= begin && segmentIdx < end
+                    && ( segments.getHeavyBlocksCount() == 0
+                         || segments.getSliceSegmentSizesView()[ sliceIdx ] <= segments.getLightSegmentSizeLimit() );
    ReturnType result = identity;
-   if( segmentIdx >= begin && segmentIdx < end ) {
+   if( active ) {
       TNL_ASSERT_LT( sliceIdx, segments.getSliceSegmentSizesView().getSize(), "" );
       TNL_ASSERT_LT( inSliceSegmentIdx, SliceSize, "" );
       TNL_ASSERT_LT( segmentIdx, segments.getSegmentCount(), "" );
@@ -239,7 +247,7 @@ reduceSegments_SlicedEllpack_Uniform_ColumnMajor_impl(
       using BlockReduce = Algorithms::detail::CudaBlockReduceShfl< BlockSize, Reduction, ReturnType >;
       result = BlockReduce::template warpReduce< ThreadsPerSegment, SliceSize >( reduce, result );
       // Write the result
-      if( inSliceThreadIdx < SliceSize && segmentIdx >= begin && segmentIdx < end ) {
+      if( inSliceThreadIdx < SliceSize && active ) {
          store( segmentIdx, result );
       }
    }
@@ -339,7 +347,9 @@ reduceSegments_SlicedEllpack_Uniform_ColumnMajor_impl(
       const Index currentSegmentIdx =
          ( begin / SliceSize ) * SliceSize + firstSliceInBlock * SliceSize + threadIdx.x / ThreadsPerSegment;
 
-      if( ( threadIdx.x & ( ThreadsPerSegment - 1 ) ) == 0 && currentSegmentIdx >= begin && currentSegmentIdx < end )
+      if( ( threadIdx.x & ( ThreadsPerSegment - 1 ) ) == 0 && currentSegmentIdx >= begin && currentSegmentIdx < end
+          && ( segments.getHeavyBlocksCount() == 0
+                || segments.getSliceSegmentSizesView()[ currentSegmentIdx / SliceSize ] <= segments.getLightSegmentSizeLimit() ) )
          store( currentSegmentIdx, result );
    }
 #endif

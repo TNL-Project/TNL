@@ -3,12 +3,14 @@
 
 #pragma once
 
+#include <TNL/Algorithms/CudaReductionBuffer.h>
 #include <TNL/Algorithms/Segments/SlicedEllpackView.h>
 #include <TNL/Algorithms/Segments/SlicedEllpack.h>
 #include "LaunchConfiguration.h"
 #include "FetchLambdaAdapter.h"
 #include "ReducingOperationsBase.h"
 #include "ReducingKernels_SlicedEllpack_Uniform.h"
+#include "ReducingKernels_SlicedEllpack_Heavy.h"
 
 namespace TNL::Algorithms::Segments::detail {
 
@@ -70,17 +72,28 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
       Reduction&& reduction,
       ResultStorer&& storer,
       const Value& identity,
-      const LaunchConfiguration& launchConfig )
+      const LaunchConfiguration& launchConfig,
+      bool skipHeavySlices = false )
    {
       using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
 
       const auto sliceSegmentSizes = segments.getSliceSegmentSizesView();
       const auto sliceOffsets = segments.getSliceOffsetsView();
+      const IndexType lightSegmentSizeLimit = segments.getLightSegmentSizeLimit();
 
-      auto l = [ sliceOffsets, sliceSegmentSizes, fetch, reduction, storer, identity ] __cuda_callable__(
-                  const IndexType segmentIdx ) mutable
+      auto l = [ sliceOffsets,
+                 sliceSegmentSizes,
+                 fetch,
+                 reduction,
+                 storer,
+                 identity,
+                 skipHeavySlices,
+                 lightSegmentSizeLimit ] __cuda_callable__( const IndexType segmentIdx ) mutable
       {
          const IndexType sliceIdx = segmentIdx / SegmentsViewType::getSliceSize();
+         // the heavy slices are reduced by reduceSegments_SlicedEllpack_HeavySlices
+         if( skipHeavySlices && sliceSegmentSizes[ sliceIdx ] > lightSegmentSizeLimit )
+            return;
          const IndexType segmentInSliceIdx = segmentIdx % SegmentsViewType::getSliceSize();
          ReturnType aux = identity;
          IndexType localIdx = 0;
@@ -147,14 +160,10 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
              && launchConfig.getThreadsPerSegmentCount() == 1 )
          {
             reduceSegmentsSequential(
-               segments,
-               begin,
-               end,
-               std::forward< Fetch >( fetch ),
-               std::forward< Reduction >( reduction ),
-               std::forward< ResultStorer >( storer ),
-               identity,
-               launchConfig );
+               segments, begin, end, fetch, reduction, storer, identity, launchConfig, segments.getHeavyBlocksCount() > 0 );
+            if( segments.getHeavyBlocksCount() > 0 )
+               reduceHeavySlices( segments, begin, end, fetch, reduction, storer, identity );
+            Backend::streamSynchronize( Backend::LaunchConfiguration().stream );
             return;
          }
          std::size_t sliceCount = end / SliceSize + ( end % SliceSize != 0 ) - begin / SliceSize;
@@ -214,7 +223,89 @@ struct ReducingOperations< SlicedEllpackView< Device, Index, Organization, Slice
                   "Sliced Ellpack" );
             }
          }
+         if( segments.getHeavyBlocksCount() > 0 )
+            reduceHeavySlices( segments, begin, end, fetch, reduction, storer, identity );
          Backend::streamSynchronize( launch_config.stream );
+      }
+   }
+
+   //! \brief Reduces the heavy slices skipped by the light kernels on GPU.
+   template< typename Fetch, typename Reduction, typename ResultStorer, typename Value >
+   static void
+   reduceHeavySlices(
+      const ConstViewType& segments,
+      IndexType begin,
+      IndexType end,
+      Fetch& fetch,
+      Reduction& reduction,
+      ResultStorer& storer,
+      const Value& identity )
+   {
+      using ReturnType = typename detail::FetchLambdaAdapter< Index, Fetch >::ReturnType;
+      constexpr int BlockSize = 256;
+      const IndexType heavyBlocksCount = segments.getHeavyBlocksCount();
+      const IndexType heavySlicesCount = segments.getHeavySlicesView().getSize();
+
+      // The partial results of the segments computed by the blocks of the heavy slices.
+      const std::size_t bufferSize = static_cast< std::size_t >( heavyBlocksCount ) * SliceSize * sizeof( ReturnType );
+      CudaReductionBuffer& buffer = CudaReductionBuffer::getInstance();
+      buffer.setSize( bufferSize );
+      ReturnType* partialResults = buffer.template getData< ReturnType >();
+
+      Backend::LaunchConfiguration launch_config;
+      launch_config.blockSize.x = BlockSize;
+      launch_config.dynamicSharedMemorySize = BlockSize * sizeof( ReturnType );
+      std::size_t maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
+      for( std::size_t blockOffset = 0; blockOffset < static_cast< std::size_t >( heavyBlocksCount );
+           blockOffset += maxGridSize )
+      {
+         launch_config.gridSize.x = Backend::getGridSize( heavyBlocksCount, blockOffset, maxGridSize );
+         constexpr auto kernel = reduceSegments_SlicedEllpack_HeavySlices<
+            BlockSize,
+            ConstViewType,
+            IndexType,
+            std::remove_reference_t< Fetch >,
+            std::remove_reference_t< Reduction >,
+            ReturnType >;
+         Backend::launchKernelAsync(
+            kernel,
+            launch_config,
+            blockOffset,
+            segments.getConstView(),
+            begin,
+            end,
+            fetch,
+            reduction,
+            partialResults,
+            static_cast< ReturnType >( identity ) );
+      }
+
+      // one block per heavy slice, the groups of SliceSize threads reduce the partial results in parallel
+      constexpr int FinalGroups = SliceSize < BlockSize ? BlockSize / SliceSize : 1;
+      launch_config.blockSize.x = FinalGroups * SliceSize;
+      launch_config.dynamicSharedMemorySize = FinalGroups > 1 ? launch_config.blockSize.x * sizeof( ReturnType ) : 0;
+      maxGridSize = Backend::getMaxGridXSize( launch_config.blockSize.x );
+      const std::size_t blocksCount = heavySlicesCount;
+      for( std::size_t blockOffset = 0; blockOffset < blocksCount; blockOffset += maxGridSize ) {
+         launch_config.gridSize.x = Backend::getGridSize( blocksCount, blockOffset, maxGridSize );
+         constexpr auto kernel = reduceSegments_SlicedEllpack_HeavySlicesFinal<
+            FinalGroups,
+            ConstViewType,
+            IndexType,
+            std::remove_reference_t< Reduction >,
+            std::remove_reference_t< ResultStorer >,
+            ReturnType >;
+         Backend::launchKernelAsync(
+            kernel,
+            launch_config,
+            blockOffset,
+            segments.getConstView(),
+            begin,
+            end,
+            reduction,
+            storer,
+            static_cast< const ReturnType* >( partialResults ),
+            static_cast< ReturnType >( identity ) );
       }
    }
 

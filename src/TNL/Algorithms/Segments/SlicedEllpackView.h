@@ -61,7 +61,11 @@ public:
       Index alignedSize,
       Index segmentsCount,
       typename Base::OffsetsView sliceOffsets,
-      typename Base::OffsetsView sliceSegmentSizes );
+      typename Base::OffsetsView sliceSegmentSizes,
+      Index heavyBlocksCount = 0,
+      typename Base::OffsetsView heavySlices = {},
+      typename Base::OffsetsView heavySliceBlockOffsets = {},
+      Index lightSegmentSizeLimit = std::numeric_limits< Index >::max() );
 
    //! \brief Copy-assignment operator.
    SlicedEllpackView&

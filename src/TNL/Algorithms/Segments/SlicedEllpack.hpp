@@ -5,6 +5,7 @@
 
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
 #include <TNL/Algorithms/reduce.h>
 #include <TNL/Algorithms/scan.h>
@@ -20,15 +21,12 @@ namespace TNL::Algorithms::Segments {
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::SlicedEllpack( const SlicedEllpack& segments )
 : sliceOffsets( segments.sliceOffsets ),
-  sliceSegmentSizes( segments.sliceSegmentSizes )
+  sliceSegmentSizes( segments.sliceSegmentSizes ),
+  heavySlices( segments.heavySlices ),
+  heavySliceBlockOffsets( segments.heavySliceBlockOffsets )
 {
-   // update the base
-   Base::bind(
-      segments.getElementCount(),
-      segments.getStorageSize(),
-      segments.getSegmentCount(),
-      this->sliceOffsets.getView(),
-      this->sliceSegmentSizes.getView() );
+   this->lightSegmentSizeLimit = segments.getLightSegmentSizeLimit();
+   this->bindBase( segments.getElementCount(), segments.getStorageSize(), segments.getSegmentCount() );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
@@ -52,13 +50,10 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::operato
 {
    this->sliceOffsets = segments.sliceOffsets;
    this->sliceSegmentSizes = segments.sliceSegmentSizes;
-   // update the base
-   Base::bind(
-      segments.getElementCount(),
-      segments.getStorageSize(),
-      segments.getSegmentCount(),
-      this->sliceOffsets.getView(),
-      this->sliceSegmentSizes.getView() );
+   this->heavySlices = segments.heavySlices;
+   this->heavySliceBlockOffsets = segments.heavySliceBlockOffsets;
+   this->lightSegmentSizeLimit = segments.getLightSegmentSizeLimit();
+   this->bindBase( segments.getElementCount(), segments.getStorageSize(), segments.getSegmentCount() );
    return *this;
 }
 
@@ -68,13 +63,10 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::operato
 {
    this->sliceOffsets = std::move( segments.sliceOffsets );
    this->sliceSegmentSizes = std::move( segments.sliceSegmentSizes );
-   // update the base
-   Base::bind(
-      segments.getElementCount(),
-      segments.getStorageSize(),
-      segments.getSegmentCount(),
-      this->sliceOffsets.getView(),
-      this->sliceSegmentSizes.getView() );
+   this->heavySlices = std::move( segments.heavySlices );
+   this->heavySliceBlockOffsets = std::move( segments.heavySliceBlockOffsets );
+   this->lightSegmentSizeLimit = segments.getLightSegmentSizeLimit();
+   this->bindBase( segments.getElementCount(), segments.getStorageSize(), segments.getSegmentCount() );
    return *this;
 }
 
@@ -86,13 +78,10 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::operato
 {
    this->sliceOffsets = segments.getSliceOffsetsView();
    this->sliceSegmentSizes = segments.getSliceSegmentSizesView();
-   // update the base
-   Base::bind(
-      segments.getElementCount(),
-      segments.getStorageSize(),
-      segments.getSegmentCount(),
-      this->sliceOffsets.getView(),
-      this->sliceSegmentSizes.getView() );
+   this->heavySlices = segments.getHeavySlicesView();
+   this->heavySliceBlockOffsets = segments.getHeavySliceBlockOffsetsView();
+   this->lightSegmentSizeLimit = segments.getLightSegmentSizeLimit();
+   this->bindBase( segments.getElementCount(), segments.getStorageSize(), segments.getSegmentCount() );
    return *this;
 }
 
@@ -100,20 +89,22 @@ template< typename Device, typename Index, typename IndexAllocator, ElementsOrga
 typename SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::ViewType
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::getView()
 {
-   return {
-      this->getElementCount(),     this->getStorageSize(),           this->getSegmentCount(),
-      this->getSliceOffsetsView(), this->getSliceSegmentSizesView(),
-   };
+   return { this->getElementCount(),          this->getStorageSize(),
+            this->getSegmentCount(),          this->getSliceOffsetsView(),
+            this->getSliceSegmentSizesView(), this->getHeavyBlocksCount(),
+            this->getHeavySlicesView(),       this->getHeavySliceBlockOffsetsView(),
+            this->getLightSegmentSizeLimit() };
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
 auto
 SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::getConstView() const -> ConstViewType
 {
-   return {
-      this->getElementCount(),     this->getStorageSize(),           this->getSegmentCount(),
-      this->getSliceOffsetsView(), this->getSliceSegmentSizesView(),
-   };
+   return { this->getElementCount(),          this->getStorageSize(),
+            this->getSegmentCount(),          this->getSliceOffsetsView(),
+            this->getSliceSegmentSizesView(), this->getHeavyBlocksCount(),
+            this->getHeavySlicesView(),       this->getHeavySliceBlockOffsetsView(),
+            this->getLightSegmentSizeLimit() };
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
@@ -163,13 +154,8 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::setSegm
          "than the maximal value of used index type." ) );
    Algorithms::inplaceExclusiveScan( this->sliceOffsets );
 
-   // update the base
-   Base::bind(
-      sum( sizes ),
-      this->sliceOffsets.getElement( slicesCount ),
-      sizes.getSize(),
-      this->sliceOffsets.getView(),
-      this->sliceSegmentSizes.getView() );
+   this->setHeavySlices();
+   this->bindBase( sum( sizes ), this->sliceOffsets.getElement( slicesCount ), sizes.getSize() );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
@@ -178,9 +164,10 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::reset()
 {
    this->sliceOffsets.reset();
    this->sliceSegmentSizes.reset();
-
-   // update the base
-   Base::bind( 0, 0, 0, this->sliceOffsets.getView(), this->sliceSegmentSizes.getView() );
+   this->heavySlices.reset();
+   this->heavySliceBlockOffsets.reset();
+   this->lightSegmentSizeLimit = std::numeric_limits< Index >::max();
+   this->bindBase( 0, 0, 0 );
 }
 
 template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
@@ -204,9 +191,42 @@ SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::load( F
    file >> this->sliceOffsets;
    file >> this->sliceSegmentSizes;
 
-   // update the base
+   this->setHeavySlices();
+   this->bindBase( this->size, this->storageSize, this->segmentsCount );
+}
+
+template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
+void
+SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::setHeavySlices()
+{
+   std::vector< Index > heavy;
+   std::vector< Index > offsets;
+   Base::computeHeavySlices( this->sliceSegmentSizes.getConstView(), this->lightSegmentSizeLimit, heavy, offsets );
+   this->heavySlices = heavy;
+   this->heavySliceBlockOffsets = offsets;
+}
+
+template< typename Device, typename Index, typename IndexAllocator, ElementsOrganization Organization, int SliceSize >
+void
+SlicedEllpack< Device, Index, IndexAllocator, Organization, SliceSize >::bindBase(
+   Index size,
+   Index storageSize,
+   Index segmentsCount )
+{
+   // the number of the blocks reducing the heavy slices is the last offset of their blocks
+   const Index heavyBlocksCount = this->heavySliceBlockOffsets.getSize() > 0
+                                   ? this->heavySliceBlockOffsets.getElement( this->heavySliceBlockOffsets.getSize() - 1 )
+                                   : 0;
    Base::bind(
-      this->size, this->storageSize, this->segmentsCount, this->sliceOffsets.getView(), this->sliceSegmentSizes.getView() );
+      size,
+      storageSize,
+      segmentsCount,
+      this->sliceOffsets.getView(),
+      this->sliceSegmentSizes.getView(),
+      heavyBlocksCount,
+      this->heavySlices.getView(),
+      this->heavySliceBlockOffsets.getView(),
+      this->lightSegmentSizeLimit );
 }
 
 }  // namespace TNL::Algorithms::Segments

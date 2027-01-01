@@ -3,7 +3,9 @@
 
 #pragma once
 
+#include <limits>
 #include <type_traits>
+#include <vector>
 
 #include <TNL/Containers/VectorView.h>
 
@@ -81,7 +83,11 @@ public:
       IndexType storageSize,
       IndexType segmentsCount,
       OffsetsView&& sliceOffsets,
-      OffsetsView&& sliceSegmentSizes );
+      OffsetsView&& sliceSegmentSizes,
+      IndexType heavyBlocksCount = 0,
+      OffsetsView&& heavySlices = OffsetsView(),
+      OffsetsView&& heavySliceBlockOffsets = OffsetsView(),
+      IndexType lightSegmentSizeLimit = std::numeric_limits< IndexType >::max() );
 
    //! \brief Copy-assignment operator.
    SlicedEllpackBase&
@@ -192,6 +198,91 @@ public:
    ConstOffsetsView
    getSliceOffsetsView() const;
 
+   /**
+    * \brief Returns the smallest limit of the segment size of the light slices, see \ref getLightSegmentSizeLimit.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getMaxLightSegmentSize()
+   {
+      return 128;
+   }
+
+   //! \brief Returns the number of the local indexes of a heavy slice reduced by one block on GPU.
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getHeavyPartSegmentSize()
+   {
+      return 256;
+   }
+
+   /**
+    * \brief Returns the factor of the median segment size of the slices defining the light slices,
+    * see \ref getLightSegmentSizeLimit.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getLightSegmentSizeMedianFactor()
+   {
+      return 8;
+   }
+
+   /**
+    * \brief Returns the segment size which the longest slice must exceed to make any slice heavy,
+    * see \ref getLightSegmentSizeLimit.
+    */
+   [[nodiscard]] __cuda_callable__
+   static constexpr IndexType
+   getMinHeavySegmentSize()
+   {
+      return 1024;
+   }
+
+   /**
+    * \brief Returns the largest segment size of a slice which is reduced by a single block on GPU.
+    *
+    * The slices with longer segments, the heavy slices, are reduced by several blocks,
+    * each of them reducing a contiguous range of the local indexes of all segments of the slice.
+    * The limit is the larger of \ref getMaxLightSegmentSize and \ref getLightSegmentSizeMedianFactor
+    * times the median segment size of the slices, but at most \ref getMinHeavySegmentSize,
+    * so that only the slices much longer than the typical ones and the very long slices are heavy. It is the maximal value of
+    * the index type, i.e. there are no heavy slices, when no slice is longer than \ref getMinHeavySegmentSize or when the
+    * segments were not set up by \ref SlicedEllpack.
+    */
+   [[nodiscard]] __cuda_callable__
+   IndexType
+   getLightSegmentSizeLimit() const;
+
+   //! \brief Returns the number of GPU blocks reducing the heavy slices, see \ref getLightSegmentSizeLimit.
+   [[nodiscard]] __cuda_callable__
+   IndexType
+   getHeavyBlocksCount() const;
+
+   //! \brief Returns a view of the indexes of the heavy slices, see \ref getLightSegmentSizeLimit.
+   [[nodiscard]] __cuda_callable__
+   OffsetsView
+   getHeavySlicesView();
+
+   //! \brief Returns a constant view of the indexes of the heavy slices, see \ref getLightSegmentSizeLimit.
+   [[nodiscard]] __cuda_callable__
+   ConstOffsetsView
+   getHeavySlicesView() const;
+
+   /**
+    * \brief Returns a view of the offsets of the blocks reducing the heavy slices.
+    *
+    * The heavy slice `getHeavySlicesView()[ i ]` is reduced by the blocks
+    * `getHeavySliceBlockOffsetsView()[ i ]`, ..., `getHeavySliceBlockOffsetsView()[ i + 1 ] - 1`.
+    */
+   [[nodiscard]] __cuda_callable__
+   OffsetsView
+   getHeavySliceBlockOffsetsView();
+
+   //! \brief Returns a constant view of the offsets of the blocks reducing the heavy slices.
+   [[nodiscard]] __cuda_callable__
+   ConstOffsetsView
+   getHeavySliceBlockOffsetsView() const;
+
    template< typename Function >
    void
    forElements( IndexType begin, IndexType end, Function&& function ) const;
@@ -232,6 +323,38 @@ protected:
    OffsetsView sliceOffsets;
    OffsetsView sliceSegmentSizes;
 
+   //! \brief The number of GPU blocks reducing the heavy slices.
+   IndexType heavyBlocksCount = 0;
+
+   //! \brief Indexes of the slices with segments longer than \ref getLightSegmentSizeLimit.
+   OffsetsView heavySlices;
+
+   //! \brief Offsets of the GPU blocks reducing the heavy slices.
+   OffsetsView heavySliceBlockOffsets;
+
+   //! \brief The largest segment size of the light slices, see \ref getLightSegmentSizeLimit.
+   IndexType lightSegmentSizeLimit = std::numeric_limits< IndexType >::max();
+
+   /**
+    * \brief Computes the limit of the segment size of the light slices, the indexes of the heavy slices
+    * and the offsets of the GPU blocks reducing them.
+    */
+   static void
+   computeHeavySlices(
+      ConstOffsetsView sliceSegmentSizes,
+      IndexType& lightSegmentSizeLimit,
+      std::vector< IndexType >& heavySlices,
+      std::vector< IndexType >& heavySliceBlockOffsets );
+
+   /**
+    * \brief Recomputes the heavy slices in place after the slices were changed, e.g. loaded by a view.
+    *
+    * \throws std::runtime_error if the new number of heavy slices differs, since
+    * the arrays of heavy slices cannot be resized in place.
+    */
+   void
+   updateHeavySlices();
+
    /**
     * \brief Re-initializes the internal attributes of the base class.
     *
@@ -247,7 +370,11 @@ protected:
       IndexType storageSize,
       IndexType segmentsCount,
       OffsetsView sliceOffsets,
-      OffsetsView sliceSegmentSizes );
+      OffsetsView sliceSegmentSizes,
+      IndexType heavyBlocksCount,
+      OffsetsView heavySlices,
+      OffsetsView heavySliceBlockOffsets,
+      IndexType lightSegmentSizeLimit );
 };
 
 }  // namespace TNL::Algorithms::Segments
